@@ -10,9 +10,9 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-    title: 'About Ismail Adekunle-Olaiya | Pro-Islamic Business Strategist',
-    description: 'Learn about Ismail Adekunle-Olaiya (Abu Sufyaan), a leading business strategist and consultant for Muslims. Discover his journey, expertise, and mission to empower the Ummah through strategic growth.',
-    keywords: ['about Ismail Adekunle-Olaiya', 'Pro-Islamic business consultant', 'Muslim business strategist', 'Abu Sufyaan', 'business developer Nigeria'],
+    title: 'About Ismail Olaiya | AI Business Growth Strategist & Educator',
+    description: 'Ismail Olaiya helps service businesses use AI to attract more customers, follow up faster and close more sales, guided by principles of trust, truthfulness, fairness and excellence.',
+    keywords: ['about Ismail Olaiya', 'Ismail Adekunle-Olaiya', 'AI business growth strategist', 'AI consultant Nigeria', 'AI sales automation', 'Scale with Olaiya'],
 };
 
 
@@ -54,10 +54,10 @@ const AboutPage = () => {
           )}
           <div className="relative z-10 flex h-full max-w-7xl mr-auto ml-auto pr-6 pl-6 items-center">
             <div className="max-w-xl text-white">
-              <p className="text-sm/6 uppercase tracking-widest opacity-80 anim d-1">Strategist. Mentor. Builder.</p>
+              <p className="text-sm/6 uppercase tracking-widest opacity-80 anim d-1">Strategist. Educator. Builder.</p>
               <h1 className="mt-3 text-5xl md:text-6xl tracking-tight font-semibold anim d-2">About Me</h1>
               <p className="text-base/7 md:text-lg/8 opacity-90 mt-4 anim d-3">
-                Learn about my journey, expertise, and mission to empower the Ummah through strategic, Deen-aligned growth.
+                I make AI practical and profitable for businesses, and I run my business on principle.
               </p>
               <div className="mt-8 flex items-center gap-3 anim d-4">
                   <Button size="lg" asChild>
@@ -80,7 +80,7 @@ const AboutPage = () => {
                     <div className="relative overflow-hidden h-96 md:h-[500px] ring-1 ring-white/10">
                       {aboutImage && <Image
                         src={aboutImage.imageUrl}
-                        alt="Ismail Adekunle-Olaiya, a professional business strategist for Muslims"
+                        alt="Ismail Olaiya, AI business growth strategist and educator"
                         fill
                         className="absolute inset-0 w-full h-full object-cover object-center"
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -96,7 +96,7 @@ const AboutPage = () => {
                     <div className="absolute -top-6 -left-6 glass-card p-4 shadow-2xl">
                       <div className="text-center">
                         <div className="text-2xl font-semibold text-foreground mb-1">50+</div>
-                        <div className="text-xs text-muted-foreground">Muslim Brands Guided</div>
+                        <div className="text-xs text-muted-foreground">Brands Guided</div>
                       </div>
                     </div>
                   </div>
@@ -111,29 +111,29 @@ const AboutPage = () => {
                     Meet Ismail Adekunle-Olaiya
                   </h2>
                    <h3 className="text-xl md:text-2xl font-medium tracking-tight mb-8 text-muted-foreground">
-                    A Leading Business Strategist for Muslims, Mindset Architect, & Pro-Islamic Business Consultant
+                    AI Business Growth Strategist &amp; Educator
                   </h3>
                   <div className="space-y-6 text-muted-foreground leading-relaxed mb-10">
-                     <h4>A Mission-Driven Business Developer</h4>
+                     <h4>From strategy to AI systems</h4>
                      <p>
-                        As a dedicated business consultant for Muslims, I help entrepreneurs and organizations unlock clarity, structure, and long-term growth strategies—empowering them to serve Allah through their wealth and leadership.
+                        For over five years I’ve helped businesses get clear on their offer, find the right customers and turn interest into sales. I’ve worked with more than 50 brands across real estate, engineering, food, retail and professional services.
                     </p>
                     <p>
-                      Ismail A. Olaiya (Abu Sufyaan) is a Pro-Islamic business strategist and growth expert dedicated to unlocking the potential of Muslims, organizations, and Islamic nations. His work as a brand strategist is rooted in clarity, structure, and long-term thinking.
+                      The same problem kept coming up. Businesses weren’t short of interest; they were losing it through slow replies, forgotten follow-ups and manual work. AI can fix most of that today, but owners are either overwhelmed by tools or burned by people selling hype.
                     </p>
-                    <h4>Your Expert Business Consultant in Nigeria</h4>
+                    <h4>What I do now</h4>
                     <p>
-                      With half a decade of experience across the SME value chain, he currently drives downstream expansion in Nigeria for Muslim business owners. As a hands-on business developer, he leads market entry, high-value deals, and Islamic-centered growth strategies across Lagos, Abuja, Ibadan, and beyond.
+                      So I do two things. I teach business owners how AI can help them, through street interviews, tutorials and workshops. And for businesses that want it done, my team designs, builds and runs the AI systems for them.
                     </p>
                     <p>
                         Ismail holds a Diploma in Public Administration and a BA in English & Literary Studies from Obafemi Awolowo University. He is also an exceptional trainer in psychological behavioral analysis, skills he leverages as a top-tier business consultant.
                     </p>
-                    <h4>More Than a Growth Strategist: A Mentor for the Ummah</h4>
+                    <h4>More than a strategist</h4>
                     <p>
                         Beyond strategy, he co-founded The Agrivantage Afrika, an initiative reorienting Africans on the power of agriculture in reclaiming economic independence. He also leads an advisory body for Muslim undergraduates, empowering them to monetize their expertise before graduation. This mentorship is a core part of his identity as a business strategist for the next generation.
                     </p>
                     <p>
-                      Grounded in the belief that Muslims were designed to lead—with the right mindset, strategies, and systems modeled from the Prophet ﷺ—Ismail’s vision is clear: to raise Muslims who reshape the world. Ready to grow? <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Contact your business strategist today</a>.
+                      I’m a practising Muslim, and Islam is the code I run my business by: be trustworthy, tell the truth, deal fairly and do excellent work. I serve businesses of every background, I won’t take on work that conflicts with those principles, and I’ll always tell you honestly what AI can and can’t do for you. Ready to grow? <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Contact your business strategist today</a>.
                     </p>
                   </div>
                 </div>

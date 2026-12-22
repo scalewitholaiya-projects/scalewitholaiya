@@ -9,7 +9,7 @@ import { ArrowLeft, CheckCircle, Package } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
-const WHATSAPP_NUMBER = "2349073999745";
+const WHATSAPP_NUMBER = "2348100985574";
 
 const CheckoutPage = () => {
     const { cartDetails, totalPrice, clearCart } = useShoppingCart();

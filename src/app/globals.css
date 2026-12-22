@@ -1,5 +1,5 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400..800&family=Fraunces:ital,wght@1,400..700&family=Inter:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -312,49 +312,51 @@ animation: fadeInUp 0.8s ease-out forwards;
 
 
 @layer base {
+  /* Scale with Olaiya brand palette (Dec 2026): Ink Navy #0F1B2D, Growth Emerald #0E7C66,
+     Ihsan Gold #C9A227, Clarity Ivory #FAF8F3, Slate #5B6B7C, Signal Mint #7FD8BE */
   :root {
-    --background: 240 6% 10%; /* Dark: Almost Black */
-    --foreground: 240 5% 96%; /* Dark: Almost White */
-    --card: 240 6% 10%;
-    --card-foreground: 240 5% 96%;
-    --popover: 240 6% 10%;
-    --popover-foreground: 240 5% 96%;
-    --primary: 0 100% 50%; /* Red Accent */
-    --primary-foreground: 240 5% 96%;
-    --secondary: 240 5% 15%; /* Dark: Slightly lighter than background */
-    --secondary-foreground: 240 5% 96%;
-    --muted: 240 5% 25%; /* Dark: Muted gray */
-    --muted-foreground: 240 5% 63%;
-    --accent: 240 5% 34%;
-    --accent-foreground: 240 5% 96%;
+    --background: 216 50% 12%; /* Ink Navy */
+    --foreground: 43 41% 97%; /* Clarity Ivory */
+    --card: 216 45% 18%; /* Navy, one step lighter */
+    --card-foreground: 43 41% 97%;
+    --popover: 216 45% 18%;
+    --popover-foreground: 43 41% 97%;
+    --primary: 46 68% 47%; /* Ihsan Gold on navy (7.1:1) */
+    --primary-foreground: 216 50% 12%;
+    --secondary: 216 45% 18%;
+    --secondary-foreground: 43 41% 97%;
+    --muted: 218 41% 25%;
+    --muted-foreground: 211 20% 77%;
+    --accent: 168 80% 27%; /* Growth Emerald */
+    --accent-foreground: 43 41% 97%;
     --destructive: 0 63% 31%;
     --destructive-foreground: 0 0% 96%;
-    --border: 240 4% 18%;
-    --input: 240 4% 18%;
-    --ring: 0 100% 60%;
+    --border: 218 41% 25%;
+    --input: 218 41% 25%;
+    --ring: 46 68% 47%;
     --radius: 0.75rem;
   }
 
   .light {
-    --background: 0 0% 97%; /* #F8F8F8 */
-    --foreground: 0 10% 3.9%;
+    --background: 43 41% 97%; /* Clarity Ivory */
+    --foreground: 216 50% 12%; /* Ink Navy */
     --card: 0 0% 100%;
-    --card-foreground: 0 10% 3.9%;
+    --card-foreground: 216 50% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 10% 3.9%;
-    --primary: 0 100% 50%; /* #E60000 */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 94%;
-    --secondary-foreground: 0 5.9% 10%;
-    --muted: 0 0% 94%;
-    --muted-foreground: 0 3.8% 46.1%;
-    --accent: 0 0% 94%;
-    --accent-foreground: 0 5.9% 10%;
+    --popover-foreground: 216 50% 12%;
+    --primary: 168 80% 27%; /* Growth Emerald on ivory (4.8:1) */
+    --primary-foreground: 43 41% 97%;
+    --secondary: 44 28% 92%;
+    --secondary-foreground: 216 50% 12%;
+    --muted: 44 28% 92%;
+    --muted-foreground: 211 15% 42%; /* Slate */
+    --accent: 44 28% 92%;
+    --accent-foreground: 216 50% 12%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 90%;
-    --input: 0 0% 90%;
-    --ring: 0 100% 50%;
+    --border: 42 24% 86%;
+    --input: 42 24% 86%;
+    --ring: 168 80% 27%;
   }
 
   .theme-p2p {

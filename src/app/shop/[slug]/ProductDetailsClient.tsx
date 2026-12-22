@@ -105,7 +105,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: { pro
                             <h3 className="font-semibold text-lg mb-2">Why you'll love this book:</h3>
                             <ul className="space-y-2 text-sm text-muted-foreground list-disc list-inside">
                                 <li>Actionable strategies you can implement today.</li>
-                                <li>Rooted in Islamic principles for Deen-aligned growth.</li>
+                                <li>Rooted in clear principles: honesty, fairness and excellence.</li>
                                 <li>Written by a practicing business strategist.</li>
                                 <li>Easy to read, hard to put down.</li>
                             </ul>

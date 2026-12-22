@@ -9,12 +9,12 @@ import MotionWrap from "./MotionWrap";
 
 const faqs = [
     {
-        question: "What kind of clients do you work with as a business strategist?",
-        answer: "As a business strategist for Muslims, I primarily work with entrepreneurs, leaders, and organizations aiming to grow their ventures on Islamic principles. My clients range from startups to established enterprises seeking clarity and long-term success."
+        question: "What kind of businesses do you work with?",
+        answer: "Mostly service businesses with 3 to 50 staff that already sell but lose enquiries to slow replies and manual follow-up: schools, beauty, real estate, clinics and professional firms. I work with businesses of every background."
     },
     {
-        question: "What is a 'Pro-Islamic business consultant'?",
-        answer: "A Pro-Islamic business consultant integrates timeless Islamic ethics into modern business practices. This approach, which I use as a growth strategist, focuses on fairness, integrity, and community benefit to build enterprises that are not only profitable but also pleasing to Allah."
+        question: "What does 'principled growth' mean for my business?",
+        answer: "My faith as a Muslim shapes how I work: your data and money are handled with care, results are reported honestly, scope and prices are clear, and every system is tested and handed over properly. I also turn down work that conflicts with these principles, such as gambling or deceptive products."
     },
     {
         question: "Are your mentorship sessions only for businesses?",
@@ -25,8 +25,8 @@ const faqs = [
         answer: "To maximize our time, come prepared with specific challenges you're facing. Sharing business plans or metrics beforehand helps me, as your business consultant, dive right into providing tailored, actionable solutions."
     },
      {
-        question: "What makes your approach different from other business strategists?",
-        answer: "My methodology is uniquely grounded in an Islamic worldview. I combine modern growth strategies with timeless principles from the Qur'an and Sunnah. The focus is not just on financial success, but on building a legacy that aligns with our ultimate purpose as Muslims."
+        question: "What makes your approach different from other AI agencies?",
+        answer: "Most AI agencies sell tools. I start from the business problem, teach before I sell, and only then build. Every engagement follows the GROWTH Framework: Generate, Receive, Organize, Win, Transform and Harvest."
     },
 ]
 

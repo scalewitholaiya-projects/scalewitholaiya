@@ -18,10 +18,19 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Montserrat', 'sans-serif'],
-        grotesk: ['"Plus Jakarta Sans"', 'sans-serif'],
+        sans: ['Inter', 'sans-serif'],
+        grotesk: ['"Bricolage Grotesque"', 'sans-serif'],
+        accent: ['Fraunces', 'Georgia', 'serif'],
       },
       colors: {
+        brand: {
+          navy: '#0F1B2D',
+          emerald: '#0E7C66',
+          gold: '#C9A227',
+          ivory: '#FAF8F3',
+          slate: '#5B6B7C',
+          mint: '#7FD8BE',
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

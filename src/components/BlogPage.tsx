@@ -81,7 +81,7 @@ const BlogPage = ({ post }: { post: BlogPost }) => {
             <aside className="max-w-4xl mx-auto my-20 p-8 glass-card bg-primary/5 border-primary/20 text-center">
                  <h2 className="text-3xl font-semibold tracking-tight mb-4">Ready to Scale Your Business?</h2>
                 <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-                    Transform your vision into a thriving, Deen-aligned enterprise. As a Pro-Islamic business strategist, I can provide the clarity and direction you need.
+                    Find out where AI can grow your business. Book a free 20-minute growth call and we’ll look at where enquiries slip away.
                 </p>
                 <Button size="lg" asChild onClick={() => trackClick('blog_cta_book_session')}>
                     <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">

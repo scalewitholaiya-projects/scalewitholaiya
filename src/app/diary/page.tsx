@@ -49,7 +49,6 @@ const diarySections = [
   { href: '/diary/ama-sessions', label: 'AMA Sessions', description: 'Live Q&A with Olaiya.', imageId: 'diary-news', icon: MessageSquare },
   { href: '/diary/reviews', label: 'Reviews', description: 'Real stories and results from clients.', imageId: 'diary-reviews', icon: Award },
   { href: '/pagetopurpose', label: 'Page to Purpose™', description: 'Join the book review club for growth.', imageId: 'resource-library-banner', icon: BookHeart },
-  { href: '/SMEgrant-readinessbootcamp', label: 'Halal Grant-Readiness Community', description: 'Webinar on SME grants for Muslims.', imageId: 'gallery-banner', icon: GraduationCap },
 ];
 
 
@@ -111,7 +110,7 @@ const DiaryPage = () => {
                         Diary of the Muslim Strategist
                      </h1>
                     <p className="text-lg leading-relaxed mb-12 text-zinc-400 light:text-zinc-700">
-                        A curated collection of insights, stories, and resources from my journey as a Pro-Islamic business consultant.
+                        A curated collection of insights, stories, and resources from my work helping businesses grow with practical AI.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-4 mb-16">
                       <Button asChild size="lg">
@@ -179,7 +178,7 @@ const DiaryPage = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
                 <div>
                     <h2 className="text-3xl sm:text-4xl lg:text-5xl text-white light:text-slate-900 font-light tracking-tighter">
-                       A Strategist's Playbook for the Ummah
+                       A Strategist's Playbook for Growing Businesses
                     </h2>
                      <div id="bulletList" className="mt-10 space-y-5">
                        {featureSlides.map((slide, index) => (
@@ -224,7 +223,7 @@ const DiaryPage = () => {
                  <header className="mx-auto max-w-3xl text-center mb-16">
                     <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground anim d-1">A Peek Into The Diary</h2>
                     <p className="mt-6 text-lg text-muted-foreground leading-relaxed anim d-2">
-                        Explore reviews, news, podcast episodes, and more. This is more than a blog—it's a window into my world as a business strategist committed to the Ummah.
+                        Explore reviews, news, podcast episodes, and more. This is more than a blog—it's a window into my work as an AI business growth strategist who runs on principle.
                     </p>
                 </header>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

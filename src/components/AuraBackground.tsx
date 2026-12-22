@@ -14,8 +14,8 @@ const AuraBackground = () => {
           left: 50%;
           width: 140vmax;
           height: 140vmax;
-          background-image: radial-gradient(circle, #ff0000 0%, #ff0000 10%, transparent 40%),
-                            radial-gradient(circle, #8A2BE2 20%, #8A2BE2 30%, transparent 60%);
+          background-image: radial-gradient(circle, #0E7C66 0%, #0E7C66 10%, transparent 40%),
+                            radial-gradient(circle, #C9A227 20%, #C9A227 30%, transparent 60%);
           mix-blend-mode: screen;
           filter: blur(100px);
           animation: rotateAura 20s linear infinite, scaleAura 30s ease-in-out infinite alternate;

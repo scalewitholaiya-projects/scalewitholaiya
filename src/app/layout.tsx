@@ -3,18 +3,18 @@ import './globals.css';
 import { Providers } from '@/components/Providers';
 
 export const metadata: Metadata = {
-  title: 'Scale with Olaiya | Pro-Islamic Business & Growth Strategist',
-  description: 'As a leading business strategist for Muslims, Ismail A. Olaiya (Abu Sufyaan) offers expert consulting to help Muslim entrepreneurs achieve sustainable growth without compromising their Deen. Partner with a trusted growth consultant and brand strategist.',
-  keywords: ['business strategist', 'business consultant', 'growth strategist', 'business strategist for Muslims', 'business consultant for Muslims', 'growth strategist for Muslims', 'business developer', 'business developer for Muslims', 'brand strategist', 'brand strategist for Muslims', 'Ismail Adekunle-Olaiya', 'Abu Sufyaan', 'Islamic business'],
+  title: 'Scale with Olaiya | AI Growth Systems for Businesses',
+  description: 'AI lead generation, sales follow-up and automation for service businesses, built on principles of trust and excellence. Practical AI. Principled growth.',
+  keywords: ['AI growth strategist', 'AI business consultant', 'AI lead generation', 'AI sales automation', 'business automation', 'AI for small businesses', 'AI WhatsApp assistant', 'CRM implementation', 'business strategist', 'Ismail Olaiya', 'Ismail Adekunle-Olaiya', 'Scale with Olaiya'],
   authors: [{ name: 'Ismail Adekunle-Olaiya' }],
   creator: 'Ismail Adekunle-Olaiya',
   publisher: 'Ismail Adekunle-Olaiya',
   icons: {
-    icon: '/icon.jpg',
+    icon: '/icon.svg',
   },
   openGraph: {
-      title: 'Scale with Olaiya | Pro-Islamic Business & Growth Strategist',
-      description: 'Partner with a leading business and brand strategist for Muslims to build a thriving, Deen-aligned enterprise. Get expert growth consulting and strategy.',
+      title: 'Scale with Olaiya | Practical AI. Principled growth.',
+      description: 'AI growth systems that help service businesses attract more customers, answer every enquiry and close more sales.',
       type: 'website',
       url: 'https://www.scalewitholaiya.com',
       images: [
@@ -25,8 +25,8 @@ export const metadata: Metadata = {
   },
   twitter: {
       card: 'summary_large_image',
-      title: 'Scale with Olaiya | Pro-Islamic Business & Growth Strategist',
-      description: 'Partner with a leading business and brand strategist for Muslims to build a thriving, Deen-aligned enterprise. Get expert growth consulting and strategy.',
+      title: 'Scale with Olaiya | Practical AI. Principled growth.',
+      description: 'AI growth systems that help service businesses attract more customers, answer every enquiry and close more sales.',
       images: ['https://www.scalewitholaiya.com/twitter-image.jpg'],
   },
   verification: {
@@ -49,8 +49,8 @@ export default function RootLayout({
     "name": "Ismail Adekunle-Olaiya",
     "alternateName": "Abu Sufyaan",
     "url": "https://www.scalewitholaiya.com",
-    "jobTitle": "Business Strategist and Growth Consultant for Muslims",
-    "knowsAbout": ["Business Strategy", "Growth Hacking", "Brand Strategy", "Islamic Business Ethics", "Entrepreneurship"],
+    "jobTitle": "AI Business Growth Strategist & Educator",
+    "knowsAbout": ["Business Strategy", "AI Automation", "AI Sales Systems", "Lead Generation", "Business Ethics", "Entrepreneurship"],
     "alumniOf": "Obafemi Awolowo University",
     "nationality": "Nigerian"
   };
@@ -58,10 +58,10 @@ export default function RootLayout({
   const localBusinessSchema = {
       "@context": "https://schema.org",
       "@type": "LocalBusiness",
-      "name": "Scale with Olaiya Business & Growth Strategy",
-      "image": "/icon.jpg",
+      "name": "Scale with Olaiya",
+      "image": "/icon.svg",
       "url": "https://www.scalewitholaiya.com",
-      "telephone": "+2349073999745",
+      "telephone": "+2348100985574",
       "email": "info@scalewitholaiya.com",
       "address": {
         "@type": "PostalAddress",
@@ -69,7 +69,7 @@ export default function RootLayout({
         "addressLocality": "Lagos",
         "addressCountry": "NG"
       },
-      "description": "A Pro-Islamic business strategist and growth expert dedicated to unlocking the potential of Muslims. As a professional business developer and brand strategist, he empowers organizations through clarity, structure, and long-term thinking.",
+      "description": "Scale with Olaiya helps service businesses use AI to attract more customers, follow up faster, close more sales and cut repetitive work, guided by principles of trust, truthfulness, fairness and excellence.",
       "founder": {
           "@type": "Person",
           "name": "Ismail Adekunle-Olaiya"

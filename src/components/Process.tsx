@@ -61,7 +61,7 @@ const Process = () => {
                             From Vision to <span className="font-semibold">Victory</span>
                         </h2>
                         <p className="anim d-3 text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-                            Our proven methodology ensures seamless project delivery while maintaining the highest standards of strategic excellence in line with your Deen.
+                            We diagnose before we build, deliver in clear stages, and hold every project to the same standard: honest, tested and measurable.
                         </p>
                     </div>
 
@@ -82,7 +82,7 @@ const Process = () => {
                                     purple: {
                                         bg: 'light:bg-purple-100 dark:bg-purple-500/10',
                                         text: 'light:text-purple-700 dark:text-purple-400',
-                                        iconBg: 'bg-gradient-to-br from-purple-500 to-pink-600',
+                                        iconBg: 'bg-gradient-to-br from-[#0E7C66] to-[#0B5E4E]',
                                         check: 'text-purple-500'
                                     },
                                     green: {

@@ -2,6 +2,12 @@ import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
   /* config options here */
+  async redirects() {
+    return [
+      // The SME grant-readiness community was retired in the Dec 2026 rebrand.
+      { source: '/SMEgrant-readinessbootcamp', destination: '/', permanent: true },
+    ];
+  },
   typescript: {
     ignoreBuildErrors: true,
   },
