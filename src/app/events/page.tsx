@@ -11,8 +11,8 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
     title: 'Events & Sessions | Scale with Olaiya',
-    description: 'Join live strategy webinars and conversations with Ismail Adekunle-Olaiya, a Pro-Islamic business strategist. Get notified about upcoming events for leaders, entrepreneurs, and builders.',
-    keywords: ['business events', 'strategy webinars', 'Islamic business seminars', 'entrepreneur workshops', 'Ismail Adekunle-Olaiya events'],
+    description: 'Learn AI live with Ismail Olaiya: masterclasses, workshops and open Q&A for business owners and teams. Get notified about upcoming events.',
+    keywords: ['AI business events', 'AI workshops', 'AI masterclass', 'business strategy webinars', 'Ismail Olaiya events'],
 };
 
 const featureCards = [

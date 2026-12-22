@@ -13,7 +13,7 @@ const stats = [
     {
         icon: Users,
         value: 50,
-        label: 'Muslim Brands Guided',
+        label: 'Brands Guided',
         suffix: '+'
     },
     {

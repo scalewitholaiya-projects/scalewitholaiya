@@ -8,6 +8,7 @@ import { LoaderCircle, LayoutDashboard, BookOpen, ShoppingBag, Mic, LogOut, Star
 import { SidebarProvider, Sidebar, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent, SidebarHeader, SidebarMenuBadge } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import Image from 'next/image';
+import { BrandMark } from '@/components/brand/BrandMark';
 import { collection, getCountFromServer, query, where } from 'firebase/firestore';
 
 const ADMIN_EMAILS = ['scalewitholaiya@gmail.com'];
@@ -95,9 +96,7 @@ export default function AdminLayout({
           <Sidebar>
             <SidebarHeader>
               <Link href="/" className="flex items-center gap-2 font-semibold px-4">
-                  <div className="w-8 h-8 rounded-lg grid place-items-center">
-                    <Image src="/icon.jpg" alt="Scale with Olaiya Logo" width={32} height={32} className="rounded-lg" />
-                  </div>
+                  <BrandMark className="h-8 w-auto text-foreground" title="Scale with Olaiya logo" />
                   <span className="font-semibold text-lg">Admin Panel</span>
                 </Link>
             </SidebarHeader>

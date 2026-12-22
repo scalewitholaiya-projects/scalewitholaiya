@@ -2,8 +2,8 @@
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import AnalyticsClient from './analytics-client';
-import { questions } from '@/app/SMEgrant-readinessbootcamp/questions';
-import type { SurveyAnswers } from '@/app/SMEgrant-readinessbootcamp/types';
+import { questions } from '@/lib/sme-grant/questions';
+import type { SurveyAnswers } from '@/lib/sme-grant/types';
 import { format } from 'date-fns';
 
 export const dynamic = 'force-dynamic';

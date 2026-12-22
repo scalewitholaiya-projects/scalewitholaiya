@@ -76,16 +76,16 @@ const Vision = () => {
 
                         <div className="parallax-layer absolute inset-0 z-10 hidden md:block" data-depth="0.6">
                             <div className="data-points-layer w-full h-full relative">
-                                <div className="data-point absolute" style={{top: '25%', left: '20%'}}><span className="label font-semibold">Mindset</span></div>
-                                <div className="data-point absolute" style={{top: '25%', right: '20%'}}><span className="label font-semibold">Structures</span></div>
-                                <div className="data-point absolute" style={{bottom: '25%', left: '20%'}}><span className="label font-semibold">Unity</span></div>
-                                <div className="data-point absolute" style={{bottom: '25%', right: '20%'}}><span className="label font-semibold">Strategic Thinking</span></div>
+                                <div className="data-point absolute" style={{top: '25%', left: '20%'}}><span className="label font-semibold">Trust</span></div>
+                                <div className="data-point absolute" style={{top: '25%', right: '20%'}}><span className="label font-semibold">Truthfulness</span></div>
+                                <div className="data-point absolute" style={{bottom: '25%', left: '20%'}}><span className="label font-semibold">Fairness</span></div>
+                                <div className="data-point absolute" style={{bottom: '25%', right: '20%'}}><span className="label font-semibold">Excellence</span></div>
                             </div>
                         </div>
 
                         <div className="parallax-layer hero-content z-20 flex flex-col items-center justify-center text-center relative md:absolute inset-0 p-8 md:p-4" data-depth="0.15">
-                            <h2 className="text-4xl md:text-5xl font-semibold tracking-tight mb-4 text-foreground light:text-black">My Vision for the Muslim Ummah</h2>
-                            <p className="max-w-3xl text-lg text-muted-foreground light:text-gray-800">As a Business & Growth Strategist for Muslims, my vision is to see Muslims reclaim their rightful place as leading entrepreneurs—by driving a fundamental shift in mindset, building meaningful structures, fostering unity, and embracing long-term strategic thinking.</p>
+                            <h2 className="text-4xl md:text-5xl font-semibold tracking-tight mb-4 text-foreground light:text-black">How We Work</h2>
+                            <p className="max-w-3xl text-lg text-muted-foreground light:text-gray-800">I’m a Muslim, and my faith shapes how I do business. For you, that means your data, access and money are handled with care; no inflated promises, fake results or false deadlines; clear scope and clear prices; and every system tested, documented and handed over properly.</p>
                             <div className="mt-8">
                                 <Button size="lg" asChild>
                                     <Link href="#contact">Work With Me</Link>
@@ -93,16 +93,16 @@ const Vision = () => {
                             </div>
                             {/* Mobile-only grid for data points */}
                             <div className="mt-12 mb-8 grid grid-cols-2 gap-4 md:hidden w-full max-w-md">
-                                <div className="data-point flex-col items-center justify-center text-center p-4 h-24 rounded-lg"><span className="label font-semibold">Mindset</span></div>
-                                <div className="data-point flex-col items-center justify-center text-center p-4 h-24 rounded-lg"><span className="label font-semibold">Structures</span></div>
-                                <div className="data-point flex-col items-center justify-center text-center p-4 h-24 rounded-lg"><span className="label font-semibold">Unity</span></div>
-                                <div className="data-point flex-col items-center justify-center text-center p-4 h-24 rounded-lg"><span className="label font-semibold">Strategic<br/>Thinking</span></div>
+                                <div className="data-point flex-col items-center justify-center text-center p-4 h-24 rounded-lg"><span className="label font-semibold">Trust</span></div>
+                                <div className="data-point flex-col items-center justify-center text-center p-4 h-24 rounded-lg"><span className="label font-semibold">Truthfulness</span></div>
+                                <div className="data-point flex-col items-center justify-center text-center p-4 h-24 rounded-lg"><span className="label font-semibold">Fairness</span></div>
+                                <div className="data-point flex-col items-center justify-center text-center p-4 h-24 rounded-lg"><span className="label font-semibold">Excellence</span></div>
                             </div>
                         </div>
 
                         <div className="parallax-layer absolute inset-0" data-depth="0.1">
                             <div className="hero-panel-footer absolute bottom-0 left-0 w-full p-4 flex justify-center items-center z-10 text-sm light:text-gray-500 text-neutral-400">
-                                <span>Vision Statement</span>
+                                <span>Our principles</span>
                             </div>
                         </div>
                     </div>
@@ -176,7 +176,7 @@ const Vision = () => {
                     }
                     .light .md\\:data-point::before {
                         background: #f8fafc;
-                        border-color: #ef4444;
+                        border-color: #C9A227;
                     }
                 `}</style>
             </section>

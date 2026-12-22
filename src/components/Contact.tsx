@@ -76,7 +76,7 @@ export default function Contact() {
                 Get Strategic Insights Directly to Your <span className="font-semibold text-primary">Inbox</span>
               </h2>
               <p className="text-xl text-muted-foreground leading-relaxed mb-8">
-                Subscribe to receive actionable strategies, reflections, and updates on building a Deen-aligned business. No spam, only value.
+                Practical AI ideas for your business, straight to your inbox. No spam.
               </p>
               
               <div className="space-y-4 mb-8">
@@ -86,7 +86,7 @@ export default function Contact() {
                     </div>
                     <div>
                       <h4 className="font-semibold text-lg">WhatsApp</h4>
-                      <a href="https://wa.me/2349073999745" target="_blank" rel="noopener noreferrer" className="text-primary font-medium hover:underline">09073999745</a>
+                      <a href="https://wa.me/2348100985574" target="_blank" rel="noopener noreferrer" className="text-primary font-medium hover:underline">08100985574</a>
                       <div className="text-muted-foreground text-sm">Mon-Thurs: 9AM-6PM, Fri: 9AM-11AM</div>
                     </div>
                   </div>
@@ -119,7 +119,7 @@ export default function Contact() {
             <div className="anim d-3 light:bg-white dark:glass-card rounded-3xl p-8 light:shadow-xl light:border light:border-gray-100">
               <div className="mb-8">
                 <h3 className="text-2xl font-semibold mb-2">Subscribe to the Newsletter</h3>
-                <p className="text-muted-foreground">Join a community of forward-thinking Muslim entrepreneurs.</p>
+                <p className="text-muted-foreground">Join business owners learning to grow with practical AI.</p>
               </div>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -164,7 +164,7 @@ export default function Contact() {
                       </FormItem>
                     )}
                   />
-                  <Button type="submit" disabled={form.formState.isSubmitting} className="w-full bg-gradient-to-r from-primary to-red-700 dark:to-red-700 light:to-primary/90 text-white py-4 font-semibold text-lg hover:from-primary/90 hover:to-red-600 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                  <Button type="submit" disabled={form.formState.isSubmitting} className="w-full bg-gradient-to-r from-primary to-primary/80 dark:to-red-700 light:to-primary/90 text-white py-4 font-semibold text-lg hover:from-primary/90 hover:to-red-600 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                       {form.formState.isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Send className="mr-2 h-4 w-4"/>}
                       Subscribe
                   </Button>

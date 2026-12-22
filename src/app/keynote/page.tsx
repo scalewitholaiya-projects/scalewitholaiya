@@ -21,10 +21,10 @@ async function getKeynoteContent() {
     }
     // Return default content if fetch fails or document doesn't exist
     return {
-        title: 'Keynote Sessions with Olaiya',
+        title: 'Talks and Workshops on AI for Business',
         subtitle: 'Your Direct Line to Strategic Clarity',
-        description: 'This is a unique opportunity to engage directly with me in a group setting. I’ll address your most pressing pain points, answer common questions, and provide live, unscripted strategic advice to help you overcome your business challenges.',
-        priceInfo: 'Free for all of 2025 — an investment in our Ummah.'
+        description: 'I speak to business owners, teams and conferences about using AI to grow sales and run leaner, with live demos and no jargon. Popular topics: how businesses lose customers without noticing, AI for sales, getting your team ready for AI, and growth with principles.',
+        priceInfo: 'Book Ismail to speak at your event or team session.'
     };
 }
 

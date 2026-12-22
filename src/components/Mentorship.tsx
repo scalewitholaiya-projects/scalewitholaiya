@@ -13,7 +13,7 @@ const Mentorship = () => {
                 <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                     <header className="text-center mb-12 max-w-3xl mx-auto">
                         <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">Book a One-on-One with a Growth Strategist</h2>
-                        <p className="mt-2 text-lg text-muted-foreground">Get expert mentorship from a Pro-Islamic Business Strategist and Consultant.</p>
+                        <p className="mt-2 text-lg text-muted-foreground">Strategy sessions and AI workshops for owners and teams.</p>
                     </header>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto items-start">

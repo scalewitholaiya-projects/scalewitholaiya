@@ -18,7 +18,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const packages = [
     {
-        title: "One-on-One (Virtual)",
+        title: "AI Growth Strategy Session (Virtual)",
         price: 99.99,
         retainerPrice: 39.99,
         specialRetainerPrice: 19.99,
@@ -29,12 +29,12 @@ const packages = [
             "Tailored growth strategies",
             "Actionable quick wins"
         ],
-        bestFor: "Muslim entrepreneurs who want clarity, quick wins, and tailored strategies.",
+        bestFor: "Owners who want clarity on where AI fits, quick wins and a tailored plan.",
         icon: Video,
         featured: false,
     },
     {
-        title: "One-on-One (In-Person)",
+        title: "AI Growth Strategy Session (In-Person)",
         price: 349.99,
         retainerPrice: 39.99,
         specialRetainerPrice: 19.99,
@@ -50,7 +50,7 @@ const packages = [
         featured: true,
     },
     {
-        title: "Team & Corporate (Virtual)",
+        title: "AI Workshop for Teams (Virtual)",
         price: 1299.99,
         retainerPrice: 99.99,
         specialRetainerPrice: 49.99,
@@ -61,12 +61,12 @@ const packages = [
             "Team alignment sessions",
             "Growth framework implementation"
         ],
-        bestFor: "Muslim-led teams seeking alignment and growth.",
+        bestFor: "Teams that need to understand and use AI at work.",
         icon: Users,
         featured: false,
     },
     {
-        title: "Team & Corporate (In-Person)",
+        title: "AI Workshop for Teams (In-Person)",
         price: 1799.99,
         retainerPrice: 99.99,
         specialRetainerPrice: 49.99,
@@ -176,7 +176,7 @@ const PricingPage = () => {
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
                 <header className="mx-auto max-w-4xl text-center">
                     <h1 className="text-4xl md:text-5xl font-semibold tracking-tight anim d-0">Find a Plan to <span className="text-primary relative inline-block">Power Your Growth<span className="absolute -bottom-1 left-0 w-full h-1 bg-primary/30"></span></span></h1>
-                    <p className="mt-4 text-xl text-muted-foreground anim d-1">Transparent pricing for ambitious Muslim entrepreneurs and teams. Let's build a thriving, Deen-aligned business together.</p>
+                    <p className="mt-4 text-xl text-muted-foreground anim d-1">Start small or go all in. Every engagement begins with understanding your business before recommending any AI.</p>
                 </header>
             </div>
         </section>
@@ -346,9 +346,9 @@ const PricingPage = () => {
         {/* Social Proof Section */}
         <section className="py-20 bg-background">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">Join Visionary Muslims Who Deliver Results</h2>
+                <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">Join Business Owners Who Deliver Results</h2>
                 <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-                    Partner with a business consultant trusted by ambitious brands across the Ummah.
+                    Work with a strategist trusted by more than 50 brands.
                 </p>
 
                 <div

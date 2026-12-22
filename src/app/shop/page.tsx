@@ -10,12 +10,12 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-    title: 'Shop | Scale with Olaiya',
-    description: 'Purchase essential resources like e-books and guides designed to help you build a thriving, Deen-aligned business. Authored by a practicing Pro-Islamic business strategist.',
-    keywords: ['islamic business books', 'muslim entrepreneur resources', 'deen-aligned business', 'buy business books', 'Ismail Adekunle-Olaiya books'],
+    title: 'Free Resources | Scale with Olaiya',
+    description: 'Free tools and guides to grow your business with practical AI, from Ismail Olaiya.',
+    keywords: ['AI business resources', 'AI readiness assessment', 'lost revenue calculator', 'sales guides', 'Ismail Olaiya'],
     openGraph: {
-        title: 'Shop for Business Resources | Scale with Olaiya',
-        description: 'Purchase essential resources to help you build a thriving, Deen-aligned business.',
+        title: 'Free Resources | Scale with Olaiya',
+        description: 'Free tools and guides to grow your business with practical AI.',
         type: 'website',
         url: 'https://www.scalewitholaiya.com/shop',
     },
@@ -32,8 +32,8 @@ const ShopPage = async () => {
        <section className="relative h-[80vh] overflow-hidden bg-neutral-900">
           <div id="heroBackground" className="absolute inset-0 hero-parallax-bg animate-on-scroll image-reveal stagger-1">
             <Image 
-                src="/An-old-Islamic-manuscript.jpg" 
-                alt="An old Islamic manuscript representing timeless knowledge" 
+                src="/An-abstract-representation-of-a-brain-neural-network.jpg" 
+                alt="Abstract image of a neural network" 
                 className="h-full w-full object-cover object-center" 
                 fill 
                 priority
@@ -44,10 +44,10 @@ const ShopPage = async () => {
           </div>
           <div className="relative z-10 flex h-full max-w-7xl mr-auto ml-auto pr-6 pl-6 items-center">
             <div className="max-w-xl text-white hero-content">
-              <p className="text-sm/6 uppercase tracking-widest opacity-80 animate-on-scroll text-reveal stagger-1">Knowledge · Strategy · Growth</p>
-              <h1 className="mt-3 text-5xl md:text-6xl tracking-tight font-semibold animate-on-scroll text-reveal stagger-2">Essential Resources</h1>
+              <p className="text-sm/6 uppercase tracking-widest opacity-80 animate-on-scroll text-reveal stagger-1">Learn AI · Implement AI · Grow with AI</p>
+              <h1 className="mt-3 text-5xl md:text-6xl tracking-tight font-semibold animate-on-scroll text-reveal stagger-2">Free tools to grow with AI</h1>
               <p className="text-base/7 md:text-lg/8 opacity-90 mt-4 animate-on-scroll text-reveal stagger-3">
-                Your hub for essential resources designed to help you build and scale a thriving, Deen-aligned business. Authored by a practicing Pro-Islamic business strategist.
+                Guides, tools and workshops to help you find where AI can grow your business.
               </p>
               <div className="mt-8 flex items-center gap-3">
                 <Button size="lg" asChild className="animate-on-scroll scale-in stagger-4">

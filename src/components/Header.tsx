@@ -19,6 +19,7 @@ import {
 import { ThemeToggle } from './ThemeToggle';
 import CartButton from './CartButton';
 import Image from 'next/image';
+import { BrandMark } from './brand/BrandMark';
 import placeholderData from '@/lib/placeholder-images.json';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 
@@ -32,14 +33,13 @@ const diaryLinks = [
   { href: '/diary/ama-sessions', label: 'AMA Sessions', description: 'Live Q&A with Olaiya.', imageId: 'diary-news', icon: MessageSquare },
   { href: '/diary/reviews', label: 'Reviews', description: 'Real stories and results from clients.', imageId: 'diary-reviews', icon: Award },
   { href: '/pagetopurpose', label: 'Page to Purpose™', description: 'Join the book review club for growth.', imageId: 'resource-library-banner', icon: BookHeart },
-  { href: '/SMEgrant-readinessbootcamp', label: 'Halal Grant-Readiness Community', description: 'Webinar on SME grants for Muslims.', imageId: 'gallery-banner', icon: GraduationCap },
 ];
 
 const otherLinks = [
-    { href: '/pricing', label: 'Pricing' },
+    { href: '/pricing', label: 'Services' },
+    { href: '/shop', label: 'Free Resources' },
+    { href: '/keynote', label: 'Speaking' },
     { href: '/events', label: 'Events' },
-    { href: '/keynote', label: 'Keynote' },
-    { href: '/shop', label: 'Shop' },
 ]
 
 const Header = () => {
@@ -107,7 +107,7 @@ const Header = () => {
             ))}
              <li className="w-full pt-4">
                   <Button asChild className="w-full">
-                      <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">BOOK OLAIYA</a>
+                      <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
                   </Button>
               </li>
           </ul>
@@ -131,10 +131,11 @@ const Header = () => {
       )}>
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
-             <div className="w-9 h-9 grid place-items-center shadow-sm group-hover:scale-105 transition-transform duration-200 rounded-lg">
-              <Image src="/icon.jpg" alt="Scale with Olaiya Logo" width={36} height={36} className="rounded-lg" />
-            </div>
-            <span className="text-lg font-medium tracking-tight">Scale with Olaiya</span>
+            <BrandMark className="h-10 w-auto text-foreground" title="Scale with Olaiya logo" />
+            <span className="flex flex-col leading-none font-grotesk">
+              <span className="text-xs font-semibold tracking-tight">Scale with</span>
+              <span className="text-xl font-bold tracking-tight">Olaiya</span>
+            </span>
           </Link>
           
           <NavigationMenu className="hidden md:flex">
@@ -203,7 +204,7 @@ const Header = () => {
           <div className="flex items-center gap-2">
             <CartButton />
             <Button asChild className="hidden md:inline-flex">
-                <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">BOOK OLAIYA</a>
+                <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
             </Button>
             <ThemeToggle />
              <button id="menuBtn" className="p-2 rounded-md hover:bg-muted md:hidden transition-colors" onClick={() => setIsMenuOpen(!isMenuOpen)}>
