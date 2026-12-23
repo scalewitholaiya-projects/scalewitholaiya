@@ -1,7 +1,7 @@
 'use client'
 
 import { Search, Wrench, Handshake, CheckCircle, BrainCircuit } from "lucide-react";
-import { BuildTest, FindLeaks, HandOver } from "./ProcessScenes";
+import { BuildTest, FindLeaks, HandOver } from "./ProcessPlay";
 import MotionWrap from "./MotionWrap";
 
 const processSteps = [

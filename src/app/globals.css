@@ -446,33 +446,45 @@ animation: fadeInUp 0.8s ease-out forwards;
     @apply bg-white/80 backdrop-blur-xl border border-gray-200/50;
   }
   
-  /* Animated drawings in "Three Steps, Start to Finish" */
-  .process-scene [class*='ps-'] { animation-duration: 8s; animation-iteration-count: infinite; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-  .process-scene .ps-flow { animation-name: ps-flow; animation-timing-function: linear; }
-  .process-scene .ps-leak-a { animation-name: ps-leak-a; animation-timing-function: linear; }
-  .process-scene .ps-leak-b { animation-name: ps-leak-b; animation-timing-function: linear; }
-  .process-scene .ps-glass { animation-name: ps-glass; }
-  .process-scene .ps-card-a, .process-scene .ps-t1 { animation-name: ps-pop-1; }
-  .process-scene .ps-t2 { animation-name: ps-pop-2; }
-  .process-scene .ps-t3 { animation-name: ps-pop-3; }
-  .process-scene .ps-card-b, .process-scene .ps-t4 { animation-name: ps-pop-4; }
-  .process-scene .ps-t5 { animation-name: ps-pop-5; }
-  .process-scene .ps-wire { stroke-dasharray: 1; animation-name: ps-wire; }
-  .process-scene .ps-bar { transform-box: fill-box; transform-origin: bottom; animation-name: ps-bar; }
-  .process-scene .ps-key { transform: translateX(184px); animation-name: ps-key; }
-  @keyframes ps-flow { 0% { transform: translateX(0); opacity: 0; } 6%, 92% { opacity: 1; } 100% { transform: translateX(388px); opacity: 0; } }
-  @keyframes ps-leak-a { 0% { transform: translate(0, 0); opacity: 0; } 6% { opacity: 1; } 30% { transform: translate(118px, 0); opacity: 1; } 46%, 100% { transform: translate(118px, 110px); opacity: 0; } }
-  @keyframes ps-leak-b { 0% { transform: translate(0, 0); opacity: 0; } 6% { opacity: 1; } 69% { transform: translate(270px, 0); opacity: 1; } 85%, 100% { transform: translate(270px, 110px); opacity: 0; } }
-  @keyframes ps-glass { 0%, 40% { transform: translateX(0); } 52%, 90% { transform: translateX(152px); } 100% { transform: translateX(0); } }
-  @keyframes ps-pop-1 { 0%, 8% { transform: scale(0); } 13% { transform: scale(1.12); } 16%, 93% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
-  @keyframes ps-pop-2 { 0%, 24% { transform: scale(0); } 29% { transform: scale(1.12); } 32%, 93% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
-  @keyframes ps-pop-3 { 0%, 39% { transform: scale(0); } 44% { transform: scale(1.12); } 47%, 93% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
-  @keyframes ps-pop-4 { 0%, 54% { transform: scale(0); } 59% { transform: scale(1.12); } 62%, 93% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
-  @keyframes ps-pop-5 { 0%, 64% { transform: scale(0); } 69% { transform: scale(1.06); } 72%, 93% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
-  @keyframes ps-wire { 0%, 10% { stroke-dashoffset: 1; opacity: 1; } 57%, 93% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-  @keyframes ps-bar { 0%, 44% { transform: scaleY(0); } 60%, 93% { transform: scaleY(1); } 99%, 100% { transform: scaleY(0); } }
-  @keyframes ps-key { 0%, 50% { transform: translateX(0); } 72%, 93% { transform: translateX(184px); } 100% { transform: translateX(0); } }
-  @media (prefers-reduced-motion: reduce) { .process-scene [class*='ps-'] { animation: none; } }
+  /* The 3D opening on the homepage */
+  .hero-3d { position: relative; height: min(25rem, 100vw); touch-action: pan-y; }
+  .hero-3d-canvas { position: absolute; inset: 0; opacity: 0; cursor: grab; transition: opacity 0.9s; }
+  .hero-3d-canvas:active { cursor: grabbing; }
+  .hero-3d-flat { position: absolute; left: 50%; top: 46%; height: 46%; width: auto; transform: translate(-50%, -50%); opacity: 0.9; transition: opacity 0.6s; }
+  .hero-3d.is-ready .hero-3d-canvas { opacity: 1; }
+  .hero-3d.is-ready .hero-3d-flat { opacity: 0; }
+  .hero-3d-light { position: absolute; inset: 0; z-index: -20; background: radial-gradient(42rem 34rem at 74% 42%, rgba(14, 124, 102, 0.42), transparent 70%), radial-gradient(30rem 22rem at 92% 88%, rgba(201, 162, 39, 0.14), transparent 70%); }
+  .hero-3d-caption { animation: tp-rise 0.5s both; }
+  .hero-3d-words > * { animation: tp-rise 0.7s both; }
+  .hero-3d-words > :nth-child(2) { animation-delay: 0.08s; }
+  .hero-3d-words > :nth-child(3) { animation-delay: 0.16s; }
+  .hero-3d-words > :nth-child(4) { animation-delay: 0.24s; }
+  @media (min-width: 1024px) { .hero-3d { height: min(33rem, 64svh); } }
+  @media (max-width: 1023px) { .hero-3d-light { background: radial-gradient(26rem 26rem at 50% 72%, rgba(14, 124, 102, 0.42), transparent 70%); } }
+
+  /* Things to try in "Three Steps, Start to Finish" */
+  .play-3d { perspective: 1100px; }
+  .play-3d-panel { padding: 1.25rem; border-radius: 1.5rem; border: 1px solid #2C4059; background: radial-gradient(28rem 18rem at 50% 30%, rgba(14, 124, 102, 0.35), transparent), #0F1B2D; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6); transform-style: preserve-3d; transform: rotateX(var(--lx, 0deg)) rotateY(var(--ly, 0deg)); transition: transform 0.35s ease-out; }
+  .play-3d-panel > div { transform-style: preserve-3d; }
+  .play-3d-pop, .play-3d-top { translate: 0 0 28px; }
+  .play-3d-pipe { position: absolute; inset: 0 0 auto; height: 3.25rem; overflow: hidden; border-radius: 2rem; border: 2px solid #3A506A; background: linear-gradient(#24384F, #1B2C43 40%, #14212F); }
+  .play-flow { position: absolute; left: 0; top: 0.95rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #D9FFF3, #7FD8BE 55%, #3FA98C); animation: play-flow 6s linear infinite; }
+  .play-drop { position: absolute; left: 0.45rem; top: 0; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #E9C860; animation: play-drop 1.65s ease-in infinite; }
+  .play-hint { animation: tools-glow 2.4s ease-out infinite; }
+  .play-in { animation: tp-rise 0.4s both; }
+  .play-dots { display: flex; gap: 0.35rem; }
+  .play-dots span { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #FAF8F3; animation: play-dot 1s infinite; }
+  .play-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .play-dots span:nth-child(3) { animation-delay: 0.3s; }
+  .play-key { display: grid; place-items: center; perspective: 500px; }
+  .play-key > div { display: grid; place-items: center; width: 6rem; height: 6rem; border-radius: 50%; border: 4px solid #3A506A; background: #1B2C43; color: #B9C4D0; transition: transform 0.9s cubic-bezier(0.3, 0.8, 0.3, 1), background-color 0.6s, color 0.6s; }
+  .play-key > div.is-yours { background: #C9A227; border-color: #F0D98A; color: #0F1B2D; box-shadow: 0 0 50px rgba(201, 162, 39, 0.5); }
+  .play-key svg { width: 50%; height: 50%; }
+  @media (min-width: 640px) { .play-3d-panel { padding: 1.5rem 1.75rem; } .play-key > div { width: 8.5rem; height: 8.5rem; } }
+  @keyframes play-flow { from { left: -8%; } to { left: 104%; } }
+  @keyframes play-drop { from { transform: none; opacity: 1; } to { transform: translateY(3rem); opacity: 0; } }
+  @keyframes play-dot { 50% { transform: translateY(-4px); opacity: 0.6; } }
+  @media (prefers-reduced-motion: reduce) { .hero-3d-words > *, .hero-3d-caption, .play-flow, .play-drop, .play-hint, .play-in, .play-dots span { animation: none; } .play-3d-panel, .play-key > div { transition: none; } .play-3d-panel { transform: none; } .play-flow:nth-child(n) { left: 20%; } .play-flow:nth-child(2) { left: 45%; } .play-flow:nth-child(3) { left: 80%; } }
 
   /* The turning ring of tools on Free Resources */
   .tools-3d { --w: 13.5rem; --h: 17.5rem; --r: 12rem; }

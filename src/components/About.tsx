@@ -1,11 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import placeholderData from '@/lib/placeholder-images.json';
 import { User } from 'lucide-react';
 import MotionWrap from './MotionWrap';
-
-const aboutImage = placeholderData.placeholderImages.find(p => p.id === 'ismail-about');
 
 const About = () => {
   return (
@@ -17,13 +14,13 @@ const About = () => {
               <div className="anim d-1">
                 <div className="relative">
                   <div className="relative overflow-hidden h-96 md:h-[500px] ring-1 ring-white/10">
-                    {aboutImage && <Image
-                      src={aboutImage.imageUrl}
-                      alt="Ismail Adekunle-Olaiya, a business developer, in a strategic discussion"
+                    <Image
+                      src="/images/about-smile.jpg"
+                      alt="Ismail Olaiya smiling at a desk in the office"
                       fill
-                      className="absolute inset-0 w-full h-full object-cover object-center"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    />}
+                      className="absolute inset-0 w-full h-full object-cover object-top"
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                    />
                     <div className="absolute inset-0 bg-gradient-to-t from-background/30 to-transparent"></div>
                   </div>
                   <div className="absolute -bottom-6 -right-6 glass-card p-4 shadow-2xl bg-secondary/80 dark:bg-secondary/80">
