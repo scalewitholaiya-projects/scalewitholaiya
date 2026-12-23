@@ -10,6 +10,7 @@ import { BrandMark } from "./brand/BrandMark";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { addToMailerLite } from "@/lib/newsletter";
 
 const Footer = () => {
     const [email, setEmail] = useState('');
@@ -26,6 +27,7 @@ const Footer = () => {
                 createdAt: serverTimestamp(),
                 read: false,
             });
+            addToMailerLite({ email }).catch(() => {});
             toast({
                 title: "Subscribed!",
                 description: "Thank you for subscribing to the newsletter.",

@@ -18,6 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Send, Mail, Phone, MapPin, Loader2, Newspaper } from "lucide-react";
 import MotionWrap from "./MotionWrap";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { addToMailerLite } from "@/lib/newsletter";
 import { db } from "@/lib/firebase";
 
 const formSchema = z.object({
@@ -41,6 +42,7 @@ export default function Contact() {
         createdAt: serverTimestamp(),
         read: false,
       });
+      addToMailerLite(values).catch(() => {});
       toast({
         title: "Subscription Successful!",
         description: "Thank you for subscribing. You're now on the list for strategic insights.",
@@ -169,7 +171,7 @@ export default function Contact() {
                       Subscribe
                   </Button>
                   <p className="text-xs text-muted-foreground text-center">
-                    By subscribing, you agree to our privacy policy. We'll never share your information.
+                    By subscribing, you agree to our privacy policy. You can unsubscribe at any time.
                   </p>
                 </form>
               </Form>
