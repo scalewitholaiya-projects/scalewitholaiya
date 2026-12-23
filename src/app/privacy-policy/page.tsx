@@ -14,12 +14,13 @@ const PrivacyPolicyPage = () => (
   >
     <LegalSection title="1. Who we are">
       <p>
-        Scale with Olaiya is run by Ismail Olaiya from Lagos, Nigeria. Our registered business name is{' '}
-        <Gap>registered business name and number, if any</Gap>. When this page says “we” or “us”, it means Scale with Olaiya.
+        This website is run by Scale with Olaiya Limited, a company registered in Nigeria (registration number{' '}
+        <Gap>company RC number</Gap>), based in Lagos and led by Ismail Olaiya. When this page says “we” or “us”, it means
+        Scale with Olaiya Limited.
       </p>
       <p>
         For any privacy question, email <a className={legalLink} href="mailto:info@scalewitholaiya.com">info@scalewitholaiya.com</a>{' '}
-        <Gap>is this the right address for privacy questions?</Gap> or message us on{' '}
+        or message us on{' '}
         <a className={legalLink} href="https://wa.me/2348100985574" target="_blank" rel="noopener noreferrer">WhatsApp</a>.
       </p>
     </LegalSection>
@@ -48,7 +49,7 @@ const PrivacyPolicyPage = () => (
     <LegalSection title="4. Why we use your details">
       <ul className={legalList}>
         <li>To reply to you and provide what you asked for, including paid services. We need your details to do this.</li>
-        <li>To send the newsletter or waitlist updates you signed up for. We rely on your consent, and you can stop at any time.</li>
+        <li>To send the newsletter or waitlist updates you signed up for. We rely on your consent. You can stop at any time by using the unsubscribe link in a newsletter or by contacting us.</li>
         <li>To keep payment and business records, where the law requires it.</li>
         <li>To protect and improve our website and services. This is our legitimate interest in running the business well.</li>
       </ul>
@@ -65,7 +66,7 @@ const PrivacyPolicyPage = () => (
         <li><strong>Calendly</strong> handles call bookings.</li>
         <li><strong>Google Fonts and Spline</strong> supply some fonts and visual effects, and may see your IP address when those load.</li>
         <li><strong>WhatsApp</strong> carries messages you send us there.</li>
-        <li><Gap>any other tools, such as a newsletter service, a customer list or AI tools that handle customer details</Gap></li>
+        <li><strong>Our email newsletter service</strong>, <Gap>name of newsletter service</Gap>, stores subscribers’ names and email addresses and sends our newsletter.</li>
       </ul>
       <p>We may also share details when the law requires it.</p>
       <p>

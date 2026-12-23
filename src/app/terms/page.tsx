@@ -14,8 +14,9 @@ const TermsPage = () => (
   >
     <LegalSection title="1. Who we are">
       <p>
-        Scale with Olaiya is run by Ismail Olaiya from Lagos, Nigeria. Our registered business name is{' '}
-        <Gap>registered business name and number, if any</Gap>. By using this website or buying from us, you agree to these terms.
+        This website is run by Scale with Olaiya Limited, a company registered in Nigeria (registration number{' '}
+        <Gap>company RC number</Gap>), based in Lagos and led by Ismail Olaiya. When these terms say “we” or “us”, they mean
+        Scale with Olaiya Limited. By using this website or buying from us, you agree to these terms.
         If you do not agree, please do not use them.
       </p>
     </LegalSection>
@@ -38,8 +39,35 @@ const TermsPage = () => (
     </LegalSection>
 
     <LegalSection title="4. Refunds, cancellations and rescheduling">
-      <p><Gap>your refund rules for sessions, workshops, events and digital products</Gap></p>
-      <p><Gap>how much notice a client must give to cancel or reschedule</Gap></p>
+      <p>We want this to be fair to both sides. To cancel, reschedule or ask for a refund, email or WhatsApp us using the details below.</p>
+      <h3 className="text-lg font-semibold text-foreground">One-to-one sessions</h3>
+      <ul className={legalList}>
+        <li>Cancel at least 48 hours before your session and we will refund you in full.</li>
+        <li>With less than 48 hours’ notice, we do not normally give a refund, but you can move your session once at no extra cost.</li>
+        <li>If you miss a session without telling us beforehand, it is not refundable. If there was an emergency, please talk to us.</li>
+      </ul>
+      <h3 className="text-lg font-semibold text-foreground">Workshops and events</h3>
+      <ul className={legalList}>
+        <li>Cancel at least 7 days before and we will refund you, less any travel or venue costs you agreed to that we cannot recover.</li>
+        <li>With less than 7 days’ notice, we do not normally give a refund. You can send someone in your place, or ask us about another date.</li>
+      </ul>
+      <h3 className="text-lg font-semibold text-foreground">Products</h3>
+      <ul className={legalList}>
+        <li>Digital products are not refundable once you have downloaded or opened them, unless one of the problems below applies.</li>
+        <li>If a product is faulty, damaged, not as described or not what you ordered, tell us within 7 days of receiving it. We will correct it, replace it or refund you.</li>
+        <li>If you were charged twice or by mistake, we will refund the extra payment.</li>
+      </ul>
+      <h3 className="text-lg font-semibold text-foreground">Monthly retainers and project work</h3>
+      <ul className={legalList}>
+        <li>Cancelling a retainer stops future payments. We do not normally refund a month that has already started.</li>
+        <li>For growth audits, AI systems and managed services, the refund terms in your written agreement apply.</li>
+      </ul>
+      <h3 className="text-lg font-semibold text-foreground">If we cancel or fall short</h3>
+      <ul className={legalList}>
+        <li>If we cancel, you can choose a new date or a full refund.</li>
+        <li>If we did not deliver what we agreed, tell us within 7 days. We will put it right or give you a fair refund.</li>
+      </ul>
+      <p>We send approved refunds to the original payment method where possible. How soon the money arrives depends on your bank or payment provider.</p>
       <p>Nothing here takes away any refund or other right the law gives you.</p>
     </LegalSection>
 
