@@ -1,5 +1,9 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400..800&family=Fraunces:ital,wght@1,400..700&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* Headline font from the brand guideline. It is drawn small, so size-adjust brings it up to match Inter. */
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 500 700; font-display: swap; size-adjust: 112%; src: url("/fonts/cormorant-garamond.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500 700; font-display: swap; size-adjust: 112%; src: url("/fonts/cormorant-garamond-italic.woff2") format("woff2"); }
 
 @tailwind base;
 @tailwind components;
@@ -392,7 +396,7 @@ animation: fadeInUp 0.8s ease-out forwards;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-grotesk;
+    @apply font-display lining-nums;
   }
 
   section {
