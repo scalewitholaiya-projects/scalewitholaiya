@@ -190,7 +190,8 @@ const HeroScene = ({ step, icons, onTurn, onPick, onReady }: Props) => {
     const loop = (now: number) => {
       frame = 0;
       if (!onScreen || document.hidden) return;
-      draw(Math.min((now - last) / 1000, 0.05));
+      // On a slow device the first frame can be stamped before "last", so time must never run backwards.
+      draw(Math.min(Math.max(now - last, 0) / 1000, 0.05));
       last = now;
       frame = requestAnimationFrame(loop);
     };

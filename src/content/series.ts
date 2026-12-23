@@ -179,7 +179,7 @@ export const seriesList: Series[] = [
 export const diaryLinks = [
   ...seriesList.map((s) => ({ href: `/diary/${s.slug}`, label: s.title, description: s.short, art: s.slug as ArtName, status: 'Coming soon', action: 'About this series' })),
   { href: '/diary/reviews', label: 'Reviews', description: 'What clients say, in their own words.', art: 'reviews' as ArtName, status: '', action: 'Read the reviews' },
-  { href: '/pagetopurpose', label: 'Page to Purpose™', description: 'A book club for reading, reflecting and taking action.', art: 'page-to-purpose' as ArtName, status: '', action: 'Join the book club' },
+  { href: 'https://wa.me/2348100985574?text=Hello%2C%20I%20would%20like%20to%20join%20Page%20to%20Purpose.', label: 'Page to Purpose™', description: 'A book club for reading, reflecting and taking action.', art: 'page-to-purpose' as ArtName, status: '', action: 'Join on WhatsApp' },
 ];
 
 export type ArtName = SeriesSlug | 'reviews' | 'page-to-purpose';

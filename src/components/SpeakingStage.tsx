@@ -52,14 +52,16 @@ const SpeakingStage = () => {
               </div>
             ))}
           </div>
+        </div>
+        <div className="stage-3d-crowd">
           {ROWS.map((seats, row) => (
-            <div key={seats} className="stage-3d-row" style={{ transform: `translateX(-50%) translateZ(${3 + row * 2}rem)`, bottom: `${4.4 - row * 1.9}rem` }}>
+            <div key={seats} className="stage-3d-row" style={{ transform: `scale(${1 + row * 0.1})` }}>
               {Array.from({ length: seats }, (_, seat) => <span key={seat} className={cn((seat * 5 + row * 3 + active * 4) % 9 === 0 && 'is-asking')} />)}
             </div>
           ))}
         </div>
       </div>
-      <div className="mt-10 flex flex-wrap justify-center gap-2" role="group" aria-label="Choose a talk to see its slide">
+      <div className="mt-6 flex flex-wrap justify-center gap-2" role="group" aria-label="Choose a talk to see its slide">
         {topics.map((topic, i) => (
           <button key={topic.id} type="button" onClick={() => goTo(i)} aria-pressed={active === i} className={cn('min-h-10 rounded-full border px-4 py-2 text-sm font-medium transition-colors', active === i ? 'border-[#C9A227] bg-[#C9A227] text-[#0F1B2D]' : 'border-white/25 text-[#D5DCE4] hover:border-[#C9A227] hover:text-white')}>
             {topic.short}

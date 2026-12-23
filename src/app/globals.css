@@ -364,27 +364,6 @@ animation: fadeInUp 0.8s ease-out forwards;
     --ring: 168 80% 27%;
   }
 
-  .theme-p2p {
-    --background: 210 40% 98%;
-    --foreground: 222 84% 4.9%;
-    --card: 210 40% 98%;
-    --card-foreground: 222 84% 4.9%;
-    --popover: 210 40% 98%;
-    --popover-foreground: 222 84% 4.9%;
-    --primary: 168 76% 42%;
-    --primary-foreground: 168 86% 97%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222 47% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215 20% 65.1%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222 47% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 168 76% 42%;
-  }
 }
 
 @layer base {
@@ -446,6 +425,44 @@ animation: fadeInUp 0.8s ease-out forwards;
     @apply bg-white/80 backdrop-blur-xl border border-gray-200/50;
   }
   
+  /* Light that follows the mouse around a card */
+  .glow { position: relative; --gx: 50%; --gy: 0px; transition: box-shadow 0.4s, border-color 0.3s, translate 0.4s; }
+  .glow::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.4s; background: radial-gradient(16rem circle at var(--gx) var(--gy), hsl(var(--primary) / 0.16), transparent 70%); box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.45); }
+  @media (hover: hover) { .glow:hover { translate: 0 -3px; box-shadow: 0 24px 50px -22px hsl(var(--primary) / 0.45); } .glow:hover::after { opacity: 1; } }
+
+  /* Soft colour behind plain sections */
+  .ambient { position: relative; isolation: isolate; }
+  .ambient::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(40rem 30rem at 18% 40%, rgba(14, 124, 102, 0.1), transparent 70%), radial-gradient(32rem 24rem at 88% 80%, rgba(201, 162, 39, 0.08), transparent 70%); }
+  .ambient-right::before { transform: scaleX(-1); }
+  .dark .ambient::before { background: radial-gradient(44rem 32rem at 18% 40%, rgba(14, 124, 102, 0.3), transparent 70%), radial-gradient(32rem 24rem at 88% 80%, rgba(201, 162, 39, 0.1), transparent 70%); }
+  .hero-glow { position: absolute; inset: 0; background: radial-gradient(46rem 24rem at 50% 0%, rgba(14, 124, 102, 0.5), transparent 70%), radial-gradient(30rem 20rem at 85% 100%, rgba(201, 162, 39, 0.14), transparent 70%); }
+  .net-field { opacity: 0.75; }
+  .stat-icon { display: grid; place-items: center; width: 3.75rem; height: 3.75rem; border-radius: 1.1rem; color: hsl(var(--primary)); background: linear-gradient(145deg, hsl(var(--primary) / 0.22), hsl(var(--primary) / 0.05)); box-shadow: inset 0 1px 0 hsl(var(--primary) / 0.4), 0 12px 30px -10px hsl(var(--primary) / 0.5); }
+
+  /* A line of light crosses the main buttons */
+  .btn-shine { position: relative; overflow: hidden; }
+  .btn-shine::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%); transform: translateX(-110%); }
+  @media (hover: hover) { .btn-shine:hover::after { transform: translateX(110%); transition: transform 0.75s ease-out; } }
+  .theme-icon { animation: theme-in 0.45s cubic-bezier(0.3, 0.8, 0.3, 1); }
+  @keyframes theme-in { from { transform: rotate(-90deg) scale(0); } to { transform: none; } }
+
+  /* Cards rise gently as they come into view, in browsers that support it */
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { .glow:not(.anim) { animation: glow-in linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; } } }
+  @keyframes glow-in { from { opacity: 0.25; scale: 0.96; } to { opacity: 1; scale: 1; } }
+
+  /* The four principles as a glass stack */
+  .stack-3d { position: relative; display: grid; place-items: center; height: 27rem; overflow: hidden; border-radius: 2rem; border: 1px solid #2C4059; background: radial-gradient(24rem 20rem at 50% 45%, rgba(14, 124, 102, 0.55), transparent 75%), #0F1B2D; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.7); }
+  .stack-3d-body { position: relative; width: 11.5rem; height: 11.5rem; margin-top: 9.5rem; transform-style: preserve-3d; transform: rotateX(calc(58deg + var(--lx, 0deg))) rotateZ(calc(-45deg + var(--ly, 0deg))); transition: transform 0.5s ease-out; }
+  .stack-3d-slab { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 1.5rem; border: 1.5px solid rgba(127, 216, 190, 0.6); color: #7FD8BE; background: linear-gradient(135deg, rgba(36, 66, 86, 0.92), rgba(16, 92, 80, 0.86)); box-shadow: -1px 1px 0 #0B4F42, -2px 2px 0 #0B4F42, -3px 3px 0 #0B4F42, -4px 4px 0 #0B4F42, -5px 5px 0 #0B4F42, -6px 6px 0 #0B4F42, -7px 7px 0 #083B32; transform: translateZ(calc((var(--level) * 3.1rem) + var(--lift) * 1.1rem)); transition: transform 0.8s cubic-bezier(0.3, 1.3, 0.5, 1), background-color 0.5s, color 0.5s, border-color 0.5s; }
+  .stack-3d-slab svg { width: 4.75rem; height: 4.75rem; stroke-width: 1.5; transform: rotate(45deg); }
+  .stack-3d-slab.is-on { color: #0F1B2D; border-color: #FFF0B8; background: linear-gradient(135deg, #F0D98A, #C9A227); box-shadow: -1px 1px 0 #8C6F14, -2px 2px 0 #8C6F14, -3px 3px 0 #8C6F14, -4px 4px 0 #8C6F14, -5px 5px 0 #8C6F14, -6px 6px 0 #8C6F14, -7px 7px 0 #6B540F, 0 0 60px rgba(201, 162, 39, 0.75); }
+  .stack-3d-base { position: absolute; inset: -3.25rem; border-radius: 50%; border: 1px dashed rgba(201, 162, 39, 0.6); transform: translateZ(-2rem); animation: stack-turn 40s linear infinite; box-shadow: 0 0 0 2.2rem rgba(127, 216, 190, 0.05); }
+  .stack-3d-base::before { content: ''; position: absolute; left: calc(50% - 6px); top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #E0B93A; }
+  .stack-3d-beam { position: absolute; left: 50%; top: 0; bottom: 0; width: 9rem; transform: translateX(-50%); background: linear-gradient(transparent, rgba(240, 217, 138, 0.16), transparent); filter: blur(14px); }
+  @media (min-width: 640px) { .stack-3d { height: 34rem; } .stack-3d-body { width: 14.5rem; height: 14.5rem; margin-top: 11rem; } }
+  @keyframes stack-turn { to { transform: translateZ(-2rem) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .stack-3d-base, .theme-icon { animation: none; } .stack-3d-slab, .stack-3d-body { transition: none; } .btn-shine::after { display: none; } .glow:hover { translate: none; } }
+
   /* The 3D opening on the homepage */
   .hero-3d { position: relative; height: min(25rem, 100vw); touch-action: pan-y; }
   .hero-3d-canvas { position: absolute; inset: 0; opacity: 0; cursor: grab; transition: opacity 0.9s; }
@@ -513,7 +530,7 @@ animation: fadeInUp 0.8s ease-out forwards;
 
   /* The small 3D event on the Speaking page */
   .stage-3d { --sw: 17rem; --sh: 13.5rem; perspective: 1000px; perspective-origin: 50% 40%; }
-  .stage-3d-room { position: relative; height: calc(var(--sh) + 12rem); transform-style: preserve-3d; transform: rotateX(calc(-3deg + var(--lx, 0deg))) rotateY(var(--ly, 0deg)); transition: transform 0.5s ease-out; }
+  .stage-3d-room { position: relative; height: calc(var(--sh) + 5.5rem); transform-style: preserve-3d; transform: rotateX(calc(-3deg + var(--lx, 0deg))) rotateY(var(--ly, 0deg)); transition: transform 0.5s ease-out; }
   .stage-3d-screen { position: absolute; left: calc(50% - var(--sw) / 2); top: 1rem; width: var(--sw); height: var(--sh); transform-style: preserve-3d; transition: transform 1.3s cubic-bezier(0.4, 0, 0.2, 1); }
   .stage-3d-slide { position: absolute; inset: 0; padding: 1.1rem 1.25rem; border-radius: 0.75rem; border: 3px solid #C9A227; background: #8D97A3; color: #0F1B2D; backface-visibility: hidden; transition: background-color 1s; }
   .stage-3d-slide.is-on { background: #FAF8F3; box-shadow: 0 0 70px rgba(201, 162, 39, 0.35); }
@@ -525,7 +542,8 @@ animation: fadeInUp 0.8s ease-out forwards;
   .stage-3d-floor { position: absolute; left: 50%; top: calc(var(--sh) + 1.5rem); width: calc(var(--sw) * 1.5); height: 13rem; margin-left: calc(var(--sw) * -0.75); transform-origin: top; transform: translateZ(calc(var(--sw) / -2)) rotateX(78deg); border-radius: 1rem; border: 2px solid rgba(201, 162, 39, 0.55); background: radial-gradient(closest-side, rgba(14, 124, 102, 0.95), #14302F); }
   .stage-3d-beam { position: absolute; top: -3rem; left: 6%; width: 7rem; height: 24rem; transform-origin: top; transform: translateZ(-6rem) rotate(-16deg); background: linear-gradient(rgba(240, 217, 138, 0.4), transparent 85%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); animation: stage-sweep 7s ease-in-out infinite; }
   .stage-3d-beam + .stage-3d-beam { left: auto; right: 6%; animation-delay: -3.5s; }
-  .stage-3d-row { position: absolute; left: 50%; display: flex; gap: 0.7rem; }
+  .stage-3d-crowd { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.1rem; }
+  .stage-3d-row { display: flex; gap: 0.6rem; }
   .stage-3d-row span { position: relative; width: 1.7rem; height: 2.5rem; }
   .stage-3d-row span::before { content: ''; position: absolute; left: 0.4rem; top: 0; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: #4B627D; }
   .stage-3d-row span::after { content: ''; position: absolute; left: 0; bottom: 0; width: 1.7rem; height: 1.45rem; border-radius: 0.8rem 0.8rem 0.2rem 0.2rem; background: #3A506A; }

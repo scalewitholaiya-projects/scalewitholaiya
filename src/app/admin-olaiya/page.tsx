@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { db } from '@/lib/firebase';
 import { collection, getCountFromServer, doc, getDoc } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { BookOpen, Mic, ShoppingBag, Star, Loader2, ListChecks, MousePointerClick, Calendar, Newspaper, GraduationCap, BookHeart } from 'lucide-react';
+import { BookOpen, Mic, ShoppingBag, Star, Loader2, ListChecks, MousePointerClick, Calendar, Newspaper, GraduationCap, Wrench } from 'lucide-react';
 
 type AnalyticsData = {
     [key: string]: number;
@@ -21,7 +21,7 @@ const AdminDashboard = () => {
     events: 0,
     newsletter: 0,
     smeGrant: 0,
-    pageToPurpose: 0,
+    freeTools: 0,
   });
   const [analytics, setAnalytics] = useState<AnalyticsData>({});
   const [loading, setLoading] = useState(true);
@@ -37,7 +37,7 @@ const AdminDashboard = () => {
         const eventCount = (await getCountFromServer(collection(db, 'events'))).data().count;
         const newsletterCount = (await getCountFromServer(collection(db, 'newsletterSubscriptions'))).data().count;
         const smeGrantCount = (await getCountFromServer(collection(db, 'smeGrantBootcampRegistrations'))).data().count;
-        const p2pCount = (await getCountFromServer(collection(db, 'pageToPurposeRegistrations'))).data().count;
+        const freeToolCount = (await getCountFromServer(collection(db, 'toolLeads'))).data().count;
         
         setStats({
           posts: postCount,
@@ -48,7 +48,7 @@ const AdminDashboard = () => {
           events: eventCount,
           newsletter: newsletterCount,
           smeGrant: smeGrantCount,
-          pageToPurpose: p2pCount,
+          freeTools: freeToolCount,
         });
 
         // Fetch analytics data
@@ -76,7 +76,7 @@ const AdminDashboard = () => {
     { title: 'Waitlist', icon: ListChecks, count: stats.waitlist, color: 'text-green-500' },
     { title: 'Newsletter', icon: Newspaper, count: stats.newsletter, color: 'text-blue-500' },
     { title: 'SME Grant', icon: GraduationCap, count: stats.smeGrant, color: 'text-indigo-500' },
-    { title: 'Page to Purpose', icon: BookHeart, count: stats.pageToPurpose, color: 'text-teal-500' },
+    { title: 'Free Tools', icon: Wrench, count: stats.freeTools, color: 'text-teal-500' },
   ];
   
   const analyticsCards = [

@@ -74,7 +74,7 @@ const KeynotePage = async () => {
             <p className="mt-4 max-w-2xl text-lg text-muted-foreground">Pick one, or ask us to bring two together. Here’s what people will learn.</p>
             <div className="mt-10 grid gap-6 md:grid-cols-2">
               {topics.map((topic) => (
-                <article key={topic.id} className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+                <article key={topic.id} className="glow rounded-3xl border border-border bg-card p-6 sm:p-8">
                   <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary"><topic.icon className="h-7 w-7" aria-hidden="true" /></span>
                   <h3 className="mt-5 text-2xl font-semibold leading-tight sm:text-3xl">{topic.title}</h3>
                   <ul className="mt-5 space-y-3">
@@ -111,8 +111,9 @@ const KeynotePage = async () => {
           </div>
         </section>
 
-        <section id="plan" className="dark scroll-mt-16 overflow-hidden bg-[#0F1B2D] py-16 text-white md:py-24">
-          <div className="container mx-auto max-w-6xl px-6">
+        <section id="plan" className="dark relative scroll-mt-16 overflow-hidden bg-[#0F1B2D] py-16 text-white md:py-24">
+          <div className="hero-glow" aria-hidden="true" />
+          <div className="container relative mx-auto max-w-6xl px-6">
             <h2 className={heading}>Plan your session</h2>
             <p className="mb-10 mt-4 text-lg text-[#B9C4D0]">{content.priceInfo}</p>
             <SessionPlanner />

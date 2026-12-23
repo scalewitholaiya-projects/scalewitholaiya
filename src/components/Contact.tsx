@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Send, Mail, Phone, MapPin, Loader2, Newspaper } from "lucide-react";
 import MotionWrap from "./MotionWrap";
+import NetField from "./NetField";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
@@ -59,6 +60,7 @@ export default function Contact() {
   return (
     <MotionWrap>
       <section id="contact" className="relative py-32 bg-secondary/30 dark:bg-secondary/30 overflow-hidden" style={{'--animation-delay': '0.6s'} as React.CSSProperties}>
+          <NetField />
           <div className="absolute inset-0 opacity-20 dark:opacity-20">
             <div className="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 blur-3xl"></div>
             <div className="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 blur-3xl"></div>

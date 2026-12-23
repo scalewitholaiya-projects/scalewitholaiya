@@ -1,187 +1,67 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { Button } from './ui/button';
+import type { PointerEvent } from 'react';
 import Link from 'next/link';
+import { Gem, MessageSquareQuote, Scale, ShieldCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useAutoStep } from '@/hooks/use-auto-step';
 import { cn } from '@/lib/utils';
-import MotionWrap from './MotionWrap';
 
+// Listed from the top layer of the stack to the bottom one.
+const principles = [
+  { name: 'Trust', icon: ShieldCheck, text: 'Your data, access and money are handled with care.' },
+  { name: 'Truthfulness', icon: MessageSquareQuote, text: 'No inflated promises, fake results or false deadlines.' },
+  { name: 'Fairness', icon: Scale, text: 'Clear scope and clear prices.' },
+  { name: 'Excellence', icon: Gem, text: 'Every system is tested, documented and handed over properly.' },
+];
+const COUNT = principles.length;
+
+/** How we work: four principles as a glass stack. Choosing one lifts its layer. */
 const Vision = () => {
-    const heroPanelRef = useRef<HTMLDivElement>(null);
-    const parallaxLayersRef = useRef<NodeListOf<HTMLDivElement> | null>(null);
+  const { ref, step, choose } = useAutoStep<HTMLDivElement>(3600);
+  const active = step % COUNT;
 
-    useEffect(() => {
-        const heroPanel = heroPanelRef.current;
-        if (!heroPanel) return;
+  const lean = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const box = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--ly', `${((e.clientX - box.left) / box.width - 0.5) * -26}deg`);
+    e.currentTarget.style.setProperty('--lx', `${((e.clientY - box.top) / box.height - 0.5) * -10}deg`);
+  };
+  const rest = (e: PointerEvent<HTMLDivElement>) => { e.currentTarget.style.removeProperty('--ly'); e.currentTarget.style.removeProperty('--lx'); };
 
-        parallaxLayersRef.current = heroPanel.querySelectorAll('.parallax-layer');
-        const parallaxLayers = parallaxLayersRef.current;
+  return (
+    <section id="how-we-work" className="ambient py-20 md:py-28">
+      <div ref={ref} className="container mx-auto grid max-w-7xl items-center gap-10 px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+        <div className="stack-3d order-last lg:order-first" aria-hidden="true" onPointerMove={lean} onPointerLeave={rest}>
+          <div className="stack-3d-beam" />
+          <div className="stack-3d-body">
+            <div className="stack-3d-base" />
+            {principles.map((p, i) => (
+              <button key={p.name} type="button" tabIndex={-1} onClick={() => choose(i)} className={cn('stack-3d-slab', active === i && 'is-on')} style={{ '--level': COUNT - 1 - i, '--lift': i < active ? 1.5 : i === active ? 0.75 : 0 } as React.CSSProperties}>
+                <p.icon />
+              </button>
+            ))}
+          </div>
+        </div>
 
-        let mouseX = window.innerWidth / 2;
-        let mouseY = window.innerHeight / 2;
-
-        const handleMouseMove = (e: MouseEvent) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-        };
-
-        window.addEventListener('mousemove', handleMouseMove);
-
-        let animationFrameId: number;
-
-        const parallaxUpdate = () => {
-            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-                animationFrameId = requestAnimationFrame(parallaxUpdate);
-                return;
-            }
-
-            const centerX = window.innerWidth / 2;
-            const centerY = window.innerHeight / 2;
-            const moveX = mouseX - centerX;
-            const moveY = mouseY - centerY;
-
-            parallaxLayers.forEach((layer) => {
-                const depth = parseFloat(layer.dataset.depth || '0');
-                const offsetX = moveX * depth * -1;
-                const offsetY = moveY * depth * -1;
-                layer.style.transform = `translate3d(${offsetX / 10}px, ${offsetY / 10}px, 0)`;
-            });
-
-            animationFrameId = requestAnimationFrame(parallaxUpdate);
-        };
-
-        animationFrameId = requestAnimationFrame(parallaxUpdate);
-
-        return () => {
-            window.removeEventListener('mousemove', handleMouseMove);
-            cancelAnimationFrame(animationFrameId);
-        };
-    }, []);
-
-    return (
-        <MotionWrap>
-            <section className="relative min-h-[700px] lg:min-h-screen w-full flex items-center justify-center overflow-hidden">
-                <div ref={heroPanelRef} className="hero-panel w-[95%] max-w-7xl glass-card p-4 shadow-2xl relative transition-transform duration-1000 ease-out rounded-2xl">
-                    <div className="hero-panel-inner relative h-auto md:h-[600px] overflow-hidden rounded-2xl" style={{ transformStyle: 'preserve-3d', perspective: '2000px' }}>
-                        <div className="parallax-layer hero-aurora absolute inset-0" data-depth="0.1"></div>
-                        
-                        <div className="parallax-layer absolute inset-0" data-depth="0.2">
-                            <svg className="svg-lines absolute inset-0 z-4 opacity-70 w-full h-full" viewBox="0 0 1360 600" preserveAspectRatio="xMidYMid meet">
-                                <path d="M300,150 C400,200 500,300 680,300" />
-                                <path d="M1060,150 C960,200 860,300 680,300" />
-                                <path d="M300,450 C400,400 500,300 680,300" />
-                                <path d="M1060,450 C960,400 860,300 680,300" />
-                            </svg>
-                        </div>
-
-                        <div className="parallax-layer absolute inset-0 z-10 hidden md:block" data-depth="0.6">
-                            <div className="data-points-layer w-full h-full relative">
-                                <div className="data-point absolute" style={{top: '25%', left: '20%'}}><span className="label font-semibold">Trust</span></div>
-                                <div className="data-point absolute" style={{top: '25%', right: '20%'}}><span className="label font-semibold">Truthfulness</span></div>
-                                <div className="data-point absolute" style={{bottom: '25%', left: '20%'}}><span className="label font-semibold">Fairness</span></div>
-                                <div className="data-point absolute" style={{bottom: '25%', right: '20%'}}><span className="label font-semibold">Excellence</span></div>
-                            </div>
-                        </div>
-
-                        <div className="parallax-layer hero-content z-20 flex flex-col items-center justify-center text-center relative md:absolute inset-0 p-8 md:p-4" data-depth="0.15">
-                            <h2 className="text-4xl md:text-5xl font-semibold tracking-tight mb-4 text-foreground">How We Work</h2>
-                            <p className="max-w-3xl text-lg text-muted-foreground">I’m a Muslim, and my faith shapes how I do business. For you, that means your data, access and money are handled with care; no inflated promises, fake results or false deadlines; clear scope and clear prices; and every system tested, documented and handed over properly.</p>
-                            <div className="mt-8">
-                                <Button size="lg" asChild>
-                                    <Link href="#contact">Work With Me</Link>
-                                </Button>
-                            </div>
-                            {/* Mobile-only grid for data points */}
-                            <div className="mt-12 mb-8 grid grid-cols-2 gap-4 md:hidden w-full max-w-md">
-                                <div className="data-point flex-col items-center justify-center text-center p-4 h-24 rounded-lg"><span className="label font-semibold">Trust</span></div>
-                                <div className="data-point flex-col items-center justify-center text-center p-4 h-24 rounded-lg"><span className="label font-semibold">Truthfulness</span></div>
-                                <div className="data-point flex-col items-center justify-center text-center p-4 h-24 rounded-lg"><span className="label font-semibold">Fairness</span></div>
-                                <div className="data-point flex-col items-center justify-center text-center p-4 h-24 rounded-lg"><span className="label font-semibold">Excellence</span></div>
-                            </div>
-                        </div>
-
-                        <div className="parallax-layer absolute inset-0" data-depth="0.1">
-                            <div className="hero-panel-footer absolute bottom-0 left-0 w-full p-4 flex justify-center items-center z-10 text-sm text-muted-foreground">
-                                <span>Our principles</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <style jsx>{`
-                    .hero-panel {
-                        background-color: var(--color-panel-bg);
-                    }
-                    .light .hero-panel {
-                        background-color: rgba(255, 255, 255, 0.6);
-                        border: 1px solid rgba(0, 0, 0, 0.05);
-                    }
-                    .hero-aurora {
-                        background: radial-gradient(circle at center, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 50%);
-                        filter: blur(100px);
-                        animation: subtle-pan-and-breathe 40s linear infinite;
-                    }
-                    .light .hero-aurora {
-                        background: radial-gradient(circle at center, rgba(239, 68, 68, 0.08) 0%, rgba(239, 68, 68, 0) 60%);
-                    }
-                    .svg-lines path {
-                        stroke: var(--color-panel-border);
-                        stroke-width: 1px;
-                        fill: none;
-                        stroke-dasharray: 1000;
-                        stroke-dashoffset: 1000;
-                        animation: draw-line 2s 1.4s forwards;
-                    }
-                    .light .svg-lines path {
-                        stroke: rgba(0,0,0,0.1);
-                    }
-                    .data-point { 
-                        display: flex; 
-                        align-items: center; 
-                        gap: 0.75rem; 
-                        padding: 0.5rem 0.75rem; 
-                        background-color: rgba(20, 21, 23, 0.5); 
-                        backdrop-filter: blur(5px); 
-                        -webkit-backdrop-filter: blur(5px); 
-                        border: 1px solid rgba(255, 255, 255, 0.05); 
-                        font-size: 0.8rem; 
-                        color: #E2E3E5;
-                        border-radius: 0.5rem;
-                    }
-                    :global(.light) .data-point {
-                        background-color: hsl(var(--primary) / 0.1);
-                        border-color: rgba(0,0,0,0.08);
-                        color: hsl(var(--foreground));
-                    }
-                    .data-point .label {
-                        color: #E2E3E5;
-                    }
-                    :global(.light) .data-point .label {
-                        color: hsl(var(--foreground));
-                    }
-
-
-                    .data-point::before { 
-                        content: ''; 
-                        display: none;
-                    }
-                    .md\\:data-point::before {
-                        display: block;
-                        content: ''; 
-                        width: 8px; 
-                        height: 8px; 
-                        background: var(--color-background); 
-                        border: 2px solid var(--color-accent); 
-                        border-radius: 50%; 
-                        animation: pulse-glow 3s infinite ease-in-out; 
-                    }
-                    .light .md\\:data-point::before {
-                        background: #f8fafc;
-                        border-color: #C9A227;
-                    }
-                `}</style>
-            </section>
-        </MotionWrap>
-    );
+        <div>
+          <h2 className="text-4xl font-semibold tracking-tight md:text-5xl">How We Work</h2>
+          <p className="mt-4 max-w-xl text-lg text-muted-foreground">I’m a Muslim, and my faith shapes how I do business. Here’s what that means for you.</p>
+          <ul className="mt-8 space-y-2">
+            {principles.map((p, i) => (
+              <li key={p.name}>
+                <button type="button" aria-pressed={active === i} onClick={() => choose(i)} className={cn('glow flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition-colors', active === i ? 'border-primary/60 bg-primary/10' : 'border-transparent hover:bg-muted/50')}>
+                  <span className={cn('grid h-11 w-11 flex-none place-items-center rounded-xl transition-colors', active === i ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary')}><p.icon className="h-5 w-5" aria-hidden="true" /></span>
+                  <span><span className="block font-display text-2xl font-semibold leading-tight">{p.name}</span><span className="mt-0.5 block text-muted-foreground">{p.text}</span></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <Button size="lg" asChild className="mt-8"><Link href="#contact">Work With Me</Link></Button>
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default Vision;

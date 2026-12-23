@@ -60,7 +60,7 @@ const Footer = () => {
     }
 
   return (
-    <footer className="relative bg-[#0B1422] border-border border-t pt-24 pb-12 overflow-hidden">
+    <footer className="dark relative bg-[#0B1422] border-border border-t pt-24 pb-12 overflow-hidden">
       <BrandMark className="pointer-events-none absolute -bottom-24 -right-16 h-[28rem] w-auto text-[#121E33]" arrowClassName="fill-[#17263F]" title="" />
       <div className="relative container mx-auto px-6 z-10">
         <div className="max-w-7xl mx-auto">

@@ -30,7 +30,7 @@ const PrivacyPolicyPage = () => (
         <li><strong>Waitlist:</strong> your email address.</li>
         <li><strong>Free tools:</strong> your name, email address, which free tools you use and whether you asked for tips. The answers you give inside a tool stay on your device. We do not receive them.</li>
         <li><strong>2x Revenue Roadmap registration (now closed):</strong> your name, email address, amount paid and payment reference. Paystack handled the payment. We did not receive or store your full card details.</li>
-        <li><strong>Page to Purpose registration:</strong> your name, email address, phone or WhatsApp number, details about your business and goals, your reading habits, and your answers about faith and values.</li>
+        <li><strong>Page to Purpose registration (form now closed, please message us on WhatsApp to join):</strong> your name, email address, phone or WhatsApp number, details about your business and goals, your reading habits, and your answers about faith and values.</li>
         <li><strong>SME Grant bootcamp registration (now closed):</strong> name, email address, phone or WhatsApp number, gender, location, business details, and answers about grants, loans and funding.</li>
         <li><strong>Calls and messages:</strong> what you share when you book a call, email us, send a WhatsApp message or work with us.</li>
         <li><strong>Shop orders:</strong> when you check out, WhatsApp opens with your order details filled in. We receive them, along with your WhatsApp number, only if you send the message.</li>
@@ -41,7 +41,7 @@ const PrivacyPolicyPage = () => (
 
     <LegalSection title="3. Answers about your faith">
       <p>
-        The Page to Purpose form asks about faith and values. The law treats this as sensitive information. We use those answers only
+        The old Page to Purpose form asked about faith and values. The law treats this as sensitive information. We use those answers only
         to run that programme, and only with your consent. You can withdraw your consent at any time by contacting us.
       </p>
     </LegalSection>
