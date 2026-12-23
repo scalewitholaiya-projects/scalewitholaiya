@@ -2,7 +2,6 @@
 import BrandLogos from '@/components/BrandLogos';
 import { User } from 'lucide-react';
 import Image from 'next/image';
-import placeholderData from '@/lib/placeholder-images.json';
 import FunFacts from '@/components/FunFacts';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -17,41 +16,36 @@ export const metadata: Metadata = {
 };
 
 
-const aboutImage = placeholderData.placeholderImages.find(p => p.id === 'ismail-about');
-const bannerImage = placeholderData.placeholderImages.find(p => p.id === 'about-banner');
 
 const AboutPage = () => {
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-grow pt-16">
-        <section className="relative h-[80vh] overflow-hidden bg-neutral-900">
-          {bannerImage && (
-            <div className="fixed top-0 left-0 h-screen w-screen -z-10">
-                <Image 
-                    src={bannerImage.imageUrl} 
-                    alt={bannerImage.description}
-                    className="h-full w-full object-cover object-center" 
-                    fill 
-                    priority
-                    data-ai-hint={bannerImage.imageHint}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
-                <div className="absolute inset-0 bg-[url(/images/grain.jpg)] opacity-[0.05] pointer-events-none"></div>
-            </div>
-          )}
-          <div className="relative z-10 flex h-full max-w-7xl mr-auto ml-auto pr-6 pl-6 items-center">
-            <div className="max-w-xl text-white">
+        <section className="dark relative isolate flex flex-col-reverse overflow-hidden bg-[#0F1B2D] md:block md:h-[80vh] md:min-h-[560px]">
+          <div className="relative h-80 w-full sm:h-[28rem] md:absolute md:inset-y-0 md:right-0 md:h-full md:w-[62%]">
+            <Image
+              src="/images/about-welcome.jpg"
+              alt="Ismail Olaiya smiling at the camera"
+              className="object-cover object-[50%_35%]"
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 62vw"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0F1B2D] via-transparent via-30% to-transparent md:bg-gradient-to-r md:via-[#0F1B2D]/40"></div>
+          </div>
+          <div className="relative z-10 mx-auto flex h-full max-w-7xl items-center px-6 pb-8 pt-16 md:py-0">
+            <div className="max-w-xl text-white md:max-w-md lg:max-w-lg">
               <p className="text-sm/6 uppercase tracking-widest opacity-80 anim d-1">Strategist. Educator. Builder.</p>
               <h1 className="mt-3 text-5xl md:text-6xl tracking-tight font-semibold anim d-2">About Me</h1>
               <p className="text-base/7 md:text-lg/8 opacity-90 mt-4 anim d-3">
                 I make AI practical and profitable for businesses, and I run my business on principle.
               </p>
-              <div className="mt-8 flex items-center gap-3 anim d-4">
+              <div className="mt-8 flex flex-wrap items-center gap-3 anim d-4">
                   <Button size="lg" asChild>
                       <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">Book a Session</a>
                   </Button>
-                  <Button size="lg" variant="outline" className="bg-transparent text-white border-white hover:bg-white hover:text-black">
+                  <Button size="lg" variant="outline" asChild className="bg-transparent text-white border-white hover:bg-white hover:text-black">
                       <Link href="#about-full">Learn More</Link>
                   </Button>
               </div>
@@ -65,29 +59,38 @@ const AboutPage = () => {
               <article className="grid lg:grid-cols-2 gap-16 items-start mb-24">
                 <div className="anim d-1">
                   <div className="relative">
-                    <div className="relative overflow-hidden h-96 md:h-[500px] ring-1 ring-white/10">
-                      {aboutImage && <Image
-                        src={aboutImage.imageUrl}
+                    <div className="relative overflow-hidden rounded-2xl aspect-[4/5] ring-1 ring-border">
+                      <Image
+                        src="/images/about-portrait.jpg"
                         alt="Ismail Olaiya, AI business growth strategist and educator"
                         fill
-                        className="absolute inset-0 w-full h-full object-cover object-center"
+                        className="absolute inset-0 w-full h-full object-cover object-top"
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      />}
+                      />
                       <div className="absolute inset-0 bg-gradient-to-t from-background/30 to-transparent"></div>
                     </div>
-                    <div className="absolute -bottom-6 -right-6 glass-card p-4 shadow-2xl">
+                    <div className="absolute -bottom-6 right-2 sm:-right-6 rounded-xl border border-border bg-background p-4 shadow-lg">
                       <div className="text-center">
-                        <div className="text-2xl font-semibold text-foreground mb-1">5+</div>
+                        <div className="font-display lining-nums text-3xl font-semibold leading-none text-primary mb-1">5+</div>
                         <div className="text-xs text-muted-foreground">Years Experience</div>
                       </div>
                     </div>
-                    <div className="absolute -top-6 -left-6 glass-card p-4 shadow-2xl">
+                    <div className="absolute -top-6 left-2 sm:-left-6 rounded-xl border border-border bg-background p-4 shadow-lg">
                       <div className="text-center">
-                        <div className="text-2xl font-semibold text-foreground mb-1">50+</div>
+                        <div className="font-display lining-nums text-3xl font-semibold leading-none text-primary mb-1">50+</div>
                         <div className="text-xs text-muted-foreground">Brands Guided</div>
                       </div>
                     </div>
                   </div>
+                  <div className="mt-12 grid grid-cols-2 gap-4">
+                    <div className="relative aspect-square overflow-hidden rounded-2xl ring-1 ring-border">
+                      <Image src="/images/about-smile.jpg" alt="Ismail Olaiya smiling during a meeting" fill className="object-cover object-top" sizes="(max-width: 1024px) 50vw, 25vw" />
+                    </div>
+                    <div className="relative aspect-square overflow-hidden rounded-2xl ring-1 ring-border">
+                      <Image src="/images/about-office.jpg" alt="The meeting room, with a round table and four chairs" fill className="object-cover" sizes="(max-width: 1024px) 50vw, 25vw" />
+                    </div>
+                  </div>
+                  <p className="mt-3 text-center text-sm text-muted-foreground">Where we sit down and plan the work.</p>
                 </div>
 
                 <div className="anim d-2 lg:pl-8">
