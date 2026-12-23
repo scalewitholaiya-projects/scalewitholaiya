@@ -10,5 +10,5 @@ export function fixPastedHtml(html: string): string {
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     // Blank space between blocks would show as large gaps.
-    .replace(/(?:\s|&nbsp;)+(?=<\/?(?:p|h[1-6]|ul|ol|li)\b)/gi, '');
+    .replace(/(?:\s|&nbsp;|<br\s*\/?>)+(?=<\/?(?:p|h[1-6]|ul|ol|li)\b)/gi, '');
 }
