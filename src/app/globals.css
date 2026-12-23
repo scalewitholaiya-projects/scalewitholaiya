@@ -441,6 +441,14 @@ animation: fadeInUp 0.8s ease-out forwards;
     @apply bg-white/80 backdrop-blur-xl border border-gray-200/50;
   }
   
+  /* Blog post text */
+  .post-body { @apply text-lg leading-relaxed; }
+  .post-body p, .post-body ul, .post-body ol { @apply mb-6; }
+  .post-body h2, .post-body h3 { @apply mb-4 mt-12 text-2xl font-semibold tracking-tight; }
+  .post-body ul { @apply list-disc pl-6; }
+  .post-body ol { @apply list-decimal pl-6; }
+  .post-body a { @apply text-primary underline underline-offset-4; }
+
   .bg-grid-black\/\[0\.05\] {
       background-image: linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px), linear-gradient(to bottom, hsl(var(--border)) 1px, transparent 1px);
       background-size: 30px 30px;
