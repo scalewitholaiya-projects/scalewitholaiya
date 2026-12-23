@@ -8,6 +8,12 @@ import Image from 'next/image';
 import placeholderData from '@/lib/placeholder-images.json';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { ClipboardCheck, PenLine } from 'lucide-react';
+
+const freeTools = [
+    { href: '/offer', icon: PenLine, title: 'Offer Builder', text: 'Turn what you sell into a clear offer, with words you can send to customers today.', button: 'Build Your Offer Free' },
+    { href: '/assessment', icon: ClipboardCheck, title: 'Business Check', text: 'Answer 24 simple questions to see where you may be losing customers, and what to fix first.', button: 'Check My Business Free' },
+];
 
 // Pick up changes made in the admin within about five minutes, without republishing the site.
 export const revalidate = 300;
@@ -62,6 +68,25 @@ const ShopPage = async () => {
               </div>
             </div>
           </div>
+        </section>
+
+        <section id="free-tools" className="py-20">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+                <header className="mx-auto mb-12 max-w-3xl text-center">
+                    <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Free tools you can use now</h2>
+                    <p className="mt-4 text-lg text-muted-foreground">No sign-up. Your answers stay on your device.</p>
+                </header>
+                <div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-2">
+                    {freeTools.map((tool) => (
+                        <article key={tool.href} className="glass-card flex flex-col rounded-2xl border border-border p-6">
+                            <tool.icon className="mb-4 h-10 w-10 text-primary" aria-hidden="true" />
+                            <h3 className="text-xl font-semibold">{tool.title}</h3>
+                            <p className="mb-6 mt-3 text-muted-foreground">{tool.text}</p>
+                            <Button asChild className="mt-auto w-full"><a href={tool.href}>{tool.button}</a></Button>
+                        </article>
+                    ))}
+                </div>
+            </div>
         </section>
 
         <section id="products" className="py-20 bg-secondary/20">
