@@ -1,5 +1,5 @@
-// Turns the free tools' source into the files the website serves at /offer and /assessment.
-// Run "npm run build:tools" after changing anything in tools/free-tools/src or the two .html pages.
+// Turns the free tools' source into the files the website serves.
+// Run "npm run build:tools" after changing anything in tools/free-tools/src or the .html pages.
 import { build } from 'esbuild';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const here = fileURLToPath(new URL('./', import.meta.url));
 const out = fileURLToPath(new URL('../../public/free-tools/', import.meta.url));
 
-const TOOLS = ['offer', 'assessment'];
+const TOOLS = ['offer', 'assessment', 'calculator', 'checklist', 'prompts'];
 
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
