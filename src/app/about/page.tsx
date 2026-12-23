@@ -20,7 +20,7 @@ const aboutImage = placeholderData.placeholderImages.find(p => p.id === 'ismail-
 const bannerImage = placeholderData.placeholderImages.find(p => p.id === 'about-banner');
 
 const brandLogos = [
-  { name: 'Peritus Engineering', logo: '/images/Peritus-Engineering-logo.png' },
+  { name: 'Peritus Engineering', logo: '/images/Peritus-Engineering-logo.svg' },
   { name: 'Pilgrim Prive', logo: '/images/pilgrimprive.svg' },
   { name: 'EasyReside LTD', logo: '/images/EasyReside-Logo.png' },
   { name: 'ResearchGains', logo: '/images/researchgains.jpg' },
@@ -49,7 +49,7 @@ const AboutPage = () => {
                     data-ai-hint={bannerImage.imageHint}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
-                <div className="absolute inset-0 bg-[url(/images/grain.png)] opacity-[0.05] pointer-events-none"></div>
+                <div className="absolute inset-0 bg-[url(/images/grain.jpg)] opacity-[0.05] pointer-events-none"></div>
             </div>
           )}
           <div className="relative z-10 flex h-full max-w-7xl mr-auto ml-auto pr-6 pl-6 items-center">
@@ -126,11 +126,11 @@ const AboutPage = () => {
                       So I do two things. I teach business owners how AI can help them, through street interviews, tutorials and workshops. And for businesses that want it done, my team designs, builds and runs the AI systems for them.
                     </p>
                     <p>
-                        Ismail holds a Diploma in Public Administration and a BA in English & Literary Studies from Obafemi Awolowo University. He is also an exceptional trainer in psychological behavioral analysis, skills he leverages as a top-tier business consultant.
+                        I hold a Diploma in Public Administration and a BA in English &amp; Literary Studies from Obafemi Awolowo University. I also train people in psychological behavioural analysis, which helps me understand how customers think and decide.
                     </p>
                     <h4>More than a strategist</h4>
                     <p>
-                        Beyond strategy, he co-founded The Agrivantage Afrika, an initiative reorienting Africans on the power of agriculture in reclaiming economic independence. He also leads an advisory body for Muslim undergraduates, empowering them to monetize their expertise before graduation. This mentorship is a core part of his identity as a business strategist for the next generation.
+                        Beyond strategy, I co-founded The Agrivantage Afrika, an initiative that helps Africans see the power of agriculture in reclaiming economic independence. I also lead an advisory body for Muslim undergraduates, helping them earn from their skills before they graduate. Mentoring the next generation is a big part of who I am.
                     </p>
                     <p>
                       I’m a practising Muslim, and Islam is the code I run my business by: be trustworthy, tell the truth, deal fairly and do excellent work. I serve businesses of every background, I won’t take on work that conflicts with those principles, and I’ll always tell you honestly what AI can and can’t do for you. Ready to grow? <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Contact your business strategist today</a>.

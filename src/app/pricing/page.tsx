@@ -133,7 +133,7 @@ const faqs = [
 ];
 
 const brandLogos = [
-  { name: 'Peritus Engineering', logo: '/images/Peritus-Engineering-logo.png' },
+  { name: 'Peritus Engineering', logo: '/images/Peritus-Engineering-logo.svg' },
   { name: 'Pilgrim Prive', logo: '/images/pilgrimprive.svg' },
   { name: 'EasyReside LTD', logo: '/images/EasyReside-Logo.png' },
   { name: 'ResearchGains', logo: '/images/researchgains.jpg' },
@@ -346,7 +346,7 @@ const PricingPage = () => {
         {/* Social Proof Section */}
         <section className="py-20 bg-background">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">Join Business Owners Who Deliver Results</h2>
+                <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">Business Owners I’ve Worked With</h2>
                 <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
                     Work with a strategist trusted by more than 50 brands.
                 </p>
