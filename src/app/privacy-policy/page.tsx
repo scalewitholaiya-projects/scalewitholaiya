@@ -28,7 +28,7 @@ const PrivacyPolicyPage = () => (
       <ul className={legalList}>
         <li><strong>Newsletter and contact form:</strong> your email address and, on the contact form, your name.</li>
         <li><strong>Waitlist:</strong> your email address.</li>
-        <li><strong>2x Revenue Roadmap registration:</strong> your name, email address, amount paid and payment reference. Paystack handles the payment. We do not receive or store your full card details.</li>
+        <li><strong>2x Revenue Roadmap registration (now closed):</strong> your name, email address, amount paid and payment reference. Paystack handled the payment. We did not receive or store your full card details.</li>
         <li><strong>Page to Purpose registration:</strong> your name, email address, phone or WhatsApp number, details about your business and goals, your reading habits, and your answers about faith and values.</li>
         <li><strong>SME Grant bootcamp registration (now closed):</strong> name, email address, phone or WhatsApp number, gender, location, business details, and answers about grants, loans and funding.</li>
         <li><strong>Calls and messages:</strong> what you share when you book a call, email us, send a WhatsApp message or work with us.</li>
