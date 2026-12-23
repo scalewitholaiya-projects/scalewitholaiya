@@ -1,4 +1,4 @@
-// Page pieces every tool shares: layout, questions, pop-ups, invitation and email form.
+// Page pieces every tool shares: layout, questions, pop-ups and invitation.
 import { announce, copyText, h, saveFile } from './dom.ts';
 import { icon, logo } from './art.ts';
 import { parseDate } from './dates.ts';
@@ -154,45 +154,6 @@ export function keepSection(o: { warning: string; file: string; pdf: () => Uint8
       button(o.edit, o.onedit),
       button('Start again', o.onrestart)),
     status);
-}
-
-/** Asks for a first name and email. Sending is not connected, so it shows the email and says so. */
-export function emailForm(write: (firstName: string) => { subject: string; lines: string[] }): HTMLElement {
-  const field = (id: string, label: string, props: Record<string, unknown>) => {
-    const input = h('input', { id, 'aria-describedby': `${id}-error`, ...props });
-    const error = h('p', { class: 'error', id: `${id}-error` });
-    input.addEventListener('input', () => { error.textContent = ''; input.removeAttribute('aria-invalid'); });
-    return { input, error, row: h('div', { class: 'field' }, h('label', { for: id }, label), input, error) };
-  };
-  const name = field('first-name', 'Your first name', { type: 'text', autocomplete: 'given-name', maxlength: 60 });
-  const email = field('email', 'Your email address', { type: 'email', autocomplete: 'email', maxlength: 254, inputmode: 'email' });
-  const tips = h('input', { type: 'checkbox', id: 'tips' });
-  const submit = (event: Event) => {
-    event.preventDefault();
-    const first = name.input.value.trim();
-    const address = email.input.value.trim();
-    const wrong = [
-      ...(first ? [] : [[name, 'Please enter your first name.'] as const]),
-      ...(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(address) ? [] : [[email, 'Please enter your full email address, like name@example.com.'] as const]),
-    ];
-    for (const [f, message] of wrong) { f.error.textContent = message; f.input.setAttribute('aria-invalid', 'true'); }
-    if (wrong.length) return wrong[0][0].input.focus();
-    const mail = write(first);
-    popup('Preview only. Nothing was sent', (close) => [
-      h('p', {}, `Email sending is not switched on yet. Once it is, this will go to ${address}.`),
-      h('div', { class: 'mail' }, h('p', {}, h('strong', {}, mail.subject)), mail.lines.map((l) => h('p', {}, l))),
-      h('p', {}, tips.checked ? 'You said yes to weekly tips.' : 'You did not ask for weekly tips, so you would only get this one email.'),
-      h('div', { class: 'buttons' }, button('Close', close, 'primary')),
-    ]);
-  };
-  return h('section', { class: 'card no-print', id: 'email-result' },
-    h('h2', {}, 'Want a copy in your inbox?'),
-    h('p', {}, 'Tell Ismail your first name and where to send it. You already have your full result above, so this is up to you.'),
-    h('form', { novalidate: true, onsubmit: submit },
-      h('div', { class: 'pair' }, name.row, email.row),
-      h('label', { class: 'option' }, tips, h('span', {}, 'Also send me one practical tip a week. I can stop at any time.')),
-      h('p', { class: 'quiet' }, 'Scale with Olaiya uses your details to send your result, and tips only if you tick the box.'),
-      h('button', { type: 'submit', class: 'primary' }, 'Email my result')));
 }
 
 /** Logos in the header and footer, and closed sections opened for printing. */

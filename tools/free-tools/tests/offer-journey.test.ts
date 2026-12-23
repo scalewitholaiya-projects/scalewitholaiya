@@ -70,7 +70,7 @@ describe('offer builder journey', { skip, concurrency: 2 }, () => {
     assert.match(readFileSync(await pdf.path(), 'latin1'), /^%PDF-1\.7/);
     assert.deepEqual(requests.slice(loaded).filter((u) => !/\.svg$/.test(u)), []);
     assert.ok(requests.every((u) => u.startsWith(site.base)));
-    assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie, location.search, location.hash]), [0, 0, '', '', '']);
+    assert.deepEqual(await page.evaluate(() => [Object.keys(localStorage).filter((k) => k !== 'swo-details').length, sessionStorage.length, document.cookie, location.search, location.hash]), [0, 0, '', '', '']);
     await context.setOffline(false);
     page.on('dialog', (d: any) => d.accept());
     await page.reload();

@@ -1,7 +1,8 @@
 // Prompt library screens and navigation. All state lives in this module's memory:
-// nothing is stored, put in the address bar or sent. Copying never runs an AI tool.
+// answers are never stored, put in the address bar or sent. See ../details.ts for the name and email. Copying never runs an AI tool.
 import { icon } from '../art.ts';
 import { formatCompleted, localTimestamp } from '../dates.ts';
+import { detailsScreen, known, showWho } from '../details.ts';
 import { announce, copyText, h } from '../dom.ts';
 import { canPrint } from '../pdf.ts';
 import { band, body, bulletList, button, confirmThen, heading, invitation, keepSection, planSection, popup, questionCard, radioGroup, setUpPage } from '../ui.ts';
@@ -121,7 +122,7 @@ function landing(): Node[] {
 
 const freshStart = (): Node[] => [body(
   heading('There’s nothing here yet'),
-  h('p', {}, 'We never store what you type, so this page starts empty when you open or refresh it.'),
+  h('p', {}, 'We never store your answers, so this page starts empty when you open or refresh it.'),
   h('div', { class: 'buttons' }, button(COPY.start, () => begin('/find'), 'primary'), button(COPY.browse, () => begin('/library'))))];
 
 function findScreen(): Node[] {
@@ -372,6 +373,7 @@ function render(moved = true): void {
   const chosen = findCard((/^\/card\/(p\d\d)$/.exec(path)?.[1] ?? '').toUpperCase());
   let screen: Node[];
   if (path === '') screen = landing();
+  else if (!state.sample && !known('prompts')) screen = detailsScreen('prompts', () => render());
   // The library is the same for everyone, so a direct link to it works.
   else if (path === '/find' || path === '/library' || chosen) {
     state.started = true;
@@ -392,4 +394,5 @@ function render(moved = true): void {
 window.addEventListener('popstate', () => render());
 window.addEventListener('beforeunload', (event) => { if (hasWork()) event.preventDefault(); });
 setUpPage();
+showWho();
 render();

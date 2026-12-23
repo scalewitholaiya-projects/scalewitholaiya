@@ -2,6 +2,7 @@
 // memory: nothing is stored, put in the address bar or sent.
 import { icon } from '../art.ts';
 import { formatCompleted, localTimestamp } from '../dates.ts';
+import { detailsScreen, known, showWho } from '../details.ts';
 import { announce, copyText, h, saveFile } from '../dom.ts';
 import { band, body, bulletList, button, confirmThen, heading, invitation, popup, radioGroup, setUpPage, showErrors } from '../ui.ts';
 import type { Part } from '../ui.ts';
@@ -588,6 +589,7 @@ function render(moved = true): void {
   if (moved) { state.editing = ''; lastBars = {}; }
   if (path === '') screen = landing();
   else if (!state.started) screen = freshStart();
+  else if (!state.sample && !known('offer')) screen = detailsScreen('offer', () => render());
   else if (path === '/review') screen = reviewScreen();
   else if (quick && !isQuick()) return go(expressDone(state.entry) ? '/preview' : '/build/1', true);
   else if (missing && (!quick || quick > missing)) return go(missing < 5 ? `/quick/${missing}` : missing === 5 ? '/choose' : '/true', true);
@@ -615,4 +617,5 @@ function render(moved = true): void {
 window.addEventListener('popstate', () => render());
 window.addEventListener('beforeunload', (event) => { if (hasWork()) event.preventDefault(); });
 setUpPage();
+showWho();
 render();

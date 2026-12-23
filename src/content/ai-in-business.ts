@@ -32,6 +32,6 @@ export const aiInBusinessPost: BlogPost = {
 <h3>How to start</h3>
 <p>Don’t start with the tool. Start with the problem that costs you the most time or the most customers. Pick one, write down how you handle it today, and try AI on that part only. Test it yourself before a customer sees it. When it works, move to the next problem.</p>
 <p>AI won’t fix an unclear offer or poor service. It makes a good business quicker, and that’s why the basics still come first.</p>
-<p>If you’re not sure where to begin, <a href="/assessment">take the free Business Check</a>. It’s 24 simple questions with no sign-up, and it shows you what to fix first.</p>
+<p>If you’re not sure where to begin, <a href="/assessment">take the free Business Check</a>. It’s free. You answer 24 simple questions and it shows you what to fix first.</p>
 `,
 };

@@ -1,5 +1,6 @@
 // Screens and navigation. All state lives in this module's memory: nothing is
-// written to storage, cookies or the address bar, and nothing is sent.
+// answers are never written to storage or the address bar, or sent. See ../details.ts for the name and email.
+import { detailsScreen, known, showWho } from '../details.ts';
 import { announce, h } from '../dom.ts';
 import { icon } from '../art.ts';
 import { band, body, bulletList, button, confirmThen, heading, invitation, keepSection, planSection, setUpPage, showMissing } from '../ui.ts';
@@ -218,6 +219,7 @@ function render(): void {
 
   if (path === '') screen = landing();
   else if (!state.started) screen = freshStart();
+  else if (!state.sample && !known('assessment')) screen = detailsScreen('assessment', () => render());
   else if (path === '/profile') screen = profileScreen();
   else if (profileMissing(state.profile).length) return go('/profile', true);
   else if (area) screen = screens().areaScreen(Number(area[1]));
@@ -245,4 +247,5 @@ window.addEventListener('popstate', render);
 window.addEventListener('beforeunload', (event) => { if (hasWork()) event.preventDefault(); });
 
 setUpPage();
+showWho();
 render();

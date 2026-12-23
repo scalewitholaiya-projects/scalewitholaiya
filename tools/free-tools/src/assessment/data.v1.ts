@@ -379,7 +379,7 @@ export const COPY = {
   intro: 'Answer 24 simple questions. You’ll see where people may be slipping away, the first thing to fix, and what to do for the next 30 days.',
   start: 'Show me what to fix first',
   sample: 'See an example first',
-  reassurance: 'It’s free. You see your full result without giving your name or email. Your answers stay on this page, so save your result before you close it.',
+  reassurance: 'It’s free. Tell us your name and email, then see your full result. Your answers stay on this page, so save your result before you close it.',
   refreshWarning: 'If you refresh or close this page, your answers are cleared.',
   sampleLabel: 'This is a made-up example. It is not a real business.',
   window: 'Think about the last 30 days, or your last ten customers.',

@@ -30,8 +30,10 @@ export async function open() {
   const close = async () => { await browser.close(); server.close(); server.closeAllConnections(); };
 
   /** A clean visitor. Collects page errors and every address requested. */
-  const visitor = async (options: Record<string, unknown> = {}) => {
+  const visitor = async (options: Record<string, unknown> = {}, isNew = false) => {
     const context = await browser.newContext({ locale: 'en-GB', ...options });
+    // Most tests start after the name and email form. gate.test.ts covers the form itself.
+    if (!isNew) await context.addInitScript(() => localStorage.setItem('swo-details', JSON.stringify({ name: 'Test', email: 'test@example.com', tips: false, sent: ['offer', 'assessment', 'calculator', 'checklist', 'prompts', 'diagnostic'] })));
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     const errors: string[] = [];

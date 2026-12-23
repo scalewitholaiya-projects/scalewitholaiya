@@ -17,7 +17,7 @@ export const COPY = {
   intro: 'You can’t fix everything at once, and you don’t have to. Answer some simple questions about your business. You’ll get one clear plan for the next 30 days: what to do first, who does it, and how to tell if it worked.',
   start: 'Build my growth plan',
   sample: 'See an example first',
-  reassurance: 'It’s free. You see your full plan without giving your name or email. Your answers stay on this page, so save your plan before you close it.',
+  reassurance: 'It’s free. Tell us your name and email, then see your full plan. Your answers stay on this page, so save your plan before you close it.',
   refreshWarning: 'If you refresh or close this page, your answers are cleared.',
   sampleLabel: 'This is a made-up example. It is not a real business.',
   separate: 'These are separate things, so don’t add them together.',

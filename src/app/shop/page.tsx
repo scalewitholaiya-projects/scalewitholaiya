@@ -43,7 +43,7 @@ const ShopPage = async () => {
               <p className="mt-4 max-w-xl text-lg text-[#B9C4D0]">Six simple tools to help you find where AI can grow your business. Start with your offer.</p>
               <div className="mt-8">
                 <Button asChild size="lg" className="tools-main-button h-16 px-8 text-lg font-semibold sm:px-10 sm:text-xl"><a href="/offer">Build Your Offer Free</a></Button>
-                <p className="mt-4 text-sm text-[#B9C4D0]">No sign-up. Your answers stay on your device.</p>
+                <p className="mt-4 text-sm text-[#B9C4D0]">Free to use. Just tell us your name and email to start.</p>
               </div>
             </div>
             <div className="min-w-0"><ToolsCarousel /></div>
@@ -68,7 +68,7 @@ const ShopPage = async () => {
 
             <header className="mx-auto mb-12 mt-20 max-w-3xl text-center md:mt-28">
               <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Five more free tools you can use now</h2>
-              <p className="mt-4 text-lg text-muted-foreground">Try the small samples, then open the full tool. No sign-up needed.</p>
+              <p className="mt-4 text-lg text-muted-foreground">Try the small samples, then open the full tool. Your name and email unlock all six.</p>
             </header>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-6">
               {otherTools.map((tool, i) => (

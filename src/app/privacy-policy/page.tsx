@@ -28,6 +28,7 @@ const PrivacyPolicyPage = () => (
       <ul className={legalList}>
         <li><strong>Newsletter and contact form:</strong> your email address and, on the contact form, your name.</li>
         <li><strong>Waitlist:</strong> your email address.</li>
+        <li><strong>Free tools:</strong> your name, email address, which free tools you use and whether you asked for tips. The answers you give inside a tool stay on your device. We do not receive them.</li>
         <li><strong>2x Revenue Roadmap registration (now closed):</strong> your name, email address, amount paid and payment reference. Paystack handled the payment. We did not receive or store your full card details.</li>
         <li><strong>Page to Purpose registration:</strong> your name, email address, phone or WhatsApp number, details about your business and goals, your reading habits, and your answers about faith and values.</li>
         <li><strong>SME Grant bootcamp registration (now closed):</strong> name, email address, phone or WhatsApp number, gender, location, business details, and answers about grants, loans and funding.</li>
@@ -49,6 +50,7 @@ const PrivacyPolicyPage = () => (
       <ul className={legalList}>
         <li>To reply to you and provide what you asked for, including paid services. We need your details to do this.</li>
         <li>To send the newsletter or waitlist updates you signed up for. We rely on your consent. You can stop at any time by using the unsubscribe link in a newsletter or by contacting us.</li>
+        <li>To give you access to our free tools and follow up with you about them. This is our legitimate interest in helping people who use them, and you can ask us to stop. We only email you general tips if you tick the box, which relies on your consent.</li>
         <li>To keep payment and business records, where the law requires it.</li>
         <li>To protect and improve our website and services. This is our legitimate interest in running the business well.</li>
       </ul>
@@ -76,14 +78,14 @@ const PrivacyPolicyPage = () => (
 
     <LegalSection title="6. Information kept in your browser">
       <p>
-        This website uses your browser’s storage to remember things such as your light or dark theme and the items in your cart. Services
+        This website uses your browser’s storage to remember things such as your light or dark theme, the items in your cart, and your name and email address for the free tools. Services
         like Paystack, Stripe and Calendly may set their own cookies when you use them. You can clear these at any time in your browser settings.
       </p>
     </LegalSection>
 
     <LegalSection title="7. How long we keep your details">
       <p>
-        We keep newsletter and waitlist details until you ask us to stop. We keep other enquiries and registrations for 24 months, and payment records for as long as the law requires.
+        We keep newsletter and waitlist details until you ask us to stop. We keep free tool details, other enquiries and registrations for 24 months, and payment records for as long as the law requires.
       </p>
     </LegalSection>
 

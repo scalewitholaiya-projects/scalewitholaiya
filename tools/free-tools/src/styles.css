@@ -132,7 +132,9 @@ summary { font-weight: 600; color: var(--navy); cursor: pointer; padding-block: 
 details[open] summary { margin-bottom: .6rem; }
 blockquote { margin: 0 0 1rem; padding: 1.4rem; background: #fff; border: 1px solid var(--sand); border-radius: 18px; font-size: 1.15rem; color: var(--navy); }
 .pair { display: grid; gap: 0 1.2rem; }
-#email-result .option { margin-bottom: 1rem; }
+.details .option { margin-bottom: 1rem; }
+.details .field input { width: 100%; }
+#visitor-name .link { color: inherit; }
 #email-result input[aria-invalid] { border-color: var(--alert); }
 .mail { background: var(--ivory); border: 1px solid var(--sand); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; font-size: 1rem; }
 dialog .copy-status { margin-top: 1rem; }

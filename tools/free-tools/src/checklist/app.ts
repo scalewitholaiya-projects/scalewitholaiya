@@ -1,7 +1,8 @@
 // Checklist screens and navigation. All state lives in this module's memory:
-// nothing is stored, put in the address bar or sent.
+// answers are never stored, put in the address bar or sent. See ../details.ts for the name and email.
 import { icon } from '../art.ts';
 import { formatCompleted, localTimestamp } from '../dates.ts';
+import { detailsScreen, known, showWho } from '../details.ts';
 import { announce, h } from '../dom.ts';
 import { band, body, bulletList, button, confirmThen, heading, invitation, keepSection, planSection, setUpPage } from '../ui.ts';
 import { scene } from './art.ts';
@@ -155,6 +156,7 @@ function render(moved = true): void {
   let screen: Node[];
   if (path === '') screen = landing();
   else if (!state.started) screen = freshStart();
+  else if (!state.sample && !known('checklist')) screen = detailsScreen('checklist', () => render());
   else if (path === '/jobs') screen = screens().jobsScreen();
   else if (Object.keys(jobsErrors(e)).length) return complete('/jobs');
   else if (jobNumber && jobNumber <= e.picked.length && (unfinished < 0 || jobNumber - 1 <= unfinished)) screen = screens().jobScreen(jobNumber - 1);
@@ -179,4 +181,5 @@ function render(moved = true): void {
 window.addEventListener('popstate', () => render());
 window.addEventListener('beforeunload', (event) => { if (hasWork()) event.preventDefault(); });
 setUpPage();
+showWho();
 render();

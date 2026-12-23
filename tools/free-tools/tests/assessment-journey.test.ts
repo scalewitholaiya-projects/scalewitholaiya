@@ -38,7 +38,7 @@ describe('visitor journey', { skip, concurrency: 2 }, () => {
     // Chrome asks for the tab icon again after each screen change. Nothing else may be asked for.
     assert.deepEqual(requests.slice(loaded).filter((u) => !u.endsWith('/mark.svg')), [], 'no requests after the page loads');
     assert.ok(requests.every((u) => u.startsWith(site.base)), 'nothing leaves this computer');
-    const stored = await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie, location.search, location.hash]);
+    const stored = await page.evaluate(() => [Object.keys(localStorage).filter((k) => k !== 'swo-details').length, sessionStorage.length, document.cookie, location.search, location.hash]);
     assert.deepEqual(stored, [0, 0, '', '', '']);
 
     page.on('dialog', (d: any) => d.accept());
