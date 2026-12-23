@@ -133,8 +133,8 @@ export default function AdminLayout({
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/keynote-settings')}>
-                      <Link href="/admin-olaiya/keynote-settings"><Clapperboard />Keynote Page</Link>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/keynote')}>
+                      <Link href="/admin-olaiya/keynote"><Clapperboard />Keynote Page</Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>

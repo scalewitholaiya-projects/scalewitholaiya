@@ -35,7 +35,7 @@ const otherLinks = [
 ]
 
 // These pages start with a dark picture, so the menu needs light text until the visitor scrolls.
-const darkTopPages = ['/', '/shop', '/keynote'];
+const darkTopPages = ['/', '/shop', '/keynote', '/events'];
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);

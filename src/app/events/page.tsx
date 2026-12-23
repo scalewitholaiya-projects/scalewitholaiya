@@ -1,227 +1,102 @@
-
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-import { Button } from '@/components/ui/button';
-import { Metadata } from 'next';
-import { Calendar, Ticket, Sparkles, Cpu, Telescope, ChevronRight, Mail, CalendarDays, MapPin, ScanEye, Play } from 'lucide-react';
-import Image from 'next/image';
-import { getAllEvents } from '@/lib/events';
-import { getGoogleEvents } from '@/lib/google-calendar';
-import { cn } from '@/lib/utils';
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CalendarDays, MapPin, MessageCircle } from 'lucide-react';
+import Events from '@/components/Events';
+import FlipCalendar from '@/components/FlipCalendar';
+import Footer from '@/components/Footer';
+import Header from '@/components/Header';
+import { Button } from '@/components/ui/button';
+import { getAllEvents, type Event } from '@/lib/events';
+import { getGoogleEvents } from '@/lib/google-calendar';
 
 export const metadata: Metadata = {
-    title: 'Events & Sessions | Scale with Olaiya',
-    description: 'Learn AI live with Ismail Olaiya: masterclasses, workshops and open Q&A for business owners and teams. Get notified about upcoming events.',
-    keywords: ['AI business events', 'AI workshops', 'AI masterclass', 'business strategy webinars', 'Ismail Olaiya events'],
+  title: 'Events & Sessions | Scale with Olaiya',
+  description: 'Learn AI live with Ismail Olaiya: webinars, workshops, masterclasses and open Q&A for business owners and teams. See the calendar of upcoming events.',
+  keywords: ['AI business events', 'AI workshops', 'AI masterclass', 'business strategy webinars', 'Ismail Olaiya events'],
 };
 
-// Pick up changes made in the admin within about five minutes, without republishing the site.
+// Pick up changes made in the admin or Google Calendar within about five minutes, without republishing the site.
 export const revalidate = 300;
 
-const featureCards = [
-    {
-        icon: Sparkles,
-        category: 'Strategy Session',
-        title: 'Clarity for Everyone',
-        description: 'A focused session on your business, with time for your questions.',
-    },
-    {
-        icon: Cpu,
-        category: 'Virtual Workshop',
-        title: 'Online Masterclasses',
-        description: 'Real examples and live walk-throughs you can follow from anywhere.',
-    },
-    {
-        icon: Telescope,
-        category: 'In person',
-        title: 'Workshops & Seminars',
-        description: 'Hands-on practice for owners and teams, whatever the size of the business.',
-    },
-];
+const heading = 'text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl';
+
+// Event dates are plain days such as "2027-01-15", so they are read as UTC to stop them moving a day.
+const longDate = (date: string) => new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const askLink = (event: Event) => `https://wa.me/2348100985574?text=${encodeURIComponent(`Hello, I would like to know more about ${event.title} on ${longDate(event.date)}.`)}`;
+
+const EventCard = ({ event, past = false }: { event: Event; past?: boolean }) => (
+  <article className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
+    <div className="min-w-0">
+      <p className="flex items-start gap-2 font-medium text-primary"><CalendarDays className="mt-0.5 h-5 w-5 flex-none" aria-hidden="true" />{longDate(event.date)}{event.time && `, ${event.time} (Lagos time)`}</p>
+      <h3 className="mt-2 text-2xl font-semibold sm:text-3xl">{event.title}</h3>
+      {event.description && <p className="mt-2 whitespace-pre-line text-muted-foreground">{event.description}</p>}
+      {(event.location || event.category) && <p className="mt-3 flex items-center gap-2 text-muted-foreground"><MapPin className="h-4 w-4 flex-none" aria-hidden="true" />{event.location || event.category}</p>}
+    </div>
+    {!past && <Button asChild size="lg" className="flex-none"><a href={askLink(event)} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-5 w-5" aria-hidden="true" />Ask about this event</a></Button>}
+  </article>
+);
 
 const EventsPage = async () => {
-  const allEvents = (await Promise.all([getAllEvents(), getGoogleEvents()])).flat();
-  
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const upcomingEvents = allEvents.filter(event => new Date(event.date) >= today).sort((a, b) => a.date.localeCompare(b.date));
-  const pastEvents = allEvents.filter(event => new Date(event.date) < today).sort((a, b) => b.date.localeCompare(a.date));
-
-  const getIcon = (category?: string) => {
-    switch(category?.toLowerCase()) {
-        case 'virtual session': return ScanEye;
-        case 'workshop': return Telescope;
-        default: return MapPin;
-    }
-  }
-
-  const EventCard = ({ event }: { event: any }) => {
-    const EventIcon = getIcon(event.category);
-    return (
-        <article className={cn("group relative overflow-hidden rounded-2xl border backdrop-blur", event.featured ? 'border-primary/30 bg-primary/5 shadow-lg shadow-primary/20' : 'border-border bg-background/20')}>
-            {event.featured && event.imageUrl && (
-                <Image src={event.imageUrl} alt={event.title} className="absolute inset-0 h-full w-full object-cover opacity-20 group-hover:opacity-30 transition-opacity" fill />
-            )}
-            {event.featured && (
-                <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/50 to-background/20"></div>
-            )}
-            <div className="relative px-5 py-4">
-                <div className="grid grid-cols-1 md:grid-cols-[180px_1fr_auto] items-center gap-4">
-                    <div className="flex items-center md:block justify-between">
-                        <div className={cn("flex gap-2 text-[11px] uppercase tracking-wide items-center", event.featured ? 'text-primary' : 'text-muted-foreground')}>
-                            <CalendarDays className="h-3.5 w-3.5"/>
-                            <span>{new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}{event.time && `, ${event.time}`}</span>
-                        </div>
-                        <p className="md:mt-2 text-2xl md:text-3xl font-semibold tracking-tight">{event.day}</p>
-                    </div>
-                    <div>
-                        {(event.category || event.location) && (
-                            <div className={cn("flex gap-2 text-[11px] uppercase tracking-wide items-center", event.featured ? "text-primary" : "text-muted-foreground")}>
-                                <EventIcon className="h-3.5 w-3.5"/>
-                                <span>{event.category || event.location}</span>
-                            </div>
-                        )}
-                        <h3 className="mt-1 text-base md:text-lg font-semibold tracking-tight">{event.title}</h3>
-                        <p className="mt-1 text-sm text-muted-foreground">{event.description}</p>
-                    </div>
-                    <div className="justify-self-end">
-                        <Button variant="ghost" className="h-10 w-10 grid place-items-center rounded-xl border border-border bg-background/30 text-foreground/80 hover:bg-muted transition">
-                            {event.featured ? <Play className="h-4 w-4"/> : <ChevronRight className="h-4 w-4"/>}
-                        </Button>
-                    </div>
-                </div>
-            </div>
-            {event.featured && (
-                <span className="pointer-events-none absolute -inset-px rounded-2xl ring-1 ring-primary/30"></span>
-            )}
-        </article>
-    );
-  };
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
+  const events = (await Promise.all([getAllEvents(), getGoogleEvents()])).flat().filter((e) => /^\d{4}-\d{2}-\d{2}/.test(e.date));
+  const upcoming = events.filter((e) => e.date.slice(0, 10) >= today).sort((a, b) => a.date.localeCompare(b.date));
+  const past = events.filter((e) => e.date.slice(0, 10) < today).sort((a, b) => b.date.localeCompare(a.date));
+  const next = upcoming[0];
 
   return (
-    <div className="bg-background text-foreground antialiased font-sans">
-      <div className="relative min-h-screen overflow-hidden">
-        {/* Background glow */}
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-1/4 left-1/2 -translate-x-1/2 w-[140vmax] h-[140vmax] rounded-full bg-primary/5 blur-[120px]"></div>
-          <div className="absolute bottom-0 right-0 w-[60vmin] h-[60vmin] rounded-full bg-[#C9A227]/5 blur-[120px]"></div>
-        </div>
-
-        {/* Radial rings/grid */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120vmin] h-[120vmin] rounded-full border border-border/50"></div>
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vmin] h-[90vmin] rounded-full border border-border/50"></div>
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vmin] h-[60vmin] rounded-full border border-border/50"></div>
-            <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-px bg-border/50"></div>
-            <div className="absolute left-0 right-0 top-1/4 -translate-y-1/2 h-px bg-border/50"></div>
-        </div>
-
-        <Header />
-
-        <main className="relative z-10">
-            <div className="max-w-7xl px-4 md:px-8 pt-24 md:pt-32 pb-20 md:pb-40 mx-auto">
-                <div className="relative grid place-items-center text-center">
-                    <h1 className="text-[20vw] leading-none md:text-[8rem] select-none font-semibold text-foreground/95 tracking-tight">
-                    EVENTS
-                    </h1>
-                    <p className="mt-4 max-w-xl text-center text-base md:text-lg text-muted-foreground">
-                    Learn practical AI live: masterclasses, workshops and open Q&A for business owners and teams.
-                    </p>
-
-                    <div className="mt-8 flex flex-col sm:flex-row items-center gap-4">
-                        <Button asChild size="lg">
-                            <a href="#upcoming-events">
-                            <Ticket className="w-5 h-5" />
-                            <span>View Upcoming Events</span>
-                            </a>
-                        </Button>
-                        <Button asChild variant="outline" size="lg">
-                            <a href="#explore">
-                            <PlayCircleIcon className="w-5 h-5" />
-                            <span>Explore Topics</span>
-                            </a>
-                        </Button>
-                    </div>
-                </div>
+    <div className="flex min-h-screen flex-col">
+      <Header />
+      <main className="flex-grow">
+        <section className="dark overflow-hidden bg-[#0F1B2D] text-white">
+          <div className="container mx-auto grid items-center gap-12 px-6 pb-16 pt-28 md:pb-20 lg:min-h-[44rem] lg:grid-cols-2 lg:gap-8">
+            <div className="min-w-0">
+              <p className="text-sm/6 text-[#B9C4D0]">Events</p>
+              <h1 className="mt-3 text-balance text-5xl font-semibold tracking-tight md:text-6xl">Learn practical AI, live</h1>
+              <p className="mt-4 max-w-xl text-lg text-[#B9C4D0]">Webinars, workshops, masterclasses and open Q&A for business owners and teams. Plain words, real examples and time for your questions.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button asChild size="lg" className="h-14 px-8 text-base font-semibold"><a href="#events">See the calendar</a></Button>
+                <Button asChild size="lg" variant="outline" className="h-14 px-8 text-base"><Link href="/#contact">Tell me about the next one</Link></Button>
+              </div>
             </div>
+            <div className="min-w-0">
+              <FlipCalendar next={next && { title: next.title, date: longDate(next.date), time: next.time, place: next.location || next.category }} />
+            </div>
+          </div>
+        </section>
 
-            <section className="relative z-10 -mt-10" id="explore">
-                <div className="mx-auto max-w-6xl px-4 md:px-6">
-                    <div className="flex flex-col md:flex-row gap-3 md:gap-4 supports-[backdrop-filter]:bg-background/50 md:p-4 bg-background/50 border border-border rounded-2xl pt-3 pr-3 pb-3 pl-3 backdrop-blur-3xl">
-                        {featureCards.map(card => (
-                            <div key={card.title} className="flex-1 group hover:bg-muted/50 transition md:p-5 flex items-start gap-4 bg-transparent border-border border rounded-xl pt-4 pr-4 pb-4 pl-4">
-                                <div className="h-10 w-10 grid place-items-center shadow-primary/20 text-center bg-gradient-to-t from-background to-secondary rounded-full pt-3 pr-3 pb-3 pl-3 shadow-sm items-center justify-center">
-                                    <card.icon className="w-[20px] h-[20px] text-foreground/50" />
-                                </div>
-                                <div>
-                                    <p className="text-sm text-muted-foreground mt-1">{card.category}</p>
-                                    <h3 className="mt-1 text-base md:text-lg font-semibold tracking-tight">{card.title}</h3>
-                                    <p className="text-sm text-muted-foreground mt-1">{card.description}</p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-            
-            <section id="upcoming-events" className="relative z-10 max-w-7xl md:px-8 mt-24 md:mt-32 mr-auto ml-auto pr-6 pl-6">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                    <h2 className="text-4xl md:text-5xl font-semibold tracking-tight text-foreground/95 uppercase">Upcoming Events</h2>
-                     <Button variant="outline" asChild>
-                        <a href="/#contact">
-                            <Mail className="h-4 w-4" />
-                            <span>Get Notified</span>
-                        </a>
-                    </Button>
-                </div>
-                
-                <div className="mt-8 space-y-4">
-                {upcomingEvents.length > 0 ? upcomingEvents.map((event) => (
-                    <EventCard key={event.id} event={event} />
-                )) : (
-                  <div className="text-center py-20 bg-muted/20 rounded-2xl border border-dashed">
-                      <Calendar className="mx-auto h-12 w-12 text-muted-foreground" />
-                      <h3 className="mt-4 text-xl font-semibold">No Upcoming Events</h3>
-                      <p className="mt-2 text-muted-foreground">Join the newsletter to hear about the next one.</p>
-                  </div>
-                )}
-                </div>
-            </section>
+        <Events onEventsPage />
 
-             {pastEvents.length > 0 && (
-                    <section id="past-events" className="relative z-10 max-w-7xl md:px-8 mt-24 md:mt-32 mr-auto ml-auto pr-6 pl-6">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                    <h2 className="text-4xl md:text-5xl font-semibold tracking-tight text-foreground/95 uppercase">Past Events</h2>
-                    <p className="text-muted-foreground">A look back at our previous sessions.</p>
-                </div>
-                
-                <div className="mt-8 space-y-4">
-                {pastEvents.map((event) => (
-                    <EventCard key={event.id} event={event} />
-                ))}
-                </div>
-            </section>
-                    )}
-        </main>
-        
-        <div className="mt-32">
-            <Footer />
-        </div>
+        {upcoming.length > 0 && (
+          <section id="details" className="scroll-mt-16 py-16 md:py-24">
+            <div className="container mx-auto max-w-5xl px-6">
+              <h2 className={heading}>Event details</h2>
+              <div className="mt-8 space-y-5">{upcoming.map((event) => <EventCard key={event.id} event={event} />)}</div>
+            </div>
+          </section>
+        )}
 
-      </div>
+        {past.length > 0 && (
+          <section className="py-16 md:py-24">
+            <div className="container mx-auto max-w-5xl px-6">
+              <h2 className={heading}>Past events</h2>
+              <div className="mt-8 space-y-5">{past.map((event) => <EventCard key={event.id} event={event} past />)}</div>
+            </div>
+          </section>
+        )}
+
+        <section className="dark bg-[#0E7C66] py-16 text-white md:py-20">
+          <div className="container mx-auto flex max-w-5xl flex-col items-start gap-8 px-6 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className={heading}>Want this for your own team?</h2>
+              <p className="mt-3 max-w-xl text-lg">Invite Ismail to give a talk, run a workshop or train your staff.</p>
+            </div>
+            <Button asChild size="lg" className="h-14 flex-none px-8 text-base font-semibold"><Link href="/keynote#plan">Plan your session</Link></Button>
+          </div>
+        </section>
+      </main>
+      <Footer />
     </div>
   );
 };
-
-function PlayCircleIcon(props: React.ComponentProps<'svg'>) {
-    return (
-        <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polygon points="10 8 16 12 10 16 10 8"></polygon>
-        </svg>
-    )
-}
 
 export default EventsPage;

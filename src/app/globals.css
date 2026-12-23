@@ -499,6 +499,52 @@ animation: fadeInUp 0.8s ease-out forwards;
   @keyframes tp-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes tp-fade { from { opacity: 0; } to { opacity: 1; } }
 
+  /* The small 3D event on the Speaking page */
+  .stage-3d { --sw: 17rem; --sh: 13.5rem; perspective: 1000px; perspective-origin: 50% 40%; }
+  .stage-3d-room { position: relative; height: calc(var(--sh) + 12rem); transform-style: preserve-3d; transform: rotateX(calc(-3deg + var(--lx, 0deg))) rotateY(var(--ly, 0deg)); transition: transform 0.5s ease-out; }
+  .stage-3d-screen { position: absolute; left: calc(50% - var(--sw) / 2); top: 1rem; width: var(--sw); height: var(--sh); transform-style: preserve-3d; transition: transform 1.3s cubic-bezier(0.4, 0, 0.2, 1); }
+  .stage-3d-slide { position: absolute; inset: 0; padding: 1.1rem 1.25rem; border-radius: 0.75rem; border: 3px solid #C9A227; background: #8D97A3; color: #0F1B2D; backface-visibility: hidden; transition: background-color 1s; }
+  .stage-3d-slide.is-on { background: #FAF8F3; box-shadow: 0 0 70px rgba(201, 162, 39, 0.35); }
+  .stage-3d-line { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; font-weight: 600; line-height: 1.2; }
+  .stage-3d-line > span { display: grid; place-items: center; flex: none; width: 1.25rem; height: 1.25rem; border-radius: 50%; color: #fff; }
+  .stage-3d-slide.is-on .stage-3d-line { animation: tp-rise 0.5s 0.9s both; }
+  .stage-3d-slide.is-on .stage-3d-line:nth-child(2) { animation-delay: 1.4s; }
+  .stage-3d-slide.is-on .stage-3d-line:nth-child(3) { animation-delay: 1.9s; }
+  .stage-3d-floor { position: absolute; left: 50%; top: calc(var(--sh) + 1.5rem); width: calc(var(--sw) * 1.5); height: 13rem; margin-left: calc(var(--sw) * -0.75); transform-origin: top; transform: translateZ(calc(var(--sw) / -2)) rotateX(78deg); border-radius: 1rem; border: 2px solid rgba(201, 162, 39, 0.55); background: radial-gradient(closest-side, rgba(14, 124, 102, 0.95), #14302F); }
+  .stage-3d-beam { position: absolute; top: -3rem; left: 6%; width: 7rem; height: 24rem; transform-origin: top; transform: translateZ(-6rem) rotate(-16deg); background: linear-gradient(rgba(240, 217, 138, 0.4), transparent 85%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); animation: stage-sweep 7s ease-in-out infinite; }
+  .stage-3d-beam + .stage-3d-beam { left: auto; right: 6%; animation-delay: -3.5s; }
+  .stage-3d-row { position: absolute; left: 50%; display: flex; gap: 0.7rem; }
+  .stage-3d-row span { position: relative; width: 1.7rem; height: 2.5rem; }
+  .stage-3d-row span::before { content: ''; position: absolute; left: 0.4rem; top: 0; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: #4B627D; }
+  .stage-3d-row span::after { content: ''; position: absolute; left: 0; bottom: 0; width: 1.7rem; height: 1.45rem; border-radius: 0.8rem 0.8rem 0.2rem 0.2rem; background: #3A506A; }
+  .stage-3d-row span.is-asking { background: linear-gradient(#C9A227, #C9A227) 1.4rem 0 / 0.3rem 1.5rem no-repeat; margin-top: -0.35rem; animation: stage-ask 1.6s ease-in-out infinite; }
+  .stage-3d-row span.is-asking::before, .stage-3d-row span.is-asking::after { background: #C9A227; }
+  @media (min-width: 640px) { .stage-3d { --sw: 23rem; --sh: 17rem; } .stage-3d-slide { padding: 1.75rem 2rem; } .stage-3d-line { font-size: 1.1rem; } .stage-3d-line > span { width: 1.5rem; height: 1.5rem; } }
+  @keyframes stage-sweep { 50% { transform: translateZ(-6rem) rotate(14deg); } }
+  @keyframes stage-ask { 50% { transform: translateY(-4px); } }
+
+  /* The desk calendar on the Events page */
+  .desk-3d { --cw: 17rem; --ch: 18.5rem; position: relative; height: calc(var(--ch) + 6rem); perspective: 1200px; perspective-origin: 50% 20%; }
+  .desk-3d-body { position: absolute; left: calc(50% - var(--cw) / 2); top: 3rem; width: var(--cw); height: var(--ch); transform-style: preserve-3d; transform: rotateX(calc(9deg + var(--lx, 0deg))) rotateY(calc(-20deg + var(--ly, 0deg))); transition: transform 0.5s ease-out; }
+  .desk-3d-page, .desk-3d-back { position: absolute; inset: 0; border-radius: 0.85rem; }
+  .desk-3d-page { background: #FAF8F3; color: #0F1B2D; transform: translateZ(2px); box-shadow: 4px 5px 0 #DAD5C8, 8px 10px 0 #C4BEAE, 0 0 60px rgba(201, 162, 39, 0.22); }
+  .desk-3d-page.is-turning { z-index: 1; box-shadow: none; backface-visibility: hidden; transform-origin: top; animation: desk-turn 1s cubic-bezier(0.45, 0, 0.3, 1) both; }
+  .desk-3d-back { background: #0B4F42; transform-origin: top; transform: translateZ(-14px) rotateX(-24deg); border: 2px solid #C9A227; }
+  .desk-3d-rings { position: absolute; inset: -0.85rem 1.25rem auto; display: flex; justify-content: space-between; transform: translateZ(8px); }
+  .desk-3d-rings span { width: 0.55rem; height: 1.8rem; border: 3px solid #C9A227; border-radius: 0.5rem; }
+  .desk-3d-shadow { position: absolute; left: 50%; bottom: 0; width: min(30rem, 100%); height: 6rem; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(14, 124, 102, 0.6), transparent); }
+  @media (min-width: 640px) { .desk-3d { --cw: 23rem; --ch: 21.5rem; } }
+  @keyframes desk-turn { from { transform: translateZ(4px) rotateX(0deg); } to { transform: translateZ(4px) rotateX(178deg); } }
+
+  /* Cards that turn over, and the message card that leans */
+  .flip-3d { display: block; width: 100%; height: 20rem; text-align: left; perspective: 1200px; border-radius: 1.5rem; }
+  .flip-3d-inner { position: relative; display: block; height: 100%; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.3, 0.8, 0.3, 1); }
+  .flip-3d-face { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 1.75rem; border-radius: 1.5rem; backface-visibility: hidden; }
+  .flip-3d-back, .flip-3d-inner.is-turned { transform: rotateY(180deg); }
+  @media (hover: hover) { .flip-3d:hover .flip-3d-inner { transform: rotateY(12deg); } .flip-3d:hover .flip-3d-inner.is-turned { transform: rotateY(192deg); } }
+  @media (min-width: 1024px) { .phone-3d { transform: perspective(1100px) rotateY(-9deg) rotateX(3deg); transition: transform 0.6s; } .phone-3d:hover, .phone-3d:focus-within { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .desk-3d-page.is-turning { display: none; } .desk-3d-body { transition: none; } .stage-3d-room, .stage-3d-screen, .stage-3d-slide, .flip-3d-inner, .phone-3d { transition: none; } .stage-3d-room { transform: none; } .stage-3d-beam, .stage-3d-line, .stage-3d-row span.is-asking { animation: none !important; } .flip-3d:hover .flip-3d-inner:not(.is-turned) { transform: none; } }
+
   /* Small samples above each free tool */
   .tp-play .tp-1 { animation: tp-rise 0.45s both; }
   .tp-play .tp-2 { animation: tp-rise 0.45s 0.35s both; }

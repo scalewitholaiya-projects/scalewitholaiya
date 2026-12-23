@@ -1,6 +1,6 @@
 export const channels = {
   instagram: { name: 'Instagram', href: 'https://www.instagram.com/scalewitholaiya' },
-  tiktok: { name: 'TikTok', href: 'https://www.tiktok.com/@olaiya.ismail1' },
+  tiktok: { name: 'TikTok', href: 'https://www.tiktok.com/@scalewitholaiya' },
   youtube: { name: 'YouTube', href: 'https://www.youtube.com/@scalewitholaiya' },
 } as const;
 
