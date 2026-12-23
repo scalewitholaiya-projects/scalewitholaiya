@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   async redirects() {
     return [
+      // The 2x Revenue Roadmap offer has closed.
+      { source: '/2x-revenueroadmap', destination: '/pricing', permanent: false },
       // The SME grant-readiness community was retired in the Dec 2026 rebrand.
       { source: '/SMEgrant-readinessbootcamp', destination: '/', permanent: true },
       { source: '/press-room', destination: '/about', permanent: false }, // "Coming soon" only
