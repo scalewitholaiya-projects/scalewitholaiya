@@ -1,3 +1,4 @@
+import { seriesList } from '@/content/series';
 
 import { MetadataRoute } from 'next';
 import { getAllPosts } from '@/lib/blog-posts';
@@ -45,9 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { url: `${URL}/events`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
         { url: `${URL}/shop`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
         { url: `${URL}/diary/reviews`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
-        { url: `${URL}/diary/ama-sessions`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
-        { url: `${URL}/diary/strategies-from-the-companions`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
-        { url: `${URL}/diary/becoming-with-olaiya`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
+        ...seriesList.map(({ slug }) => ({ url: `${URL}/diary/${slug}`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 })),
         { url: `${URL}/privacy-policy`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
         { url: `${URL}/terms`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
         { url: `${URL}/keynote`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },

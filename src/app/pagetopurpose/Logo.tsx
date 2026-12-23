@@ -1,20 +1,10 @@
-
-'use client';
-import Image from "next/image";
-import Link from "next/link";
-import { BookHeart } from "lucide-react";
+import Image from 'next/image';
+import Link from 'next/link';
 
 const Logo = () => (
-    <Link href="/" className="inline-block">
-        <div className="flex items-center gap-3">
-             <div className="w-12 h-12 grid place-items-center rounded-lg bg-primary/10">
-              <BookHeart className="w-7 h-7 text-primary" />
-            </div>
-            <div className="flex flex-col items-start">
-                <span className="text-xl font-bold tracking-tight text-foreground">Page to Purpose™</span>
-            </div>
-        </div>
-    </Link>
+  <Link href="/diary" className="inline-block rounded-2xl bg-white px-6 py-4 shadow-sm">
+    <Image src="/images/page-to-purpose.png" alt="Page to Purpose, back to the Diary" width={278} height={358} priority className="h-28 w-auto sm:h-32" />
+  </Link>
 );
 
 export default Logo;
