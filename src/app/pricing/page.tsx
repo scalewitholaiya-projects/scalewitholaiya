@@ -15,6 +15,7 @@ import { GoogleIcon } from '@/components/ui/icons';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { motion, AnimatePresence } from 'framer-motion';
+import DoneForYouServices from '@/components/DoneForYouServices';
 
 const packages = [
     {
@@ -181,9 +182,15 @@ const PricingPage = () => {
             </div>
         </section>
 
+        <DoneForYouServices />
+
         {/* Core Packages Section */}
         <section id="pricing" className="py-20 bg-secondary/30">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+                 <header className="mx-auto mb-10 max-w-3xl text-center">
+                    <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Sessions and workshops</h2>
+                    <p className="mt-4 text-lg text-muted-foreground">Learn how to use AI in your business, one-to-one or with your team.</p>
+                </header>
                  <div className="flex justify-center items-center gap-4 mb-12">
                     <Label htmlFor="pricing-toggle" className={cn("font-medium transition-colors", !isMonthly ? "text-primary" : "text-muted-foreground")}>One-Time Session</Label>
                     <Switch id="pricing-toggle" checked={isMonthly} onCheckedChange={setIsMonthly} />
