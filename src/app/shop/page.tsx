@@ -9,6 +9,9 @@ import placeholderData from '@/lib/placeholder-images.json';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
+// Pick up changes made in the admin within about five minutes, without republishing the site.
+export const revalidate = 300;
+
 export const metadata: Metadata = {
     title: 'Free Resources | Scale with Olaiya',
     description: 'Free tools and guides to grow your business with practical AI, from Ismail Olaiya.',

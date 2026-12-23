@@ -8,6 +8,16 @@ import { Sparkles, ArrowDown, Mic } from 'lucide-react';
 import AuraBackground from '@/components/AuraBackground';
 import PodcastPlayer from '@/components/PodcastPlayer';
 import MotionWrap from '@/components/MotionWrap';
+import { getAllPodcasts } from '@/lib/podcasts';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Speaking & Workshops | Scale with Olaiya',
+  description: 'Book Ismail Olaiya to speak to your team or audience about using AI in business, with live demos and no jargon.',
+};
+
+// Pick up changes made in the admin within about five minutes, without republishing the site.
+export const revalidate = 300;
 
 async function getKeynoteContent() {
     try {
@@ -29,7 +39,7 @@ async function getKeynoteContent() {
 }
 
 const KeynotePage = async () => {
-    const content = await getKeynoteContent();
+  const [content, sessions] = await Promise.all([getKeynoteContent(), getAllPodcasts()]);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -62,7 +72,7 @@ const KeynotePage = async () => {
         <section id="sessions-content" className="py-20 bg-background">
             <MotionWrap>
                 <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+                    <div className={sessions.length > 0 ? "grid lg:grid-cols-2 gap-12 lg:gap-16 items-start" : "mx-auto max-w-3xl"}>
                         {/* Column 1: About Section */}
                         <div className="lg:sticky lg:top-24">
                             <div className="inline-flex items-center gap-2 bg-primary/10 text-primary rounded-full px-4 py-2 text-sm font-medium mb-6 anim d-1">
@@ -77,12 +87,14 @@ const KeynotePage = async () => {
                             </div>
                             <div className="mt-8 p-6 rounded-2xl border border-primary/20 bg-primary/5 anim d-4">
                               <p className="text-lg font-semibold text-primary">{content.priceInfo}</p>
-                              <p className="text-sm text-muted-foreground mt-1">Take advantage of this free opportunity before it becomes a paid offering!</p>
+                              <Button asChild className="mt-4">
+                          <a href="https://wa.me/2348100985574?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20booking%20you%20to%20speak." target="_blank" rel="noopener noreferrer">Ask about booking on WhatsApp</a>
+                        </Button>
                             </div>
                         </div>
 
-                        {/* Column 2: Player Section */}
-                        <div>
+                        {/* Column 2: Player Section, shown once there are sessions to play */}
+                {sessions.length > 0 && <div>
                              <header className="mb-8 anim d-2">
                                 <h2 className="text-2xl font-semibold tracking-tight text-foreground">
                                     Listen to Past Sessions
@@ -92,7 +104,7 @@ const KeynotePage = async () => {
                                 </p>
                             </header>
                             <PodcastPlayer />
-                        </div>
+                        </div>}
                     </div>
                 </div>
             </MotionWrap>

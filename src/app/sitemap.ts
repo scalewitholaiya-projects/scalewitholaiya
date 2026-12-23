@@ -4,7 +4,10 @@ import { getAllPosts } from '@/lib/blog-posts';
 import { getAllProducts } from '@/lib/products';
 import { getAllPodcasts } from '@/lib/podcasts';
 
-const URL = 'https://scalewitholaiya.com';
+// Pick up changes made in the admin within about five minutes, without republishing the site.
+export const revalidate = 300;
+
+const URL = 'https://www.scalewitholaiya.com';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const posts = await getAllPosts();

@@ -94,7 +94,7 @@ const Events = () => {
                                 <p className="mt-2 text-muted-foreground">Check back soon for new announcements.</p>
                                 <Button asChild variant="outline" className="mt-6">
                                      <Link href="/events">
-                                        Explore Past Events
+                                        See the Events Page
                                     </Link>
                                 </Button>
                             </div>

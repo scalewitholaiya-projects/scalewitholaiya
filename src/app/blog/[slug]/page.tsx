@@ -5,6 +5,9 @@ import Footer from '@/components/Footer';
 import { Metadata } from 'next';
 import BlogPage from '@/components/BlogPage';
 
+// Pick up changes made in the admin within about five minutes, without republishing the site.
+export const revalidate = 300;
+
 type Props = {
   params: { slug: string }
 }

@@ -3,7 +3,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { Metadata } from 'next';
-import { Calendar, Ticket, Sparkles, Cpu, Telescope, ChevronRight, Mail, CalendarDays, MapPin, ScanEye, Play, History } from 'lucide-react';
+import { Calendar, Ticket, Sparkles, Cpu, Telescope, ChevronRight, Mail, CalendarDays, MapPin, ScanEye, Play } from 'lucide-react';
 import Image from 'next/image';
 import { getAllEvents } from '@/lib/events';
 import { cn } from '@/lib/utils';
@@ -15,24 +15,27 @@ export const metadata: Metadata = {
     keywords: ['AI business events', 'AI workshops', 'AI masterclass', 'business strategy webinars', 'Ismail Olaiya events'],
 };
 
+// Pick up changes made in the admin within about five minutes, without republishing the site.
+export const revalidate = 300;
+
 const featureCards = [
     {
         icon: Sparkles,
         category: 'Strategy Session',
         title: 'Clarity for Everyone',
-        description: 'A signature session that blends proven frameworks with interactive Q&A.',
+        description: 'A focused session on your business, with time for your questions.',
     },
     {
         icon: Cpu,
         category: 'Virtual Workshop',
-        title: 'Largest Online Masterclass',
-        description: 'Tour deep-dive case studies and live strategy teardowns.',
+        title: 'Online Masterclasses',
+        description: 'Real examples and live walk-throughs you can follow from anywhere.',
     },
     {
         icon: Telescope,
-        category: 'Learn',
+        category: 'In person',
         title: 'Workshops & Seminars',
-        description: 'Hands-on labs for all entrepreneurs, from startups to enterprise.',
+        description: 'Hands-on practice for owners and teams, whatever the size of the business.',
     },
 ];
 
@@ -102,7 +105,7 @@ const EventsPage = async () => {
         {/* Background glow */}
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute -top-1/4 left-1/2 -translate-x-1/2 w-[140vmax] h-[140vmax] rounded-full bg-primary/5 blur-[120px]"></div>
-          <div className="absolute bottom-0 right-0 w-[60vmin] h-[60vmin] rounded-full bg-blue-500/10 blur-[120px]"></div>
+          <div className="absolute bottom-0 right-0 w-[60vmin] h-[60vmin] rounded-full bg-[#C9A227]/5 blur-[120px]"></div>
         </div>
 
         {/* Radial rings/grid */}
@@ -123,7 +126,7 @@ const EventsPage = async () => {
                     EVENTS
                     </h1>
                     <p className="mt-4 max-w-xl text-center text-base md:text-lg text-muted-foreground">
-                    A next-gen event hall where deep strategy meets faith. Explore, learn, and experience growth in immersive ways.
+                    Learn practical AI live: masterclasses, workshops and open Q&A for business owners and teams.
                     </p>
 
                     <div className="mt-8 flex flex-col sm:flex-row items-center gap-4">
@@ -166,7 +169,7 @@ const EventsPage = async () => {
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                     <h2 className="text-4xl md:text-5xl font-semibold tracking-tight text-foreground/95 uppercase">Upcoming Events</h2>
                      <Button variant="outline" asChild>
-                        <a href="#contact">
+                        <a href="/#contact">
                             <Mail className="h-4 w-4" />
                             <span>Get Notified</span>
                         </a>
@@ -180,30 +183,26 @@ const EventsPage = async () => {
                   <div className="text-center py-20 bg-muted/20 rounded-2xl border border-dashed">
                       <Calendar className="mx-auto h-12 w-12 text-muted-foreground" />
                       <h3 className="mt-4 text-xl font-semibold">No Upcoming Events</h3>
-                      <p className="mt-2 text-muted-foreground">Check back soon for new announcements.</p>
+                      <p className="mt-2 text-muted-foreground">Join the newsletter to hear about the next one.</p>
                   </div>
                 )}
                 </div>
             </section>
 
-             <section id="past-events" className="relative z-10 max-w-7xl md:px-8 mt-24 md:mt-32 mr-auto ml-auto pr-6 pl-6">
+             {pastEvents.length > 0 && (
+                    <section id="past-events" className="relative z-10 max-w-7xl md:px-8 mt-24 md:mt-32 mr-auto ml-auto pr-6 pl-6">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                     <h2 className="text-4xl md:text-5xl font-semibold tracking-tight text-foreground/95 uppercase">Past Events</h2>
                     <p className="text-muted-foreground">A look back at our previous sessions.</p>
                 </div>
                 
                 <div className="mt-8 space-y-4">
-                {pastEvents.length > 0 ? pastEvents.map((event) => (
+                {pastEvents.map((event) => (
                     <EventCard key={event.id} event={event} />
-                )) : (
-                  <div className="text-center py-20 bg-muted/20 rounded-2xl border border-dashed">
-                      <History className="mx-auto h-12 w-12 text-muted-foreground" />
-                      <h3 className="mt-4 text-xl font-semibold">No Past Events</h3>
-                      <p className="mt-2 text-muted-foreground">Our event history will appear here.</p>
-                  </div>
-                )}
+                ))}
                 </div>
             </section>
+                    )}
         </main>
         
         <div className="mt-32">
