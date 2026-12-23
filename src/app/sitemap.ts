@@ -45,6 +45,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { url: `${URL}/diary/becoming-with-olaiya`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
         { url: `${URL}/diary/resource-library`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
         { url: `${URL}/diary/gallery`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
+        { url: `${URL}/privacy-policy`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
+        { url: `${URL}/terms`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
         { url: `${URL}/keynote`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
     ];
 
