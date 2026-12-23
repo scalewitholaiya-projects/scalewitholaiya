@@ -31,7 +31,7 @@ const generateSchema = (questions: Question[]) => {
             schema = z.string().email({ message: "Please enter a valid email." });
             break;
         case 'checkbox':
-            schema = z.array(z.string());
+            schema = z.array(z.string(), { required_error: q.requiredMessage ?? "Please select at least one option." });
             break;
         case 'tel':
             schema = z.string().min(10, { message: "Please enter a valid phone number." });
@@ -48,7 +48,7 @@ const generateSchema = (questions: Question[]) => {
         if (schema instanceof z.ZodString) {
             schema = schema.min(1, { message: "This field is required." });
         } else if (schema instanceof z.ZodArray) {
-            schema = schema.nonempty({ message: "Please select at least one option." });
+            schema = schema.nonempty({ message: q.requiredMessage ?? "Please select at least one option." });
         }
     } else {
         schema = schema.optional();
