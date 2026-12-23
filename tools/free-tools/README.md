@@ -14,4 +14,4 @@ How to work on them:
 - `src` and the `.html` pages are the source. `public/free-tools` is made from them, so don't edit it by hand.
 - After a change, run `npm run build:tools` from the main folder and commit both.
 - To run the tests, open this folder and run `npm test`. This needs Node.js 22.18 or newer.
-- The "Want a copy in your inbox?" form is left out until email sending is connected.
+- Every tool asks for a name and email first (`src/details.ts`). They go to `/api/tool-lead` and show in the admin under Free Tools. Answers are never sent.

@@ -11,7 +11,7 @@ export const COPY = {
   intro: 'Some jobs you do again and again. Pick up to three. You’ll see which one to hand over to a simple system first, and how much time you could get back.',
   start: 'Find my job',
   sample: 'See an example first',
-  reassurance: 'It’s free. You see your full result without giving your name or email. Your answers stay on this page, so save your result before you close it.',
+  reassurance: 'It’s free. Tell us your name and email, then see your full result. Your answers stay on this page, so save your result before you close it.',
   refreshWarning: 'If you refresh or close this page, your answers are cleared.',
   sampleLabel: 'This is a made-up example. It is not a real business.',
   system: 'A “system” here means a tool that does the first draft for you. A person still checks it before it goes anywhere.',

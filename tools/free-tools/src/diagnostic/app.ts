@@ -14,6 +14,7 @@ import { changedJob, emptyEntry as emptyJobs, jobErrors, jobsErrors, rank } from
 import { PLAN_FIELDS } from '../checklist/report.ts';
 import { jobsScreens, jobsSections } from '../checklist/screens.ts';
 import { formatCompleted, localTimestamp, parseDate } from '../dates.ts';
+import { detailsScreen, known, showWho } from '../details.ts';
 import { announce, h } from '../dom.ts';
 import { band, body, bulletList, button, clearError, confirmThen, heading, invitation, keepSection, planSection, questionCard, radioGroup, setUpPage, showErrors } from '../ui.ts';
 import type { Choice, Part } from '../ui.ts';
@@ -409,6 +410,7 @@ function render(moved = true): void {
 
   if (path === '') screen = landing();
   else if (!state.started) screen = freshStart();
+  else if (!state.sample && !known('diagnostic')) screen = detailsScreen('diagnostic', () => render());
   else if (path === '/start') screen = startScreen();
   else if (wrong(startErrors(e))) return go('/start', true);
   else if (area) screen = checkUi().areaScreen(area);
@@ -446,4 +448,5 @@ function render(moved = true): void {
 window.addEventListener('popstate', () => render());
 window.addEventListener('beforeunload', (event) => { if (hasWork()) event.preventDefault(); });
 setUpPage();
+showWho();
 render();

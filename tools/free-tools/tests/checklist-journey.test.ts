@@ -59,7 +59,7 @@ describe('checklist journey', { skip, concurrency: 2 }, () => {
     assert.equal(await page.locator('.card.safety').count(), 0);
     assert.deepEqual(requests.slice(loaded).filter((u) => !u.endsWith('/mark.svg')), []);
     assert.ok(requests.every((u) => u.startsWith(site.base)));
-    assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie, location.search, location.hash]), [0, 0, '', '', '']);
+    assert.deepEqual(await page.evaluate(() => [Object.keys(localStorage).filter((k) => k !== 'swo-details').length, sessionStorage.length, document.cookie, location.search, location.hash]), [0, 0, '', '', '']);
     page.on('dialog', (d: any) => d.accept());
     await page.reload();
     assert.equal(await h1(page), 'There’s nothing here yet');

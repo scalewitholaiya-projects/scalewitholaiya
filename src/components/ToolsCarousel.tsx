@@ -1,0 +1,48 @@
+'use client';
+
+import { ArrowDown } from 'lucide-react';
+import { freeTools } from '@/content/free-tools';
+import { useAutoStep } from '@/hooks/use-auto-step';
+import { cn } from '@/lib/utils';
+
+const COUNT = freeTools.length;
+
+/** The six tools on a turning 3D ring. The one in front shows the problem, then what the tool gives you. */
+const ToolsCarousel = () => {
+  const { ref, step, choose } = useAutoStep<HTMLDivElement>(3800);
+  const active = ((step % COUNT) + COUNT) % COUNT;
+
+  /** Turn the short way round. */
+  const goTo = (i: number) => choose((now) => {
+    const move = (((i - now) % COUNT) + COUNT) % COUNT;
+    return now + (move > COUNT / 2 ? move - COUNT : move);
+  });
+
+  return (
+    <div ref={ref} className="tools-3d">
+      <div className="tools-3d-stage" aria-hidden="true">
+        <div className="tools-3d-floor"><span /><span /><span /></div>
+        <div className="tools-3d-ring" style={{ transform: `translateZ(calc(var(--r) * -1)) rotateY(${step * (-360 / COUNT)}deg)` }}>
+          {freeTools.map((tool, i) => (
+            <div key={tool.id} onClick={() => goTo(i)} className={cn('tools-3d-card', active === i && 'is-front')} style={{ transform: `rotateY(${(360 / COUNT) * i}deg) translateZ(var(--r))` }}>
+              <span className="tools-3d-icon"><tool.icon className="h-7 w-7" /></span>
+              <p className="mt-3 font-display text-2xl font-semibold leading-tight">{tool.title}</p>
+              <p className="tools-3d-before">{tool.before}</p>
+              <ArrowDown className="tools-3d-arrow h-5 w-5" />
+              <p className="tools-3d-after">{tool.after}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-2 flex justify-center gap-2">
+        {freeTools.map((tool, i) => (
+          <button key={tool.id} type="button" onClick={() => goTo(i)} aria-pressed={active === i} aria-label={`Show ${tool.title}: ${tool.after}`} className={cn('grid h-10 w-10 place-items-center rounded-full border transition-colors', active === i ? 'border-[#C9A227] bg-[#C9A227] text-[#0F1B2D]' : 'border-white/20 text-[#B9C4D0] hover:border-[#C9A227] hover:text-white')}>
+            <tool.icon className="h-4 w-4" aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default ToolsCarousel;

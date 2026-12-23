@@ -11,7 +11,7 @@ export const COPY = {
   start: 'Find my template',
   sample: 'See an example first',
   browse: 'Just show me all 24',
-  reassurance: 'It’s free. You don’t need to give your name or email. What you type stays on this page, so save it before you close.',
+  reassurance: 'It’s free. Tell us your name and email to start. What you type stays on this page, so save it before you close.',
   refreshWarning: 'If you refresh or close this page, everything you typed is cleared.',
   sampleLabel: 'This is a made-up example. It is not a real business.',
   whatIsPrompt: 'A prompt is the message you type into an AI tool, like ChatGPT, to tell it what you want. A clear prompt gets you a more useful answer.',

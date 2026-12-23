@@ -1,0 +1,167 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { ArrowDown, Check } from 'lucide-react';
+import type { ToolId } from '@/content/free-tools';
+import { useAutoStep } from '@/hooks/use-auto-step';
+import { cn } from '@/lib/utils';
+
+// Small working samples of each free tool. Every business and number in them is made up.
+
+type Auto = { index: number; pick: (i: number) => void };
+
+const Choices = ({ label, items, index, pick }: Auto & { label: string; items: string[] }) => (
+  <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
+    {items.map((item, i) => (
+      <button key={item} type="button" aria-pressed={index === i} onClick={() => pick(i)} className={cn('rounded-full px-3 py-1.5 text-xs font-medium transition-colors', index === i ? 'bg-[#C9A227] text-[#0F1B2D]' : 'bg-white/10 text-[#FAF8F3] hover:bg-white/20')}>{item}</button>
+    ))}
+  </div>
+);
+
+const Panel = ({ large, children }: { large?: boolean; children: ReactNode }) => (
+  <div className={cn('flex flex-col bg-[#0F1B2D] p-5 text-[#FAF8F3]', large ? 'h-full min-h-[25rem] justify-center rounded-2xl sm:p-8' : 'h-[19.5rem] sm:h-[17.5rem] lg:h-[19.5rem] xl:h-[17.5rem]')}>
+    {children}
+    <p className={cn('text-[11px] text-[#B9C4D0]', large ? 'mt-5' : 'mt-auto pt-2')}>Tap to try it. This is a made-up example.</p>
+  </div>
+);
+
+const offers = [
+  { who: 'Cleaner', before: 'We offer quality cleaning services.', promise: 'Walk into a clean office every Monday.', details: ['For busy teams of up to ten', '80 a week', 'Start next week'], reply: 'That’s what I need!' },
+  { who: 'Caterer', before: 'We do catering for all events.', promise: 'Enjoy your own party. We’ll feed everyone.', details: ['For home parties of up to 30', 'One price, delivery included', 'We clear up afterwards'], reply: 'Can you do Saturday?' },
+  { who: 'Tutor', before: 'Maths lessons available.', promise: 'Know what to study before your maths exam.', details: ['For students in their final year', 'Two online lessons a week', 'A study plan after lesson one'], reply: 'When can we start?' },
+];
+
+const OfferPreview = ({ index, pick }: Auto) => {
+  const o = offers[index];
+  return (
+    <Panel large>
+      <Choices label="Pick a business" items={offers.map((x) => x.who)} index={index} pick={pick} />
+      <div key={index} className="tp-play mt-5">
+        <div className="tp-1 rounded-xl bg-white/10 p-4"><p className="text-xs text-[#B9C4D0]">Before</p><p className="mt-1 text-[#B9C4D0] line-through decoration-[#C9A227]/70">{o.before}</p></div>
+        <ArrowDown className="tp-2 mx-auto my-2 h-5 w-5 text-[#C9A227]" aria-hidden="true" />
+        <div className="tp-3 rounded-xl bg-[#FAF8F3] p-5 text-[#0F1B2D] shadow-xl">
+          <p className="text-xs font-semibold text-[#0E7C66]">After</p>
+          <p className="mt-1 font-display text-2xl font-semibold leading-tight sm:text-3xl">{o.promise}</p>
+          <ul className="mt-3 space-y-1.5 text-sm">
+            {o.details.map((d) => <li key={d} className="flex items-center gap-2"><Check className="h-4 w-4 flex-shrink-0 text-[#0E7C66]" aria-hidden="true" />{d}</li>)}
+          </ul>
+        </div>
+        <p className="tp-4 ml-auto mt-3 w-fit rounded-2xl rounded-br-sm bg-[#7FD8BE] px-4 py-2 text-sm font-medium text-[#0F1B2D]">“{o.reply}”</p>
+      </div>
+    </Panel>
+  );
+};
+
+const answers = [
+  { label: 'Not yet', score: 15, title: 'Fix this first', text: 'Choose who replies, and by when.' },
+  { label: 'Sometimes', score: 50, title: 'Nearly there', text: 'Write the steps down so nobody is missed.' },
+  { label: 'Every time', score: 95, title: 'This part is strong', text: 'Leave it alone and check the next one.' },
+];
+const CheckPreview = ({ index, pick }: Auto) => (
+  <Panel>
+    <p className="mb-3 text-sm font-medium">Someone asks for your price. Does anyone follow up?</p>
+    <Choices label="Pick an answer" items={answers.map((a) => a.label)} index={index} pick={pick} />
+    <div className="mt-4 rounded-xl bg-[#FAF8F3] p-4 text-[#0F1B2D]">
+      <div className="h-2.5 overflow-hidden rounded-full bg-[#0F1B2D]/10"><div className={cn('h-full rounded-full transition-all duration-700', index === 2 ? 'bg-[#0E7C66]' : 'bg-[#C9A227]')} style={{ width: `${answers[index].score}%` }} /></div>
+      <div key={index} className="tp-play"><p className="tp-1 mt-3 font-display text-xl font-semibold leading-tight">{answers[index].title}</p><p className="tp-2 text-sm">{answers[index].text}</p></div>
+    </div>
+  </Panel>
+);
+
+const VALUE = 50;
+const CalculatorPreview = ({ index, pick }: Auto) => {
+  const extra = index + 1;
+  return (
+    <Panel>
+      <label className="block text-sm font-medium">If you followed up, how many more would buy?
+        <input type="range" min={1} max={8} value={extra} onChange={(e) => pick(Number(e.target.value) - 1)} aria-valuetext={`${extra} more people`} className="mt-3 w-full accent-[#C9A227]" />
+      </label>
+      <div className="mt-2 flex gap-1.5" aria-hidden="true">
+        {Array.from({ length: 8 }, (_, i) => (
+          <svg key={i} viewBox="0 0 24 30" className={cn('h-8 flex-1 transition-colors duration-300', i < extra ? 'text-[#C9A227]' : 'text-white/20')}><circle cx="12" cy="8" r="6" fill="currentColor" /><path d="M1 30a11 13 0 0 1 22 0z" fill="currentColor" /></svg>
+        ))}
+      </div>
+      <div className="mt-3 rounded-xl bg-[#FAF8F3] px-4 py-3 text-[#0F1B2D]">
+        <p className="text-sm">{extra} more × {VALUE} each</p>
+        <p className="font-display text-3xl font-semibold lining-nums leading-none">{extra * VALUE} <span className="font-sans text-sm font-normal">more a month, before costs</span></p>
+      </div>
+    </Panel>
+  );
+};
+
+const jobs = [
+  { label: 'Same questions', now: 180, then: 60, back: '2 hours' },
+  { label: 'Payment reminders', now: 120, then: 30, back: '1½ hours' },
+  { label: 'Weekly report', now: 90, then: 30, back: '1 hour' },
+];
+const time = (m: number) => (m < 60 ? `${m} min` : m === 90 ? '1½ hours' : `${m / 60} ${m === 60 ? 'hour' : 'hours'}`);
+const ChecklistPreview = ({ index, pick }: Auto) => {
+  const job = jobs[index];
+  return (
+    <Panel>
+      <p className="mb-3 text-sm font-medium">Which job eats your week?</p>
+      <Choices label="Pick a job" items={jobs.map((j) => j.label)} index={index} pick={pick} />
+      <div className="mt-4 space-y-2 text-xs">
+        {([['Today', job.now, 'bg-[#B9C4D0]'], ['With a simple system', job.then, 'bg-[#7FD8BE]']] as const).map(([name, mins, colour]) => (
+          <div key={name}><div className="flex justify-between"><span>{name}</span><span>{time(mins)}</span></div><div className="mt-1 h-2.5 rounded-full bg-white/10"><div className={cn('h-full rounded-full transition-all duration-700', colour)} style={{ width: `${(mins / 180) * 100}%` }} /></div></div>
+        ))}
+      </div>
+      <p className="mt-3 text-sm">You could get back <strong className="font-display text-xl text-[#C9A227]">{job.back}</strong> a week</p>
+    </Panel>
+  );
+};
+
+const prompts: { label: string; words: [text: string, yours?: boolean][] }[] = [
+  { label: 'Give a price', words: [['Hi '], ['Amina', true], [', thanks for asking. It’s '], ['45', true], [' and that includes '], ['delivery', true], ['. Would '], ['Friday', true], [' suit you?']] },
+  { label: 'Follow up', words: [['Hi '], ['David', true], [', you asked about '], ['a birthday cake', true], [' last week. Do you have any questions before you decide?']] },
+  { label: 'Say thank you', words: [['Hi '], ['Chioma', true], [', thank you for choosing us for '], ['your event', true], ['. Is there anything we could do better next time?']] },
+];
+const PromptsPreview = ({ index, pick }: Auto) => (
+  <Panel>
+    <p className="mb-3 text-sm font-medium">What do you need to write?</p>
+    <Choices label="Pick a message" items={prompts.map((p) => p.label)} index={index} pick={pick} />
+    <div key={index} className="tp-play mt-4 min-h-[7.25rem] rounded-xl rounded-bl-sm bg-[#FAF8F3] p-4 text-sm leading-relaxed text-[#0F1B2D]">
+      {prompts[index].words.map(([text, yours], i) => <span key={i} className={cn('tp-word', yours && 'rounded bg-[#C9A227]/30 px-1 font-medium')} style={{ animationDelay: `${i * 0.16}s` }}>{text}</span>)}
+    </div>
+    <p className="mt-2 text-xs text-[#B9C4D0]"><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-[#C9A227]" />You add the gold parts.</p>
+  </Panel>
+);
+
+const plan = [
+  { label: 'Day 1', title: 'Do one thing', text: 'List everyone who asked for a price this month.' },
+  { label: 'Day 7', title: 'Check your number', text: 'How many people got a reply the same day?' },
+  { label: 'Day 30', title: 'Decide what’s next', text: 'Keep it, change it, or start the next step.' },
+];
+const PlanPreview = ({ index, pick }: Auto) => (
+  <Panel>
+    <p className="text-sm font-medium">One plan. One step at a time.</p>
+    <div className="relative mt-5" role="group" aria-label="Pick a day">
+      <div className="absolute left-[16.66%] right-[16.66%] top-3.5 h-1 rounded-full bg-white/15"><div className="h-full rounded-full bg-[#C9A227] transition-all duration-700" style={{ width: `${index * 50}%` }} /></div>
+      <div className="relative grid grid-cols-3">
+        {plan.map((p, i) => (
+          <button key={p.label} type="button" aria-pressed={index === i} onClick={() => pick(i)} className="flex flex-col items-center gap-1 text-xs font-medium">
+            <span className={cn('grid h-8 w-8 place-items-center rounded-full border-2 transition-colors duration-500', i <= index ? 'border-[#C9A227] bg-[#C9A227] text-[#0F1B2D]' : 'border-white/30 bg-[#0F1B2D]')}>{i < index ? <Check className="h-4 w-4" aria-hidden="true" /> : i + 1}</span>{p.label}
+          </button>
+        ))}
+      </div>
+    </div>
+    <div key={index} className="tp-play mt-4 rounded-xl bg-[#FAF8F3] p-4 text-[#0F1B2D]"><p className="tp-1 font-display text-xl font-semibold leading-tight">{plan[index].title}</p><p className="tp-2 mt-1 text-sm">{plan[index].text}</p></div>
+  </Panel>
+);
+
+const previews: Record<ToolId, { View: (props: Auto) => ReactNode; count: number; ms: number }> = {
+  offer: { View: OfferPreview, count: offers.length, ms: 6000 },
+  assessment: { View: CheckPreview, count: 3, ms: 3400 },
+  calculator: { View: CalculatorPreview, count: 8, ms: 1300 },
+  checklist: { View: ChecklistPreview, count: 3, ms: 3800 },
+  prompts: { View: PromptsPreview, count: 3, ms: 5200 },
+  diagnostic: { View: PlanPreview, count: 3, ms: 3600 },
+};
+
+const ToolPreview = ({ tool }: { tool: ToolId }) => {
+  const { View, count, ms } = previews[tool];
+  const { ref, step, choose } = useAutoStep<HTMLDivElement>(ms);
+  return <div ref={ref} className="h-full"><View index={step % count} pick={choose} /></div>;
+};
+
+export default ToolPreview;

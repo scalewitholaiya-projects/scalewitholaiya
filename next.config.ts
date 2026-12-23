@@ -2,9 +2,9 @@ import type {NextConfig} from 'next';
 
 const freeTools = ['offer', 'assessment', 'calculator', 'checklist', 'prompts', 'diagnostic'];
 
-// The free tools must never send a visitor's answers anywhere, so the browser is told to block it.
+// The free tools may only talk to this website. They send a name and email, never a visitor's answers.
 const freeToolHeaders = [
-  { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'" },
+  { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'" },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'no-referrer' },
 ];
@@ -31,6 +31,12 @@ const nextConfig: NextConfig = {
       // The SME grant-readiness community was retired in the Dec 2026 rebrand.
       { source: '/SMEgrant-readinessbootcamp', destination: '/', permanent: true },
       { source: '/press-room', destination: '/about', permanent: false }, // "Coming soon" only
+      // Old downloads, replaced by the free tools.
+      ...['5-brutal-mistakes-killing-your-sales', 'why-your-offer-isnt-converting-what-to-do-about-it'].map((slug) => ({
+        source: `/shop/${slug}`,
+        destination: '/shop',
+        permanent: false,
+      })),
       // Series replaced by the AI series in the Diary.
       ...['strategies-from-the-companions', 'becoming-with-olaiya', 'ama-sessions'].map((page) => ({
         source: `/diary/${page}`,

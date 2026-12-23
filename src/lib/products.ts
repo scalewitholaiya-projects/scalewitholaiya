@@ -13,6 +13,9 @@ export type Product = {
     createdAt?: string; // Add this to hold the serialized timestamp
 };
 
+// Old downloads taken off the website. next.config.ts sends their old links to Free Resources.
+const retired = ['5-brutal-mistakes-killing-your-sales', 'why-your-offer-isnt-converting-what-to-do-about-it'];
+
 export async function getAllProducts(): Promise<Product[]> {
     try {
         const querySnapshot = await getDocs(collection(db, 'products'));
@@ -35,7 +38,7 @@ export async function getAllProducts(): Promise<Product[]> {
                 createdAt: serializableCreatedAt,
             } as Product
         });
-        return products;
+        return products.filter(({ slug }) => !retired.includes(slug));
     } catch (error) {
         console.error('Error fetching products:', error);
         return [];

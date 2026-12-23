@@ -64,7 +64,7 @@ describe('the short way', { skip, concurrency: 2 }, () => {
     await agree(page);
     assert.ok(await page.locator('#kit .kit').count() >= 11);
     assert.ok(requests.every((u) => u.startsWith(site.base)));
-    assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie, location.search]), [0, 0, '', '']);
+    assert.deepEqual(await page.evaluate(() => [Object.keys(localStorage).filter((k) => k !== 'swo-details').length, sessionStorage.length, document.cookie, location.search]), [0, 0, '', '']);
     assert.deepEqual(errors, []);
     await context.close();
   });
