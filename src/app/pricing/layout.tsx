@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
   title: 'Services & Pricing | Scale with Olaiya',
-  description: 'AI growth audits, done-for-you AI systems and managed services for service businesses, plus one-to-one strategy sessions and team workshops.',
+  description: 'Prices for the AI Business Growth Engine, monthly care, growth audits, one-to-one strategy sessions and team workshops for service businesses.',
 };
 
 export default function PricingLayout({ children }: { children: ReactNode }) {
