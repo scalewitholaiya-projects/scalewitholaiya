@@ -3,7 +3,7 @@ import type { Event } from './events';
 
 // The public Google calendar made only for events (Settings > Integrate calendar > Calendar ID).
 // It isn't a secret. Leave it empty to show only the events added in the admin.
-const EVENTS_CALENDAR_ID = '';
+const EVENTS_CALENDAR_ID = '982dc99e9c0b5e177160c7cc7881f0b81143f044fb6518cf4586bca867fdceb8@group.calendar.google.com';
 
 const DAY = 24 * 60 * 60 * 1000;
 const LAGOS = 'Africa/Lagos';
