@@ -1,10 +1,16 @@
 
+import type { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Image from 'next/image';
 import placeholderData from '@/lib/placeholder-images.json';
 import { BookOpen, Check, Mic, Rss } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+
+export const metadata: Metadata = {
+  title: 'Strategies from the Hearts of the Companions | Scale with Olaiya',
+  description: 'Timeless business lessons from the companions of the Prophet Muhammad, for anyone building with integrity. Coming soon.',
+};
 
 const bannerImage = placeholderData.placeholderImages.find(p => p.id === 'diary-podcast');
 
@@ -42,7 +48,7 @@ const StrategiesPage = () => {
                     <div className="md:col-span-2">
                         <h2 className="text-2xl font-semibold mb-4">About the Series</h2>
                         <div className="prose prose-lg dark:prose-invert">
-                            <p>This is not just history. It’s about extracting timeless principles from their practices — principles you, as a modern Muslim entrepreneur, can apply today to build businesses that thrive without compromising your Deen.</p>
+                            <p>This is not just history. It’s about extracting timeless principles from their practices — principles any business owner can apply today to build a business that thrives without cutting corners.</p>
                             
                             <h3 className="text-xl font-semibold mt-8 mb-4">What You’ll Learn in Each Episode:</h3>
                             <ul className="space-y-3">
@@ -53,7 +59,7 @@ const StrategiesPage = () => {
                             </ul>
 
                              <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground my-8">
-                                Think of it as sitting at the feet of the greatest generation — and pulling out frameworks to guide your next move as a Muslim entrepreneur.
+                                Think of it as sitting at the feet of the greatest generation — and pulling out frameworks to guide your next move in business.
                             </blockquote>
                         </div>
                     </div>
@@ -65,7 +71,7 @@ const StrategiesPage = () => {
                                     <Rss className="w-5 h-5 text-primary" />
                                     <div>
                                         <p className="font-semibold text-foreground">Frequency</p>
-                                        <p>Bi-weekly episodes</p>
+                                        <p>Every two weeks, once it starts</p>
                                     </div>
                                 </li>
                                 <li className="flex items-center gap-3">
@@ -77,11 +83,9 @@ const StrategiesPage = () => {
                                 </li>
                             </ul>
                              <div className="mt-6">
-                                <h4 className="font-semibold mb-2">Where to Listen</h4>
-                                <div className="flex flex-col gap-3">
-                                    <Button variant="outline" asChild><a href="#" target="_blank" rel="noopener noreferrer" className="w-full">Spotify</a></Button>
-                                    <Button variant="outline" asChild><a href="#" target="_blank" rel="noopener noreferrer" className="w-full">Apple Podcasts</a></Button>
-                                </div>
+                                <h4 className="font-semibold mb-2">Coming soon</h4>
+                                <p className="mb-3 text-sm text-muted-foreground">Join the newsletter and I’ll tell you when it starts.</p>
+                                <Button variant="outline" asChild className="w-full"><a href="/#contact">Tell me when it starts</a></Button>
                             </div>
                         </div>
                     </aside>

@@ -6,6 +6,12 @@ const nextConfig: NextConfig = {
     return [
       // The SME grant-readiness community was retired in the Dec 2026 rebrand.
       { source: '/SMEgrant-readinessbootcamp', destination: '/', permanent: true },
+      // These pages only say "Coming soon". Remove a line here once its page has content.
+      ...['podcast', 'interviews', 'news', 'underdogs', 'gallery', 'resource-library'].map((page) => ({
+        source: `/diary/${page}`,
+        destination: '/diary',
+        permanent: false,
+      })),
     ];
   },
   typescript: {

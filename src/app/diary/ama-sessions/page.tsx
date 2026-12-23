@@ -1,10 +1,16 @@
 
+import type { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Image from 'next/image';
 import placeholderData from '@/lib/placeholder-images.json';
 import { MessageSquare, Check, Mic, Rss, Youtube } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+
+export const metadata: Metadata = {
+  title: 'AMA Sessions | Scale with Olaiya',
+  description: 'Live question and answer sessions with Ismail Olaiya on AI, sales and business growth. Coming soon.',
+};
 
 const bannerImage = placeholderData.placeholderImages.find(p => p.id === 'news-banner');
 
@@ -31,7 +37,7 @@ const AmaPage = () => {
                 </div>
                 <h1 className="text-4xl md:text-6xl font-semibold tracking-tight">AMA Sessions with Olaiya</h1>
                 <p className="mt-4 text-lg md:text-xl text-white/90">
-                    Every week, I host a live Ask Me Anything (AMA) session where I answer burning questions from Muslim business owners, founders, and entrepreneurs.
+                    Live Ask Me Anything (AMA) sessions where I answer questions from business owners, founders and entrepreneurs.
                 </p>
             </div>
         </section>
@@ -42,18 +48,18 @@ const AmaPage = () => {
                     <div className="md:col-span-2">
                         <h2 className="text-2xl font-semibold mb-4">About the Series</h2>
                         <div className="prose prose-lg dark:prose-invert">
-                            <p>Think of it as your chance to bring your toughest challenges — and get direct, practical, faith-rooted answers in real time.</p>
+                            <p>Think of it as your chance to bring your toughest challenges — and get direct, practical and honest answers in real time.</p>
                             
                             <h3 className="text-xl font-semibold mt-8 mb-4">What Happens in AMA Sessions:</h3>
                             <ul className="space-y-3">
                                 <li className="flex items-start gap-3"><Check className="text-primary w-6 h-6 mt-1 flex-shrink-0" /><span>Questions gathered during the week from entrepreneurs and founders</span></li>
                                 <li className="flex items-start gap-3"><Check className="text-primary w-6 h-6 mt-1 flex-shrink-0" /><span>Live answers on air — straight, clear, and actionable</span></li>
                                 <li className="flex items-start gap-3"><Check className="text-primary w-6 h-6 mt-1 flex-shrink-0" /><span>Topics can range from business strategy, mindset, leadership, sales & marketing</span></li>
-                                <li className="flex items-start gap-3"><Check className="text-primary w-6 h-6 mt-1 flex-shrink-0" /><span>How to hold firmly to Islam while navigating modern business challenges</span></li>
+                                <li className="flex items-start gap-3"><Check className="text-primary w-6 h-6 mt-1 flex-shrink-0" /><span>How to hold on to your principles while handling modern business challenges</span></li>
                             </ul>
 
                              <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground my-8">
-                                This is the “office hours” of a Muslim strategist. Your struggles, clarified live.
+                                Think of it as office hours with a strategist: bring a problem, leave with a next step.
                             </blockquote>
                         </div>
                     </div>
@@ -65,23 +71,21 @@ const AmaPage = () => {
                                     <Rss className="w-5 h-5 text-primary" />
                                     <div>
                                         <p className="font-semibold text-foreground">Frequency</p>
-                                        <p>Weekly</p>
+                                        <p>Weekly, once it starts</p>
                                     </div>
                                 </li>
                                 <li className="flex items-center gap-3">
                                     <Mic className="w-5 h-5 text-primary" />
                                     <div>
                                         <p className="font-semibold text-foreground">Format</p>
-                                        <p>Live Q&A (recordings available)</p>
+                                        <p>Live Q&A</p>
                                     </div>
                                 </li>
                             </ul>
                              <div className="mt-6">
-                                <h4 className="font-semibold mb-2">Where to Listen</h4>
-                                <div className="flex flex-col gap-3">
-                                    <Button variant="outline" asChild><a href="#" target="_blank" rel="noopener noreferrer" className="w-full">Podcast Platforms</a></Button>
-                                    <Button variant="outline" asChild><a href="#" target="_blank" rel="noopener noreferrer" className="w-full">YouTube Live</a></Button>
-                                </div>
+                                <h4 className="font-semibold mb-2">Coming soon</h4>
+                                <p className="mb-3 text-sm text-muted-foreground">Join the newsletter and I’ll tell you when it starts.</p>
+                                <Button variant="outline" asChild className="w-full"><a href="/#contact">Tell me when it starts</a></Button>
                             </div>
                         </div>
                     </aside>

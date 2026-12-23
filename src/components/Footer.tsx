@@ -94,7 +94,7 @@ const Footer = () => {
               <nav className="flex flex-col gap-3" aria-label="Resources">
                 <Link href="/#blog" className="footer-link text-[#B9C4D0] hover:text-primary transition">Blog</Link>
                 <Link href="/shop" className="footer-link text-[#B9C4D0] hover:text-primary transition">Free Resources</Link>
-                <Link href="/diary/podcast" className="footer-link text-[#B9C4D0] hover:text-primary transition">Podcast</Link>
+                <Link href="/diary" className="footer-link text-[#B9C4D0] hover:text-primary transition">Diary</Link>
                 <Link href="/#faq" className="footer-link text-[#B9C4D0] hover:text-primary transition">FAQs</Link>
               </nav>
             </div>

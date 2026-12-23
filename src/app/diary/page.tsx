@@ -16,8 +16,8 @@ import { ArrowRight } from 'lucide-react';
 const featureSlides = [
     {
         key: 'strategies',
+        href: '/diary/strategies-from-the-companions',
         bullet: 'Strategies from the Hearts of the Companions',
-        accent: 'emerald',
         icon: BookOpen,
         pillText: 'Learn from',
         tailText: 'the best generation',
@@ -25,21 +25,21 @@ const featureSlides = [
     },
     {
         key: 'becoming',
+        href: '/diary/becoming-with-olaiya',
         bullet: 'Becoming with Olaiya',
-        accent: 'blue',
         icon: Users,
         pillText: 'Uncover',
         tailText: 'the real stories',
-        body: 'Raw, unfiltered conversations with leading Muslim entrepreneurs, founders, and CEOs about their struggles, sacrifices, and wins.',
+        body: 'Honest conversations with entrepreneurs, founders and CEOs about their struggles, sacrifices and wins.',
     },
     {
         key: 'ama',
+        href: '/diary/ama-sessions',
         bullet: 'AMA Sessions with Olaiya',
-        accent: 'violet',
         icon: MessageSquare,
         pillText: 'Get',
         tailText: 'your questions answered',
-        body: 'Live Q&A sessions where I answer your burning questions on business strategy, scaling, mindset, and navigating the market as a Muslim.',
+        body: 'Live Q&A sessions where I answer your questions on AI, sales, business strategy and growing on principle.',
     },
 ];
 
@@ -68,25 +68,11 @@ const DiaryPage = () => {
 
     const currentSlide = featureSlides[activeSlide];
 
-    const accents = {
-        blue: {
-            pill: 'ring-blue-500/60 bg-blue-500/10 text-blue-200',
-            iconBox: 'bg-blue-500/10 text-blue-400',
-            bar: 'bg-blue-400',
-        },
-        emerald: {
-            pill: 'ring-emerald-500/60 bg-emerald-500/10 text-emerald-200',
-            iconBox: 'bg-emerald-500/10 text-emerald-400',
-            bar: 'bg-emerald-400',
-        },
-        violet: {
-            pill: 'ring-violet-500/60 bg-violet-500/10 text-violet-200',
-            iconBox: 'bg-violet-500/10 text-violet-400',
-            bar: 'bg-violet-400',
-        },
+    const currentAccent = {
+        pill: 'ring-primary/60 bg-primary/10 text-primary',
+        iconBox: 'bg-primary/10 text-primary',
+        bar: 'bg-primary',
     };
-    
-    const currentAccent = accents[currentSlide.accent as keyof typeof accents];
     const heroImage = placeholderData.placeholderImages.find(p => p.id === 'diary-banner');
 
 
@@ -99,18 +85,18 @@ const DiaryPage = () => {
             <div className="max-w-7xl mx-auto">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-20 items-center">
                 <div className="order-2 lg:order-1">
-                  <div className="p-8 lg:p-10 shadow-xl border rounded-3xl backdrop-blur-sm border-indigo-500/20 bg-gradient-to-br from-blue-500/10 to-purple-600/10 hover:border-indigo-400/40 transition-all duration-300 light:bg-white/80">
+                  <div className="p-8 lg:p-10 shadow-xl border rounded-3xl backdrop-blur-sm border-border bg-gradient-to-br from-[#0E7C66]/15 to-[#C9A227]/5 hover:border-primary/40 transition-all duration-300">
                     <div className="flex items-center gap-3 mb-8">
                        <div className="flex items-center gap-0.5">
                            {[...Array(5)].map((_, i) => <Star key={i} className="w-3.5 h-3.5 stroke-[1.5] text-amber-500 fill-amber-500" />)}
                        </div>
-                       <span className="text-xs font-medium text-slate-400 light:text-slate-500">Trusted by Muslim Entrepreneurs</span>
+                       <span className="text-xs font-medium text-muted-foreground">Trusted by business owners</span>
                     </div>
-                     <h1 className="text-4xl sm:text-5xl lg:text-6xl leading-[1.1] mb-8 text-slate-100 light:text-slate-900 font-light tracking-tighter">
-                        Diary of the Muslim Strategist
+                     <h1 className="text-4xl sm:text-5xl lg:text-6xl leading-[1.1] mb-8 text-foreground font-light tracking-tighter">
+                        Diary of a Principled Strategist
                      </h1>
-                    <p className="text-lg leading-relaxed mb-12 text-zinc-400 light:text-zinc-700">
-                        A curated collection of insights, stories, and resources from my work helping businesses grow with practical AI.
+                    <p className="text-lg leading-relaxed mb-12 text-muted-foreground">
+                        Stories, lessons and conversations from my work helping businesses grow with practical AI.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-4 mb-16">
                       <Button asChild size="lg">
@@ -128,44 +114,34 @@ const DiaryPage = () => {
                     </div>
                      <div className="grid grid-cols-3 gap-8">
                         <div className="text-center">
-                            <div className="w-12 h-12 flex border rounded-2xl mr-auto mb-3 ml-auto items-center justify-center border-white/20 bg-white/10 backdrop-blur-xl shadow-lg light:bg-slate-100 light:border-slate-200">
-                                <Newspaper className="w-5 h-5 text-white light:text-slate-600" />
+                            <div className="w-12 h-12 flex border rounded-2xl mr-auto mb-3 ml-auto items-center justify-center border-primary/20 bg-primary/10">
+                                <BookOpen className="w-5 h-5 text-primary" />
                             </div>
-                            <div className="text-xs font-medium text-blue-300 light:text-blue-600">Articles</div>
+                            <div className="text-xs font-medium text-muted-foreground">Series</div>
                         </div>
                         <div className="text-center">
-                            <div className="w-12 h-12 flex border rounded-2xl mr-auto mb-3 ml-auto items-center justify-center border-white/20 bg-white/10 backdrop-blur-xl shadow-lg light:bg-slate-100 light:border-slate-200">
-                               <Mic className="w-5 h-5 text-white light:text-slate-600" />
+                            <div className="w-12 h-12 flex border rounded-2xl mr-auto mb-3 ml-auto items-center justify-center border-primary/20 bg-primary/10">
+                               <MessageSquare className="w-5 h-5 text-primary" />
                             </div>
-                            <div className="text-xs font-medium text-blue-300 light:text-blue-600">Podcasts</div>
+                            <div className="text-xs font-medium text-muted-foreground">Live Q&amp;A</div>
                         </div>
                         <div className="text-center">
-                           <div className="w-12 h-12 flex border rounded-2xl mr-auto mb-3 ml-auto items-center justify-center border-white/20 bg-white/10 backdrop-blur-xl shadow-lg light:bg-slate-100 light:border-slate-200">
-                               <Award className="w-5 h-5 text-white light:text-slate-600" />
+                           <div className="w-12 h-12 flex border rounded-2xl mr-auto mb-3 ml-auto items-center justify-center border-primary/20 bg-primary/10">
+                               <Award className="w-5 h-5 text-primary" />
                            </div>
-                           <div className="text-xs font-medium text-blue-300 light:text-blue-600">Case Studies</div>
+                           <div className="text-xs font-medium text-muted-foreground">Client Reviews</div>
                         </div>
                     </div>
                   </div>
                 </div>
                  <div className="relative order-1 lg:order-2 group">
-                    <div className="overflow-hidden border rounded-3xl shadow-2xl backdrop-blur-sm border-blue-500/20 bg-gradient-to-br from-blue-500/10 to-purple-600/10 hover:border-blue-400/40 transition-all duration-300 light:bg-white/80">
-                        <div className="absolute top-8 left-8 flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium border z-10 backdrop-blur-sm border-emerald-500/20 bg-white/10 text-emerald-300 light:bg-slate-100 light:border-slate-200 light:text-emerald-700">
-                            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-                            <span>Latest Insights</span>
+                    <div className="overflow-hidden border rounded-3xl shadow-2xl backdrop-blur-sm border-border bg-gradient-to-br from-[#0E7C66]/15 to-[#C9A227]/5 hover:border-primary/40 transition-all duration-300">
+                        <div className="absolute top-8 left-8 flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium border z-10 backdrop-blur-sm border-white/20 bg-[#0F1B2D]/80 text-white">
+                            <div className="w-2 h-2 rounded-full bg-[#C9A227]"></div>
+                            <span>New series coming soon</span>
                         </div>
-                         <div className="h-[500px] lg:h-[650px] bg-gradient-to-br from-blue-600/20 to-purple-700/20 relative overflow-hidden">
+                         <div className="h-[500px] lg:h-[650px] bg-gradient-to-br from-[#0E7C66]/20 to-[#0F1B2D]/20 relative overflow-hidden">
                             {heroImage && <Image src={heroImage.imageUrl} alt={heroImage.description} fill className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-30" />}
-                        </div>
-                        <div className="absolute bottom-8 left-8 right-8 grid grid-cols-2 gap-6">
-                            <div className="border rounded-2xl pt-6 pr-6 pb-6 pl-6 backdrop-blur-xl border-white/20 bg-white/10 shadow-lg light:bg-slate-100/80 light:border-slate-200">
-                                <div className="text-2xl text-slate-100 font-light tracking-tighter light:text-slate-900">50+</div>
-                                <div className="text-sm mt-1 text-blue-300 light:text-blue-600">Articles & Guides</div>
-                            </div>
-                            <div className="rounded-2xl p-6 border backdrop-blur-xl border-white/20 bg-white/10 shadow-lg light:bg-slate-100/80 light:border-slate-200">
-                                <div className="text-2xl text-slate-100 font-light tracking-tighter light:text-slate-900">20+</div>
-                                <div className="text-sm mt-1 text-blue-300 light:text-blue-600">Podcast Episodes</div>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -177,41 +153,40 @@ const DiaryPage = () => {
         <section id="explore" className="max-w-7xl md:px-8 md:py-24 mr-auto ml-auto pt-16 pr-6 pb-16 pl-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
                 <div>
-                    <h2 className="text-3xl sm:text-4xl lg:text-5xl text-white light:text-slate-900 font-light tracking-tighter">
+                    <h2 className="text-3xl sm:text-4xl lg:text-5xl text-foreground font-light tracking-tighter">
                        A Strategist's Playbook for Growing Businesses
                     </h2>
                      <div id="bulletList" className="mt-10 space-y-5">
                        {featureSlides.map((slide, index) => (
                          <button key={slide.key} type="button" data-index={index} onClick={() => handleBulletClick(index)} className="group w-full flex items-center gap-3 sm:gap-4">
-                           <span className={cn("h-6 w-1 rounded-full transition-colors", activeSlide === index ? currentAccent.bar : 'bg-neutral-700 light:bg-neutral-300')}></span>
-                           <span className={cn("text-sm sm:text-base font-medium", activeSlide === index ? 'text-white light:text-slate-900' : 'text-neutral-500 group-hover:text-neutral-300 light:text-neutral-500 light:group-hover:text-neutral-800')}>{slide.bullet}</span>
+                           <span className={cn("h-6 w-1 rounded-full transition-colors", activeSlide === index ? currentAccent.bar : 'bg-border')}></span>
+                           <span className={cn("text-sm sm:text-base font-medium", activeSlide === index ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground')}>{slide.bullet}</span>
                          </button>
                        ))}
                      </div>
                 </div>
                 <div className="relative">
-                    <div className="relative rounded-2xl border border-neutral-800/80 bg-neutral-900/50 shadow-[0_10px_60px_-15px_rgba(0,0,0,0.6)] ring-1 ring-white/5 backdrop-blur-md overflow-hidden light:bg-white light:border-neutral-200 light:shadow-2xl">
-                        <div className="h-12 flex items-center gap-2 px-4 border-b border-neutral-800/70 text-neutral-400 text-sm light:border-neutral-200 light:text-neutral-500">
+                    <div className="relative rounded-2xl border border-border bg-card shadow-xl backdrop-blur-md overflow-hidden">
+                        <div className="h-12 flex items-center gap-2 px-4 border-b border-border text-muted-foreground text-sm">
                            <BookOpen className="w-4 h-4" />
                            <span className="truncate">Scale with Olaiya</span>
                            <span className="opacity-50">›</span>
-                           <span className="truncate text-neutral-300 light:text-neutral-900">Diary</span>
+                           <span className="truncate text-foreground">Diary</span>
                         </div>
                          <div className="relative px-6 md:px-8 py-8 md:py-10">
                             <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center mb-5", currentAccent.iconBox)}>
                                 <currentSlide.icon className="w-6 h-6" />
                             </div>
                             <div className="relative">
-                                <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-100 flex flex-wrap items-center gap-3 light:text-neutral-900">
+                                <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground flex flex-wrap items-center gap-3">
                                     <span className={cn("inline-flex items-center rounded-md px-2.5 py-1.5 ring-1 text-base sm:text-lg", currentAccent.pill)}>{currentSlide.pillText}</span>
                                     <span className="font-light tracking-tighter">{currentSlide.tailText}</span>
                                 </h3>
                             </div>
-                            <p className="mt-5 text-neutral-400 leading-relaxed max-w-prose text-[17px] sm:text-lg light:text-neutral-600">{currentSlide.body}</p>
-                             <div className="mt-8 space-y-2">
-                               <div className="h-3 rounded bg-neutral-800/70 w-2/3 light:bg-neutral-200"></div>
-                               <div className="h-3 rounded bg-neutral-800/70 w-5/6 light:bg-neutral-200"></div>
-                            </div>
+                            <p className="mt-5 text-muted-foreground leading-relaxed max-w-prose text-[17px] sm:text-lg">{currentSlide.body}</p>
+                             <Link href={currentSlide.href} className="mt-8 inline-flex items-center font-medium text-primary hover:underline">
+                                            About this series <ArrowRight className="ml-2 h-4 w-4" />
+                                        </Link>
                          </div>
                     </div>
                 </div>
@@ -223,7 +198,7 @@ const DiaryPage = () => {
                  <header className="mx-auto max-w-3xl text-center mb-16">
                     <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground anim d-1">A Peek Into The Diary</h2>
                     <p className="mt-6 text-lg text-muted-foreground leading-relaxed anim d-2">
-                        Explore reviews, news, podcast episodes, and more. This is more than a blog—it's a window into my work as an AI business growth strategist who runs on principle.
+                        Client reviews, a book club, and three series I’m preparing. It’s a window into my work as an AI business growth strategist who runs on principle.
                     </p>
                 </header>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

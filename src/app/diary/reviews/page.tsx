@@ -1,7 +1,13 @@
+import type { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Image from 'next/image';
 import placeholderData from '@/lib/placeholder-images.json';
+
+export const metadata: Metadata = {
+  title: 'Client Reviews | Scale with Olaiya',
+  description: 'What business owners say about working with Ismail Olaiya.',
+};
 
 const allReviews = [
     {
