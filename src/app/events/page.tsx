@@ -6,6 +6,7 @@ import { Metadata } from 'next';
 import { Calendar, Ticket, Sparkles, Cpu, Telescope, ChevronRight, Mail, CalendarDays, MapPin, ScanEye, Play } from 'lucide-react';
 import Image from 'next/image';
 import { getAllEvents } from '@/lib/events';
+import { getGoogleEvents } from '@/lib/google-calendar';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 
@@ -40,13 +41,13 @@ const featureCards = [
 ];
 
 const EventsPage = async () => {
-  const allEvents = await getAllEvents();
+  const allEvents = (await Promise.all([getAllEvents(), getGoogleEvents()])).flat();
   
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const upcomingEvents = allEvents.filter(event => new Date(event.date) >= today);
-  const pastEvents = allEvents.filter(event => new Date(event.date) < today);
+  const upcomingEvents = allEvents.filter(event => new Date(event.date) >= today).sort((a, b) => a.date.localeCompare(b.date));
+  const pastEvents = allEvents.filter(event => new Date(event.date) < today).sort((a, b) => b.date.localeCompare(a.date));
 
   const getIcon = (category?: string) => {
     switch(category?.toLowerCase()) {
@@ -71,7 +72,7 @@ const EventsPage = async () => {
                     <div className="flex items-center md:block justify-between">
                         <div className={cn("flex gap-2 text-[11px] uppercase tracking-wide items-center", event.featured ? 'text-primary' : 'text-muted-foreground')}>
                             <CalendarDays className="h-3.5 w-3.5"/>
-                            <span>{new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                            <span>{new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}{event.time && `, ${event.time}`}</span>
                         </div>
                         <p className="md:mt-2 text-2xl md:text-3xl font-semibold tracking-tight">{event.day}</p>
                     </div>

@@ -5,6 +5,7 @@ export type Event = {
     id: string;
     date: string;
     day: string;
+    time?: string;
     title: string;
     description: string;
     category?: string;
