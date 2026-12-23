@@ -1,7 +1,9 @@
 import type {NextConfig} from 'next';
 
-// The offer builder must never send a visitor's answers anywhere, so the browser is told to block it.
-const offerHeaders = [
+const freeTools = ['offer', 'assessment'];
+
+// The free tools must never send a visitor's answers anywhere, so the browser is told to block it.
+const freeToolHeaders = [
   { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'" },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'no-referrer' },
@@ -9,18 +11,18 @@ const offerHeaders = [
 
 const nextConfig: NextConfig = {
   /* config options here */
-  // The offer builder is a separate page, built from tools/offer-builder.
+  // Free tools: separate pages, built from tools/free-tools.
   async rewrites() {
-    return [
-      { source: '/offer', destination: '/offer-builder/index.html' },
-      { source: '/offer/:path*', destination: '/offer-builder/index.html' },
-    ];
+    return freeTools.flatMap((tool) => [
+      { source: `/${tool}`, destination: `/free-tools/${tool}.html` },
+      { source: `/${tool}/:path*`, destination: `/free-tools/${tool}.html` },
+    ]);
   },
   async headers() {
-    return [
-      { source: '/offer', headers: offerHeaders },
-      { source: '/offer/:path*', headers: offerHeaders },
-    ];
+    return freeTools.flatMap((tool) => [
+      { source: `/${tool}`, headers: freeToolHeaders },
+      { source: `/${tool}/:path*`, headers: freeToolHeaders },
+    ]);
   },
   async redirects() {
     return [

@@ -1,9 +1,9 @@
 /* Colours, type and proportions from the December 2026 brand guideline.
    Ivory leads, navy carries the big moments, emerald is for actions, and gold
    and mint appear only on navy. */
-@font-face { font-family: "Bricolage Grotesque"; font-weight: 700; font-display: swap; src: url("/offer-builder/fonts/bricolage-grotesque.woff2") format("woff2"); }
-@font-face { font-family: "Fraunces"; font-style: italic; font-weight: 500; font-display: swap; src: url("/offer-builder/fonts/fraunces-italic.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-weight: 400 700; font-display: swap; src: url("/offer-builder/fonts/inter.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 700; font-display: swap; src: url("/free-tools/fonts/bricolage-grotesque.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-style: italic; font-weight: 500; font-display: swap; src: url("/free-tools/fonts/fraunces-italic.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 400 700; font-display: swap; src: url("/free-tools/fonts/inter.woff2") format("woff2"); }
 
 :root {
   color-scheme: light;
