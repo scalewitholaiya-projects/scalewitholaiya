@@ -4,7 +4,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, db } from '@/lib/firebase';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { LoaderCircle, LayoutDashboard, BookOpen, ShoppingBag, Mic, LogOut, Star, ListChecks, Calendar, Clapperboard, Send, Newspaper, GraduationCap, BookHeart, Rocket, Wrench } from 'lucide-react';
+import { LoaderCircle, LayoutDashboard, BookOpen, ShoppingBag, Mic, LogOut, Star, ListChecks, Calendar, Clapperboard, Send, Newspaper, GraduationCap, Rocket, Wrench } from 'lucide-react';
 import { SidebarProvider, Sidebar, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent, SidebarHeader, SidebarMenuBadge } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -21,7 +21,7 @@ export default function AdminLayout({
   const [user, loading] = useAuthState(auth);
   const router = useRouter();
   const pathname = usePathname();
-  const [unreadCounts, setUnreadCounts] = useState({ submissions: 0, waitlist: 0, newsletter: 0, smeGrant: 0, pageToPurpose: 0 });
+  const [unreadCounts, setUnreadCounts] = useState({ submissions: 0, waitlist: 0, newsletter: 0, smeGrant: 0 });
 
   useEffect(() => {
     if (!loading && user) {
@@ -39,11 +39,8 @@ export default function AdminLayout({
                 const smeGrantSnapshot = await getCountFromServer(smeGrantQuery);
                 const smeGrantCount = smeGrantSnapshot.data().count;
                 
-                const p2pQuery = query(collection(db, 'pageToPurposeRegistrations'), where('read', '==', false));
-                const p2pSnapshot = await getCountFromServer(p2pQuery);
-                const p2pCount = p2pSnapshot.data().count;
 
-                setUnreadCounts({ submissions: 0, waitlist: waitlistCount, newsletter: newsletterCount, smeGrant: smeGrantCount, pageToPurpose: p2pCount });
+                setUnreadCounts({ submissions: 0, waitlist: waitlistCount, newsletter: newsletterCount, smeGrant: smeGrantCount });
             } catch (error) {
                 console.error("Error fetching unread counts:", error);
             }
@@ -133,8 +130,8 @@ export default function AdminLayout({
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/keynote-settings')}>
-                      <Link href="/admin-olaiya/keynote-settings"><Clapperboard />Keynote Page</Link>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/keynote')}>
+                      <Link href="/admin-olaiya/keynote"><Clapperboard />Keynote Page</Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
@@ -163,14 +160,6 @@ export default function AdminLayout({
                         <div className='flex items-center justify-between w-full'>
                             <Link href="/admin-olaiya/sme-grant-bootcamp" className='flex items-center gap-2'><GraduationCap />SME Grant</Link>
                             {unreadCounts.smeGrant > 0 && <SidebarMenuBadge>{unreadCounts.smeGrant}</SidebarMenuBadge>}
-                        </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                   <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/pagetopurpose')}>
-                        <div className='flex items-center justify-between w-full'>
-                            <Link href="/admin-olaiya/pagetopurpose" className='flex items-center gap-2'><BookHeart />Page to Purpose</Link>
-                            {unreadCounts.pageToPurpose > 0 && <SidebarMenuBadge>{unreadCounts.pageToPurpose}</SidebarMenuBadge>}
                         </div>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

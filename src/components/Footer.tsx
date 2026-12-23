@@ -3,13 +3,29 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Facebook, Twitter, Instagram, Send, Youtube, Linkedin, Loader2 } from "lucide-react";
+import { Sparkles, Instagram, Youtube, Linkedin, Loader2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { BrandLogo, BrandMark } from "./brand/BrandMark";
+import { channels } from "@/content/series";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+
+const WhatsApp = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+        <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+        <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+    </svg>
+);
+
+const socials = [
+    { ...channels.instagram, icon: Instagram },
+    { ...channels.tiktok, icon: null },
+    { ...channels.youtube, icon: Youtube },
+    { name: 'WhatsApp', href: 'https://wa.me/2348100985574', icon: WhatsApp },
+    { name: 'LinkedIn', href: 'https://www.linkedin.com/in/ismail-adekunle-olaiya-014b2b24b/', icon: Linkedin },
+];
 
 const Footer = () => {
     const [email, setEmail] = useState('');
@@ -44,7 +60,7 @@ const Footer = () => {
     }
 
   return (
-    <footer className="relative bg-[#0B1422] border-border border-t pt-24 pb-12 overflow-hidden">
+    <footer className="dark relative bg-[#0B1422] border-border border-t pt-24 pb-12 overflow-hidden">
       <BrandMark className="pointer-events-none absolute -bottom-24 -right-16 h-[28rem] w-auto text-[#121E33]" arrowClassName="fill-[#17263F]" title="" />
       <div className="relative container mx-auto px-6 z-10">
         <div className="max-w-7xl mx-auto">
@@ -56,15 +72,11 @@ const Footer = () => {
               <p className="mb-2 max-w-md font-display text-xl font-semibold text-[#FAF8F3]">Practical AI. <span className="font-medium italic text-[#C9A227]">Principled growth.</span></p>
               <p className="text-[#B9C4D0] max-w-md mb-6 text-sm">Scale with Olaiya helps service businesses use AI to win more enquiries, follow up on time and close more sales. Lagos, Nigeria, working worldwide.</p>
                <div className="flex flex-wrap gap-4">
-                    <a href="https://www.facebook.com/share/16yvgyB42g/" target="_blank" rel="noopener noreferrer" className="text-[#B9C4D0] hover:text-primary transition"><Facebook className="size-5" /></a>
-                    <a href="https://x.com/scalewitholaiya?t=RGmVcX6PZyvvRJ2K1izaXQ&s=09" target="_blank" rel="noopener noreferrer" className="text-[#B9C4D0] hover:text-primary transition"><Twitter className="size-5" /></a>
-                    <a href="https://www.instagram.com/scalewitholaiya?igsh=cGZucHV2ZDFuZzZw" target="_blank" rel="noopener noreferrer" className="text-[#B9C4D0] hover:text-primary transition"><Instagram className="size-5" /></a>
-                    <a href="https://www.tiktok.com/@olaiya.ismail1?_t=ZS-908Ecbe6ibo&_r=1" target="_blank" rel="noopener noreferrer" className="text-[#B9C4D0] hover:text-primary transition">
-                        <Image src="/images/tiktok.svg" alt="TikTok" width={20} height={20} className="filter-white" />
-                    </a>
-                    <a href="https://www.threads.com/@scalewitholaiya" target="_blank" rel="noopener noreferrer" className="text-[#B9C4D0] hover:text-primary transition"><Send className="size-5" /></a>
-                    <a href="https://youtube.com/@scalewitholaiya?si=-QHHYmj9EmOXqXLW" target="_blank" rel="noopener noreferrer" className="text-[#B9C4D0] hover:text-primary transition"><Youtube className="size-5" /></a>
-                    <a href="https://www.linkedin.com/in/ismail-adekunle-olaiya-014b2b24b/" target="_blank" rel="noopener noreferrer" className="text-[#B9C4D0] hover:text-primary transition"><Linkedin className="size-5" /></a>
+                    {socials.map(({ name, href, icon: Icon }) => (
+                        <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="text-[#B9C4D0] hover:text-primary transition">
+                            {Icon ? <Icon className="size-5" aria-hidden="true" /> : <Image src="/images/tiktok.svg" alt="" width={20} height={20} className="filter-white" />}
+                        </a>
+                    ))}
                 </div>
             </div>
             

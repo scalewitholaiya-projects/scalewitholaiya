@@ -23,7 +23,7 @@ const offers = [audit, engine, training, managed];
 
 const Offers = () => (
     <MotionWrap>
-        <section id="services" className="scroll-mt-24 py-20" style={{ '--animation-delay': '0.6s' } as React.CSSProperties}>
+        <section id="services" className="ambient scroll-mt-24 py-20" style={{ '--animation-delay': '0.6s' } as React.CSSProperties}>
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 <header className="text-center mb-12 max-w-3xl mx-auto">
                     <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">AI Solutions for Your Business</h2>
@@ -34,7 +34,7 @@ const Offers = () => (
                     {offers.map((offer) => {
                         const main = offer === engine;
                         return (
-                            <article key={offer.title} className={`glass-card flex flex-col rounded-2xl p-6 sm:p-8 ${main ? 'border-2 border-primary/50 bg-primary/5' : 'border border-border'}`}>
+                            <article key={offer.title} className={`glow glass-card flex flex-col rounded-2xl p-6 sm:p-8 ${main ? 'border-2 border-primary/50 bg-primary/5' : 'border border-border'}`}>
                                 <div className="flex items-center gap-4">
                                     <span className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
                                         <offer.icon className="h-6 w-6" aria-hidden="true" />

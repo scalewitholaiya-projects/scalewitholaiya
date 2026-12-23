@@ -35,7 +35,9 @@ const otherLinks = [
 ]
 
 // These pages start with a dark picture, so the menu needs light text until the visitor scrolls.
-const darkTopPages = ['/', '/shop', '/keynote'];
+const darkTopPages = ['/', '/shop', '/keynote', '/events'];
+// On these the picture starts below the menu, so the menu itself is navy until then.
+const navyMenuPages = ['/about', '/pricing', '/diary'];
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -123,8 +125,8 @@ const Header = () => {
     <>
       <header id="heroNav" className={cn(
           "fixed top-0 left-0 right-0 z-30 text-foreground transition-all duration-300",
-          !isScrolled && darkTopPages.includes(pathname) && "dark",
-          isScrolled ? "bg-background/70 backdrop-blur-lg border-b border-border" : "bg-transparent"
+          !isScrolled && [...darkTopPages, ...navyMenuPages].includes(pathname) && "dark",
+          isScrolled ? "bg-background/70 backdrop-blur-lg border-b border-border" : navyMenuPages.includes(pathname) ? "bg-[#0F1B2D]" : "bg-transparent"
       )}>
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">

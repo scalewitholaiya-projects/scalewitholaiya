@@ -72,7 +72,7 @@ const ShopPage = async () => {
             </header>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-6">
               {otherTools.map((tool, i) => (
-                <article key={tool.id} className={`flex flex-col overflow-hidden rounded-2xl border border-border bg-card lg:col-span-2 ${i === 3 ? 'lg:col-start-2' : ''} ${i === 4 ? 'md:col-span-2 lg:col-span-2' : ''}`}>
+                <article key={tool.id} className={`glow flex flex-col overflow-hidden rounded-2xl border border-border bg-card lg:col-span-2 ${i === 3 ? 'lg:col-start-2' : ''} ${i === 4 ? 'md:col-span-2 lg:col-span-2' : ''}`}>
                   <ToolPreview tool={tool.id} />
                   <div className="flex flex-grow flex-col p-6">
                     <h3 className="flex items-center gap-3 text-2xl font-semibold"><tool.icon className="h-6 w-6 flex-shrink-0 text-primary" aria-hidden="true" />{tool.title}</h3>

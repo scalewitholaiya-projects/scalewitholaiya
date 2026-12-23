@@ -42,7 +42,7 @@ const DiaryPage = () => (
           </header>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {diaryLinks.map((item) => (
-              <Link key={item.href} href={item.href} className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl">
+              <Link key={item.href} href={item.href} className="glow group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl">
                 <div className="relative overflow-hidden">
                   <SeriesArt name={item.art} className="aspect-[8/5] w-full transition-transform duration-500 group-hover:scale-105" />
                   {item.status && <span className="absolute right-3 top-3 rounded-full bg-[#0F1B2D]/90 px-3 py-1 text-xs font-medium text-[#FAF8F3]">{item.status}</span>}

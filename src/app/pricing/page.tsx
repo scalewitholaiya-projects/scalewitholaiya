@@ -3,6 +3,7 @@ import { ArrowDown, Check, Minus, StarIcon } from 'lucide-react';
 import BrandLogos from '@/components/BrandLogos';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import NetField from '@/components/NetField';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -60,13 +61,15 @@ const PricingPage = () => {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow pt-16">
-        <section className="dark bg-[#0F1B2D] text-foreground">
-          <div className="container mx-auto px-6 py-14 text-center md:py-20">
+        <section className="dark relative overflow-hidden bg-[#0F1B2D] text-foreground">
+          <div className="hero-glow" aria-hidden="true" />
+          <NetField />
+          <div className="container relative mx-auto px-6 py-14 text-center md:py-20">
             <h1 className="mx-auto max-w-4xl text-4xl font-semibold tracking-tight md:text-6xl">Find a Plan to <span className="text-primary">Power Your Growth</span></h1>
             <p className="mx-auto mt-5 max-w-2xl text-lg text-[#B9C4D0]">Start small or go all in. Every engagement begins with understanding your business before recommending any AI.</p>
             <nav aria-label="Ways to work with me" className="mx-auto mt-10 grid max-w-4xl gap-4 text-left sm:grid-cols-3">
               {paths.map((p) => (
-                <a key={p.href} href={p.href} className="group flex items-start justify-between gap-3 rounded-2xl border border-white/15 bg-white/5 p-5 transition hover:border-primary">
+                <a key={p.href} href={p.href} className="glow group flex items-start justify-between gap-3 rounded-2xl border border-white/15 bg-[#1B2C43]/80 p-5 transition hover:border-primary">
                   <span><span className="block font-semibold">{p.title}</span><span className="mt-1 block text-sm text-[#B9C4D0]">{p.text}</span></span>
                   <ArrowDown className="mt-1 h-4 w-4 flex-shrink-0 text-primary transition-transform group-hover:translate-y-1" aria-hidden="true" />
                 </a>
@@ -80,7 +83,7 @@ const PricingPage = () => {
             <SectionHead step="Build it for me" title="The AI Business Growth Engine" text="We build the system that captures your enquiries, follows them up and helps you win more of them. Choose how much you need now. You can add more later." />
             <div className="mx-auto grid max-w-6xl items-stretch gap-8 lg:grid-cols-3 lg:gap-6">
               {packages.map((pkg) => (
-                <article key={pkg.name} className={cn('relative flex flex-col rounded-2xl border bg-card p-6 sm:p-8', pkg.main ? 'border-2 border-primary shadow-xl' : 'border-border')}>
+                <article key={pkg.name} className={cn('glow relative flex flex-col rounded-2xl border bg-card p-6 sm:p-8', pkg.main ? 'border-2 border-primary shadow-xl' : 'border-border')}>
                   {pkg.main && <p className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1 text-sm font-semibold text-primary-foreground">Our main package</p>}
                   <h3 className="text-2xl font-semibold">{pkg.name}</h3>
                   <p className="mt-2 text-muted-foreground lg:min-h-[4.5rem]">{pkg.bestFor}</p>
@@ -106,7 +109,7 @@ const PricingPage = () => {
             <SectionHead step="Look after it for me" title="Monthly Care" text="Optional support after your system is live, so it keeps working and improving as your business changes." />
             <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
               {carePlans.map((plan) => (
-                <article key={plan.name} className="flex flex-col rounded-2xl border border-border bg-card p-6">
+                <article key={plan.name} className="glow flex flex-col rounded-2xl border border-border bg-card p-6">
                   <h3 className="text-xl font-semibold">{plan.name}</h3>
                   <p className="mt-3"><Price className="text-3xl">{plan.price}</Price> <span className="text-sm text-muted-foreground">a month</span></p>
                   <p className="mb-6 mt-3 text-muted-foreground">{plan.summary}</p>
@@ -123,7 +126,7 @@ const PricingPage = () => {
             <SectionHead step="Let me start small" title="Not Ready for a Full System?" text="Get clear on what your business needs first, or teach your team to use AI themselves." />
             <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
               {startSmall.map((item) => (
-                <article key={item.name} className="flex flex-col rounded-2xl border border-border bg-card p-6">
+                <article key={item.name} className="glow flex flex-col rounded-2xl border border-border bg-card p-6">
                   <h3 className="text-xl font-semibold">{item.name}</h3>
                   <p className="mt-3 text-muted-foreground">{item.summary}</p>
                   <dl className="my-6 space-y-3 border-y border-border py-5">

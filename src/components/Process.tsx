@@ -1,7 +1,7 @@
 'use client'
 
 import { Search, Wrench, Handshake, CheckCircle, BrainCircuit } from "lucide-react";
-import { BuildTest, FindLeaks, HandOver } from "./ProcessScenes";
+import { BuildTest, FindLeaks, HandOver } from "./ProcessPlay";
 import MotionWrap from "./MotionWrap";
 
 const processSteps = [
@@ -46,7 +46,7 @@ const processSteps = [
 const Process = () => {
     return (
         <MotionWrap>
-            <section id="process" className="relative py-32 dark:bg-background overflow-hidden">
+            <section id="process" className="ambient ambient-right relative py-32 overflow-hidden">
                 <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
                     <div className="text-center mb-20">
                         <div className="anim d-1 inline-flex items-center gap-2 bg-primary/10 text-primary rounded-full px-4 py-2 text-sm font-medium mb-6">

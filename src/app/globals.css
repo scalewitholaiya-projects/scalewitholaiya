@@ -364,27 +364,6 @@ animation: fadeInUp 0.8s ease-out forwards;
     --ring: 168 80% 27%;
   }
 
-  .theme-p2p {
-    --background: 210 40% 98%;
-    --foreground: 222 84% 4.9%;
-    --card: 210 40% 98%;
-    --card-foreground: 222 84% 4.9%;
-    --popover: 210 40% 98%;
-    --popover-foreground: 222 84% 4.9%;
-    --primary: 168 76% 42%;
-    --primary-foreground: 168 86% 97%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222 47% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215 20% 65.1%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222 47% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 168 76% 42%;
-  }
 }
 
 @layer base {
@@ -446,33 +425,83 @@ animation: fadeInUp 0.8s ease-out forwards;
     @apply bg-white/80 backdrop-blur-xl border border-gray-200/50;
   }
   
-  /* Animated drawings in "Three Steps, Start to Finish" */
-  .process-scene [class*='ps-'] { animation-duration: 8s; animation-iteration-count: infinite; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-  .process-scene .ps-flow { animation-name: ps-flow; animation-timing-function: linear; }
-  .process-scene .ps-leak-a { animation-name: ps-leak-a; animation-timing-function: linear; }
-  .process-scene .ps-leak-b { animation-name: ps-leak-b; animation-timing-function: linear; }
-  .process-scene .ps-glass { animation-name: ps-glass; }
-  .process-scene .ps-card-a, .process-scene .ps-t1 { animation-name: ps-pop-1; }
-  .process-scene .ps-t2 { animation-name: ps-pop-2; }
-  .process-scene .ps-t3 { animation-name: ps-pop-3; }
-  .process-scene .ps-card-b, .process-scene .ps-t4 { animation-name: ps-pop-4; }
-  .process-scene .ps-t5 { animation-name: ps-pop-5; }
-  .process-scene .ps-wire { stroke-dasharray: 1; animation-name: ps-wire; }
-  .process-scene .ps-bar { transform-box: fill-box; transform-origin: bottom; animation-name: ps-bar; }
-  .process-scene .ps-key { transform: translateX(184px); animation-name: ps-key; }
-  @keyframes ps-flow { 0% { transform: translateX(0); opacity: 0; } 6%, 92% { opacity: 1; } 100% { transform: translateX(388px); opacity: 0; } }
-  @keyframes ps-leak-a { 0% { transform: translate(0, 0); opacity: 0; } 6% { opacity: 1; } 30% { transform: translate(118px, 0); opacity: 1; } 46%, 100% { transform: translate(118px, 110px); opacity: 0; } }
-  @keyframes ps-leak-b { 0% { transform: translate(0, 0); opacity: 0; } 6% { opacity: 1; } 69% { transform: translate(270px, 0); opacity: 1; } 85%, 100% { transform: translate(270px, 110px); opacity: 0; } }
-  @keyframes ps-glass { 0%, 40% { transform: translateX(0); } 52%, 90% { transform: translateX(152px); } 100% { transform: translateX(0); } }
-  @keyframes ps-pop-1 { 0%, 8% { transform: scale(0); } 13% { transform: scale(1.12); } 16%, 93% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
-  @keyframes ps-pop-2 { 0%, 24% { transform: scale(0); } 29% { transform: scale(1.12); } 32%, 93% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
-  @keyframes ps-pop-3 { 0%, 39% { transform: scale(0); } 44% { transform: scale(1.12); } 47%, 93% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
-  @keyframes ps-pop-4 { 0%, 54% { transform: scale(0); } 59% { transform: scale(1.12); } 62%, 93% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
-  @keyframes ps-pop-5 { 0%, 64% { transform: scale(0); } 69% { transform: scale(1.06); } 72%, 93% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
-  @keyframes ps-wire { 0%, 10% { stroke-dashoffset: 1; opacity: 1; } 57%, 93% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-  @keyframes ps-bar { 0%, 44% { transform: scaleY(0); } 60%, 93% { transform: scaleY(1); } 99%, 100% { transform: scaleY(0); } }
-  @keyframes ps-key { 0%, 50% { transform: translateX(0); } 72%, 93% { transform: translateX(184px); } 100% { transform: translateX(0); } }
-  @media (prefers-reduced-motion: reduce) { .process-scene [class*='ps-'] { animation: none; } }
+  /* Light that follows the mouse around a card */
+  .glow { position: relative; --gx: 50%; --gy: 0px; transition: box-shadow 0.4s, border-color 0.3s, translate 0.4s; }
+  .glow::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.4s; background: radial-gradient(16rem circle at var(--gx) var(--gy), hsl(var(--primary) / 0.16), transparent 70%); box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.45); }
+  @media (hover: hover) { .glow:hover { translate: 0 -3px; box-shadow: 0 24px 50px -22px hsl(var(--primary) / 0.45); } .glow:hover::after { opacity: 1; } }
+
+  /* Soft colour behind plain sections */
+  .ambient { position: relative; isolation: isolate; }
+  .ambient::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(40rem 30rem at 18% 40%, rgba(14, 124, 102, 0.1), transparent 70%), radial-gradient(32rem 24rem at 88% 80%, rgba(201, 162, 39, 0.08), transparent 70%); }
+  .ambient-right::before { transform: scaleX(-1); }
+  .dark .ambient::before { background: radial-gradient(44rem 32rem at 18% 40%, rgba(14, 124, 102, 0.3), transparent 70%), radial-gradient(32rem 24rem at 88% 80%, rgba(201, 162, 39, 0.1), transparent 70%); }
+  .hero-glow { position: absolute; inset: 0; background: radial-gradient(46rem 24rem at 50% 0%, rgba(14, 124, 102, 0.5), transparent 70%), radial-gradient(30rem 20rem at 85% 100%, rgba(201, 162, 39, 0.14), transparent 70%); }
+  .net-field { opacity: 0.75; }
+  .stat-icon { display: grid; place-items: center; width: 3.75rem; height: 3.75rem; border-radius: 1.1rem; color: hsl(var(--primary)); background: linear-gradient(145deg, hsl(var(--primary) / 0.22), hsl(var(--primary) / 0.05)); box-shadow: inset 0 1px 0 hsl(var(--primary) / 0.4), 0 12px 30px -10px hsl(var(--primary) / 0.5); }
+
+  /* A line of light crosses the main buttons */
+  .btn-shine { position: relative; overflow: hidden; }
+  .btn-shine::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%); transform: translateX(-110%); }
+  @media (hover: hover) { .btn-shine:hover::after { transform: translateX(110%); transition: transform 0.75s ease-out; } }
+  .theme-icon { animation: theme-in 0.45s cubic-bezier(0.3, 0.8, 0.3, 1); }
+  @keyframes theme-in { from { transform: rotate(-90deg) scale(0); } to { transform: none; } }
+
+  /* Cards rise gently as they come into view, in browsers that support it */
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { .glow:not(.anim) { animation: glow-in linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; } } }
+  @keyframes glow-in { from { opacity: 0.25; scale: 0.96; } to { opacity: 1; scale: 1; } }
+
+  /* The four principles as a glass stack */
+  .stack-3d { position: relative; display: grid; place-items: center; height: 27rem; overflow: hidden; border-radius: 2rem; border: 1px solid #2C4059; background: radial-gradient(24rem 20rem at 50% 45%, rgba(14, 124, 102, 0.55), transparent 75%), #0F1B2D; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.7); }
+  .stack-3d-body { position: relative; width: 11.5rem; height: 11.5rem; margin-top: 9.5rem; transform-style: preserve-3d; transform: rotateX(calc(58deg + var(--lx, 0deg))) rotateZ(calc(-45deg + var(--ly, 0deg))); transition: transform 0.5s ease-out; }
+  .stack-3d-slab { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 1.5rem; border: 1.5px solid rgba(127, 216, 190, 0.6); color: #7FD8BE; background: linear-gradient(135deg, rgba(36, 66, 86, 0.92), rgba(16, 92, 80, 0.86)); box-shadow: -1px 1px 0 #0B4F42, -2px 2px 0 #0B4F42, -3px 3px 0 #0B4F42, -4px 4px 0 #0B4F42, -5px 5px 0 #0B4F42, -6px 6px 0 #0B4F42, -7px 7px 0 #083B32; transform: translateZ(calc((var(--level) * 3.1rem) + var(--lift) * 1.1rem)); transition: transform 0.8s cubic-bezier(0.3, 1.3, 0.5, 1), background-color 0.5s, color 0.5s, border-color 0.5s; }
+  .stack-3d-slab svg { width: 4.75rem; height: 4.75rem; stroke-width: 1.5; transform: rotate(45deg); }
+  .stack-3d-slab.is-on { color: #0F1B2D; border-color: #FFF0B8; background: linear-gradient(135deg, #F0D98A, #C9A227); box-shadow: -1px 1px 0 #8C6F14, -2px 2px 0 #8C6F14, -3px 3px 0 #8C6F14, -4px 4px 0 #8C6F14, -5px 5px 0 #8C6F14, -6px 6px 0 #8C6F14, -7px 7px 0 #6B540F, 0 0 60px rgba(201, 162, 39, 0.75); }
+  .stack-3d-base { position: absolute; inset: -3.25rem; border-radius: 50%; border: 1px dashed rgba(201, 162, 39, 0.6); transform: translateZ(-2rem); animation: stack-turn 40s linear infinite; box-shadow: 0 0 0 2.2rem rgba(127, 216, 190, 0.05); }
+  .stack-3d-base::before { content: ''; position: absolute; left: calc(50% - 6px); top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #E0B93A; }
+  .stack-3d-beam { position: absolute; left: 50%; top: 0; bottom: 0; width: 9rem; transform: translateX(-50%); background: linear-gradient(transparent, rgba(240, 217, 138, 0.16), transparent); filter: blur(14px); }
+  @media (min-width: 640px) { .stack-3d { height: 34rem; } .stack-3d-body { width: 14.5rem; height: 14.5rem; margin-top: 11rem; } }
+  @keyframes stack-turn { to { transform: translateZ(-2rem) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .stack-3d-base, .theme-icon { animation: none; } .stack-3d-slab, .stack-3d-body { transition: none; } .btn-shine::after { display: none; } .glow:hover { translate: none; } }
+
+  /* The 3D opening on the homepage */
+  .hero-3d { position: relative; height: min(25rem, 100vw); touch-action: pan-y; }
+  .hero-3d-canvas { position: absolute; inset: 0; opacity: 0; cursor: grab; transition: opacity 0.9s; }
+  .hero-3d-canvas:active { cursor: grabbing; }
+  .hero-3d-flat { position: absolute; left: 50%; top: 46%; height: 46%; width: auto; transform: translate(-50%, -50%); opacity: 0.9; transition: opacity 0.6s; }
+  .hero-3d.is-ready .hero-3d-canvas { opacity: 1; }
+  .hero-3d.is-ready .hero-3d-flat { opacity: 0; }
+  .hero-3d-light { position: absolute; inset: 0; z-index: -20; background: radial-gradient(42rem 34rem at 74% 42%, rgba(14, 124, 102, 0.42), transparent 70%), radial-gradient(30rem 22rem at 92% 88%, rgba(201, 162, 39, 0.14), transparent 70%); }
+  .hero-3d-caption { animation: tp-rise 0.5s both; }
+  .hero-3d-words > * { animation: tp-rise 0.7s both; }
+  .hero-3d-words > :nth-child(2) { animation-delay: 0.08s; }
+  .hero-3d-words > :nth-child(3) { animation-delay: 0.16s; }
+  .hero-3d-words > :nth-child(4) { animation-delay: 0.24s; }
+  @media (min-width: 1024px) { .hero-3d { height: min(33rem, 64svh); } }
+  @media (max-width: 1023px) { .hero-3d-light { background: radial-gradient(26rem 26rem at 50% 72%, rgba(14, 124, 102, 0.42), transparent 70%); } }
+
+  /* Things to try in "Three Steps, Start to Finish" */
+  .play-3d { perspective: 1100px; }
+  .play-3d-panel { padding: 1.25rem; border-radius: 1.5rem; border: 1px solid #2C4059; background: radial-gradient(28rem 18rem at 50% 30%, rgba(14, 124, 102, 0.35), transparent), #0F1B2D; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6); transform-style: preserve-3d; transform: rotateX(var(--lx, 0deg)) rotateY(var(--ly, 0deg)); transition: transform 0.35s ease-out; }
+  .play-3d-panel > div { transform-style: preserve-3d; }
+  .play-3d-pop, .play-3d-top { translate: 0 0 28px; }
+  .play-3d-pipe { position: absolute; inset: 0 0 auto; height: 3.25rem; overflow: hidden; border-radius: 2rem; border: 2px solid #3A506A; background: linear-gradient(#24384F, #1B2C43 40%, #14212F); }
+  .play-flow { position: absolute; left: 0; top: 0.95rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #D9FFF3, #7FD8BE 55%, #3FA98C); animation: play-flow 6s linear infinite; }
+  .play-drop { position: absolute; left: 0.45rem; top: 0; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #E9C860; animation: play-drop 1.65s ease-in infinite; }
+  .play-hint { animation: tools-glow 2.4s ease-out infinite; }
+  .play-in { animation: tp-rise 0.4s both; }
+  .play-dots { display: flex; gap: 0.35rem; }
+  .play-dots span { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #FAF8F3; animation: play-dot 1s infinite; }
+  .play-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .play-dots span:nth-child(3) { animation-delay: 0.3s; }
+  .play-key { display: grid; place-items: center; perspective: 500px; }
+  .play-key > div { display: grid; place-items: center; width: 6rem; height: 6rem; border-radius: 50%; border: 4px solid #3A506A; background: #1B2C43; color: #B9C4D0; transition: transform 0.9s cubic-bezier(0.3, 0.8, 0.3, 1), background-color 0.6s, color 0.6s; }
+  .play-key > div.is-yours { background: #C9A227; border-color: #F0D98A; color: #0F1B2D; box-shadow: 0 0 50px rgba(201, 162, 39, 0.5); }
+  .play-key svg { width: 50%; height: 50%; }
+  @media (min-width: 640px) { .play-3d-panel { padding: 1.5rem 1.75rem; } .play-key > div { width: 8.5rem; height: 8.5rem; } }
+  @keyframes play-flow { from { left: -8%; } to { left: 104%; } }
+  @keyframes play-drop { from { transform: none; opacity: 1; } to { transform: translateY(3rem); opacity: 0; } }
+  @keyframes play-dot { 50% { transform: translateY(-4px); opacity: 0.6; } }
+  @media (prefers-reduced-motion: reduce) { .hero-3d-words > *, .hero-3d-caption, .play-flow, .play-drop, .play-hint, .play-in, .play-dots span { animation: none; } .play-3d-panel, .play-key > div { transition: none; } .play-3d-panel { transform: none; } .play-flow:nth-child(n) { left: 20%; } .play-flow:nth-child(2) { left: 45%; } .play-flow:nth-child(3) { left: 80%; } }
 
   /* The turning ring of tools on Free Resources */
   .tools-3d { --w: 13.5rem; --h: 17.5rem; --r: 12rem; }
@@ -498,6 +527,53 @@ animation: fadeInUp 0.8s ease-out forwards;
   @keyframes tools-orbit { 0%, 100% { transform: translate(15rem, 0) scale(1); } 12.5% { transform: translate(10.6rem, 2.2rem) scale(1.3); } 25% { transform: translate(0, 3.2rem) scale(1.5); } 37.5% { transform: translate(-10.6rem, 2.2rem) scale(1.3); } 50% { transform: translate(-15rem, 0) scale(1); } 62.5% { transform: translate(-10.6rem, -2.2rem) scale(0.7); } 75% { transform: translate(0, -3.2rem) scale(0.5); } 87.5% { transform: translate(10.6rem, -2.2rem) scale(0.7); } }
   @keyframes tp-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes tp-fade { from { opacity: 0; } to { opacity: 1; } }
+
+  /* The small 3D event on the Speaking page */
+  .stage-3d { --sw: 17rem; --sh: 13.5rem; perspective: 1000px; perspective-origin: 50% 40%; }
+  .stage-3d-room { position: relative; height: calc(var(--sh) + 5.5rem); transform-style: preserve-3d; transform: rotateX(calc(-3deg + var(--lx, 0deg))) rotateY(var(--ly, 0deg)); transition: transform 0.5s ease-out; }
+  .stage-3d-screen { position: absolute; left: calc(50% - var(--sw) / 2); top: 1rem; width: var(--sw); height: var(--sh); transform-style: preserve-3d; transition: transform 1.3s cubic-bezier(0.4, 0, 0.2, 1); }
+  .stage-3d-slide { position: absolute; inset: 0; padding: 1.1rem 1.25rem; border-radius: 0.75rem; border: 3px solid #C9A227; background: #8D97A3; color: #0F1B2D; backface-visibility: hidden; transition: background-color 1s; }
+  .stage-3d-slide.is-on { background: #FAF8F3; box-shadow: 0 0 70px rgba(201, 162, 39, 0.35); }
+  .stage-3d-line { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; font-weight: 600; line-height: 1.2; }
+  .stage-3d-line > span { display: grid; place-items: center; flex: none; width: 1.25rem; height: 1.25rem; border-radius: 50%; color: #fff; }
+  .stage-3d-slide.is-on .stage-3d-line { animation: tp-rise 0.5s 0.9s both; }
+  .stage-3d-slide.is-on .stage-3d-line:nth-child(2) { animation-delay: 1.4s; }
+  .stage-3d-slide.is-on .stage-3d-line:nth-child(3) { animation-delay: 1.9s; }
+  .stage-3d-floor { position: absolute; left: 50%; top: calc(var(--sh) + 1.5rem); width: calc(var(--sw) * 1.5); height: 13rem; margin-left: calc(var(--sw) * -0.75); transform-origin: top; transform: translateZ(calc(var(--sw) / -2)) rotateX(78deg); border-radius: 1rem; border: 2px solid rgba(201, 162, 39, 0.55); background: radial-gradient(closest-side, rgba(14, 124, 102, 0.95), #14302F); }
+  .stage-3d-beam { position: absolute; top: -3rem; left: 6%; width: 7rem; height: 24rem; transform-origin: top; transform: translateZ(-6rem) rotate(-16deg); background: linear-gradient(rgba(240, 217, 138, 0.4), transparent 85%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); animation: stage-sweep 7s ease-in-out infinite; }
+  .stage-3d-beam + .stage-3d-beam { left: auto; right: 6%; animation-delay: -3.5s; }
+  .stage-3d-crowd { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.1rem; }
+  .stage-3d-row { display: flex; gap: 0.6rem; }
+  .stage-3d-row span { position: relative; width: 1.7rem; height: 2.5rem; }
+  .stage-3d-row span::before { content: ''; position: absolute; left: 0.4rem; top: 0; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: #4B627D; }
+  .stage-3d-row span::after { content: ''; position: absolute; left: 0; bottom: 0; width: 1.7rem; height: 1.45rem; border-radius: 0.8rem 0.8rem 0.2rem 0.2rem; background: #3A506A; }
+  .stage-3d-row span.is-asking { background: linear-gradient(#C9A227, #C9A227) 1.4rem 0 / 0.3rem 1.5rem no-repeat; margin-top: -0.35rem; animation: stage-ask 1.6s ease-in-out infinite; }
+  .stage-3d-row span.is-asking::before, .stage-3d-row span.is-asking::after { background: #C9A227; }
+  @media (min-width: 640px) { .stage-3d { --sw: 23rem; --sh: 17rem; } .stage-3d-slide { padding: 1.75rem 2rem; } .stage-3d-line { font-size: 1.1rem; } .stage-3d-line > span { width: 1.5rem; height: 1.5rem; } }
+  @keyframes stage-sweep { 50% { transform: translateZ(-6rem) rotate(14deg); } }
+  @keyframes stage-ask { 50% { transform: translateY(-4px); } }
+
+  /* The desk calendar on the Events page */
+  .desk-3d { --cw: 17rem; --ch: 18.5rem; position: relative; height: calc(var(--ch) + 6rem); perspective: 1200px; perspective-origin: 50% 20%; }
+  .desk-3d-body { position: absolute; left: calc(50% - var(--cw) / 2); top: 3rem; width: var(--cw); height: var(--ch); transform-style: preserve-3d; transform: rotateX(calc(9deg + var(--lx, 0deg))) rotateY(calc(-20deg + var(--ly, 0deg))); transition: transform 0.5s ease-out; }
+  .desk-3d-page, .desk-3d-back { position: absolute; inset: 0; border-radius: 0.85rem; }
+  .desk-3d-page { background: #FAF8F3; color: #0F1B2D; transform: translateZ(2px); box-shadow: 4px 5px 0 #DAD5C8, 8px 10px 0 #C4BEAE, 0 0 60px rgba(201, 162, 39, 0.22); }
+  .desk-3d-page.is-turning { z-index: 1; box-shadow: none; backface-visibility: hidden; transform-origin: top; animation: desk-turn 1s cubic-bezier(0.45, 0, 0.3, 1) both; }
+  .desk-3d-back { background: #0B4F42; transform-origin: top; transform: translateZ(-14px) rotateX(-24deg); border: 2px solid #C9A227; }
+  .desk-3d-rings { position: absolute; inset: -0.85rem 1.25rem auto; display: flex; justify-content: space-between; transform: translateZ(8px); }
+  .desk-3d-rings span { width: 0.55rem; height: 1.8rem; border: 3px solid #C9A227; border-radius: 0.5rem; }
+  .desk-3d-shadow { position: absolute; left: 50%; bottom: 0; width: min(30rem, 100%); height: 6rem; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(14, 124, 102, 0.6), transparent); }
+  @media (min-width: 640px) { .desk-3d { --cw: 23rem; --ch: 21.5rem; } }
+  @keyframes desk-turn { from { transform: translateZ(4px) rotateX(0deg); } to { transform: translateZ(4px) rotateX(178deg); } }
+
+  /* Cards that turn over, and the message card that leans */
+  .flip-3d { display: block; width: 100%; height: 20rem; text-align: left; perspective: 1200px; border-radius: 1.5rem; }
+  .flip-3d-inner { position: relative; display: block; height: 100%; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.3, 0.8, 0.3, 1); }
+  .flip-3d-face { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 1.75rem; border-radius: 1.5rem; backface-visibility: hidden; }
+  .flip-3d-back, .flip-3d-inner.is-turned { transform: rotateY(180deg); }
+  @media (hover: hover) { .flip-3d:hover .flip-3d-inner { transform: rotateY(12deg); } .flip-3d:hover .flip-3d-inner.is-turned { transform: rotateY(192deg); } }
+  @media (min-width: 1024px) { .phone-3d { transform: perspective(1100px) rotateY(-9deg) rotateX(3deg); transition: transform 0.6s; } .phone-3d:hover, .phone-3d:focus-within { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .desk-3d-page.is-turning { display: none; } .desk-3d-body { transition: none; } .stage-3d-room, .stage-3d-screen, .stage-3d-slide, .flip-3d-inner, .phone-3d { transition: none; } .stage-3d-room { transform: none; } .stage-3d-beam, .stage-3d-line, .stage-3d-row span.is-asking { animation: none !important; } .flip-3d:hover .flip-3d-inner:not(.is-turned) { transform: none; } }
 
   /* Small samples above each free tool */
   .tp-play .tp-1 { animation: tp-rise 0.45s both; }

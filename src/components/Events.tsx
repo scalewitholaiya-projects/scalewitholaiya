@@ -17,7 +17,8 @@ const key = (year: number, month: number, day: number) =>
 const format = (date: string, options: Intl.DateTimeFormatOptions) =>
     new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options });
 
-const Events = () => {
+/** The month calendar. The homepage and the Events page both show this one, so an event only needs adding once. */
+const Events = ({ onEventsPage = false }: { onEventsPage?: boolean }) => {
     const [events, setEvents] = useState<Event[] | null>(null);
     const [today, setToday] = useState('');
     const [view, setView] = useState({ year: 0, month: 0 });
@@ -58,11 +59,11 @@ const Events = () => {
                     <header className="text-center mb-12 max-w-3xl mx-auto">
                         <div className="inline-flex items-center gap-2 bg-primary/10 text-primary rounded-full px-4 py-2 text-sm font-medium mb-6 anim d-1">
                             <Calendar className="w-4 h-4" />
-                            <span>AI Events Calendar</span>
+                            <span>{onEventsPage ? 'Pick a date' : 'AI Events Calendar'}</span>
                         </div>
-                        <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">Learn AI Live With Me</h2>
+                        <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">{onEventsPage ? 'Upcoming events' : 'Learn AI Live With Me'}</h2>
                         <p className="mt-4 text-lg text-muted-foreground">
-                            AI webinars, workshops and open Q&A for business owners and teams. New dates appear here as they are booked.
+                            {onEventsPage ? 'New dates appear here as they are booked. Tap a highlighted day to see what’s on.' : 'AI webinars, workshops and open Q&A for business owners and teams. New dates appear here as they are booked.'}
                         </p>
                     </header>
 
@@ -130,8 +131,8 @@ const Events = () => {
                                 )}
                                 <div className="mt-auto flex flex-col gap-3 pt-6">
                                     {upcoming.length > 0
-                                        ? <Button asChild><Link href="/events">See event details</Link></Button>
-                                        : <Button asChild><a href="#contact">Tell me about the next one</a></Button>}
+                                        ? <Button asChild><Link href={onEventsPage ? '#details' : '/events'}>See event details</Link></Button>
+                                        : <Button asChild><Link href="/#contact">Tell me about the next one</Link></Button>}
                                     <Button asChild variant="outline"><Link href="/keynote">Invite me to speak on AI</Link></Button>
                                 </div>
                             </div>

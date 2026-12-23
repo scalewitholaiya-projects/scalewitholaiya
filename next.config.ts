@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
     return [
       // The 2x Revenue Roadmap offer has closed.
       { source: '/2x-revenueroadmap', destination: '/pricing', permanent: false },
+      // Page to Purpose now registers people on WhatsApp. Old links to the form go there.
+      { source: '/pagetopurpose', destination: 'https://wa.me/2348100985574?text=Hello%2C%20I%20would%20like%20to%20join%20Page%20to%20Purpose.', permanent: false },
       // The SME grant-readiness community was retired in the Dec 2026 rebrand.
       { source: '/SMEgrant-readinessbootcamp', destination: '/', permanent: true },
       { source: '/press-room', destination: '/about', permanent: false }, // "Coming soon" only
