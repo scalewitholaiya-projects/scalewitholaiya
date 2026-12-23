@@ -1,6 +1,6 @@
 import type {NextConfig} from 'next';
 
-const freeTools = ['offer', 'assessment'];
+const freeTools = ['offer', 'assessment', 'calculator', 'checklist', 'prompts'];
 
 // The free tools must never send a visitor's answers anywhere, so the browser is told to block it.
 const freeToolHeaders = [

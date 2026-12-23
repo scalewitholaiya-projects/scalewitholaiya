@@ -8,11 +8,14 @@ import Image from 'next/image';
 import placeholderData from '@/lib/placeholder-images.json';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ClipboardCheck, PenLine } from 'lucide-react';
+import { Calculator, ClipboardCheck, Clock, MessageSquareText, PenLine } from 'lucide-react';
 
 const freeTools = [
     { href: '/offer', icon: PenLine, title: 'Offer Builder', text: 'Turn what you sell into a clear offer, with words you can send to customers today.', button: 'Build Your Offer Free' },
     { href: '/assessment', icon: ClipboardCheck, title: 'Business Check', text: 'Answer 24 simple questions to see where you may be losing customers, and what to fix first.', button: 'Check My Business Free' },
+    { href: '/calculator', icon: Calculator, title: 'Follow-Up Calculator', text: 'Type in a few numbers and see what better follow-up could be worth each month.', button: 'Work Out My Numbers' },
+    { href: '/checklist', icon: Clock, title: 'Time Back Checklist', text: 'Find which repeat job to hand over to a simple system first, and how much time you could get back.', button: 'Find a Job to Hand Over' },
+    { href: '/prompts', icon: MessageSquareText, title: 'Ready-Made Prompts', text: 'Pick from 24 ready-made pieces of writing, add your own details, and copy.', button: 'Get the Free Prompts' },
 ];
 
 // Pick up changes made in the admin within about five minutes, without republishing the site.
@@ -76,7 +79,7 @@ const ShopPage = async () => {
                     <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Free tools you can use now</h2>
                     <p className="mt-4 text-lg text-muted-foreground">No sign-up. Your answers stay on your device.</p>
                 </header>
-                <div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-2">
+                <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-2 lg:grid-cols-3">
                     {freeTools.map((tool) => (
                         <article key={tool.href} className="glass-card flex flex-col rounded-2xl border border-border p-6">
                             <tool.icon className="mb-4 h-10 w-10 text-primary" aria-hidden="true" />

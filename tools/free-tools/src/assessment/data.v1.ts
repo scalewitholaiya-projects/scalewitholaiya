@@ -369,7 +369,7 @@ export const SAMPLE = {
 };
 
 /** Set a path when the tool exists in this project. The report link appears only then. */
-export const TOOLS: { calculator: string | null; checklist: string | null; prompts: string | null } = { calculator: null, checklist: null, prompts: null }; // Add each address, e.g. '/calculator', once that tool is on the website.
+export const TOOLS: { calculator: string | null; checklist: string | null; prompts: string | null } = { calculator: '/calculator', checklist: '/checklist', prompts: '/prompts' };
 
 export const COPY = {
   brand: 'Scale with Olaiya',
