@@ -474,6 +474,22 @@ animation: fadeInUp 0.8s ease-out forwards;
   @keyframes ps-key { 0%, 50% { transform: translateX(0); } 72%, 93% { transform: translateX(184px); } 100% { transform: translateX(0); } }
   @media (prefers-reduced-motion: reduce) { .process-scene [class*='ps-'] { animation: none; } }
 
+  /* Fun fact drawings on the About page */
+  .fact-art .fa-pulse { transform-box: fill-box; transform-origin: center; animation: fa-pulse 3s ease-in-out infinite; }
+  .fact-art .fa-glow { transform-box: fill-box; transform-origin: center; animation: fa-glow 5s ease-in-out infinite; }
+  .fact-art .fa-spin { animation: fa-spin 60s linear infinite; }
+  .fact-art .fa-tilt { animation: fa-tilt 6s ease-in-out infinite; }
+  .fact-art .fa-walk { animation: fa-walk 3s linear infinite; }
+  .fact-art .fa-drop { animation: fa-drop 6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+  @keyframes fa-pulse { 50% { transform: scale(1.35); } }
+  @keyframes fa-glow { 0%, 100% { opacity: 0.25; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.25); } }
+  @keyframes fa-spin { to { transform: rotate(360deg); } }
+  @keyframes fa-tilt { 50% { transform: rotate(5deg); } }
+  @keyframes fa-walk { to { stroke-dashoffset: -34; } }
+  @keyframes fa-drop { 0%, 25% { transform: translate(38px, -30px) rotate(6deg); } 45%, 90% { transform: none; } 100% { transform: translate(38px, -30px) rotate(6deg); } }
+  @media (prefers-reduced-motion: reduce) { .fact-art [class*='fa-'] { animation: none; } }
+  .fact-art { font-family: Inter, sans-serif; }
+
   /* Blog post text */
   .post-body { @apply text-lg leading-relaxed; }
   .post-body p, .post-body ul, .post-body ol { @apply mb-6; }
