@@ -1,0 +1,126 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import LegalPage, { Gap, LegalSection, legalLink, legalList } from '@/components/LegalPage';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy | Scale with Olaiya',
+  description: 'What personal details Scale with Olaiya collects, why, who handles them and the choices you have.',
+};
+
+const PrivacyPolicyPage = () => (
+  <LegalPage
+    title="Privacy Policy"
+    intro="This page explains, in plain words, what personal details we collect, why we collect them and the choices you have."
+  >
+    <LegalSection title="1. Who we are">
+      <p>
+        Scale with Olaiya is run by Ismail Olaiya from Lagos, Nigeria. Our registered business name is{' '}
+        <Gap>registered business name and number, if any</Gap>. When this page says “we” or “us”, it means Scale with Olaiya.
+      </p>
+      <p>
+        For any privacy question, email <a className={legalLink} href="mailto:info@scalewitholaiya.com">info@scalewitholaiya.com</a>{' '}
+        <Gap>is this the right address for privacy questions?</Gap> or message us on{' '}
+        <a className={legalLink} href="https://wa.me/2348100985574" target="_blank" rel="noopener noreferrer">WhatsApp</a>.
+      </p>
+    </LegalSection>
+
+    <LegalSection title="2. What we collect">
+      <ul className={legalList}>
+        <li><strong>Newsletter and contact form:</strong> your email address and, on the contact form, your name.</li>
+        <li><strong>Waitlist:</strong> your email address.</li>
+        <li><strong>2x Revenue Roadmap registration:</strong> your name, email address, amount paid and payment reference. Paystack handles the payment. We do not receive or store your full card details.</li>
+        <li><strong>Page to Purpose registration:</strong> your name, email address, phone or WhatsApp number, details about your business and goals, your reading habits, and your answers about faith and values.</li>
+        <li><strong>SME Grant bootcamp registration (now closed):</strong> name, email address, phone or WhatsApp number, gender, location, business details, and answers about grants, loans and funding.</li>
+        <li><strong>Calls and messages:</strong> what you share when you book a call, email us, send a WhatsApp message or work with us.</li>
+        <li><strong>Shop orders:</strong> when you check out, WhatsApp opens with your order details filled in. We receive them, along with your WhatsApp number, only if you send the message.</li>
+        <li><strong>Button clicks:</strong> we count clicks on some buttons. We store only the totals, not who clicked.</li>
+      </ul>
+      <p>Please do not send us passwords, card numbers or other people’s private details.</p>
+    </LegalSection>
+
+    <LegalSection title="3. Answers about your faith">
+      <p>
+        The Page to Purpose form asks about faith and values. The law treats this as sensitive information. We use those answers only
+        to run that programme, and only with your consent. You can withdraw your consent at any time by contacting us.
+      </p>
+    </LegalSection>
+
+    <LegalSection title="4. Why we use your details">
+      <ul className={legalList}>
+        <li>To reply to you and provide what you asked for, including paid services. We need your details to do this.</li>
+        <li>To send the newsletter or waitlist updates you signed up for. We rely on your consent, and you can stop at any time.</li>
+        <li>To keep payment and business records, where the law requires it.</li>
+        <li>To protect and improve our website and services. This is our legitimate interest in running the business well.</li>
+      </ul>
+      <p>We do not sell your personal details.</p>
+    </LegalSection>
+
+    <LegalSection title="5. Who helps us handle your details">
+      <p>We use these services, and each one handles details under its own privacy policy:</p>
+      <ul className={legalList}>
+        <li><strong>Google Firebase</strong> stores the details sent through our forms.</li>
+        <li><strong>Vercel</strong> hosts this website and may record technical details such as your IP address.</li>
+        <li><strong>Paystack</strong> processes payments.</li>
+        <li><strong>Stripe</strong> provides code that our shopping cart loads in your browser. We do not currently take payments through Stripe.</li>
+        <li><strong>Calendly</strong> handles call bookings.</li>
+        <li><strong>Google Fonts and Spline</strong> supply some fonts and visual effects, and may see your IP address when those load.</li>
+        <li><strong>WhatsApp</strong> carries messages you send us there.</li>
+        <li><Gap>any other tools, such as a newsletter service, a customer list or AI tools that handle customer details</Gap></li>
+      </ul>
+      <p>We may also share details when the law requires it.</p>
+      <p>
+        Some of these companies may store details outside Nigeria. When that happens, we rely on the safeguards the law allows,
+        such as the data protection terms those companies provide.
+      </p>
+    </LegalSection>
+
+    <LegalSection title="6. Information kept in your browser">
+      <p>
+        This website uses your browser’s storage to remember things such as your light or dark theme and the items in your cart. Services
+        like Paystack, Stripe and Calendly may set their own cookies when you use them. You can clear these at any time in your browser settings.
+      </p>
+    </LegalSection>
+
+    <LegalSection title="7. How long we keep your details">
+      <p>
+        We keep newsletter and waitlist details until you ask us to stop. We keep other enquiries and registrations for{' '}
+        <Gap>how long, for example 24 months</Gap>, and payment records for as long as the law requires.
+      </p>
+    </LegalSection>
+
+    <LegalSection title="8. How we protect your details">
+      <p>
+        Only our administrator account can view the details stored from our website forms. No website can promise perfect security.
+        If a breach puts you at high risk, we will tell you and the regulator as the law requires.
+      </p>
+    </LegalSection>
+
+    <LegalSection title="9. Your rights">
+      <p>Under the Nigeria Data Protection Act 2023, you can ask us to:</p>
+      <ul className={legalList}>
+        <li>show you the details we hold about you, or give you a copy;</li>
+        <li>correct anything that is wrong;</li>
+        <li>delete your details, where we have no legal reason to keep them;</li>
+        <li>stop or limit how we use them;</li>
+        <li>stop sending you marketing.</li>
+      </ul>
+      <p>
+        Contact us using the details above. We may need to confirm who you are first. If you are unhappy with our reply, you can
+        complain to the Nigeria Data Protection Commission.
+      </p>
+    </LegalSection>
+
+    <LegalSection title="10. Children">
+      <p>Our services are for business owners and other adults. We do not knowingly collect details from anyone under 18.</p>
+    </LegalSection>
+
+    <LegalSection title="11. Changes to this policy">
+      <p>
+        If we change this policy, we will update this page and the date at the top. See also our{' '}
+        <Link className={legalLink} href="/terms">Terms of Service</Link>.
+      </p>
+    </LegalSection>
+  </LegalPage>
+);
+
+export default PrivacyPolicyPage;
