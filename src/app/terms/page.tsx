@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import LegalPage, { Gap, LegalSection, legalLink, legalList } from '@/components/LegalPage';
+import LegalPage, { LegalSection, legalLink, legalList } from '@/components/LegalPage';
 
 export const metadata: Metadata = {
   title: 'Terms of Service | Scale with Olaiya',
@@ -14,8 +14,7 @@ const TermsPage = () => (
   >
     <LegalSection title="1. Who we are">
       <p>
-        This website is run by Scale with Olaiya Limited, a company registered in Nigeria (registration number{' '}
-        <Gap>company RC number</Gap>), based in Lagos and led by Ismail Olaiya. When these terms say “we” or “us”, they mean
+        This website is run by Scale with Olaiya Limited, a company registered in Nigeria (RC 8910856), based in Lagos and led by Ismail Olaiya. When these terms say “we” or “us”, they mean
         Scale with Olaiya Limited. By using this website or buying from us, you agree to these terms.
         If you do not agree, please do not use them.
       </p>

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import LegalPage, { Gap, LegalSection, legalLink, legalList } from '@/components/LegalPage';
+import LegalPage, { LegalSection, legalLink, legalList } from '@/components/LegalPage';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | Scale with Olaiya',
@@ -14,8 +14,7 @@ const PrivacyPolicyPage = () => (
   >
     <LegalSection title="1. Who we are">
       <p>
-        This website is run by Scale with Olaiya Limited, a company registered in Nigeria (registration number{' '}
-        <Gap>company RC number</Gap>), based in Lagos and led by Ismail Olaiya. When this page says “we” or “us”, it means
+        This website is run by Scale with Olaiya Limited, a company registered in Nigeria (RC 8910856), based in Lagos and led by Ismail Olaiya. When this page says “we” or “us”, it means
         Scale with Olaiya Limited.
       </p>
       <p>
@@ -66,7 +65,7 @@ const PrivacyPolicyPage = () => (
         <li><strong>Calendly</strong> handles call bookings.</li>
         <li><strong>Google Fonts and Spline</strong> supply some fonts and visual effects, and may see your IP address when those load.</li>
         <li><strong>WhatsApp</strong> carries messages you send us there.</li>
-        <li><strong>Our email newsletter service</strong>, <Gap>name of newsletter service</Gap>, stores subscribers’ names and email addresses and sends our newsletter.</li>
+        <li><strong>MailerLite</strong> will store subscribers’ names and email addresses and send our newsletter once it launches.</li>
       </ul>
       <p>We may also share details when the law requires it.</p>
       <p>
@@ -84,8 +83,7 @@ const PrivacyPolicyPage = () => (
 
     <LegalSection title="7. How long we keep your details">
       <p>
-        We keep newsletter and waitlist details until you ask us to stop. We keep other enquiries and registrations for{' '}
-        <Gap>how long, for example 24 months</Gap>, and payment records for as long as the law requires.
+        We keep newsletter and waitlist details until you ask us to stop. We keep other enquiries and registrations for 24 months, and payment records for as long as the law requires.
       </p>
     </LegalSection>
 
