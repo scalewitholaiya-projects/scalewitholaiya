@@ -8,9 +8,8 @@ import About from '@/components/About';
 import Stats from '@/components/Stats';
 import Process from '@/components/Process';
 import Reviews from '@/components/Reviews';
-import Mentorship from '@/components/Mentorship';
+import Offers from '@/components/Offers';
 import Events from '@/components/Events';
-import Resources from '@/components/Resources';
 import Blog from '@/components/Blog';
 import Faq from '@/components/Faq';
 import Contact from '@/components/Contact';
@@ -26,9 +25,8 @@ export default function Home() {
         <Stats />
         <Process />
         <Reviews />
-        <Mentorship />
+        <Offers />
         <Events />
-        <Resources />
         <Blog />
         <Faq />
         <Contact />

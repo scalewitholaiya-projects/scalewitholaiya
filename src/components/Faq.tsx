@@ -17,14 +17,18 @@ const faqs = [
         answer: "My faith as a Muslim shapes how I work: your data and money are handled with care, results are reported honestly, scope and prices are clear, and every system is tested and handed over properly. I also turn down work that conflicts with these principles, such as gambling or deceptive products."
     },
     {
-        question: "Are your mentorship sessions only for businesses?",
-        answer: "While many of my clients are business owners seeking a business developer, my mentorship is also for individuals. Whether you're a student or a professional, I provide brand strategist insights to help you monetize your expertise and build a strong, authentic personal brand."
+        question: "Do I need to understand AI before we start?",
+        answer: "No. You bring what you know about your business and your customers. We choose the tools, set them up, train your team in plain language and write down how everything works."
     },
     {
-        question: "How do I prepare for a session with a growth strategist?",
-        answer: "To maximize our time, come prepared with specific challenges you're facing. Sharing business plans or metrics beforehand helps me, as your business consultant, dive right into providing tailored, actionable solutions."
+        question: "Will AI replace my staff?",
+        answer: "That isn’t the aim. AI handles the repeated work, such as first replies, reminders and keeping records. Your team handles the conversations and decisions that need a person."
     },
-     {
+    {
+        question: "How do I prepare for the free 20-minute growth call?",
+        answer: "Think about how enquiries reach you, who answers them and what happens next. A rough idea is enough. We’ll look at where enquiries slip away and whether AI is the right fix."
+    },
+    {
         question: "What makes your approach different from other AI agencies?",
         answer: "Most AI agencies sell tools. I start from the business problem, teach before I sell, and only then build. Every engagement follows the GROWTH Framework: Generate, Receive, Organize, Win, Transform and Harvest."
     },
