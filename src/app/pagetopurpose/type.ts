@@ -7,6 +7,8 @@ export interface Question {
     placeholder?: string;
     options?: { value: string; label: string }[];
     section?: string;
+    requiredMessage?: string;
+    showPrivacyLink?: boolean;
 }
 
 export type SurveyAnswers = {

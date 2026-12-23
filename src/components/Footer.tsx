@@ -122,8 +122,8 @@ const Footer = () => {
           <div className="mt-20 border-t border-border pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-sm text-[#B9C4D0]">&copy; {new Date().getFullYear()} Scale with Olaiya. All Rights Reserved.</p>
             <div className="flex items-center gap-4">
-                <a href="#" className="text-sm text-[#B9C4D0] hover:text-primary">Privacy Policy</a>
-                <a href="#" className="text-sm text-[#B9C4D0] hover:text-primary">Terms of Service</a>
+                <Link href="/privacy-policy" className="text-sm text-[#B9C4D0] hover:text-primary">Privacy Policy</Link>
+                <Link href="/terms" className="text-sm text-[#B9C4D0] hover:text-primary">Terms of Service</Link>
             </div>
           </div>
         </div>

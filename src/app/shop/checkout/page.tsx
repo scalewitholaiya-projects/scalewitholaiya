@@ -117,7 +117,7 @@ const CheckoutPage = () => {
                                 Complete Purchase via WhatsApp
                             </Button>
                              <p className="text-xs text-muted-foreground mt-4">
-                                By completing your purchase, you agree to our Terms of Service.
+                                By completing your purchase, you agree to our <Link href="/terms" className="underline underline-offset-4">Terms of Service</Link>.
                             </p>
                         </div>
                     </div>
