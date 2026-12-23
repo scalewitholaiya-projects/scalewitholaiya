@@ -25,9 +25,9 @@ const AboutPage = () => {
         <section className="dark relative isolate flex flex-col-reverse overflow-hidden bg-[#0F1B2D] md:block md:h-[80vh] md:min-h-[560px]">
           <div className="relative h-80 w-full sm:h-[28rem] md:absolute md:inset-y-0 md:right-0 md:h-full md:w-[62%]">
             <Image
-              src="/images/about-hero.jpg"
-              alt="Ismail Olaiya at a meeting table in the office"
-              className="object-cover object-[50%_25%]"
+              src="/images/about-welcome.jpg"
+              alt="Ismail Olaiya smiling at the camera"
+              className="object-cover object-[50%_35%]"
               fill
               priority
               sizes="(max-width: 768px) 100vw, 62vw"
