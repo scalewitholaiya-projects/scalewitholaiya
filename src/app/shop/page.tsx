@@ -15,7 +15,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
     title: 'Free Resources | Scale with Olaiya',
     description: 'Free tools and guides to grow your business with practical AI, from Ismail Olaiya.',
-    keywords: ['AI business resources', 'AI readiness assessment', 'lost revenue calculator', 'sales guides', 'Ismail Olaiya'],
+    keywords: ['AI business resources', 'free offer builder', 'sales guides', 'Ismail Olaiya'],
     openGraph: {
         title: 'Free Resources | Scale with Olaiya',
         description: 'Free tools and guides to grow your business with practical AI.',
@@ -54,10 +54,10 @@ const ShopPage = async () => {
               </p>
               <div className="mt-8 flex items-center gap-3">
                 <Button size="lg" asChild className="animate-on-scroll scale-in stagger-4">
-                    <Link href="#products">Explore Now</Link>
+                    <a href="/offer">Build Your Offer Free</a>
                 </Button>
-                <Button size="lg" variant="outline" className="bg-transparent text-white border-white hover:bg-white hover:text-black animate-on-scroll slide-left stagger-5">
-                    New Releases
+                <Button size="lg" variant="outline" asChild className="bg-transparent text-white border-white hover:bg-white hover:text-black animate-on-scroll slide-left stagger-5">
+                    <Link href="#products">See All Resources</Link>
                 </Button>
               </div>
             </div>

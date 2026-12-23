@@ -118,7 +118,7 @@ const Hero = () => {
                                 </a>
                             </Button>
                             <Button asChild variant="outline" className="ml-3 border-white/60 bg-transparent text-white hover:bg-white/10">
-                                <a href="/shop">Take the AI Readiness Assessment</a>
+                                <a href="/offer">Build Your Offer Free</a>
                             </Button>
                         </div>
                     </div>
