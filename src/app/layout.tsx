@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   creator: 'Ismail Adekunle-Olaiya',
   publisher: 'Ismail Adekunle-Olaiya',
   icons: {
-    icon: '/icon.svg',
+    icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/icon.svg', type: 'image/svg+xml' }],
+    apple: '/apple-touch-icon.png',
   },
   openGraph: {
       title: 'Scale with Olaiya | Practical AI. Principled growth.',
@@ -19,7 +20,10 @@ export const metadata: Metadata = {
       url: 'https://www.scalewitholaiya.com',
       images: [
         {
-          url: 'https://www.scalewitholaiya.com/images/olaiya-profile.jpg',
+          url: 'https://www.scalewitholaiya.com/share.png',
+          width: 1200,
+          height: 630,
+          alt: 'Scale with Olaiya. Practical AI. Principled growth.',
         },
       ],
   },
@@ -27,7 +31,7 @@ export const metadata: Metadata = {
       card: 'summary_large_image',
       title: 'Scale with Olaiya | Practical AI. Principled growth.',
       description: 'AI growth systems that help service businesses attract more customers, answer every enquiry and close more sales.',
-      images: ['https://www.scalewitholaiya.com/twitter-image.jpg'],
+      images: ['https://www.scalewitholaiya.com/share.png'],
   },
   verification: {
     google: 'ANdRyz9MDSCCj82hKy5TO3KRcRakNIxH4wEImuuEFEs',
@@ -59,7 +63,7 @@ export default function RootLayout({
       "@context": "https://schema.org",
       "@type": "LocalBusiness",
       "name": "Scale with Olaiya",
-      "image": "/icon.svg",
+      "image": "https://www.scalewitholaiya.com/share.png",
       "url": "https://www.scalewitholaiya.com",
       "telephone": "+2348100985574",
       "email": "info@scalewitholaiya.com",

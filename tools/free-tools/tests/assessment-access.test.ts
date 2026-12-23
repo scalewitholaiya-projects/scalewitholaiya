@@ -111,8 +111,8 @@ describe('access, layout and printing', { skip, concurrency: 2 }, () => {
   test('brand fonts load from this project', async () => {
     const { page, requests, context } = await site.visitor();
     await page.goto(`${site.base}/assessment`);
-    const loaded = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].map((f) => `${f.family.replaceAll('"', '')} ${f.status}`).sort(); });
-    assert.deepEqual(loaded, ['Bricolage Grotesque loaded', 'Fraunces loaded', 'Inter loaded']);
+    const loaded = await page.evaluate(async () => { await document.fonts.ready; return [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replaceAll('"', '')))].sort(); });
+    assert.deepEqual(loaded, ['Cormorant Garamond', 'Inter']);
     assert.ok(requests.every((u) => u.startsWith(site.base)));
     await context.close();
   });

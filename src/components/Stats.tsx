@@ -64,7 +64,7 @@ const AnimatedCounter = ({ to, suffix }: { to: number, suffix: string }) => {
         requestAnimationFrame(frame);
     }, [isInView, to]);
 
-    return <span ref={ref} className="text-4xl md:text-5xl font-bold tracking-tighter">{count}{suffix}</span>;
+    return <span ref={ref} className="font-display lining-nums text-5xl md:text-6xl font-semibold">{count}{suffix}</span>;
 };
 
 
@@ -85,7 +85,7 @@ const Stats = () => {
                 </div>
 
                 <div className="mt-24 border-t border-border pt-16">
-                    <h3 className="text-center text-sm uppercase tracking-[0.2em] text-muted-foreground anim-fade d-0">Brands I’ve Worked With</h3>
+                    <h3 className="text-center font-sans text-sm uppercase tracking-[0.2em] text-muted-foreground anim-fade d-0">Brands I’ve Worked With</h3>
                     <BrandLogos className="mt-8" />
                 </div>
             </div>

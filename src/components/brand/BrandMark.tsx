@@ -1,37 +1,38 @@
-'use client';
+import { LOGO, MARK } from '../../../tools/free-tools/src/brand';
 
-import { useId } from 'react';
-
-type BrandMarkProps = {
+type BrandProps = {
   className?: string;
-  /** Colour of the circle. Defaults to the current text colour. */
-  circleClassName?: string;
-  /** Colour of the arrowhead. Defaults to the theme's primary colour (gold on navy, emerald on ivory). */
+  /** Colour of the rising arrow. Defaults to the theme's primary colour (gold on navy, emerald on ivory). */
   arrowClassName?: string;
   title?: string;
 };
 
-/**
- * Scale with Olaiya mark: an S cut through a circle, its top stroke leaving the circle as an arrow.
- * Geometry matches the Dec 2026 brand guideline (viewBox 390 x 450, full circle).
- */
-export function BrandMark({
-  className,
-  circleClassName = 'fill-current',
-  arrowClassName = 'fill-primary',
-  title = 'Scale with Olaiya',
-}: BrandMarkProps) {
-  const maskId = `swo-mark-${useId().replace(/:/g, '')}`;
+/** The A mark: the A from OLAIYA with its crossbar redrawn as a rising arrow. For icons and small spaces. */
+export function BrandMark({ className, arrowClassName = 'fill-primary', title = 'Scale with Olaiya' }: BrandProps) {
   return (
-    <svg viewBox="0 0 390 450" className={className} role="img" aria-label={title} xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <mask id={maskId}>
-          <rect width="390" height="450" fill="#fff" />
-          <polygon points="57,265 317,5 393,5 205,193 355,193 167,505 102,505 247,265" fill="#000" />
-        </mask>
-      </defs>
-      <circle cx="195" cy="255" r="195" className={circleClassName} mask={`url(#${maskId})`} />
-      <polygon points="249,29 331,111 360,0" className={arrowClassName} />
+    <svg viewBox={`0 0 ${MARK.width} ${MARK.height}`} className={className} role="img" aria-label={title} xmlns="http://www.w3.org/2000/svg">
+      <path d={MARK.letter} className="fill-current" fillRule="evenodd" />
+      <path d={MARK.arrow} className={arrowClassName} fillRule="evenodd" />
+    </svg>
+  );
+}
+
+/** Primary logo: SCALE WITH between two lines, above OLAIYA. Keep it at least 160px wide (h-10 or taller). */
+export function BrandLogo({ className, arrowClassName = 'fill-primary', title = 'Scale with Olaiya' }: BrandProps) {
+  return (
+    <svg viewBox={`0 0 ${LOGO.width} ${LOGO.height}`} className={className} role="img" aria-label={title} xmlns="http://www.w3.org/2000/svg">
+      {LOGO.small.map((d) => <path key={d.slice(0, 20)} d={d} className={arrowClassName} />)}
+      <path d={LOGO.word} className="fill-current" fillRule="evenodd" />
+      <path d={LOGO.arrow} className={arrowClassName} fillRule="evenodd" />
+    </svg>
+  );
+}
+
+/** OLAIYA alone in one tone, for large quiet backgrounds. */
+export function BrandWord({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 60 1000 175" className={className} aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <path d={`${LOGO.word}${LOGO.arrow}`} className="fill-current" fillRule="evenodd" />
     </svg>
   );
 }

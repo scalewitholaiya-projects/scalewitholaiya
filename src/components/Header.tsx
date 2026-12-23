@@ -19,7 +19,7 @@ import {
 import { ThemeToggle } from './ThemeToggle';
 import CartButton from './CartButton';
 import Image from 'next/image';
-import { BrandMark } from './brand/BrandMark';
+import { BrandLogo, BrandMark } from './brand/BrandMark';
 import placeholderData from '@/lib/placeholder-images.json';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 
@@ -136,11 +136,9 @@ const Header = () => {
       )}>
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
-            <BrandMark className="h-10 w-auto text-foreground" title="Scale with Olaiya logo" />
-            <span className="flex flex-col leading-none font-grotesk">
-              <span className="text-xs font-semibold tracking-tight">Scale with</span>
-              <span className="text-xl font-bold tracking-tight">Olaiya</span>
-            </span>
+            <BrandLogo className="hidden h-10 w-auto text-foreground min-[350px]:block lg:h-12" title="Scale with Olaiya, home" />
+            {/* Very small screens: the guideline asks for the A mark when the full logo would be under 160px. */}
+            <BrandMark className="h-10 w-auto text-foreground min-[350px]:hidden" title="Scale with Olaiya, home" />
           </Link>
           
           <NavigationMenu className="hidden md:flex">

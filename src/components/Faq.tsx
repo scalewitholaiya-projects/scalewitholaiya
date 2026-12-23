@@ -64,7 +64,7 @@ const Faq = () => {
                         <Accordion type="single" collapsible className="w-full space-y-4">
                             {faqs.map((faq, index) => (
                                 <AccordionItem key={index} value={`item-${index}`} className={`rounded-lg glass-card p-1 anim d-${index + 2}`}>
-                                    <AccordionTrigger className="text-left font-medium hover:no-underline p-4">
+                                    <AccordionTrigger className="text-left text-lg font-semibold lining-nums hover:no-underline p-4">
                                         {faq.question}
                                     </AccordionTrigger>
                                     <AccordionContent className="p-4 pt-0">

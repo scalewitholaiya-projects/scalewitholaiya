@@ -55,10 +55,7 @@ export function wrap(text: string, size: number, width: number, bold = false): s
 function logo(x: number, top: number, height: number): string {
   const k = height / LOGO.height;
   const n = (v: number) => v.toFixed(2);
-  const { cx, cy, r } = LOGO.circle;
-  const c = r * 0.5523;
-  const poly = (points: string) => `${points.split(' ').map((p, i) => `${p.replace(',', ' ')} ${i ? 'l' : 'm'}`).join(' ')} h f`;
-  const words = LOGO.words.map((d) => {
+  const shape = (d: string) => {
     let px = 0;
     let py = 0;
     return `${[...d.matchAll(/([MLQZ])([^MLQZ]*)/g)].map(([, op, args]) => {
@@ -69,14 +66,12 @@ function logo(x: number, top: number, height: number): string {
       const out = [px + (2 / 3) * (qx - px), py + (2 / 3) * (qy - py), ex + (2 / 3) * (qx - ex), ey + (2 / 3) * (qy - ey), ex, ey].map(n).join(' ');
       [px, py] = [ex, ey];
       return `${out} c`;
-    }).join(' ')} f`;
-  });
+    }).join(' ')} f*`;
+  };
   return [
     `q ${n(k)} 0 0 ${n(-k)} ${n(x)} ${n(H - top)} cm`.replace(n(k), k.toFixed(5)).replace(n(-k), (-k).toFixed(5)),
-    `${IVORY} rg ${cx - r} ${cy} m ${cx - r} ${cy - c} ${cx - c} ${cy - r} ${cx} ${cy - r} c ${cx + c} ${cy - r} ${cx + r} ${cy - c} ${cx + r} ${cy} c ${cx + r} ${cy + c} ${cx + c} ${cy + r} ${cx} ${cy + r} c ${cx - c} ${cy + r} ${cx - r} ${cy + c} ${cx - r} ${cy} c f`,
-    `${NAVY} rg ${poly(LOGO.cut)}`,
-    `${GOLD} rg ${poly(LOGO.arrow)}`,
-    `${IVORY} rg ${words.join(' ')}`,
+    `${GOLD} rg ${[...LOGO.small, LOGO.arrow].map(shape).join(' ')}`,
+    `${IVORY} rg ${shape(LOGO.word)}`,
     'Q',
   ].join('\n');
 }

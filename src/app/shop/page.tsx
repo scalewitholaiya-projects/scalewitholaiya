@@ -57,13 +57,13 @@ const ShopPage = async () => {
 
           </div>
           <div className="relative z-10 flex h-full max-w-7xl mr-auto ml-auto pr-6 pl-6 items-center">
-            <div className="max-w-xl text-white hero-content">
+            <div className="min-w-0 max-w-xl text-white hero-content">
               <p className="text-sm/6 uppercase tracking-widest opacity-80 animate-on-scroll text-reveal stagger-1">Learn AI · Implement AI · Grow with AI</p>
               <h1 className="mt-3 text-5xl md:text-6xl tracking-tight font-semibold animate-on-scroll text-reveal stagger-2">Free tools to grow with AI</h1>
               <p className="text-base/7 md:text-lg/8 opacity-90 mt-4 animate-on-scroll text-reveal stagger-3">
                 Guides, tools and workshops to help you find where AI can grow your business.
               </p>
-              <div className="mt-8 flex items-center gap-3">
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Button size="lg" asChild className="animate-on-scroll scale-in stagger-4">
                     <a href="/offer">Build Your Offer Free</a>
                 </Button>

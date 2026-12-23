@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Sparkles, Facebook, Twitter, Instagram, Send, Youtube, Linkedin, Loader2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { BrandMark } from "./brand/BrandMark";
+import { BrandLogo, BrandMark } from "./brand/BrandMark";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
@@ -45,18 +45,15 @@ const Footer = () => {
 
   return (
     <footer className="relative bg-[#0B1422] border-border border-t pt-24 pb-12 overflow-hidden">
+      <BrandMark className="pointer-events-none absolute -bottom-24 -right-16 h-[28rem] w-auto text-[#121E33]" arrowClassName="fill-[#17263F]" title="" />
       <div className="relative container mx-auto px-6 z-10">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-12 gap-8">
             <div className="col-span-2 md:col-span-4">
               <div className="flex items-center gap-3 mb-4">
-                <BrandMark className="h-12 w-auto text-[#FAF8F3]" arrowClassName="fill-[#C9A227]" title="Scale with Olaiya logo" />
-                <span className="flex flex-col leading-none font-grotesk text-white">
-                  <span className="text-sm font-semibold">Scale with</span>
-                  <span className="text-2xl font-bold">Olaiya</span>
-                </span>
+                <BrandLogo className="h-14 w-auto text-[#FAF8F3]" arrowClassName="fill-[#C9A227]" />
               </div>
-              <p className="text-[#B9C4D0] max-w-md mb-2">Practical AI. Principled growth.</p>
+              <p className="mb-2 max-w-md font-display text-xl font-semibold text-[#FAF8F3]">Practical AI. <span className="font-medium italic text-[#C9A227]">Principled growth.</span></p>
               <p className="text-[#B9C4D0] max-w-md mb-6 text-sm">Scale with Olaiya helps service businesses use AI to win more enquiries, follow up on time and close more sales. Lagos, Nigeria, working worldwide.</p>
                <div className="flex flex-wrap gap-4">
                     <a href="https://www.facebook.com/share/16yvgyB42g/" target="_blank" rel="noopener noreferrer" className="text-[#B9C4D0] hover:text-primary transition"><Facebook className="size-5" /></a>

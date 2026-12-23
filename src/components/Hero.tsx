@@ -1,5 +1,6 @@
 
 'use client';
+import { BrandWord } from './brand/BrandMark';
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -98,7 +99,7 @@ const Hero = () => {
                         </div>
 
                         <div ref={heroTitleRef} className="opacity-0 transform translate-y-16 translate-x-[-30px] blur-md transition-all duration-1400 ease-out" style={{transitionDelay: '1200ms'}}>
-                            <h2 className="text-5xl md:text-7xl font-bold leading-none tracking-tight mb-6 text-white" style={{letterSpacing:'-0.035em'}}>
+                            <h2 className="text-5xl md:text-8xl font-semibold leading-none mb-6 text-white">
                             Practical AI.
                             <span className="block font-accent italic font-medium text-[#C9A227] mt-2">Principled growth.</span>
                             </h2>
@@ -125,9 +126,7 @@ const Hero = () => {
                 </div>
 
                 <div ref={heroTextRef} className="absolute left-0 right-0 bottom-0 z-10 pointer-events-none select-none overflow-hidden opacity-0 transform translate-y-20 blur-lg transition-all duration-2000 ease-out" style={{transitionDelay: '1800ms'}}>
-                    <h2 style={{fontFamily:'"Bricolage Grotesque", sans-serif', fontSize: '24vw', lineHeight: 1, letterSpacing: '-0.045em', color: 'rgba(113,113,122,0.11)', fontWeight: 700, textTransform: 'uppercase', whiteSpace: 'nowrap', width: '100vw'}} className="tracking-tight text-center">
-                        OLAIYA
-                    </h2>
+                    <BrandWord className="mx-auto w-[96vw] text-[rgba(250,248,243,0.06)]" />
                 </div>
             </section>
         </MotionWrap>

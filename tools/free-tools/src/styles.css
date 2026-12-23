@@ -5,10 +5,11 @@ body { margin: 0; background: var(--ivory); color: var(--slate); font: 1.0625rem
 .wrap { width: 100%; max-width: 68rem; margin: 0 auto; padding-inline: 1.15rem; }
 .body { max-width: 50rem; padding-block: 1.5rem 3.5rem; }
 .site { background: var(--ivory); border-bottom: 1px solid var(--sand); padding-block: 1.1rem; }
-.logo { display: block; width: 150px; height: auto; }
+.logo { display: block; width: 168px; height: auto; }
 main:focus, h1:focus, dialog h2:focus { outline: none; }
 h1, h2, h3, legend, dt, strong { color: var(--navy); }
-h1, h2, h3, .score-value, .number { font-family: var(--display); font-weight: 700; letter-spacing: -.02em; }
+h1, h2, h3, .score-value, .number, .big-numbers strong, .offer-title { font-variant-numeric: lining-nums; }
+h1, h2, h3, .score-value, .number { font-family: var(--display); font-weight: 700; letter-spacing: -.01em; }
 h1 { font-size: clamp(2rem, 1.35rem + 2.9vw, 3.35rem); line-height: 1.08; margin: 0 0 1.1rem; text-wrap: balance; }
 h1 em { font-family: var(--accent); font-weight: 500; letter-spacing: 0; color: var(--gold); }
 h2 { font-size: clamp(1.45rem, 1.25rem + .8vw, 1.85rem); line-height: 1.2; margin: 0 0 .7rem; text-wrap: balance; }
@@ -157,7 +158,7 @@ dialog::backdrop { background: rgb(15 27 45 / .6); }
 select { font: inherit; min-height: 2.9rem; padding: .3rem .8rem; border: 1.5px solid #8d95a0; border-radius: 10px; max-width: 100%; background: #fff; color: var(--navy); }
 .big-numbers { list-style: none; padding: 0; margin: 1.6rem 0 0; display: flex; flex-wrap: wrap; gap: 1rem; }
 .big-numbers li { border: 1px solid #33465f; border-radius: 18px; padding: 1rem 1.4rem; margin: 0; min-width: min(14rem, 100%); }
-.big-numbers strong { display: block; font-family: var(--display); font-size: clamp(1.7rem, 1.2rem + 2vw, 2.5rem); line-height: 1.15; letter-spacing: -.02em; color: var(--gold); overflow-wrap: anywhere; }
+.big-numbers strong { display: block; font-family: var(--display); font-size: clamp(1.7rem, 1.2rem + 2vw, 2.5rem); line-height: 1.15; letter-spacing: -.01em; color: var(--gold); overflow-wrap: anywhere; }
 .compare { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: .8rem; }
 .compare :is(th, td) { text-align: left; vertical-align: top; padding: .65rem .5rem .65rem 0; border-bottom: 1px solid var(--sand); color: var(--navy); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .compare tbody td:last-child { font-weight: 700; }
@@ -239,7 +240,7 @@ h1 { overflow-wrap: anywhere; }
 .offer-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 0 1rem; margin-bottom: .35rem; }
 .offer-line > p { flex: 1 1 14rem; min-width: 0; color: var(--navy); }
 .offer-line.gone > p { color: var(--slate); }
-.offer-title { font: 700 clamp(1.6rem, 1.3rem + 1.4vw, 2.3rem)/1.15 var(--display); letter-spacing: -.02em; }
+.offer-title { font: 700 clamp(1.6rem, 1.3rem + 1.4vw, 2.3rem)/1.15 var(--display); letter-spacing: -.01em; }
 .offer .sellerDisplayName { color: var(--emerald-dark); font-weight: 600; }
 .offer .headline { font-size: 1.25rem; font-weight: 600; margin-top: .6rem; }
 .offer .nextStep { font-weight: 700; }

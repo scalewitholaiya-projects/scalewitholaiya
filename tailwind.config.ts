@@ -19,9 +19,11 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
-        grotesk: ['"Bricolage Grotesque"', 'sans-serif'],
-        accent: ['Fraunces', 'Georgia', 'serif'],
+        display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        accent: ['"Cormorant Garamond"', 'Georgia', 'serif'],
       },
+      // A serif needs more room between letters than the old headline font.
+      letterSpacing: { tighter: '-0.02em', tight: '-0.01em' },
       colors: {
         brand: {
           navy: '#0F1B2D',

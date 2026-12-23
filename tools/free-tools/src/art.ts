@@ -12,16 +12,13 @@ export const MIST = '#8FA0B3';
 
 let unique = 0;
 
-/** Horizontal logo in an approved colourway: primary on ivory, reverse on navy. */
+/** Primary logo in an approved colourway: primary on ivory, reverse on navy. */
 export function logo(reverse = false): SVGElement {
-  const id = `logo-cut-${++unique}`;
-  const main = reverse ? IVORY : NAVY;
+  const accent = reverse ? GOLD : EMERALD;
   return s('svg', { viewBox: `0 0 ${LOGO.width} ${LOGO.height}`, class: 'logo', role: 'img', 'aria-label': 'Scale with Olaiya' },
-    s('mask', { id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 390, height: 450 },
-      s('rect', { width: 390, height: 450, fill: '#fff' }), s('polygon', { points: LOGO.cut, fill: '#000' })),
-    s('circle', { ...LOGO.circle, fill: main, mask: `url(#${id})` }),
-    s('polygon', { points: LOGO.arrow, fill: reverse ? GOLD : EMERALD }),
-    LOGO.words.map((d) => s('path', { d, fill: main })));
+    LOGO.small.map((d) => s('path', { d, fill: accent })),
+    s('path', { d: LOGO.word, fill: reverse ? IVORY : NAVY, 'fill-rule': 'evenodd' }),
+    s('path', { d: LOGO.arrow, fill: accent, 'fill-rule': 'evenodd' }));
 }
 
 const ICONS: Record<string, string> = {
