@@ -51,7 +51,7 @@ const Mentorship = () => {
                                 </Button>
                             </article>
                             <article className="glass-card p-6 anim d-4 relative rounded-2xl">
-                                <div className="absolute -top-3 right-4 bg-sky-400/10 px-2 py-1 text-[10px] font-medium text-sky-300 ring-1 ring-sky-400/20">Virtual</div>
+                                <div className="absolute -top-3 right-4 bg-sky-400/10 px-2 py-1 text-[10px] font-medium text-sky-700 dark:text-sky-300 ring-1 ring-sky-400/20">Virtual</div>
                                 <h3 className="text-lg tracking-tight font-medium">One-on-One Virtual Session</h3>
                                 <p className="mt-1 text-3xl tracking-tight font-semibold">$99.99</p>
                                 <p className="text-sm text-muted-foreground mt-1">60-75 minutes (Zoom/Meet)</p>

@@ -42,6 +42,9 @@ const otherLinks = [
     { href: '/events', label: 'Events' },
 ]
 
+// These pages start with a dark picture, so the menu needs light text until the visitor scrolls.
+const darkTopPages = ['/', '/shop', '/keynote'];
+
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -51,6 +54,7 @@ const Header = () => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -126,7 +130,8 @@ const Header = () => {
   return (
     <>
       <header id="heroNav" className={cn(
-          "fixed top-0 left-0 right-0 z-30 transition-all duration-300",
+          "fixed top-0 left-0 right-0 z-30 text-foreground transition-all duration-300",
+          !isScrolled && darkTopPages.includes(pathname) && "dark",
           isScrolled ? "bg-background/70 backdrop-blur-lg border-b border-border" : "bg-transparent"
       )}>
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">

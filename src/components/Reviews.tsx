@@ -58,7 +58,7 @@ const reviewsBgImage = placeholderData.placeholderImages.find(p => p.id === 'sta
 const Reviews = () => {
     return (
         <MotionWrap>
-            <section id="testimonials" className="relative py-24 light:bg-white dark:bg-background overflow-hidden">
+            <section id="testimonials" className="relative py-24 dark:bg-background overflow-hidden">
                  {reviewsBgImage && (
                     <Image
                         src={reviewsBgImage.imageUrl}

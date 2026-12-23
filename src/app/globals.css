@@ -314,7 +314,8 @@ animation: fadeInUp 0.8s ease-out forwards;
 @layer base {
   /* Scale with Olaiya brand palette (Dec 2026): Ink Navy #0F1B2D, Growth Emerald #0E7C66,
      Ihsan Gold #C9A227, Clarity Ivory #FAF8F3, Slate #5B6B7C, Signal Mint #7FD8BE */
-  :root {
+  /* .dark also works on one part of a page, such as a menu over a dark photo. */
+  :root, .dark {
     --background: 216 50% 12%; /* Ink Navy */
     --foreground: 43 41% 97%; /* Clarity Ivory */
     --card: 216 45% 18%; /* Navy, one step lighter */

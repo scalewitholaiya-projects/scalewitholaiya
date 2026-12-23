@@ -45,7 +45,7 @@ const KeynotePage = async () => {
     <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-grow">
-        <section id="hero" className="relative min-h-screen w-full flex items-center justify-center text-center overflow-hidden">
+        <section id="hero" className="dark isolate relative bg-background min-h-screen w-full flex items-center justify-center text-center overflow-hidden">
             <AuraBackground />
             <div className="relative z-10 p-6 max-w-4xl mx-auto anim d-1">
                  <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-4 py-2 text-sm text-gray-300 mb-6 backdrop-blur-sm">

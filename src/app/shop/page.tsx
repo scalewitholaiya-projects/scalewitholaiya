@@ -51,6 +51,7 @@ const ShopPage = async () => {
                 fill 
                 priority
             />
+            <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/80 to-transparent"></div>
             <div id="heroGradient" className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
                             <div className="absolute inset-0 bg-[url(/images/grain.jpg)] opacity-[0.025] pointer-events-none"></div>
 
