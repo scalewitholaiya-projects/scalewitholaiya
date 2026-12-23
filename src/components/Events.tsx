@@ -28,7 +28,9 @@ const Events = () => {
         const show = (date: string) => setView({ year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) - 1 });
         setToday(now);
         show(now);
-        getAllEvents().then((all) => {
+        const fromGoogle: Promise<Event[]> = fetch('/api/calendar').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+        Promise.all([getAllEvents(), fromGoogle]).then((lists) => {
+            const all = lists.flat();
             const dated = all.filter((e) => /^\d{4}-\d{2}-\d{2}/.test(e.date)).map((e) => ({ ...e, date: e.date.slice(0, 10) }));
             dated.sort((a, b) => a.date.localeCompare(b.date));
             setEvents(dated);
@@ -114,6 +116,7 @@ const Events = () => {
                                                 </div>
                                                 <div className="min-w-0">
                                                     <h4 className="font-medium">{event.title}</h4>
+                                                    {event.time && <p className="mt-0.5 text-xs font-medium text-primary">{event.time} (Lagos time)</p>}
                                                     <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{event.description}</p>
                                                     {(event.location || event.category) && (
                                                         <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5" />{event.location || event.category}</p>
