@@ -1,8 +1,7 @@
 'use client'
 
 import { Search, Wrench, Handshake, CheckCircle, BrainCircuit } from "lucide-react";
-import Image from "next/image";
-import placeholderData from '@/lib/placeholder-images.json';
+import { BuildTest, FindLeaks, HandOver } from "./ProcessScenes";
 import MotionWrap from "./MotionWrap";
 
 const processSteps = [
@@ -16,7 +15,7 @@ const processSteps = [
             "Goals we can measure together"
         ],
         icon: Search,
-        image: placeholderData.placeholderImages.find(p => p.id === 'process1')
+        Scene: FindLeaks
     },
     {
         phase: 2,
@@ -28,7 +27,7 @@ const processSteps = [
             "Tested with you before launch"
         ],
         icon: Wrench,
-        image: placeholderData.placeholderImages.find(p => p.id === 'process2')
+        Scene: BuildTest
     },
     {
         phase: 3,
@@ -40,7 +39,7 @@ const processSteps = [
             "Honest reports on what is working"
         ],
         icon: Handshake,
-        image: placeholderData.placeholderImages.find(p => p.id === 'process3')
+        Scene: HandOver
     }
 ];
 
@@ -71,9 +70,9 @@ const Process = () => {
                                 const isReversed = (index + 1) % 2 === 0;
 
                                 return (
-                                    <div key={step.phase} className={`relative flex flex-col lg:flex-row items-center gap-8 ${isReversed ? 'lg:flex-row-reverse' : ''}`}>
+                                    <div key={step.phase} className="relative grid items-center gap-8 lg:grid-cols-[1fr_5rem_1fr] lg:gap-12">
                                         {/* Content */}
-                                        <div className={`anim d-1 lg:w-1/2 ${isReversed ? 'lg:text-left lg:pl-16' : 'lg:text-right lg:pr-16'}`}>
+                                        <div className={`anim d-1 lg:row-start-1 ${isReversed ? 'lg:col-start-3 lg:text-left' : 'lg:col-start-1 lg:text-right'}`}>
                                             <div className={`inline-flex items-center gap-2 bg-primary/10 text-primary rounded-full px-4 py-2 text-sm font-medium mb-4`}>
                                                 <span>Phase {step.phase}</span>
                                             </div>
@@ -92,17 +91,15 @@ const Process = () => {
                                         </div>
                                         
                                         {/* Icon */}
-                                        <div className={`anim d-2 relative z-10 w-20 h-20 rounded-full bg-gradient-to-br from-[#0E7C66] to-[#0B5E4E] text-white grid place-items-center shadow-xl`}>
+                                        <div className={`anim d-2 relative z-10 hidden lg:grid lg:col-start-2 lg:row-start-1 w-20 h-20 rounded-full bg-gradient-to-br from-[#0E7C66] to-[#0B5E4E] text-white place-items-center shadow-xl`}>
                                             <step.icon className="w-10 h-10" />
                                             <div className={`absolute -top-2 -right-2 w-8 h-8 rounded-full bg-[#C9A227] text-[#0F1B2D] grid place-items-center text-sm font-bold`}>{step.phase}</div>
                                         </div>
                                         
-                                        {/* Image */}
-                                        {step.image &&
-                                            <div className={`anim d-3 lg:w-1/2 ${isReversed ? 'lg:pr-16' : 'lg:pl-16'}`}>
-                                                <Image src={step.image.imageUrl} alt={step.title} width={500} height={400} className="w-full h-64 object-cover shadow-lg" data-ai-hint={step.image.imageHint} />
-                                            </div>
-                                        }
+                                        {/* Animated drawing */}
+                                        <div className={`anim d-3 lg:row-start-1 ${isReversed ? 'lg:col-start-1' : 'lg:col-start-3'}`}>
+                                            <step.Scene />
+                                        </div>
                                     </div>
                                 )
                             })}

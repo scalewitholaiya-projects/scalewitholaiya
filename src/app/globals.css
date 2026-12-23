@@ -442,6 +442,34 @@ animation: fadeInUp 0.8s ease-out forwards;
     @apply bg-white/80 backdrop-blur-xl border border-gray-200/50;
   }
   
+  /* Animated drawings in "Three Steps, Start to Finish" */
+  .process-scene [class*='ps-'] { animation-duration: 8s; animation-iteration-count: infinite; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  .process-scene .ps-flow { animation-name: ps-flow; animation-timing-function: linear; }
+  .process-scene .ps-leak-a { animation-name: ps-leak-a; animation-timing-function: linear; }
+  .process-scene .ps-leak-b { animation-name: ps-leak-b; animation-timing-function: linear; }
+  .process-scene .ps-glass { animation-name: ps-glass; }
+  .process-scene .ps-card-a, .process-scene .ps-t1 { animation-name: ps-pop-1; }
+  .process-scene .ps-t2 { animation-name: ps-pop-2; }
+  .process-scene .ps-t3 { animation-name: ps-pop-3; }
+  .process-scene .ps-card-b, .process-scene .ps-t4 { animation-name: ps-pop-4; }
+  .process-scene .ps-t5 { animation-name: ps-pop-5; }
+  .process-scene .ps-wire { stroke-dasharray: 1; animation-name: ps-wire; }
+  .process-scene .ps-bar { transform-box: fill-box; transform-origin: bottom; animation-name: ps-bar; }
+  .process-scene .ps-key { transform: translateX(184px); animation-name: ps-key; }
+  @keyframes ps-flow { 0% { transform: translateX(0); opacity: 0; } 6%, 92% { opacity: 1; } 100% { transform: translateX(388px); opacity: 0; } }
+  @keyframes ps-leak-a { 0% { transform: translate(0, 0); opacity: 0; } 6% { opacity: 1; } 30% { transform: translate(118px, 0); opacity: 1; } 46%, 100% { transform: translate(118px, 110px); opacity: 0; } }
+  @keyframes ps-leak-b { 0% { transform: translate(0, 0); opacity: 0; } 6% { opacity: 1; } 69% { transform: translate(270px, 0); opacity: 1; } 85%, 100% { transform: translate(270px, 110px); opacity: 0; } }
+  @keyframes ps-glass { 0%, 40% { transform: translateX(0); } 52%, 90% { transform: translateX(152px); } 100% { transform: translateX(0); } }
+  @keyframes ps-pop-1 { 0%, 8% { transform: scale(0); } 13% { transform: scale(1.12); } 16%, 93% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
+  @keyframes ps-pop-2 { 0%, 24% { transform: scale(0); } 29% { transform: scale(1.12); } 32%, 93% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
+  @keyframes ps-pop-3 { 0%, 39% { transform: scale(0); } 44% { transform: scale(1.12); } 47%, 93% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
+  @keyframes ps-pop-4 { 0%, 54% { transform: scale(0); } 59% { transform: scale(1.12); } 62%, 93% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
+  @keyframes ps-pop-5 { 0%, 64% { transform: scale(0); } 69% { transform: scale(1.06); } 72%, 93% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
+  @keyframes ps-wire { 0%, 10% { stroke-dashoffset: 1; opacity: 1; } 57%, 93% { stroke-dashoffset: 0; opacity: 1; } 99%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes ps-bar { 0%, 44% { transform: scaleY(0); } 60%, 93% { transform: scaleY(1); } 99%, 100% { transform: scaleY(0); } }
+  @keyframes ps-key { 0%, 50% { transform: translateX(0); } 72%, 93% { transform: translateX(184px); } 100% { transform: translateX(0); } }
+  @media (prefers-reduced-motion: reduce) { .process-scene [class*='ps-'] { animation: none; } }
+
   /* Blog post text */
   .post-body { @apply text-lg leading-relaxed; }
   .post-body p, .post-body ul, .post-body ol { @apply mb-6; }

@@ -73,10 +73,10 @@ export default function Contact() {
                 <span>Join the Newsletter</span>
               </div>
               <h2 className="text-4xl sm:text-5xl font-light tracking-tighter mb-6">
-                Get Strategic Insights Directly to Your <span className="font-semibold text-primary">Inbox</span>
+                Get Practical AI Ideas in Your <span className="font-semibold text-primary">Inbox</span>
               </h2>
               <p className="text-xl text-muted-foreground leading-relaxed mb-8">
-                Practical AI ideas for your business, straight to your inbox. No spam.
+                Simple ways to use AI to win customers, follow up and save time. No spam.
               </p>
               
               <div className="space-y-4 mb-8">

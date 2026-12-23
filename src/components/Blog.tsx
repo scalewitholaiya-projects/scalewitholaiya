@@ -11,6 +11,9 @@ import { getAllPosts } from "@/lib/blog-posts";
 import MotionWrap from "./MotionWrap";
 import { Badge } from "./ui/badge";
 
+// Older posts that aren't about AI. They stay at their own address but aren't shown on the homepage.
+const notOnHomepage = ['the-barakah-blueprint-5-strategies-for-deen-aligned-business-growth'];
+
 const Blog = () => {
     const [posts, setPosts] = useState<BlogPost[]>([]);
     const [loading, setLoading] = useState(true);
@@ -19,7 +22,7 @@ const Blog = () => {
         const fetchPosts = async () => {
             setLoading(true);
             const fetchedPosts = await getAllPosts();
-            setPosts(fetchedPosts.slice(0, 3)); // Only show latest 3
+            setPosts(fetchedPosts.filter(p => !notOnHomepage.includes(p.slug)).slice(0, 3)); // Only show latest 3
             setLoading(false);
         };
         fetchPosts();
@@ -33,8 +36,8 @@ const Blog = () => {
             <section id="blog" className="py-20 bg-secondary/20" style={{'--animation-delay': '0.9s'} as React.CSSProperties}>
                 <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                     <header className="mx-auto max-w-3xl text-center">
-                        <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">From the Journal</h2>
-                        <p className="mt-3 text-muted-foreground">Street interviews, business breakdowns and lessons from building AI systems in public.</p>
+                        <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">From the AI Journal</h2>
+                        <p className="mt-3 text-muted-foreground">Plain-English articles on how AI is changing the way businesses work.</p>
                     </header>
                     <div className="mt-16 max-w-7xl mx-auto">
                         {loading ? (
@@ -57,7 +60,7 @@ const Blog = () => {
                                 </div>
                             </div>
                         ) : posts.length > 0 && (
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                            <div className={`grid grid-cols-1 gap-8 items-start ${olderPosts.length ? 'lg:grid-cols-2' : 'mx-auto max-w-2xl'}`}>
                                 {/* Featured Post */}
                                 {latestPost && (
                                     <article className="group relative rounded-2xl overflow-hidden glass-card transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl anim d-2">
@@ -83,7 +86,7 @@ const Blog = () => {
                                             <p className="mt-2 text-sm text-muted-foreground line-clamp-3">{latestPost.description}</p>
                                             <div className="mt-4 flex items-center justify-between">
                                                 <span className="text-xs text-muted-foreground">{new Date(latestPost.date).toLocaleDateString('en-US', { dateStyle: 'long' })}</span>
-                                                <Link href={`/blog/${latestPost.slug}`} className="flex items-center text-sm font-medium text-primary hover:text-primary/80 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <Link href={`/blog/${latestPost.slug}`} className="flex items-center text-sm font-medium text-primary hover:text-primary/80">
                                                     Read More <ArrowRight className="h-4 w-4 ml-1" />
                                                 </Link>
                                             </div>

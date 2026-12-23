@@ -11,8 +11,6 @@ import {
     CarouselPrevious,
 } from "@/components/ui/carousel"
 import Autoplay from "embla-carousel-autoplay"
-import Image from "next/image";
-import placeholderData from "@/lib/placeholder-images.json";
 import { Avatar, AvatarFallback } from "./ui/avatar";
 
 const reviews = [
@@ -53,21 +51,11 @@ const reviews = [
     }
 ];
 
-const reviewsBgImage = placeholderData.placeholderImages.find(p => p.id === 'stats-bg');
 
 const Reviews = () => {
     return (
         <MotionWrap>
             <section id="testimonials" className="relative py-24 dark:bg-background overflow-hidden">
-                 {reviewsBgImage && (
-                    <Image
-                        src={reviewsBgImage.imageUrl}
-                        alt="Background of a modern office"
-                        fill
-                        className="object-cover"
-                        data-ai-hint={reviewsBgImage.imageHint}
-                    />
-                )}
                 <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" />
 
                 <div className="relative container mx-auto px-4 sm:px-6 lg:px-8">

@@ -57,7 +57,7 @@ const Footer = () => {
                 </span>
               </div>
               <p className="text-[#B9C4D0] max-w-md mb-2">Practical AI. Principled growth.</p>
-              <p className="text-[#B9C4D0] max-w-md mb-6 text-sm">Scale with Olaiya helps businesses grow with practical AI and principled strategy. Lagos, Nigeria, working worldwide.</p>
+              <p className="text-[#B9C4D0] max-w-md mb-6 text-sm">Scale with Olaiya helps service businesses use AI to win more enquiries, follow up on time and close more sales. Lagos, Nigeria, working worldwide.</p>
                <div className="flex flex-wrap gap-4">
                     <a href="https://www.facebook.com/share/16yvgyB42g/" target="_blank" rel="noopener noreferrer" className="text-[#B9C4D0] hover:text-primary transition"><Facebook className="size-5" /></a>
                     <a href="https://x.com/scalewitholaiya?t=RGmVcX6PZyvvRJ2K1izaXQ&s=09" target="_blank" rel="noopener noreferrer" className="text-[#B9C4D0] hover:text-primary transition"><Twitter className="size-5" /></a>
@@ -83,16 +83,18 @@ const Footer = () => {
              <div className="col-span-1 md:col-span-2">
               <h4 className="font-semibold text-white mb-4">Services</h4>
               <nav className="flex flex-col gap-3" aria-label="Services">
-                <Link href="/pricing" className="footer-link text-[#B9C4D0] hover:text-primary transition">Services &amp; Pricing</Link>
-                <Link href="/#mentorship" className="footer-link text-[#B9C4D0] hover:text-primary transition">Strategy Sessions</Link>
-                <Link href="/#mentorship" className="footer-link text-[#B9C4D0] hover:text-primary transition">AI Workshops for Teams</Link>
+                <Link href="/pricing" className="footer-link text-[#B9C4D0] hover:text-primary transition">All Services &amp; Pricing</Link>
+                <Link href="/#services" className="footer-link text-[#B9C4D0] hover:text-primary transition">AI Growth Audit</Link>
+                <Link href="/#services" className="footer-link text-[#B9C4D0] hover:text-primary transition">AI Business Growth Engine</Link>
+                <Link href="/#services" className="footer-link text-[#B9C4D0] hover:text-primary transition">Managed AI Services</Link>
+                <Link href="/#services" className="footer-link text-[#B9C4D0] hover:text-primary transition">AI Training &amp; Workshops</Link>
                 <Link href="/events" className="footer-link text-[#B9C4D0] hover:text-primary transition">Events</Link>
               </nav>
             </div>
              <div className="col-span-1 md:col-span-2">
               <h4 className="font-semibold text-white mb-4">Resources</h4>
               <nav className="flex flex-col gap-3" aria-label="Resources">
-                <Link href="/#blog" className="footer-link text-[#B9C4D0] hover:text-primary transition">Blog</Link>
+                <Link href="/#blog" className="footer-link text-[#B9C4D0] hover:text-primary transition">AI Journal</Link>
                 <Link href="/shop" className="footer-link text-[#B9C4D0] hover:text-primary transition">Free Resources</Link>
                 <Link href="/diary" className="footer-link text-[#B9C4D0] hover:text-primary transition">Diary</Link>
                 <Link href="/#faq" className="footer-link text-[#B9C4D0] hover:text-primary transition">FAQs</Link>

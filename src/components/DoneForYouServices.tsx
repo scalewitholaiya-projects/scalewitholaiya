@@ -1,7 +1,7 @@
 import { Check, Search, Settings2, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-const services = [
+export const services = [
   {
     icon: Search,
     title: 'AI Business Growth Audit',

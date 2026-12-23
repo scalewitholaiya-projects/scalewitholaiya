@@ -1,6 +1,7 @@
 
 'use client';
 
+import BrandLogos from '@/components/BrandLogos';
 import React, { useState } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -131,19 +132,6 @@ const faqs = [
         question: "How do I get the special first-month retainer price?",
         answer: "The special introductory price for the retainer is available when you decide to upgrade immediately after your initial one-time session. It's a way to thank you for your commitment to long-term growth."
     },
-];
-
-const brandLogos = [
-  { name: 'Peritus Engineering', logo: '/images/Peritus-Engineering-logo.svg' },
-  { name: 'Pilgrim Prive', logo: '/images/pilgrimprive.svg' },
-  { name: 'EasyReside LTD', logo: '/images/EasyReside-Logo.png' },
-  { name: 'ResearchGains', logo: '/images/researchgains.jpg' },
-  { name: 'Haamz Variety Store', logo: '/images/Haamzvarietystore.png' },
-  { name: 'Sccentaura', logo: '/images/sccentaura.png' },
-  { name: 'Brime Drinks', logo: '/images/brimedrinks.png' },
-  { name: 'The Muslim Linguist', logo: '/images/themuslimlinguist.png' },
-  { name: 'Therehla', logo: '/images/therehla.jpg' },
-  { name: 'Tides & Design', logo: '/images/tides&design.jpg' },
 ];
 
 const PricingPage = () => {
@@ -358,21 +346,7 @@ const PricingPage = () => {
                     Work with a strategist trusted by more than 50 brands.
                 </p>
 
-                <div
-                    className="relative mt-12 w-full overflow-hidden"
-                    style={{
-                    maskImage: 'linear-gradient(to right, transparent, black 20%, black 80%, transparent)',
-                    WebkitMaskImage: 'linear-gradient(to right, transparent, black 20%, black 80%, transparent)',
-                    }}
-                >
-                    <div className="flex w-max animate-marquee">
-                        {[...brandLogos, ...brandLogos].map((brand, index) => (
-                            <div key={index} className="flex-shrink-0 px-12 h-16 flex items-center">
-                                <Image src={brand.logo} alt={brand.name} width={140} height={50} className="object-contain max-h-full dark:rounded-lg dark:bg-white dark:px-3 dark:py-2" />
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                <BrandLogos className="mt-12" />
 
                 <a href="https://g.page/r/CfmNlDiguvFYEBM/review" target="_blank" rel="noopener noreferrer" className="mt-16 max-w-2xl mx-auto block group">
                     <div className="glass-card p-6 md:p-8 rounded-2xl group-hover:bg-accent/50 transition-colors">
