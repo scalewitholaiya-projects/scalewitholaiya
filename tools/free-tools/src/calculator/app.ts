@@ -1,8 +1,9 @@
 // Calculator screens and navigation. All state lives in this module's memory:
-// answers are never stored, put in the address bar or sent. See ../details.ts for the name and email.
+// answers are never stored or put in the address bar. See ../details.ts for the name and email, and ../mail.ts for emailed results.
 import { icon } from '../art.ts';
 import { formatCompleted, localTimestamp } from '../dates.ts';
 import { detailsScreen, known, showWho } from '../details.ts';
+import { mailCard } from '../mail.ts';
 import { announce, h } from '../dom.ts';
 import { band, body, bulletList, button, confirmThen, heading, invitation, keepSection, planSection, setUpPage } from '../ui.ts';
 import { scene } from './art.ts';
@@ -65,7 +66,7 @@ function generate(): void {
 // ---------- shared pieces ----------
 
 const steps = (n: number) => h('div', { class: 'progress three', 'aria-hidden': 'true' }, [1, 2, 3].map((i) => h('span', { class: i <= n ? 'done' : '' })));
-const warning = () => h('p', { class: 'quiet no-print' }, `Your numbers stay on this page. ${COPY.refreshWarning}`);
+const warning = () => h('p', { class: 'quiet no-print' }, `Nothing is saved on this page. ${COPY.refreshWarning}`);
 const sampleBanner = () => state.sample && h('div', { class: 'sample-banner' }, h('p', { class: 'wrap' },
   h('strong', {}, COPY.sampleLabel), ' ', h('button', { type: 'button', class: 'link no-print', onclick: startOwn }, 'Use my own numbers')));
 
@@ -107,7 +108,7 @@ function landing(): Node[] {
 
 const freshStart = (): Node[] => [body(
   heading('There’s nothing here yet'),
-  h('p', {}, 'We never store your numbers, so this page starts empty when you open or refresh it.'),
+  h('p', {}, 'This page doesn’t save your numbers, so it starts empty when you open or refresh it.'),
   h('div', { class: 'buttons' }, button(COPY.start, startOwn, 'primary'), button(COPY.sample, loadSample)))];
 
 function summaryScreen(): Node[] {
@@ -144,10 +145,9 @@ function resultsScreen(r: Result): Node[] {
         h('details', {}, h('summary', {}, 'Your answers'), h('dl', { class: 'answers' }, v.inputs.map((a) => h('div', {}, h('dt', {}, a.question), h('dd', {}, a.answer)))))),
       keepSection({
         warning: COPY.refreshWarning, file: `${r.sample ? 'example-' : ''}follow-up-numbers-${r.completedAt.slice(0, 10)}.pdf`,
-        pdf: () => buildPdf(r, state.planStart), text: () => reportText(r, state.planStart),
+        pdf: () => buildPdf(r, state.planStart), text: () => reportText(r, state.planStart), mail: mailCard('calculator', () => reportText(r, state.planStart), r.sample),
         edit: 'Edit my numbers', onedit: () => go('/summary'), onrestart: startAgain,
       }),
-      // The email form is left out until sending is connected, so nobody types an address that goes nowhere.
       h('p', { class: 'no-print' }, 'Not sure what to fix first? ', h('a', { href: '/assessment', target: '_blank', rel: 'noopener' }, 'Try the free business check'), '. Short on time? ', h('a', { href: '/checklist', target: '_blank', rel: 'noopener' }, 'Find a job to hand over'), '. Need the words? ', h('a', { href: '/prompts', target: '_blank', rel: 'noopener' }, 'Get a ready-made follow-up'), '. Want it all in one place? ', h('a', { href: '/diagnostic', target: '_blank', rel: 'noopener' }, 'Build my 30-day plan'), '. Not sure your offer is clear? ', h('a', { href: '/offer', target: '_blank', rel: 'noopener' }, 'Build a better one'), '.')),
     invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: state.sample }),
   ];

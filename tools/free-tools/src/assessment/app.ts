@@ -1,6 +1,7 @@
 // Screens and navigation. All state lives in this module's memory:
-// answers are never written to storage or the address bar, or sent. See ../details.ts for the name and email.
+// answers are never written to storage or the address bar. See ../details.ts for the name and email, and ../mail.ts for emailed results.
 import { detailsScreen, known, showWho } from '../details.ts';
+import { mailCard } from '../mail.ts';
 import { announce, h } from '../dom.ts';
 import { icon } from '../art.ts';
 import { band, body, bulletList, button, confirmThen, heading, invitation, keepSection, planSection, setUpPage, showMissing } from '../ui.ts';
@@ -77,7 +78,7 @@ const sampleBanner = () => state.sample && h('div', { class: 'sample-banner' }, 
   h('strong', {}, COPY.sampleLabel), ' ',
   h('button', { type: 'button', class: 'link no-print', onclick: startOwn }, 'Check my own business')));
 
-const warning = () => h('p', { class: 'quiet no-print' }, `Your answers stay on this page. ${COPY.refreshWarning}`);
+const warning = () => h('p', { class: 'quiet no-print' }, `Nothing is saved on this page. ${COPY.refreshWarning}`);
 
 const screens = () => checkScreens({
   state, go, clearResult, warning, window: COPY.window, after: () => '/summary', finish: 'Check my answers',
@@ -122,7 +123,7 @@ function landing(): Node[] {
 function freshStart(): Node[] {
   return [body(
     heading('There’s nothing here yet'),
-    h('p', {}, 'We never store your answers, so this page starts empty when you open or refresh it.'),
+    h('p', {}, 'This page doesn’t save your answers, so it starts empty when you open or refresh it.'),
     h('div', { class: 'buttons' }, button(COPY.start, startOwn, 'primary'), button(COPY.sample, loadSample)))];
 }
 
@@ -201,10 +202,9 @@ function resultsScreen(result: Result): Node[] {
             v.inputs.map((i) => h('div', {}, h('dt', {}, i.question), h('dd', {}, i.answer)))))),
       keepSection({
         warning: COPY.refreshWarning, file: `${result.sample ? 'example-' : ''}business-check-${result.completedAt.slice(0, 10)}.pdf`,
-        pdf: () => buildPdf(result, state.planStart), text: () => reportText(result, state.planStart),
+        pdf: () => buildPdf(result, state.planStart), text: () => reportText(result, state.planStart), mail: mailCard('assessment', () => reportText(result, state.planStart), result.sample),
         edit: 'Edit my answers', onedit: () => go('/summary'), onrestart: startAgain,
       }),
-      // The email form is left out until sending is connected, so nobody types an address that goes nowhere.
       h('p', { class: 'no-print' }, 'Want your sales and your time in one plan too? ', h('a', { href: '/diagnostic', target: '_blank', rel: 'noopener' }, 'Build my 30-day plan'), '. Not sure your offer is clear? ', h('a', { href: '/offer', target: '_blank', rel: 'noopener' }, 'Build a better one'), '.')),
     invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: state.sample }),
   ];

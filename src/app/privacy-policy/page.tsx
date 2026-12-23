@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { resultsEmailOn } from '@/lib/results-email';
 import Link from 'next/link';
 import LegalPage, { LegalSection, legalLink, legalList } from '@/components/LegalPage';
 
@@ -6,6 +7,9 @@ export const metadata: Metadata = {
   title: 'Privacy Policy | Scale with Olaiya',
   description: 'What personal details Scale with Olaiya collects, why, who handles them and the choices you have.',
 };
+
+// The wording follows whether results are really being emailed.
+const emailed = resultsEmailOn();
 
 const PrivacyPolicyPage = () => (
   <LegalPage
@@ -28,7 +32,7 @@ const PrivacyPolicyPage = () => (
       <ul className={legalList}>
         <li><strong>Newsletter and contact form:</strong> your email address and, on the contact form, your name.</li>
         <li><strong>Waitlist:</strong> your email address.</li>
-        <li><strong>Free tools:</strong> your name, email address, which free tools you use and whether you asked for tips. The answers you give inside a tool stay on your device. We do not receive them.</li>
+        <li><strong>Free tools:</strong> your name, email address, which free tools you use and whether you asked for tips. {emailed ? 'When you finish, your result is sent through our website so we can email you a copy. We do not save it in our own records.' : 'The answers you give inside a tool stay on your device. We do not receive them.'}</li>
         <li><strong>2x Revenue Roadmap registration (now closed):</strong> your name, email address, amount paid and payment reference. Paystack handled the payment. We did not receive or store your full card details.</li>
         <li><strong>Page to Purpose registration (form now closed, please message us on WhatsApp to join):</strong> your name, email address, phone or WhatsApp number, details about your business and goals, your reading habits, and your answers about faith and values.</li>
         <li><strong>SME Grant bootcamp registration (now closed):</strong> name, email address, phone or WhatsApp number, gender, location, business details, and answers about grants, loans and funding.</li>
@@ -51,6 +55,7 @@ const PrivacyPolicyPage = () => (
         <li>To reply to you and provide what you asked for, including paid services. We need your details to do this.</li>
         <li>To send the newsletter or waitlist updates you signed up for. We rely on your consent. You can stop at any time by using the unsubscribe link in a newsletter or by contacting us.</li>
         <li>To give you access to our free tools and follow up with you about them. This is our legitimate interest in helping people who use them, and you can ask us to stop. We only email you general tips if you tick the box, which relies on your consent.</li>
+        {emailed && <li>To email you a copy of your free tool result, because you asked for the result and gave us your email address.</li>}
         <li>To keep payment and business records, where the law requires it.</li>
         <li>To protect and improve our website and services. This is our legitimate interest in running the business well.</li>
       </ul>
@@ -67,6 +72,7 @@ const PrivacyPolicyPage = () => (
         <li><strong>Calendly</strong> handles call bookings.</li>
         <li><strong>Google Fonts and Spline</strong> supply some fonts and visual effects, and may see your IP address when those load.</li>
         <li><strong>WhatsApp</strong> carries messages you send us there.</li>
+        {emailed && <li><strong>Resend</strong> sends free tool results by email. It handles your name, email address and result, and may keep a copy of the email for a time.</li>}
         <li><strong>MailerLite</strong> will store subscribers’ names and email addresses and send our newsletter once it launches.</li>
       </ul>
       <p>We may also share details when the law requires it.</p>

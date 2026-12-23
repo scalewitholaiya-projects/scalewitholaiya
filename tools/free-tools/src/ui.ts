@@ -137,7 +137,7 @@ export function planSection(rows: () => { days: string; dates: string; title: st
 }
 
 /** Save, Print, Copy, Edit and Start again: five separate buttons. */
-export function keepSection(o: { warning: string; file: string; pdf: () => Uint8Array<ArrayBuffer>; text: () => string; edit: string; onedit: () => void; onrestart: () => void }): HTMLElement {
+export function keepSection(o: { warning: string; file: string; pdf: () => Uint8Array<ArrayBuffer>; text: () => string; mail: HTMLElement; edit: string; onedit: () => void; onrestart: () => void }): HTMLElement {
   const status = h('div', { id: 'copy-status', class: 'copy-status no-print' });
   const save = () => {
     saveFile(o.pdf(), 'application/pdf', o.file);
@@ -146,6 +146,7 @@ export function keepSection(o: { warning: string; file: string; pdf: () => Uint8
     announce(message);
   };
   return h('section', { class: 'no-print' }, h('h2', {}, 'Keep your result'),
+    o.mail,
     h('p', {}, `Save it now. ${o.warning}`),
     h('div', { class: 'buttons' },
       button('Save', save, 'primary'),

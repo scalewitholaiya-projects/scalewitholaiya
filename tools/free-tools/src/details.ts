@@ -1,10 +1,12 @@
 // Asks for a name and email once, before the first question of any tool.
-// Only the name, email, tool and tips choice are sent. Answers never are.
+// Only the name, email, tool and tips choice are sent from here. See mail.ts for emailed results.
 import { announce, h } from './dom.ts';
+import { emailCheck, emailIsOn } from './email-on.ts';
 import { band, body, heading } from './ui.ts';
 
 export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic';
-interface Details { name: string; email: string; tips: boolean; sent: Tool[] }
+/** mail: they were told their result would be emailed. */
+interface Details { name: string; email: string; tips: boolean; sent: Tool[]; mail?: boolean }
 
 const KEY = 'swo-details';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -37,6 +39,8 @@ async function send(tool: Tool): Promise<void> {
   } catch { /* offline: try again next time */ } finally { sending.delete(tool); }
 }
 
+export const visitor = () => details;
+
 /** True once we know who this is. Also records that they opened this tool. */
 export function known(tool: Tool): boolean {
   if (details) void send(tool);
@@ -55,6 +59,18 @@ export function detailsScreen(tool: Tool, done: () => void): Node[] {
   const email = field('your-email', 'Your email address', { type: 'email', autocomplete: 'email', maxlength: 254, inputmode: 'email' });
   const tips = h('input', { type: 'checkbox', id: 'tips' });
 
+  // What this says must be true on the day, so it depends on whether email is switched on.
+  let promised = false;
+  const promise = h('span', {});
+  const explain = () => {
+    promised = emailIsOn();
+    promise.textContent = promised
+      ? 'When you finish, we’ll email you a copy of your result. It passes through our email service to reach you. '
+      : 'Your answers stay on this page and are not sent to us. ';
+  };
+  explain();
+  void emailCheck.then(explain);
+
   const submit = (event: Event) => {
     event.preventDefault();
     const who = name.input.value.trim();
@@ -65,7 +81,7 @@ export function detailsScreen(tool: Tool, done: () => void): Node[] {
     ];
     for (const [f, message] of wrong) { f.error.textContent = message; f.input.setAttribute('aria-invalid', 'true'); }
     if (wrong.length) { announce(wrong[0][1]); return wrong[0][0].input.focus(); }
-    details = { name: who, email: address, tips: tips.checked, sent: [] };
+    details = { name: who, email: address, tips: tips.checked, sent: [], mail: promised };
     keep();
     showWho();
     done();
@@ -77,7 +93,7 @@ export function detailsScreen(tool: Tool, done: () => void): Node[] {
     body(h('form', { novalidate: true, class: 'card details', onsubmit: submit },
       h('div', { class: 'pair' }, name.row, email.row),
       h('label', { class: 'option' }, tips, h('span', {}, 'Also email me practical AI tips. I can stop at any time.')),
-      h('p', { class: 'quiet' }, 'We keep your name, your email and which free tools you use, so Ismail can follow up with you about them. Your answers stay on this page and are not sent to us. ',
+      h('p', { class: 'quiet' }, 'We keep your name, your email and which free tools you use, so Ismail can follow up with you about them. ', promise,
         h('a', { href: '/privacy-policy', target: '_blank', rel: 'noopener' }, 'Privacy Policy')),
       h('button', { type: 'submit', class: 'primary' }, 'Start'))),
   ];

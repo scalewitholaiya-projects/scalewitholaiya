@@ -1,8 +1,9 @@
 // Prompt library screens and navigation. All state lives in this module's memory:
-// answers are never stored, put in the address bar or sent. See ../details.ts for the name and email. Copying never runs an AI tool.
+// answers are never stored or put in the address bar. See ../details.ts for the name and email, and ../mail.ts for emailed results. Copying never runs an AI tool.
 import { icon } from '../art.ts';
 import { formatCompleted, localTimestamp } from '../dates.ts';
 import { detailsScreen, known, showWho } from '../details.ts';
+import { mailCard } from '../mail.ts';
 import { announce, copyText, h } from '../dom.ts';
 import { canPrint } from '../pdf.ts';
 import { band, body, bulletList, button, confirmThen, heading, invitation, keepSection, planSection, popup, questionCard, radioGroup, setUpPage } from '../ui.ts';
@@ -61,7 +62,7 @@ function generate(): void {
 // ---------- shared pieces ----------
 
 const steps = (n: number) => h('div', { class: 'progress three', 'aria-hidden': 'true' }, [1, 2, 3].map((i) => h('span', { class: i <= n ? 'done' : '' })));
-const warning = () => h('p', { class: 'quiet no-print' }, `What you type stays on this page. ${COPY.refreshWarning}`);
+const warning = () => h('p', { class: 'quiet no-print' }, `Nothing is saved on this page. ${COPY.refreshWarning}`);
 const sampleBanner = () => state.sample && h('div', { class: 'sample-banner' }, h('p', { class: 'wrap' },
   h('strong', {}, COPY.sampleLabel), ' ', h('button', { type: 'button', class: 'link no-print', onclick: () => begin('/find') }, 'Use my own details')));
 const cautionNote = () => state.entry.risky !== 'no' && h('p', { class: 'note' }, h('strong', {}, 'Stay safe. '), COPY.caution,
@@ -122,7 +123,7 @@ function landing(): Node[] {
 
 const freshStart = (): Node[] => [body(
   heading('There’s nothing here yet'),
-  h('p', {}, 'We never store your answers, so this page starts empty when you open or refresh it.'),
+  h('p', {}, 'This page doesn’t save your answers, so it starts empty when you open or refresh it.'),
   h('div', { class: 'buttons' }, button(COPY.start, () => begin('/find'), 'primary'), button(COPY.browse, () => begin('/library'))))];
 
 function findScreen(): Node[] {
@@ -354,10 +355,9 @@ function resultsScreen(r: Result): Node[] {
       !canPrint(reportText(r, state.planStart)) && h('p', { class: 'note no-print' }, 'Some letters or emojis you typed can’t go in the saved PDF. They will show as “?”. Use Print or Copy to keep them.'),
       keepSection({
         warning: COPY.refreshWarning, file: `${r.sample ? 'example-' : ''}my-prompts-${r.completedAt.slice(0, 10)}.pdf`,
-        pdf: () => buildPdf(r, state.planStart), text: () => reportText(r, state.planStart),
+        pdf: () => buildPdf(r, state.planStart), text: () => reportText(r, state.planStart), mail: mailCard('prompts', () => reportText(r, state.planStart), r.sample),
         edit: 'Edit my answers', onedit: () => go('/pack'), onrestart: startAgain,
       }),
-      // The email form is left out until sending is connected, so nobody types an address that goes nowhere.
       h('p', { class: 'no-print' }, 'Not sure what to fix first? ', h('a', { href: '/assessment', target: '_blank', rel: 'noopener' }, 'Try the free business check'),
         '. Losing customers who asked? ', h('a', { href: '/calculator', target: '_blank', rel: 'noopener' }, 'See what follow-up could be worth'),
         '. Want one plan for all of it? ', h('a', { href: '/diagnostic', target: '_blank', rel: 'noopener' }, 'Build my 30-day plan'), '. Not sure your offer is clear? ', h('a', { href: '/offer', target: '_blank', rel: 'noopener' }, 'Build a better one'), '.')),

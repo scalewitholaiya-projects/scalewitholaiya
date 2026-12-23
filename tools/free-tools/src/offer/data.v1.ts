@@ -12,7 +12,7 @@ export const COPY = {
   headline: ['Would your ideal customer', 'know why to choose you?'],
   intro: 'Bring what you sell, even if it’s only one line. We’ll help you build it into an offer that people find hard to refuse: a new promise, a new name, bonuses, a fair guarantee, and words ready to send.',
   whatIsOffer: 'Your “offer” is what you tell people they’ll get, what it costs, and what to do next.',
-  reassurance: 'It’s free. Tell us your name and email to start. Your answers stay on this page.',
+  reassurance: 'It’s free. Tell us your name and email to start.',
   refreshWarning: 'If you refresh or close this page, your answers are cleared.',
   sampleLabel: 'This is a made-up example. It is not a real business.',
   caption: 'Working checks based on your answers. Not a prediction of sales.',

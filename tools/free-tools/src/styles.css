@@ -133,6 +133,10 @@ details[open] summary { margin-bottom: .6rem; }
 blockquote { margin: 0 0 1rem; padding: 1.4rem; background: #fff; border: 1px solid var(--sand); border-radius: 18px; font-size: 1.15rem; color: var(--navy); }
 .pair { display: grid; gap: 0 1.2rem; }
 .details .option { margin-bottom: 1rem; }
+.mail-card { margin: 1rem 0; padding: 1rem 1.2rem; border-radius: 14px; background: #e9f4f0; }
+.mail-card[hidden], .mail-card:empty { display: none; }
+.mail-card p { margin: 0; overflow-wrap: anywhere; }
+.mail-card button { margin-top: .8rem; }
 .details .field input { width: 100%; }
 #visitor-name .link { color: inherit; }
 #email-result input[aria-invalid] { border-color: var(--alert); }

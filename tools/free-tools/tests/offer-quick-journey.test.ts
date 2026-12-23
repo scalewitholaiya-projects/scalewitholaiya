@@ -175,4 +175,24 @@ describe('the short way', { skip, concurrency: 2 }, () => {
     assert.match(await h1(page), /Level 3/);
     await context.close();
   });
+
+  test('the offer is only emailed once they have said yes, and without anything private', async () => {
+    const { page, context } = await site.visitor();
+    const mailed: any[] = [];
+    await page.route('**/api/tool-result', (route: any) => {
+      if (route.request().method() === 'GET') return route.fulfill({ json: { on: true } });
+      mailed.push(route.request().postDataJSON());
+      return route.fulfill({ json: { sent: true } });
+    });
+    await short(page, site.base);
+    assert.equal(await page.locator('.mail-card:visible').count(), 0);
+    await agree(page);
+    await button(page, 'Email me my result').click();
+    await page.getByText('We’ve emailed a copy to test@example.com').waitFor();
+    assert.equal(mailed.length, 1);
+    assert.equal(mailed[0].tool, 'offer');
+    assert.match(mailed[0].result, /25,000/);
+    assert.doesNotMatch(mailed[0].result, /PRIVATE|My costs/);
+    await context.close();
+  });
 });
