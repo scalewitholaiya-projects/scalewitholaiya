@@ -1,341 +1,177 @@
-
-'use client';
-
-import BrandLogos from '@/components/BrandLogos';
-import React, { useState } from 'react';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-import { Button } from '@/components/ui/button';
-import { Check, Users, Video, User, Briefcase, Star, Minus, StarIcon, Award, Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import { cn } from '@/lib/utils';
+import { ArrowDown, Check, Minus, StarIcon } from 'lucide-react';
+import BrandLogos from '@/components/BrandLogos';
+import Footer from '@/components/Footer';
+import Header from '@/components/Header';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import Image from 'next/image';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import { GoogleIcon } from '@/components/ui/icons';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
-import { motion, AnimatePresence } from 'framer-motion';
-import DoneForYouServices from '@/components/DoneForYouServices';
+import { carePlans, comparison, packages, pricingFaqs, startSmall } from '@/content/pricing';
+import { cn } from '@/lib/utils';
 
-const packages = [
-    {
-        title: "AI Growth Strategy Session (Virtual)",
-        price: 99.99,
-        retainerPrice: 39.99,
-        specialRetainerPrice: 19.99,
-        duration: "60–75 minutes",
-        delivery: "Zoom/Google Meet",
-        features: [
-            "2-week hands-on follow-up",
-            "Tailored growth strategies",
-            "Actionable quick wins"
-        ],
-        bestFor: "Owners who want clarity on where AI fits, quick wins and a tailored plan.",
-        icon: Video,
-        featured: false,
-    },
-    {
-        title: "AI Growth Strategy Session (In-Person)",
-        price: 349.99,
-        retainerPrice: 39.99,
-        specialRetainerPrice: 19.99,
-        duration: "90 minutes",
-        delivery: "Face-to-face session",
-        features: [
-            "2-week hands-on follow-up",
-            "Immersive guidance",
-            "Deep-dive strategy"
-        ],
-        bestFor: "Serious entrepreneurs who want immersive guidance.",
-        icon: User,
-        featured: true,
-    },
-    {
-        title: "AI Workshop for Teams (Virtual)",
-        price: 1299.99,
-        retainerPrice: 99.99,
-        specialRetainerPrice: 49.99,
-        duration: "2–3 hours",
-        delivery: "2–10 participants",
-        features: [
-            "2-week hands-on follow-up",
-            "Team alignment sessions",
-            "Growth framework implementation"
-        ],
-        bestFor: "Teams that need to understand and use AI at work.",
-        icon: Users,
-        featured: false,
-    },
-    {
-        title: "AI Workshop for Teams (In-Person)",
-        price: 1799.99,
-        retainerPrice: 99.99,
-        specialRetainerPrice: 49.99,
-        duration: "Half-day session",
-        delivery: "2–10 participants",
-        features: [
-            "2-week hands-on follow-up",
-            "Fully tailored growth strategy",
-            "On-site workshop"
-        ],
-        bestFor: "Corporate teams wanting a fully tailored growth strategy experience.",
-        icon: Briefcase,
-        featured: false,
-    }
-];
+const CALL = 'https://calendly.com/scalewitholaiya/20-minute-discovery-call';
 
-const comparisonFeatures = [
-    {
-        category: 'Core Session',
-        features: [
-            { name: 'Session Duration', virtual: '60-75 min', inPerson: '90 min', teamVirtual: '2-3 hours', teamInPerson: 'Half-day' },
-            { name: 'Delivery Method', virtual: 'Zoom/Meet', inPerson: 'Face-to-Face', teamVirtual: 'Zoom/Meet', teamInPerson: 'On-site' },
-            { name: 'Participants', virtual: '1', inPerson: '1', teamVirtual: '2-10', teamInPerson: '2-10' },
-        ]
-    },
-    {
-        category: 'Support & Follow-up',
-        features: [
-            { name: 'Hands-on Follow-up', virtual: true, inPerson: true, teamVirtual: true, teamInPerson: true },
-            { name: 'Follow-up Duration', virtual: '2 Weeks', inPerson: '2 Weeks', teamVirtual: '2 Weeks', teamInPerson: '2 Weeks' },
-        ]
-    },
-    {
-        category: 'Optional Add-on Retainer',
-        features: [
-            { name: 'Monthly Price', virtual: '$39.99', inPerson: '$39.99', teamVirtual: '$99.99', teamInPerson: '$99.99' },
-            { name: 'Special First Month', virtual: '$19.99', inPerson: '$19.99', teamVirtual: '$49.99', teamInPerson: '$49.99' },
-            { name: 'Continuous Accountability', virtual: true, inPerson: true, teamVirtual: true, teamInPerson: true },
-        ]
-    }
-];
+const CallButton = ({ children = 'Book a Growth Call', ...props }: React.ComponentProps<typeof Button>) => (
+  <Button asChild {...props}><a href={CALL} target="_blank" rel="noopener noreferrer">{children}</a></Button>
+);
 
-const faqs = [
-    {
-        question: "How do I know which pricing package is right for me?",
-        answer: "The best package depends on your needs. The Virtual One-on-One is great for targeted advice and quick wins. The In-Person session is for those who prefer a more immersive, face-to-face experience. Team packages are designed for organizations looking to align their members and scale together. If you're still unsure, feel free to book a discovery call to discuss your goals."
-    },
-    {
-        question: "What happens after the initial session?",
-        answer: "Every core session includes a two-week hands-on follow-up period where you can reach out with questions as you implement the strategies we discussed. For ongoing support, you can opt for one of our monthly retainer packages, which provide continuous accountability and guidance."
-    },
-     {
-        question: "What payment methods do you accept?",
-        answer: "We accept various payment methods, including major credit cards and bank transfers. We will provide detailed payment information once you book a session."
-    },
-    {
-        question: "Is the retainer billed automatically every month?",
-        answer: "Yes, the retainer package is a monthly subscription that is billed automatically to ensure uninterrupted support. You can cancel your retainer at any time before the next billing cycle."
-    },
-    {
-        question: "How do I get the special first-month retainer price?",
-        answer: "The special introductory price for the retainer is available when you decide to upgrade immediately after your initial one-time session. It's a way to thank you for your commitment to long-term growth."
-    },
+const Ticks = ({ items }: { items: string[] }) => (
+  <ul className="space-y-3 text-sm">
+    {items.map((item) => (
+      <li key={item} className="flex items-start gap-3"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" /><span>{item}</span></li>
+    ))}
+  </ul>
+);
+
+const Price = ({ children, className }: { children: string; className?: string }) => (
+  <span className={cn('font-display font-semibold lining-nums leading-none', className)}>{children}</span>
+);
+
+const SectionHead = ({ step, title, text }: { step: string; title: string; text: string }) => (
+  <header className="mx-auto mb-12 max-w-3xl text-center">
+    <p className="text-sm font-medium text-primary">{step}</p>
+    <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
+    <p className="mt-4 text-lg text-muted-foreground">{text}</p>
+  </header>
+);
+
+const Cell = ({ value }: { value: boolean | string }) => {
+  if (typeof value === 'string') return <span className="lining-nums">{value}</span>;
+  return value
+    ? <><Check className="mx-auto h-5 w-5 text-primary" aria-hidden="true" /><span className="sr-only">Included</span></>
+    : <><Minus className="mx-auto h-5 w-5 text-muted-foreground/60" aria-hidden="true" /><span className="sr-only">Not included</span></>;
+};
+
+const paths = [
+  { href: '#growth-engine', title: 'Build it for me', text: 'We set up the full system.' },
+  { href: '#monthly-care', title: 'Look after it for me', text: 'Monthly care once it’s running.' },
+  { href: '#start-small', title: 'Let me start small', text: 'An audit, a session or a workshop.' },
 ];
 
 const PricingPage = () => {
-    const [isMonthly, setIsMonthly] = useState(false);
-
-    const faqSchema = {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": faqs.map(faq => ({
-            "@type": "Question",
-            "name": faq.question,
-            "acceptedAnswer": {
-                "@type": "Answer",
-                "text": faq.answer
-            }
-        }))
-    };
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: pricingFaqs.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })),
+  };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex min-h-screen flex-col">
       <Header />
-      <main className="flex-grow pt-24">
-        {/* Header Section */}
-        <section className="py-20 bg-background relative overflow-hidden">
-            <div className="absolute inset-0 opacity-20">
-                <div className="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 blur-3xl"></div>
-                <div className="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 blur-3xl"></div>
-                 <Sparkles className="absolute top-1/4 left-1/4 w-24 h-24 text-primary/10" />
-                 <Award className="absolute bottom-1/4 right-1/4 w-24 h-24 text-primary/10" />
-            </div>
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
-                <header className="mx-auto max-w-4xl text-center">
-                    <h1 className="text-4xl md:text-5xl font-semibold tracking-tight anim d-0">Find a Plan to <span className="text-primary relative inline-block">Power Your Growth<span className="absolute -bottom-1 left-0 w-full h-1 bg-primary/30"></span></span></h1>
-                    <p className="mt-4 text-xl text-muted-foreground anim d-1">Start small or go all in. Every engagement begins with understanding your business before recommending any AI.</p>
-                </header>
-            </div>
+      <main className="flex-grow pt-16">
+        <section className="dark bg-[#0F1B2D] text-foreground">
+          <div className="container mx-auto px-6 py-14 text-center md:py-20">
+            <h1 className="mx-auto max-w-4xl text-4xl font-semibold tracking-tight md:text-6xl">Find a Plan to <span className="text-primary">Power Your Growth</span></h1>
+            <p className="mx-auto mt-5 max-w-2xl text-lg text-[#B9C4D0]">Start small or go all in. Every engagement begins with understanding your business before recommending any AI.</p>
+            <nav aria-label="Ways to work with me" className="mx-auto mt-10 grid max-w-4xl gap-4 text-left sm:grid-cols-3">
+              {paths.map((p) => (
+                <a key={p.href} href={p.href} className="group flex items-start justify-between gap-3 rounded-2xl border border-white/15 bg-white/5 p-5 transition hover:border-primary">
+                  <span><span className="block font-semibold">{p.title}</span><span className="mt-1 block text-sm text-[#B9C4D0]">{p.text}</span></span>
+                  <ArrowDown className="mt-1 h-4 w-4 flex-shrink-0 text-primary transition-transform group-hover:translate-y-1" aria-hidden="true" />
+                </a>
+              ))}
+            </nav>
+          </div>
         </section>
 
-        <DoneForYouServices />
+        <section id="growth-engine" className="scroll-mt-16 py-20">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionHead step="Build it for me" title="The AI Business Growth Engine" text="We build the system that captures your enquiries, follows them up and helps you win more of them. Choose how much you need now. You can add more later." />
+            <div className="mx-auto grid max-w-6xl items-stretch gap-8 lg:grid-cols-3 lg:gap-6">
+              {packages.map((pkg) => (
+                <article key={pkg.name} className={cn('relative flex flex-col rounded-2xl border bg-card p-6 sm:p-8', pkg.main ? 'border-2 border-primary shadow-xl' : 'border-border')}>
+                  {pkg.main && <p className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1 text-sm font-semibold text-primary-foreground">Our main package</p>}
+                  <h3 className="text-2xl font-semibold">{pkg.name}</h3>
+                  <p className="mt-2 text-muted-foreground lg:min-h-[4.5rem]">{pkg.bestFor}</p>
+                  <p className="mt-6"><span className="block text-sm text-muted-foreground">From</span><Price className="text-5xl">{pkg.price}</Price></p>
+                  <p className="mt-3 text-sm text-muted-foreground">Estimated build time: <span className="text-foreground">{pkg.time.toLowerCase()}</span></p>
+                  <CallButton className="mt-6 w-full" variant={pkg.main ? 'default' : 'outline'} />
+                  <div className="mt-6 border-t border-border pt-6">
+                    {pkg.plus && <p className="mb-4 text-sm font-semibold">{pkg.plus}</p>}
+                    <Ticks items={pkg.includes} />
+                  </div>
+                </article>
+              ))}
+            </div>
+            <p className="mx-auto mt-10 max-w-3xl text-center text-sm text-muted-foreground">
+              We agree the scope and price in writing before any work starts. Advertising, software subscriptions, call minutes and messaging costs are separate, and we explain them up front.
+            </p>
+            <div className="mt-6 text-center"><Button asChild variant="link"><a href="#comparison">Compare all plans</a></Button></div>
+          </div>
+        </section>
 
-        {/* Core Packages Section */}
-        <section id="pricing" className="py-20 bg-secondary/30">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-                 <header className="mx-auto mb-10 max-w-3xl text-center">
-                    <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Sessions and workshops</h2>
-                    <p className="mt-4 text-lg text-muted-foreground">Learn how to use AI in your business, one-to-one or with your team.</p>
-                </header>
-                 <div className="flex justify-center items-center gap-4 mb-12">
-                    <Label htmlFor="pricing-toggle" className={cn("font-medium transition-colors", !isMonthly ? "text-primary" : "text-muted-foreground")}>One-Time Session</Label>
-                    <Switch id="pricing-toggle" checked={isMonthly} onCheckedChange={setIsMonthly} />
-                    <Label htmlFor="pricing-toggle" className={cn("font-medium transition-colors", isMonthly ? "text-primary" : "text-muted-foreground")}>Monthly Retainer</Label>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto items-start">
-                    {packages.map((pkg, index) => (
-                        <div key={index} className={cn(
-                            "rounded-2xl p-6 flex flex-col transition-all duration-300 glass-card relative h-full",
-                            pkg.featured ? "border-2 border-primary bg-primary/5" : "border border-border"
-                        )}>
-                             {pkg.featured && (
-                                <div className="absolute top-0 -translate-y-1/2 left-1/2 -translate-x-1/2">
-                                    <div className="bg-primary text-primary-foreground px-3 py-1 text-sm font-semibold rounded-full shadow-lg">
-                                        Most Popular
-                                    </div>
-                                </div>
-                            )}
-                            <div className="flex-grow flex flex-col">
-                                <h3 className="text-xl font-semibold tracking-tight">{pkg.title}</h3>
-                                <p className="text-sm text-muted-foreground mt-2 min-h-[60px] flex-grow">{pkg.bestFor}</p>
-                                <div className="my-6 relative h-10">
-                                    <AnimatePresence mode="wait">
-                                        <motion.div
-                                            key={isMonthly ? 'monthly' : 'onetime'}
-                                            initial={{ opacity: 0, y: 10 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            exit={{ opacity: 0, y: -10 }}
-                                            transition={{ duration: 0.3 }}
-                                            className="absolute inset-0"
-                                        >
-                                            {isMonthly ? (
-                                                <>
-                                                    <span className="text-4xl font-bold tracking-tight">${pkg.retainerPrice}</span>
-                                                    <span className="text-muted-foreground">/mo</span>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <span className="text-4xl font-bold tracking-tight">${pkg.price}</span>
-                                                    <span className="text-muted-foreground">/one-time</span>
-                                                </>
-                                            )}
-                                        </motion.div>
-                                    </AnimatePresence>
-                                </div>
-                                <Button asChild className="w-full" variant={pkg.featured ? 'default' : 'outline'}>
-                                    <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">Book Session</a>
-                                </Button>
-                                <ul className="mt-6 space-y-3 text-sm flex-grow">
-                                    {pkg.features.map((feature, fIndex) => (
-                                        <li key={fIndex} className="flex items-start gap-3">
-                                            <Check className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
-                                            <span>{feature}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                             <div className="mt-6 pt-6 border-t border-dashed border-border h-32 relative">
-                                <AnimatePresence mode="wait">
-                                     <motion.div
-                                        key={isMonthly ? 'monthly-offer' : 'onetime-offer'}
-                                        initial={{ opacity: 0 }}
-                                        animate={{ opacity: 1 }}
-                                        exit={{ opacity: 0 }}
-                                        transition={{ duration: 0.3 }}
-                                        className="absolute inset-0"
-                                    >
-                                        {isMonthly ? (
-                                            <>
-                                                <h4 className="font-semibold text-sm">Special Offer!</h4>
-                                                <div className="mt-2">
-                                                    <span className="text-2xl font-bold tracking-tight text-primary">${pkg.specialRetainerPrice}</span>
-                                                    <p className="text-xs text-muted-foreground">for your first month after a one-time session.</p>
-                                                </div>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <h4 className="font-semibold text-sm">Optional Retainer</h4>
-                                                <p className="text-xs text-muted-foreground">For ongoing support:</p>
-                                                <div className="mt-2">
-                                                    <span className="text-2xl font-bold tracking-tight">${pkg.retainerPrice}<span className="text-sm font-normal text-muted-foreground">/mo</span></span>
-                                                </div>
-                                                <div className="mt-1 h-8">
-                                                    <p className="text-xs text-primary font-semibold p-1 bg-primary/10 rounded-md">
-                                                        First month only ${pkg.specialRetainerPrice}!
-                                                    </p>
-                                                </div>
-                                            </>
-                                        )}
-                                     </motion.div>
-                                </AnimatePresence>
-                            </div>
-                        </div>
+        <section id="monthly-care" className="scroll-mt-16 bg-secondary/30 py-20">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionHead step="Look after it for me" title="Monthly Care" text="Optional support after your system is live, so it keeps working and improving as your business changes." />
+            <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
+              {carePlans.map((plan) => (
+                <article key={plan.name} className="flex flex-col rounded-2xl border border-border bg-card p-6">
+                  <h3 className="text-xl font-semibold">{plan.name}</h3>
+                  <p className="mt-3"><Price className="text-3xl">{plan.price}</Price> <span className="text-sm text-muted-foreground">a month</span></p>
+                  <p className="mb-6 mt-3 text-muted-foreground">{plan.summary}</p>
+                  <Ticks items={plan.includes} />
+                </article>
+              ))}
+            </div>
+            <p className="mt-8 text-center text-sm text-muted-foreground">Your price depends on the size of your system. You can cancel before the next billing date.</p>
+          </div>
+        </section>
+
+        <section id="start-small" className="scroll-mt-16 py-20">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionHead step="Let me start small" title="Not Ready for a Full System?" text="Get clear on what your business needs first, or teach your team to use AI themselves." />
+            <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
+              {startSmall.map((item) => (
+                <article key={item.name} className="flex flex-col rounded-2xl border border-border bg-card p-6">
+                  <h3 className="text-xl font-semibold">{item.name}</h3>
+                  <p className="mt-3 text-muted-foreground">{item.summary}</p>
+                  <dl className="my-6 space-y-3 border-y border-border py-5">
+                    {item.prices.map((p) => (
+                      <div key={p.label} className="flex items-baseline justify-between gap-4 md:block lg:flex">
+                        <dt className="text-sm text-muted-foreground">{p.label}</dt>
+                        <dd className="text-right md:text-left lg:text-right">{p.price.startsWith('$') ? <Price className="text-2xl">{p.price}</Price> : <span className="text-sm font-semibold">{p.price}</span>}</dd>
+                      </div>
                     ))}
-                </div>
-                 <div className="mt-12 text-center anim d-3">
-                    <Button asChild variant="outline">
-                        <Link href="#comparison">Compare All Plans</Link>
-                    </Button>
-                </div>
+                  </dl>
+                  <Ticks items={item.includes} />
+                  <div className="mt-auto pt-6"><CallButton variant="outline" className="w-full" /></div>
+                </article>
+              ))}
             </div>
+            <p className="mt-8 text-center text-muted-foreground">Want to try something today? <Link href="/shop" className="font-medium text-primary hover:underline">Use the free tools</Link></p>
+          </div>
         </section>
-        
-        {/* Comparison Table Section */}
-        <section id="comparison" className="py-20">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-                 <header className="mx-auto max-w-4xl text-center mb-12">
-                  <h2 className="text-4xl md:text-5xl font-semibold tracking-tight anim d-0">Compare All Plans</h2>
-                  <p className="mt-4 text-xl text-muted-foreground anim d-1">Get a detailed look at what's included in each package.</p>
-                </header>
-                <div className="overflow-x-auto">
-                    <table className="w-full min-w-[1000px] border-collapse">
-                        <thead>
-                            <tr>
-                                <th className="p-4 text-left font-semibold sticky left-0 bg-background/90 z-10 w-1/5">Features</th>
-                                <th className="p-6 text-center font-semibold w-1/5">One-on-One (Virtual)</th>
-                                <th className="p-6 text-center font-semibold w-1/5 bg-primary/5">One-on-One (In-Person)</th>
-                                <th className="p-6 text-center font-semibold w-1/5">Team (Virtual)</th>
-                                <th className="p-6 text-center font-semibold w-1/5">Team (In-Person)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {comparisonFeatures.map((category, catIndex) => (
-                                <React.Fragment key={catIndex}>
-                                    <tr><td colSpan={5} className="p-4 bg-muted/50 font-bold text-lg">{category.category}</td></tr>
-                                    {category.features.map((feature, featIndex) => (
-                                        <tr key={featIndex} className="border-b">
-                                            <td className="p-4 font-medium sticky left-0 bg-background/90 z-10">{feature.name}</td>
-                                            <td className="p-6 text-center">
-                                                {typeof feature.virtual === 'boolean' ? (feature.virtual ? <Check className="mx-auto text-green-500" /> : <Minus className="mx-auto text-muted-foreground" />) : feature.virtual}
-                                            </td>
-                                            <td className="p-6 text-center bg-primary/5">
-                                                {typeof feature.inPerson === 'boolean' ? (feature.inPerson ? <Check className="mx-auto text-green-500" /> : <Minus className="mx-auto text-muted-foreground" />) : feature.inPerson}
-                                            </td>
-                                            <td className="p-6 text-center">
-                                                {typeof feature.teamVirtual === 'boolean' ? (feature.teamVirtual ? <Check className="mx-auto text-green-500" /> : <Minus className="mx-auto text-muted-foreground" />) : feature.teamVirtual}
-                                            </td>
-                                            <td className="p-6 text-center">
-                                                {typeof feature.teamInPerson === 'boolean' ? (feature.teamInPerson ? <Check className="mx-auto text-green-500" /> : <Minus className="mx-auto text-muted-foreground" />) : feature.teamInPerson}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </React.Fragment>
-                            ))}
-                        </tbody>
-                        <tfoot>
-                            <tr className="border-t-2">
-                                <td className="p-4 sticky left-0 bg-background/90 z-10"></td>
-                                <td className="p-6 text-center"><Button asChild className="w-full" variant="outline"><a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">Book Session</a></Button></td>
-                                <td className="p-6 text-center bg-primary/5"><Button asChild className="w-full"><a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">Book Session</a></Button></td>
-                                <td className="p-6 text-center"><Button asChild className="w-full" variant="outline"><a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">Book Session</a></Button></td>
-                                <td className="p-6 text-center"><Button asChild className="w-full" variant="outline"><a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">Book Session</a></Button></td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
+
+        <section id="comparison" className="scroll-mt-16 bg-secondary/30 py-20">
+          <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <header className="mb-10 text-center">
+              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Compare All Plans</h2>
+              <p className="mt-4 text-lg text-muted-foreground">See what each Growth Engine package includes, side by side.</p>
+            </header>
+            <div className="relative overflow-hidden rounded-2xl border border-border bg-card">
+              <table className="w-full table-fixed border-collapse text-xs sm:text-sm md:text-base">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th scope="col" className="w-[31%] p-3 text-left font-semibold sm:w-[34%] sm:p-4">What you get</th>
+                    {packages.map((p) => <th key={p.name} scope="col" className={cn('px-1 py-4 text-center text-[11px] font-semibold sm:px-4 sm:text-sm md:text-base', p.main && 'bg-primary/10 text-primary')}>{p.short}</th>)}
+                  </tr>
+                </thead>
+                {comparison.map((group) => (
+                  <tbody key={group.title}>
+                    <tr className="bg-muted"><th scope="colgroup" colSpan={4} className="p-3 text-left font-display text-xl font-semibold sm:p-4">{group.title}</th></tr>
+                    {group.rows.map(([name, ...values]) => (
+                      <tr key={name} className="border-b border-border last:border-0">
+                        <th scope="row" className="p-3 text-left font-medium sm:p-4">{name}</th>
+                        {values.map((v, i) => <td key={packages[i].name} className={cn('px-1.5 py-3 text-center sm:p-4', packages[i].main && 'bg-primary/5')}><Cell value={v} /></td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                ))}
+              </table>
             </div>
+            <div className="mt-8 text-center"><CallButton size="lg">Talk It Through on a Free Call</CallButton></div>
+          </div>
         </section>
 
         {/* Social Proof Section */}
@@ -374,32 +210,23 @@ const PricingPage = () => {
             </div>
         </section>
         
-        {/* FAQ Section */}
-        <section id="faq" className="py-20">
-             <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-                />
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-                <header className="mx-auto max-w-3xl text-center">
-                    <h2 className="text-3xl tracking-tight font-semibold">Frequently Asked Questions</h2>
-                    <p className="mt-3 text-muted-foreground">Find answers below. If you can’t find what you’re looking for, we’re a message away.</p>
-                </header>
-                <div className="mt-10 max-w-4xl mx-auto">
-                    <Accordion type="single" collapsible className="w-full space-y-4">
-                        {faqs.map((faq, index) => (
-                            <AccordionItem key={index} value={`item-${index}`} className={`rounded-lg glass-card p-1 anim d-${index + 2}`}>
-                                <AccordionTrigger className="text-left font-medium hover:no-underline p-4">
-                                    {faq.question}
-                                </AccordionTrigger>
-                                <AccordionContent className="p-4 pt-0">
-                                    <p className="text-muted-foreground">{faq.answer}</p>
-                                </AccordionContent>
-                            </AccordionItem>
-                        ))}
-                    </Accordion>
-                </div>
-            </div>
+        <section id="faq" className="bg-secondary/30 py-20">
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <header className="mx-auto max-w-3xl text-center">
+              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Frequently Asked Questions</h2>
+              <p className="mt-3 text-muted-foreground">Straight answers about the services, the prices and what happens next.</p>
+            </header>
+            <Accordion type="single" collapsible className="mx-auto mt-10 w-full max-w-4xl space-y-4">
+              {pricingFaqs.map((faq, index) => (
+                <AccordionItem key={faq.question} value={`item-${index}`} className="rounded-lg border border-border bg-card p-1">
+                  <AccordionTrigger className="p-4 text-left text-lg font-semibold lining-nums hover:no-underline">{faq.question}</AccordionTrigger>
+                  <AccordionContent className="p-4 pt-0"><p className="text-base text-muted-foreground">{faq.answer}</p></AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+            <p className="mt-10 text-center text-muted-foreground">Still have a question? <a href="https://wa.me/2348100985574" target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">Ask me on WhatsApp</a></p>
+          </div>
         </section>
       </main>
       <Footer />
@@ -408,5 +235,3 @@ const PricingPage = () => {
 };
 
 export default PricingPage;
-
-    

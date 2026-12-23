@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import MotionWrap from "./MotionWrap";
-import { services } from "./DoneForYouServices";
+import { services } from "@/content/services";
 
 const training = {
     icon: GraduationCap,
