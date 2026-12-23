@@ -1,10 +1,16 @@
 
+import type { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Image from 'next/image';
 import placeholderData from '@/lib/placeholder-images.json';
 import { Users, Check, Mic, Rss, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+
+export const metadata: Metadata = {
+  title: 'Becoming with Olaiya | Scale with Olaiya',
+  description: 'Honest conversations with entrepreneurs, founders and creatives about building something that matters. Coming soon.',
+};
 
 const bannerImage = placeholderData.placeholderImages.find(p => p.id === 'diary-interviews');
 
@@ -31,7 +37,7 @@ const BecomingPage = () => {
                 </div>
                 <h1 className="text-4xl md:text-6xl font-semibold tracking-tight">Becoming with Olaiya</h1>
                 <p className="mt-4 text-lg md:text-xl text-white/90">
-                    I sit down with leading Muslim entrepreneurs, founders, CEOs, and creatives to uncover the real stories behind their journeys.
+                    I sit down with entrepreneurs, founders, CEOs and creatives to uncover the real stories behind their journeys.
                 </p>
             </div>
         </section>
@@ -42,18 +48,18 @@ const BecomingPage = () => {
                     <div className="md:col-span-2">
                         <h2 className="text-2xl font-semibold mb-4">About the Series</h2>
                         <div className="prose prose-lg dark:prose-invert">
-                            <p>This is not just another “business podcast.” It’s a raw, unfiltered look into the struggles, sacrifices, and wins of Muslims who are building something meaningful — while holding firmly to their Islamic values.</p>
+                            <p>This is not just another “business podcast.” It’s a raw, unfiltered look into the struggles, sacrifices, and wins of people who are building something meaningful while holding on to their values.</p>
                             
                             <h3 className="text-xl font-semibold mt-8 mb-4">What to Expect:</h3>
                             <ul className="space-y-3">
                                 <li className="flex items-start gap-3"><Check className="text-primary w-6 h-6 mt-1 flex-shrink-0" /><span>Behind-the-scenes struggles: the pains and challenges nobody talks about</span></li>
                                 <li className="flex items-start gap-3"><Check className="text-primary w-6 h-6 mt-1 flex-shrink-0" /><span>Turning points: the breakthroughs that shifted their business journeys</span></li>
-                                <li className="flex items-start gap-3"><Check className="text-primary w-6 h-6 mt-1 flex-shrink-0" /><span>Faith & resilience: how they stayed grounded in Islam while rising in business</span></li>
-                                <li className="flex items-start gap-3"><Check className="text-primary w-6 h-6 mt-1 flex-shrink-0" /><span>Practical gems: advice you can implement immediately as a Muslim entrepreneur</span></li>
+                                <li className="flex items-start gap-3"><Check className="text-primary w-6 h-6 mt-1 flex-shrink-0" /><span>Values & resilience: how they stayed grounded while rising in business</span></li>
+                                <li className="flex items-start gap-3"><Check className="text-primary w-6 h-6 mt-1 flex-shrink-0" /><span>Practical gems: advice you can use in your own business</span></li>
                             </ul>
 
                              <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground my-8">
-                                Becoming with Olaiya is about proof. Proof that Muslims can build empires, lead industries, and create lasting legacies — without compromising their Deen.
+                                Becoming with Olaiya is about people who build strong businesses without giving up what they believe in.
                             </blockquote>
                         </div>
                     </div>
@@ -65,7 +71,7 @@ const BecomingPage = () => {
                                     <Rss className="w-5 h-5 text-primary" />
                                     <div>
                                         <p className="font-semibold text-foreground">Frequency</p>
-                                        <p>Bi-weekly episodes</p>
+                                        <p>Every two weeks, once it starts</p>
                                     </div>
                                 </li>
                                 <li className="flex items-center gap-3">
@@ -77,11 +83,9 @@ const BecomingPage = () => {
                                 </li>
                             </ul>
                              <div className="mt-6">
-                                <h4 className="font-semibold mb-2">Where to Listen</h4>
-                                <div className="flex flex-col gap-3">
-                                    <Button variant="outline" asChild><a href="#" target="_blank" rel="noopener noreferrer" className="w-full">Spotify</a></Button>
-                                    <Button variant="outline" asChild><a href="#" target="_blank" rel="noopener noreferrer" className="w-full">Apple Podcasts</a></Button>
-                                </div>
+                                <h4 className="font-semibold mb-2">Coming soon</h4>
+                                <p className="mb-3 text-sm text-muted-foreground">Join the newsletter and I’ll tell you when it starts.</p>
+                                <Button variant="outline" asChild className="w-full"><a href="/#contact">Tell me when it starts</a></Button>
                             </div>
                         </div>
                     </aside>
