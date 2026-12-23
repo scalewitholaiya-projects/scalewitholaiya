@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const here = fileURLToPath(new URL('./', import.meta.url));
 const out = fileURLToPath(new URL('../../public/free-tools/', import.meta.url));
 
-const TOOLS = ['offer', 'assessment', 'calculator', 'checklist', 'prompts'];
+const TOOLS = ['offer', 'assessment', 'calculator', 'checklist', 'prompts', 'diagnostic'];
 
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });

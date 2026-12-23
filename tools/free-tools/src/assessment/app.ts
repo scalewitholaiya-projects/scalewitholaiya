@@ -204,7 +204,7 @@ function resultsScreen(result: Result): Node[] {
         edit: 'Edit my answers', onedit: () => go('/summary'), onrestart: startAgain,
       }),
       // The email form is left out until sending is connected, so nobody types an address that goes nowhere.
-      h('p', { class: 'no-print' }, 'Not sure your offer is clear? ', h('a', { href: '/offer', target: '_blank', rel: 'noopener' }, 'Build a better one'), '.')),
+      h('p', { class: 'no-print' }, 'Want your sales and your time in one plan too? ', h('a', { href: '/diagnostic', target: '_blank', rel: 'noopener' }, 'Build my 30-day plan'), '. Not sure your offer is clear? ', h('a', { href: '/offer', target: '_blank', rel: 'noopener' }, 'Build a better one'), '.')),
     invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: state.sample }),
   ];
 }

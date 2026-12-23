@@ -132,7 +132,7 @@ describe('visitor journey', { skip, concurrency: 2 }, () => {
     const { page, context } = await site.visitor();
     await completeFast(page, site.base, '0'.repeat(24));
     assert.equal(await page.locator('#email-result, input[type=email]').count(), 0);
-    assert.deepEqual((await page.locator('main a[href^="/"]').evaluateAll((links: HTMLAnchorElement[]) => links.map((a) => a.getAttribute('href')))).filter((x: string) => !['/offer', '/calculator', '/checklist', '/prompts'].includes(x)), []);
+    assert.deepEqual((await page.locator('main a[href^="/"]').evaluateAll((links: HTMLAnchorElement[]) => links.map((a) => a.getAttribute('href')))).filter((x: string) => !['/offer', '/calculator', '/checklist', '/prompts', '/diagnostic'].includes(x)), []);
     await context.close();
   });
 

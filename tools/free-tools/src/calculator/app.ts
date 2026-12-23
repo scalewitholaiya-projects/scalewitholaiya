@@ -147,7 +147,7 @@ function resultsScreen(r: Result): Node[] {
         edit: 'Edit my numbers', onedit: () => go('/summary'), onrestart: startAgain,
       }),
       // The email form is left out until sending is connected, so nobody types an address that goes nowhere.
-      h('p', { class: 'no-print' }, 'Not sure what to fix first? ', h('a', { href: '/assessment', target: '_blank', rel: 'noopener' }, 'Try the free business check'), '. Short on time? ', h('a', { href: '/checklist', target: '_blank', rel: 'noopener' }, 'Find a job to hand over'), '. Need the words? ', h('a', { href: '/prompts', target: '_blank', rel: 'noopener' }, 'Get a ready-made follow-up'), '. Not sure your offer is clear? ', h('a', { href: '/offer', target: '_blank', rel: 'noopener' }, 'Build a better one'), '.')),
+      h('p', { class: 'no-print' }, 'Not sure what to fix first? ', h('a', { href: '/assessment', target: '_blank', rel: 'noopener' }, 'Try the free business check'), '. Short on time? ', h('a', { href: '/checklist', target: '_blank', rel: 'noopener' }, 'Find a job to hand over'), '. Need the words? ', h('a', { href: '/prompts', target: '_blank', rel: 'noopener' }, 'Get a ready-made follow-up'), '. Want it all in one place? ', h('a', { href: '/diagnostic', target: '_blank', rel: 'noopener' }, 'Build my 30-day plan'), '. Not sure your offer is clear? ', h('a', { href: '/offer', target: '_blank', rel: 'noopener' }, 'Build a better one'), '.')),
     invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: state.sample }),
   ];
 }
