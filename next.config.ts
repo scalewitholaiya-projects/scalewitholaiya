@@ -31,6 +31,12 @@ const nextConfig: NextConfig = {
       // The SME grant-readiness community was retired in the Dec 2026 rebrand.
       { source: '/SMEgrant-readinessbootcamp', destination: '/', permanent: true },
       { source: '/press-room', destination: '/about', permanent: false }, // "Coming soon" only
+      // Series replaced by the AI series in the Diary.
+      ...['strategies-from-the-companions', 'becoming-with-olaiya', 'ama-sessions'].map((page) => ({
+        source: `/diary/${page}`,
+        destination: '/diary',
+        permanent: false,
+      })),
       // These pages only say "Coming soon". Remove a line here once its page has content.
       ...['podcast', 'interviews', 'news', 'underdogs', 'gallery', 'resource-library'].map((page) => ({
         source: `/diary/${page}`,

@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { X, BookOpen, Newspaper, Award, Mic, Library, MessageSquare, Image as ImageIcon, Users, ChevronDown, GraduationCap, BookHeart } from 'lucide-react';
+import { X, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -18,21 +18,13 @@ import {
 } from "@/components/ui/navigation-menu";
 import { ThemeToggle } from './ThemeToggle';
 import CartButton from './CartButton';
-import Image from 'next/image';
 import { BrandLogo, BrandMark } from './brand/BrandMark';
-import placeholderData from '@/lib/placeholder-images.json';
+import SeriesArt from './SeriesArt';
+import { diaryLinks } from '@/content/series';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 
 const mainNavLinks = [
   { href: '/about', label: 'About' },
-];
-
-const diaryLinks = [
-  { href: '/diary/strategies-from-the-companions', label: 'Strategies from the Hearts of the Companions', description: 'Timeless principles from the Sahabah.', imageId: 'diary-podcast', icon: BookOpen },
-  { href: '/diary/becoming-with-olaiya', label: 'Becoming with Olaiya', description: 'In-depth conversations with leaders.', imageId: 'diary-interviews', icon: Users },
-  { href: '/diary/ama-sessions', label: 'AMA Sessions', description: 'Live Q&A with Olaiya.', imageId: 'diary-news', icon: MessageSquare },
-  { href: '/diary/reviews', label: 'Reviews', description: 'Real stories and results from clients.', imageId: 'diary-reviews', icon: Award },
-  { href: '/pagetopurpose', label: 'Page to Purpose™', description: 'Join the book review club for growth.', imageId: 'resource-library-banner', icon: BookHeart },
 ];
 
 const otherLinks = [
@@ -91,7 +83,7 @@ const Header = () => {
               </li>
               <CollapsibleContent>
                 <ul className='pl-4'>
-                    {diaryLinks.map((link) => (
+                    {[{ href: '/diary', label: 'See the whole Diary' }, ...diaryLinks].map((link) => (
                        <li key={link.href} className="w-full text-left border-t border-dashed border-border/70 py-2">
                         <Link href={link.href} onClick={() => handleLinkClick(link.href)} className={cn("text-base font-medium transition", pathname === link.href ? "text-primary" : "text-muted-foreground hover:text-primary")}>
                           {link.label}
@@ -160,27 +152,17 @@ const Header = () => {
                 <NavigationMenuContent>
                   <div className="grid w-[600px] gap-4 p-4 md:w-[680px] md:grid-cols-3 lg:w-[760px]">
                     {diaryLinks.map((component) => {
-                       const image = placeholderData.placeholderImages.find(p => p.id === component.imageId);
                        return (
                          <Link
                           key={component.label}
                           href={component.href}
                           className="group relative flex flex-col justify-end overflow-hidden rounded-lg bg-background h-48 p-4 text-white no-underline transition-all duration-300 ease-in-out hover:scale-[1.03] hover:shadow-2xl"
                         >
-                          {image && (
-                            <Image
-                              src={image.imageUrl}
-                              alt={component.label}
-                              fill
-                              className="absolute inset-0 object-cover w-full h-full brightness-50 group-hover:brightness-75 transition-all duration-500"
-                              data-ai-hint={image.imageHint}
-                            />
-                          )}
-                           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                          <SeriesArt small name={component.art} className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105" />
+                           <div className="absolute inset-0 bg-gradient-to-t from-[#0F1B2D] via-[#0F1B2D]/90 via-45% to-transparent"></div>
 
                           <div className="relative z-10">
-                             <component.icon className="h-6 w-6 mb-2 text-white/80"/>
-                            <div className="text-base font-semibold leading-none">{component.label}</div>
+                            <div className="text-base font-semibold leading-tight">{component.label}</div>
                             <p className="mt-1 line-clamp-2 text-sm leading-snug text-white/80">
                               {component.description}
                             </p>
