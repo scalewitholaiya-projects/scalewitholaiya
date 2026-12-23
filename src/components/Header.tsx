@@ -67,7 +67,7 @@ const Header = () => {
     const [isDiaryMenuOpen, setIsDiaryMenuOpen] = useState(false);
 
     return (
-      <div className="md:hidden bg-background/95 backdrop-blur-lg">
+      <div className="lg:hidden bg-background/95 backdrop-blur-lg">
         <nav>
           <ul className="flex flex-col items-start gap-2 px-6 py-4 border-y border-border">
             {mainNavLinks.map((link) => (
@@ -136,12 +136,12 @@ const Header = () => {
       )}>
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
-            <BrandLogo className="hidden h-10 w-auto text-foreground min-[350px]:block lg:h-12" title="Scale with Olaiya, home" />
-            {/* Very small screens: the guideline asks for the A mark when the full logo would be under 160px. */}
-            <BrandMark className="h-10 w-auto text-foreground min-[350px]:hidden" title="Scale with Olaiya, home" />
+            <BrandLogo className="hidden h-10 w-auto text-foreground min-[350px]:block lg:hidden xl:block xl:h-12" title="Scale with Olaiya, home" />
+            {/* Where the full logo would not fit, the guideline asks for the A mark. */}
+            <BrandMark className="h-10 w-auto text-foreground min-[350px]:hidden lg:block xl:hidden" title="Scale with Olaiya, home" />
           </Link>
           
-          <NavigationMenu className="hidden md:flex">
+          <NavigationMenu className="hidden lg:flex">
             <NavigationMenuList>
               {mainNavLinks.map((link) => (
                 <NavigationMenuItem key={link.href}>
@@ -206,11 +206,11 @@ const Header = () => {
 
           <div className="flex items-center gap-2">
             <CartButton />
-            <Button asChild className="hidden md:inline-flex">
+            <Button asChild className="hidden lg:inline-flex">
                 <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
             </Button>
             <ThemeToggle />
-             <button id="menuBtn" className="p-2 rounded-md hover:bg-muted md:hidden transition-colors" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+             <button id="menuBtn" className="p-2 rounded-md hover:bg-muted lg:hidden transition-colors" onClick={() => setIsMenuOpen(!isMenuOpen)}>
               {isMenuOpen ? <X className="w-6 h-6" /> : <TwoLineMenuIcon className="w-6 h-6" />}
             </button>
           </div>
