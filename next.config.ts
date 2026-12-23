@@ -31,6 +31,12 @@ const nextConfig: NextConfig = {
       // The SME grant-readiness community was retired in the Dec 2026 rebrand.
       { source: '/SMEgrant-readinessbootcamp', destination: '/', permanent: true },
       { source: '/press-room', destination: '/about', permanent: false }, // "Coming soon" only
+      // Old downloads, replaced by the free tools.
+      ...['5-brutal-mistakes-killing-your-sales', 'why-your-offer-isnt-converting-what-to-do-about-it'].map((slug) => ({
+        source: `/shop/${slug}`,
+        destination: '/shop',
+        permanent: false,
+      })),
       // Series replaced by the AI series in the Diary.
       ...['strategies-from-the-companions', 'becoming-with-olaiya', 'ama-sessions'].map((page) => ({
         source: `/diary/${page}`,
