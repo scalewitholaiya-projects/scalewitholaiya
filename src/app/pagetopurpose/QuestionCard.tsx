@@ -128,6 +128,13 @@ export default function QuestionCard({ question }: QuestionCardProps) {
                     {question.required && <span className="text-primary ml-1">*</span>}
                 </label>
                 {renderInput()}
+                {question.showPrivacyLink && (
+                    <p className="mt-4 text-sm text-muted-foreground">
+                        Our{' '}
+                        <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-4">Privacy Policy</a>{' '}
+                        explains how we handle your details. You can withdraw your consent at any time by contacting us.
+                    </p>
+                )}
                 {error && <p className="text-sm font-medium text-destructive mt-2">{error.message as string}</p>}
             </div>
         </motion.div>

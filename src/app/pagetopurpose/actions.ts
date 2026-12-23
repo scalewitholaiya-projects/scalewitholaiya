@@ -6,6 +6,10 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import type { SurveyAnswers } from './types';
 
 export async function submitSurvey(data: SurveyAnswers) {
+  if (!Array.isArray(data?.consent) || !data.consent.includes('Agreed')) {
+    return { success: false, error: 'Please go back and tick the consent box before submitting.' };
+  }
+
   try {
     await addDoc(collection(db, 'pageToPurposeRegistrations'), {
       ...data,

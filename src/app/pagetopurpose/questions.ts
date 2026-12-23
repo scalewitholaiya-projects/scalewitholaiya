@@ -67,7 +67,20 @@ export const questions: Question[] = [
   { name: 'readingChallenges', label: 'What challenges do you usually face when trying to read and implement what you learn?', type: 'textarea', required: true, placeholder: 'e.g., Lack of time, distraction...' },
 
   // SECTION 4
-  { section: 'SECTION 4: Faith & Application', name: 'islamicInterpretationImportance', label: 'How important is it to you that book lessons are interpreted through Qur’ān and Sunnah?', type: 'textarea', required: true, placeholder: 'e.g., Very important because...' },
+  // Consent comes before the faith questions, because the law treats those answers as sensitive.
+  {
+    section: 'SECTION 4: Faith & Application',
+    name: 'consent',
+    label: 'The next questions ask about your faith and values. Are you happy for us to use your answers?',
+    type: 'checkbox',
+    required: true,
+    requiredMessage: 'Please tick the box to continue.',
+    showPrivacyLink: true,
+    options: [
+      { value: 'Agreed', label: 'I agree that Scale with Olaiya Limited may use my answers, including those about my faith, to run Page to Purpose™.' },
+    ],
+  },
+  { name: 'islamicInterpretationImportance', label: 'How important is it to you that book lessons are interpreted through Qur’ān and Sunnah?', type: 'textarea', required: true, placeholder: 'e.g., Very important because...' },
   { name: 'islamicValues', label: 'What specific Islamic values do you want reflected in your personal or business growth?', type: 'textarea', required: true, placeholder: 'e.g., Ihsan, Amanah...' },
   { name: 'islamicDiscussions', label: 'Are you comfortable participating in reflective discussions rooted in Islamic principles?', type: 'radio', required: true, options: [{ value: 'Yes', label: 'Yes' }, { value: 'No', label: 'No' }] },
 
