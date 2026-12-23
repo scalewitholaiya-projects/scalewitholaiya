@@ -1,4 +1,4 @@
-// Screens and navigation. All state lives in this module's memory: nothing is
+// Screens and navigation. All state lives in this module's memory:
 // answers are never written to storage or the address bar, or sent. See ../details.ts for the name and email.
 import { detailsScreen, known, showWho } from '../details.ts';
 import { announce, h } from '../dom.ts';
