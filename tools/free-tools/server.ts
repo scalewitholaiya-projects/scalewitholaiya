@@ -25,7 +25,7 @@ export const server = createServer(async (req, res) => {
       res.writeHead(302, { ...HEADERS, Location: '/offer' });
       return res.end();
     }
-    for (const [tool, page] of [['/offer', 'offer.html'], ['/assessment', 'assessment.html'], ['/calculator', 'calculator.html'], ['/checklist', 'checklist.html'], ['/prompts', 'prompts.html']]) {
+    for (const [tool, page] of [['/offer', 'offer.html'], ['/assessment', 'assessment.html'], ['/calculator', 'calculator.html'], ['/checklist', 'checklist.html'], ['/prompts', 'prompts.html'], ['/diagnostic', 'diagnostic.html']]) {
       if (path === tool || path.startsWith(`${tool}/`)) return send(200, 'text/html', await readFile(new URL(page, root), 'utf8'));
     }
     if (/^\/src\/fonts\/[a-z-]+\.woff2$/.test(path)) return send(200, 'font/woff2', await readFile(new URL(`.${path}`, root)));

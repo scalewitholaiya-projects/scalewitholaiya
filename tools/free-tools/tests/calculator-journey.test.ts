@@ -196,7 +196,6 @@ describe('calculator journey', { skip, concurrency: 2 }, () => {
     await page.keyboard.press('Escape');
     // Until email sending is connected, the site must not ask for an address.
     assert.equal(await page.locator('#email-result, input[type=email]').count(), 0);
-    assert.equal(await page.locator('a[href="/diagnostic"]').count(), 0, 'the growth plan is not on the website yet');
     await button(page, 'Start again').click();
     await button(page, 'Clear and start again').click();
     await button(page, COPY.start).click();

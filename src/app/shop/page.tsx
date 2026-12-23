@@ -8,7 +8,7 @@ import Image from 'next/image';
 import placeholderData from '@/lib/placeholder-images.json';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Calculator, ClipboardCheck, Clock, MessageSquareText, PenLine } from 'lucide-react';
+import { Calculator, ClipboardCheck, Clock, MessageSquareText, PenLine, Route } from 'lucide-react';
 
 const freeTools = [
     { href: '/offer', icon: PenLine, title: 'Offer Builder', text: 'Turn what you sell into a clear offer, with words you can send to customers today.', button: 'Build Your Offer Free' },
@@ -16,6 +16,7 @@ const freeTools = [
     { href: '/calculator', icon: Calculator, title: 'Follow-Up Calculator', text: 'Type in a few numbers and see what better follow-up could be worth each month.', button: 'Work Out My Numbers' },
     { href: '/checklist', icon: Clock, title: 'Time Back Checklist', text: 'Find which repeat job to hand over to a simple system first, and how much time you could get back.', button: 'Find a Job to Hand Over' },
     { href: '/prompts', icon: MessageSquareText, title: 'Ready-Made Prompts', text: 'Pick from 24 ready-made pieces of writing, add your own details, and copy.', button: 'Get the Free Prompts' },
+    { href: '/diagnostic', icon: Route, title: '30-Day Growth Plan', text: 'Bring your customers, sales and time into one clear plan: what to do first, and how to tell if it worked.', button: 'Build My 30-Day Plan' },
 ];
 
 // Pick up changes made in the admin within about five minutes, without republishing the site.
