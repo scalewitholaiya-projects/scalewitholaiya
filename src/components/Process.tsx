@@ -1,6 +1,6 @@
 'use client'
 
-import { Lightbulb, Palette, CheckCircle, BrainCircuit } from "lucide-react";
+import { Search, Wrench, Handshake, CheckCircle, BrainCircuit } from "lucide-react";
 import Image from "next/image";
 import placeholderData from '@/lib/placeholder-images.json';
 import MotionWrap from "./MotionWrap";
@@ -8,41 +8,38 @@ import MotionWrap from "./MotionWrap";
 const processSteps = [
     {
         phase: 1,
-        title: "Discovery & Strategy",
-        description: "We begin with an in-depth consultation to understand your vision, business, and goals. This crucial phase includes market analysis, audience profiling, and strategic planning to build a solid foundation.",
+        title: "Find the leaks",
+        description: "We start with your business, not the tools. Together we look at how customers find you, how fast enquiries are answered and where sales slip away, then agree what to fix first.",
         details: [
-            "Initial consultation & analysis (2-3 hours)",
-            "Market & audience research",
-            "Goal setting & KPI definition"
+            "Review of your enquiries and follow-up",
+            "A clear list of what to fix first",
+            "Goals we can measure together"
         ],
-        icon: Lightbulb,
-        color: "blue",
+        icon: Search,
         image: placeholderData.placeholderImages.find(p => p.id === 'process1')
     },
     {
         phase: 2,
-        title: "Design & Development",
-        description: "Our team creates detailed brand concepts, strategic frameworks, and content plans. We present multiple options and refine the strategy based on your feedback to ensure perfect alignment.",
+        title: "Build and test",
+        description: "We set up the AI and automation your plan calls for, such as faster replies, follow-up messages and one place to track every lead. You see it working and give feedback before customers do.",
         details: [
-            "Brand identity & strategy development",
-            "Content & marketing blueprints",
-            "Service & offer architecture"
+            "Scope and price agreed before we start",
+            "Replies written in your own voice",
+            "Tested with you before launch"
         ],
-        icon: Palette,
-        color: "purple",
+        icon: Wrench,
         image: placeholderData.placeholderImages.find(p => p.id === 'process2')
     },
     {
         phase: 3,
-        title: "Flawless Execution",
-        description: "Professional implementation to bring your brand strategy to life with precision. We coordinate all aspects of the launch and execution process, ensuring a seamless rollout.",
+        title: "Hand over and improve",
+        description: "We launch, train your team and write down how everything works, so you are never left guessing. If you want ongoing help, we can manage and improve the system with you.",
         details: [
-            "Project management & coordination",
-            "Content creation & campaign launch",
-            "Final review & optimization"
+            "Training for you and your team",
+            "Simple written guides",
+            "Honest reports on what is working"
         ],
-        icon: CheckCircle,
-        color: "green",
+        icon: Handshake,
         image: placeholderData.placeholderImages.find(p => p.id === 'process3')
     }
 ];
@@ -58,7 +55,7 @@ const Process = () => {
                             <span>Our Process</span>
                         </div>
                         <h2 className="anim d-2 text-5xl sm:text-6xl font-light tracking-tighter mb-6">
-                            From Vision to <span className="font-semibold">Victory</span>
+                            Three Steps, <span className="font-semibold">Start to Finish</span>
                         </h2>
                         <p className="anim d-3 text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
                             We diagnose before we build, deliver in clear stages, and hold every project to the same standard: honest, tested and measurable.
@@ -67,38 +64,17 @@ const Process = () => {
 
                     <div className="relative">
                         {/* Timeline Line for large screens */}
-                        <div className="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-blue-200 via-purple-200 to-green-200 transform -translate-x-1/2 hidden lg:block"></div>
+                        <div className="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-[#0E7C66] to-[#C9A227] transform -translate-x-1/2 hidden lg:block"></div>
 
                         <div className="space-y-16 lg:space-y-24">
                             {processSteps.map((step, index) => {
                                 const isReversed = (index + 1) % 2 === 0;
-                                const colors = {
-                                    blue: {
-                                        bg: 'light:bg-blue-100 dark:bg-blue-500/10',
-                                        text: 'light:text-blue-700 dark:text-blue-400',
-                                        iconBg: 'bg-gradient-to-br from-blue-500 to-indigo-600',
-                                        check: 'text-blue-500'
-                                    },
-                                    purple: {
-                                        bg: 'light:bg-purple-100 dark:bg-purple-500/10',
-                                        text: 'light:text-purple-700 dark:text-purple-400',
-                                        iconBg: 'bg-gradient-to-br from-[#0E7C66] to-[#0B5E4E]',
-                                        check: 'text-purple-500'
-                                    },
-                                    green: {
-                                        bg: 'light:bg-green-100 dark:bg-green-500/10',
-                                        text: 'light:text-green-700 dark:text-green-400',
-                                        iconBg: 'bg-gradient-to-br from-green-500 to-emerald-600',
-                                        check: 'text-green-500'
-                                    },
-                                };
-                                const color = colors[step.color as keyof typeof colors];
 
                                 return (
                                     <div key={step.phase} className={`relative flex flex-col lg:flex-row items-center gap-8 ${isReversed ? 'lg:flex-row-reverse' : ''}`}>
                                         {/* Content */}
                                         <div className={`anim d-1 lg:w-1/2 ${isReversed ? 'lg:text-left lg:pl-16' : 'lg:text-right lg:pr-16'}`}>
-                                            <div className={`inline-flex items-center gap-2 ${color.bg} ${color.text} rounded-full px-4 py-2 text-sm font-medium mb-4`}>
+                                            <div className={`inline-flex items-center gap-2 bg-primary/10 text-primary rounded-full px-4 py-2 text-sm font-medium mb-4`}>
                                                 <span>Phase {step.phase}</span>
                                             </div>
                                             <h3 className="text-3xl font-semibold mb-4">{step.title}</h3>
@@ -108,7 +84,7 @@ const Process = () => {
                                             <div className="space-y-2 text-sm text-muted-foreground">
                                                 {step.details.map((detail, i) => (
                                                     <div key={i} className={`flex items-center gap-2 ${isReversed ? '' : 'lg:justify-end'}`}>
-                                                        <CheckCircle className={`w-4 h-4 ${color.check}`} />
+                                                        <CheckCircle className={`w-4 h-4 text-primary`} />
                                                         <span>{detail}</span>
                                                     </div>
                                                 ))}
@@ -116,9 +92,9 @@ const Process = () => {
                                         </div>
                                         
                                         {/* Icon */}
-                                        <div className={`anim d-2 relative z-10 w-20 h-20 rounded-full ${color.iconBg} text-white grid place-items-center shadow-xl`}>
+                                        <div className={`anim d-2 relative z-10 w-20 h-20 rounded-full bg-gradient-to-br from-[#0E7C66] to-[#0B5E4E] text-white grid place-items-center shadow-xl`}>
                                             <step.icon className="w-10 h-10" />
-                                            <div className={`absolute -top-2 -right-2 w-8 h-8 rounded-full ${color.bg} ${color.text} grid place-items-center text-sm font-bold`}>{step.phase}</div>
+                                            <div className={`absolute -top-2 -right-2 w-8 h-8 rounded-full bg-[#C9A227] text-[#0F1B2D] grid place-items-center text-sm font-bold`}>{step.phase}</div>
                                         </div>
                                         
                                         {/* Image */}
