@@ -368,7 +368,7 @@ const PricingPage = () => {
                     <div className="flex w-max animate-marquee">
                         {[...brandLogos, ...brandLogos].map((brand, index) => (
                             <div key={index} className="flex-shrink-0 px-12 h-16 flex items-center">
-                                <Image src={brand.logo} alt={brand.name} width={140} height={50} className="object-contain max-h-full" />
+                                <Image src={brand.logo} alt={brand.name} width={140} height={50} className="object-contain max-h-full dark:rounded-lg dark:bg-white dark:px-3 dark:py-2" />
                             </div>
                         ))}
                     </div>

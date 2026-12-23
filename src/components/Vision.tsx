@@ -60,7 +60,7 @@ const Vision = () => {
 
     return (
         <MotionWrap>
-            <section className="relative min-h-[700px] lg:min-h-screen w-full flex items-center justify-center overflow-hidden light:bg-gray-50/50">
+            <section className="relative min-h-[700px] lg:min-h-screen w-full flex items-center justify-center overflow-hidden">
                 <div ref={heroPanelRef} className="hero-panel w-[95%] max-w-7xl glass-card p-4 shadow-2xl relative transition-transform duration-1000 ease-out rounded-2xl">
                     <div className="hero-panel-inner relative h-auto md:h-[600px] overflow-hidden rounded-2xl" style={{ transformStyle: 'preserve-3d', perspective: '2000px' }}>
                         <div className="parallax-layer hero-aurora absolute inset-0" data-depth="0.1"></div>
@@ -84,8 +84,8 @@ const Vision = () => {
                         </div>
 
                         <div className="parallax-layer hero-content z-20 flex flex-col items-center justify-center text-center relative md:absolute inset-0 p-8 md:p-4" data-depth="0.15">
-                            <h2 className="text-4xl md:text-5xl font-semibold tracking-tight mb-4 text-foreground light:text-black">How We Work</h2>
-                            <p className="max-w-3xl text-lg text-muted-foreground light:text-gray-800">I’m a Muslim, and my faith shapes how I do business. For you, that means your data, access and money are handled with care; no inflated promises, fake results or false deadlines; clear scope and clear prices; and every system tested, documented and handed over properly.</p>
+                            <h2 className="text-4xl md:text-5xl font-semibold tracking-tight mb-4 text-foreground">How We Work</h2>
+                            <p className="max-w-3xl text-lg text-muted-foreground">I’m a Muslim, and my faith shapes how I do business. For you, that means your data, access and money are handled with care; no inflated promises, fake results or false deadlines; clear scope and clear prices; and every system tested, documented and handed over properly.</p>
                             <div className="mt-8">
                                 <Button size="lg" asChild>
                                     <Link href="#contact">Work With Me</Link>
@@ -101,7 +101,7 @@ const Vision = () => {
                         </div>
 
                         <div className="parallax-layer absolute inset-0" data-depth="0.1">
-                            <div className="hero-panel-footer absolute bottom-0 left-0 w-full p-4 flex justify-center items-center z-10 text-sm light:text-gray-500 text-neutral-400">
+                            <div className="hero-panel-footer absolute bottom-0 left-0 w-full p-4 flex justify-center items-center z-10 text-sm text-muted-foreground">
                                 <span>Our principles</span>
                             </div>
                         </div>
@@ -147,16 +147,16 @@ const Vision = () => {
                         color: #E2E3E5;
                         border-radius: 0.5rem;
                     }
-                    .light .data-point {
-                        background-color: hsla(0, 0%, 13%, 0.8);
+                    :global(.light) .data-point {
+                        background-color: hsl(var(--primary) / 0.1);
                         border-color: rgba(0,0,0,0.08);
-                        color: hsl(0, 0%, 100%);
+                        color: hsl(var(--foreground));
                     }
                     .data-point .label {
                         color: #E2E3E5;
                     }
-                    .light .data-point .label {
-                        color: hsl(0, 0%, 100%);
+                    :global(.light) .data-point .label {
+                        color: hsl(var(--foreground));
                     }
 
 

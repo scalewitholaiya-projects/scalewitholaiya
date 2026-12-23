@@ -105,7 +105,7 @@ const Hero = () => {
                         </div>
 
                         <div ref={heroSubtitleRef} className="opacity-0 transform translate-y-20 translate-x-[-40px] blur-md transition-all duration-1400 ease-out" style={{transitionDelay: '1400ms'}}>
-                            <p className="max-w-2xl text-base md:text-lg text-zinc-300 light:text-white mb-8 leading-relaxed">
+                            <p className="max-w-2xl text-base md:text-lg text-zinc-300 mb-8 leading-relaxed">
                             I help service businesses use AI to attract more customers, answer every enquiry, follow up automatically and close more sales, without you becoming an AI expert.
                             </p>
                         </div>

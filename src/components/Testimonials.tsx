@@ -48,10 +48,10 @@ const testimonials = [
 
 const Testimonials = () => {
     return (
-        <section id="testimonials" className="relative py-32 light:bg-white dark:bg-background overflow-hidden">
-            <div className="absolute inset-0 opacity-20 dark:opacity-20 light:opacity-100">
-                <div className="absolute top-0 left-0 w-96 h-96 rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 dark:from-indigo-500/10 dark:to-purple-500/10 light:from-indigo-100 light:to-purple-100 blur-3xl"></div>
-                <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 dark:from-pink-500/10 dark:to-orange-500/10 light:from-pink-100 light:to-orange-100 blur-3xl"></div>
+        <section id="testimonials" className="relative py-32 dark:bg-background overflow-hidden">
+            <div className="absolute inset-0 opacity-20 dark:opacity-20">
+                <div className="absolute top-0 left-0 w-96 h-96 rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 dark:from-indigo-500/10 dark:to-purple-500/10 blur-3xl"></div>
+                <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 dark:from-pink-500/10 dark:to-orange-500/10 blur-3xl"></div>
             </div>
 
             <div className="relative container mx-auto px-4 sm:px-6 lg:px-8">
@@ -70,7 +70,7 @@ const Testimonials = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {testimonials.slice(0, 6).map((testimonial, index) => (
-                        <article key={index} className={`anim d-${3 + index} light:bg-white dark:glass-card rounded-3xl p-8 light:shadow-lg light:border light:border-gray-100 light:hover:shadow-xl transition-all duration-500 transform light:hover:-translate-y-1 ${index === 1 ? 'light:bg-gradient-to-br light:from-red-50 light:to-orange-50 dark:glass-card light:border-red-100' : ''}`}>
+                        <article key={index} className={`anim d-${3 + index} dark:glass-card rounded-3xl p-8 transition-all duration-500 transform ${index === 1 ? 'dark:glass-card' : ''}`}>
                             <div className="flex items-center gap-1 mb-6">
                             {[...Array(5)].map((_, i) => <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />)}
                             </div>

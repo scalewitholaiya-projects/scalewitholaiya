@@ -58,8 +58,8 @@ export default function Contact() {
 
   return (
     <MotionWrap>
-      <section id="contact" className="relative py-32 bg-secondary/30 dark:bg-secondary/30 light:bg-gray-50 overflow-hidden" style={{'--animation-delay': '0.6s'} as React.CSSProperties}>
-          <div className="absolute inset-0 opacity-20 dark:opacity-20 light:opacity-100">
+      <section id="contact" className="relative py-32 bg-secondary/30 dark:bg-secondary/30 overflow-hidden" style={{'--animation-delay': '0.6s'} as React.CSSProperties}>
+          <div className="absolute inset-0 opacity-20 dark:opacity-20">
             <div className="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 blur-3xl"></div>
             <div className="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 blur-3xl"></div>
           </div>
@@ -80,7 +80,7 @@ export default function Contact() {
               </p>
               
               <div className="space-y-4 mb-8">
-                  <div className="flex items-center gap-4 p-4 rounded-2xl light:bg-white light:shadow-sm light:hover:shadow-md transition-all dark:glass-card">
+                  <div className="flex items-center gap-4 p-4 rounded-2xl transition-all dark:glass-card">
                     <div className="w-14 h-14 rounded-xl bg-primary/10 text-primary grid place-items-center flex-shrink-0">
                       <Phone className="w-7 h-7" />
                     </div>
@@ -91,7 +91,7 @@ export default function Contact() {
                     </div>
                   </div>
                   
-                  <div className="flex items-center gap-4 p-4 rounded-2xl light:bg-white light:shadow-sm light:hover:shadow-md transition-all dark:glass-card">
+                  <div className="flex items-center gap-4 p-4 rounded-2xl transition-all dark:glass-card">
                     <div className="w-14 h-14 rounded-xl bg-primary/10 text-primary grid place-items-center flex-shrink-0">
                       <Mail className="w-7 h-7" />
                     </div>
@@ -102,7 +102,7 @@ export default function Contact() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 p-4 rounded-2xl light:bg-white light:shadow-sm light:hover:shadow-md transition-all dark:glass-card">
+                  <div className="flex items-center gap-4 p-4 rounded-2xl transition-all dark:glass-card">
                     <div className="w-14 h-14 rounded-xl bg-primary/10 text-primary grid place-items-center flex-shrink-0">
                       <MapPin className="w-7 h-7" />
                     </div>
@@ -116,7 +116,7 @@ export default function Contact() {
             </div>
             
             {/* Right Form */}
-            <div className="anim d-3 light:bg-white dark:glass-card rounded-3xl p-8 light:shadow-xl light:border light:border-gray-100">
+            <div className="anim d-3 dark:glass-card rounded-3xl p-8">
               <div className="mb-8">
                 <h3 className="text-2xl font-semibold mb-2">Subscribe to the Newsletter</h3>
                 <p className="text-muted-foreground">Join business owners learning to grow with practical AI.</p>
@@ -131,7 +131,7 @@ export default function Contact() {
                         <FormItem>
                           <FormLabel>First Name *</FormLabel>
                           <FormControl>
-                            <Input placeholder="Your first name" {...field} className="light:bg-white light:border-gray-200 dark:bg-white/5 dark:border-border focus:border-primary focus:ring-4 focus:ring-primary/20"/>
+                            <Input placeholder="Your first name" {...field} className="dark:bg-white/5 dark:border-border focus:border-primary focus:ring-4 focus:ring-primary/20"/>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -144,7 +144,7 @@ export default function Contact() {
                         <FormItem>
                           <FormLabel>Last Name *</FormLabel>
                           <FormControl>
-                            <Input placeholder="Your last name" {...field} className="light:bg-white light:border-gray-200 dark:bg-white/5 dark:border-border focus:border-primary focus:ring-4 focus:ring-primary/20"/>
+                            <Input placeholder="Your last name" {...field} className="dark:bg-white/5 dark:border-border focus:border-primary focus:ring-4 focus:ring-primary/20"/>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -158,7 +158,7 @@ export default function Contact() {
                       <FormItem>
                         <FormLabel>Email Address *</FormLabel>
                         <FormControl>
-                          <Input type="email" placeholder="you@example.com" {...field} className="light:bg-white light:border-gray-200 dark:bg-white/5 dark:border-border focus:border-primary focus:ring-4 focus:ring-primary/20"/>
+                          <Input type="email" placeholder="you@example.com" {...field} className="dark:bg-white/5 dark:border-border focus:border-primary focus:ring-4 focus:ring-primary/20"/>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
