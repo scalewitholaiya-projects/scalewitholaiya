@@ -566,6 +566,8 @@ animation: fadeInUp 0.8s ease-out forwards;
   @media (min-width: 640px) { .desk-3d { --cw: 23rem; --ch: 21.5rem; } }
   @keyframes desk-turn { from { transform: translateZ(4px) rotateX(0deg); } to { transform: translateZ(4px) rotateX(178deg); } }
 
+  .news-3d { animation: tp-rise 0.6s both; }
+
   /* Review wall */
   .review-3d { position: relative; height: 28rem; touch-action: pan-y; }
   .review-3d-card { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; padding: 1.5rem; border-radius: 1.5rem; background: #FAF8F3; color: #0F1B2D; border: 1px solid rgba(201, 162, 39, 0.55); box-shadow: 0 30px 60px -25px rgba(15, 27, 45, 0.55); cursor: grab; }
