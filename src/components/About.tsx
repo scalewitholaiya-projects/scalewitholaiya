@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { User } from 'lucide-react';
+import { numbers } from '@/content/numbers';
 import MotionWrap from './MotionWrap';
 
 const About = () => {
@@ -31,7 +32,7 @@ const About = () => {
                   </div>
                   <div className="absolute -top-6 -left-6 glass-card p-4 shadow-2xl bg-secondary/80 dark:bg-secondary/80">
                     <div className="text-center">
-                      <div className="text-2xl font-semibold text-foreground mb-1">50+</div>
+                      <div className="text-2xl font-semibold text-foreground mb-1">{numbers.brands}</div>
                       <div className="text-xs text-muted-foreground">Brands Guided</div>
                     </div>
                   </div>
@@ -48,10 +49,13 @@ const About = () => {
                 </h2>
                 <div className="space-y-6 text-muted-foreground leading-relaxed mb-10">
                   <p className="text-lg">
-                    For over five years I’ve helped businesses get clear on their offer, find the right customers and turn interest into sales, working with more than 50 brands.
+                    For over five years I’ve helped businesses get clear on their offer, find the right customers and turn interest into sales, working with {numbers.brands} brands so far.
                   </p>
                   <p>
                     The same problem kept coming up: businesses weren’t short of interest, they were losing it through slow replies, forgotten follow-ups and manual work. Today I teach business owners how AI can fix that, and my team designs, builds and runs the AI systems for businesses that want it done.
+                  </p>
+                  <p>
+                    I keep learning from people who have done it: Alex Hormozi on offers and sales, Vusi Thembekwayo on thinking bigger from Africa, and Nick Saraev and Iman Gadzhi on AI. <a href="/about#thinking" className="text-primary hover:underline">See what I took from each of them</a>.
                   </p>
                   <p>
                     I’m a practising Muslim, and Islam is the code I run my business by: be trustworthy, tell the truth, deal fairly and do excellent work. I serve businesses of every background. Read more about <a href="/about" className="text-primary hover:underline">my story and how I work</a>.

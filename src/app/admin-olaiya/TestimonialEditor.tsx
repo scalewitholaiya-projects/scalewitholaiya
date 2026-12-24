@@ -1,138 +1,65 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
+import { useState } from 'react';
+import { collection, doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { doc, setDoc, serverTimestamp, collection } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
+import { topics, type Review } from '@/content/reviews';
 
-export type Testimonial = {
-  id?: string;
-  name: string;
-  title: string;
-  quote: string;
-  order: number;
-};
+const blank = { name: '', title: '', quote: '', highlight: '', topics: [], rating: null, order: 0, hidden: false } satisfies Omit<Review, 'id'>;
 
-const testimonialSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  title: z.string().min(1, 'Title (e.g., "Founder, ABC Corp") is required'),
-  quote: z.string().min(1, 'Quote is required'),
-  order: z.number().min(0, 'Order must be a positive number'),
-});
-
-type TestimonialFormValues = z.infer<typeof testimonialSchema>;
-
-interface TestimonialEditorProps {
-  testimonial?: Testimonial | null;
-  onSave: () => void;
-}
-
-const TestimonialEditor = ({ testimonial, onSave }: TestimonialEditorProps) => {
+const TestimonialEditor = ({ testimonial, onSave }: { testimonial?: Review | null; onSave: () => void }) => {
   const { toast } = useToast();
-  const form = useForm<TestimonialFormValues>({
-    resolver: zodResolver(testimonialSchema),
-    defaultValues: testimonial || {
-      name: '',
-      title: '',
-      quote: '',
-      order: 0,
-    },
-  });
+  const [form, setForm] = useState<Omit<Review, 'id'>>(testimonial ?? blank);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const set = (change: Partial<Review>) => setForm((f) => ({ ...f, ...change }));
 
-  const onSubmit = async (data: TestimonialFormValues) => {
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const name = form.name.trim(), quote = form.quote.trim(), highlight = form.highlight.trim();
+    if (!name || !quote) return setError('Please add a name and their words.');
+    if (highlight && !quote.includes(highlight)) return setError('The gold words must be copied exactly from the review.');
+    setError(''); setSaving(true);
     try {
-      const testimonialsRef = collection(db, 'testimonials');
-      const docRef = testimonial?.id ? doc(testimonialsRef, testimonial.id) : doc(testimonialsRef);
-      
-      const testimonialData = {
-        ...data,
-        id: docRef.id,
-        createdAt: serverTimestamp(),
-      };
-
-      await setDoc(docRef, testimonialData, { merge: true });
-
-      toast({
-        title: 'Success',
-        description: `Testimonial from "${data.name}" has been ${testimonial ? 'updated' : 'created'}.`,
-      });
+      const list = collection(db, 'testimonials');
+      const target = testimonial ? doc(list, testimonial.id) : doc(list);
+      await setDoc(target, { id: target.id, name, title: form.title.trim(), quote, highlight, topics: form.topics, rating: form.rating, order: form.order, hidden: form.hidden === true, createdAt: serverTimestamp() });
+      toast({ title: 'Saved', description: `The review from ${name} is on your website.` });
       onSave();
-    } catch (error) {
-      console.error(error);
-      toast({
-        title: 'Error',
-        description: 'Failed to save testimonial.',
-        variant: 'destructive',
-      });
+    } catch (e) {
+      console.error(e);
+      setError('That didn’t save. Please try again.');
+      setSaving(false);
     }
   };
 
+  const label = 'mb-1.5 block text-sm font-medium', hint = 'mt-1 text-sm text-muted-foreground';
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-h-[70vh] overflow-y-auto p-1">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Author Name</FormLabel>
-              <FormControl><Input {...field} /></FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="title"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Author Title/Company</FormLabel>
-              <FormControl><Input {...field} /></FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="quote"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Quote</FormLabel>
-              <FormControl><Textarea {...field} rows={5} /></FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="order"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Display Order</FormLabel>
-              <FormControl>
-                <Input
-                  type="number"
-                  {...field}
-                  value={field.value || ''}
-                  onChange={e => {
-                    const value = parseInt(e.target.value, 10);
-                    field.onChange(isNaN(value) ? 0 : value);
-                  }}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <Button type="submit">{testimonial ? 'Update' : 'Create'} Testimonial</Button>
-      </form>
-    </Form>
+    <form onSubmit={submit} className="max-h-[70vh] space-y-5 overflow-y-auto p-1">
+      <div><label className={label} htmlFor="r-name">Name</label><Input id="r-name" value={form.name} onChange={(e) => set({ name: e.target.value })} /></div>
+      <div><label className={label} htmlFor="r-title">Role or business (you can leave this empty)</label><Input id="r-title" value={form.title} onChange={(e) => set({ title: e.target.value })} /></div>
+      <div><label className={label} htmlFor="r-quote">Their exact words</label><Textarea id="r-quote" rows={6} value={form.quote} onChange={(e) => set({ quote: e.target.value })} /></div>
+      <div><label className={label} htmlFor="r-highlight">Words to mark in gold (you can leave this empty)</label><Input id="r-highlight" value={form.highlight} onChange={(e) => set({ highlight: e.target.value })} /><p className={hint}>Copy a few words from the review above.</p></div>
+      <fieldset>
+        <legend className={label}>Which questions does it answer?</legend>
+        <div className="space-y-2">{topics.map((t) => <label key={t.id} className="flex items-center gap-2 text-sm"><Checkbox checked={form.topics.includes(t.id)} onCheckedChange={(on) => set({ topics: on ? [...form.topics, t.id] : form.topics.filter((x) => x !== t.id) })} />{t.question}</label>)}</div>
+      </fieldset>
+      <div>
+        <label className={label} htmlFor="r-rating">Stars they gave</label>
+        <select id="r-rating" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={form.rating ?? ''} onChange={(e) => set({ rating: e.target.value ? Number(e.target.value) : null })}>
+          <option value="">They didn’t give stars</option>
+          {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}
+        </select>
+      </div>
+      <div><label className={label} htmlFor="r-order">Place in the list</label><Input id="r-order" type="number" value={form.order} onChange={(e) => set({ order: Number(e.target.value) || 0 })} /><p className={hint}>Lower numbers show first. New reviews start at 0, so they go to the front.</p></div>
+      {error && <p role="alert" className="text-sm font-medium text-red-500">{error}</p>}
+      <Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save review'}</Button>
+    </form>
   );
 };
 

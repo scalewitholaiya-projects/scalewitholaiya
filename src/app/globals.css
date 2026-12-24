@@ -566,6 +566,38 @@ animation: fadeInUp 0.8s ease-out forwards;
   @media (min-width: 640px) { .desk-3d { --cw: 23rem; --ch: 21.5rem; } }
   @keyframes desk-turn { from { transform: translateZ(4px) rotateX(0deg); } to { transform: translateZ(4px) rotateX(178deg); } }
 
+  /* Review wall */
+  .review-3d { position: relative; height: 28rem; touch-action: pan-y; }
+  .review-3d-card { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; padding: 1.5rem; border-radius: 1.5rem; background: #FAF8F3; color: #0F1B2D; border: 1px solid rgba(201, 162, 39, 0.55); box-shadow: 0 30px 60px -25px rgba(15, 27, 45, 0.55); cursor: grab; }
+  .review-3d-card:active { cursor: grabbing; }
+  .review-3d-behind { position: absolute; inset: 0; z-index: 1; border-radius: 1.5rem; background: #0E7C66; transform: rotate(2.5deg) translate(6px, 8px); }
+  .review-3d-behind.is-far { background: #C9A227; transform: rotate(-3deg) translate(-6px, 10px); }
+  @media (min-width: 640px) { .review-3d { height: 24rem; } .review-3d-card { padding: 2rem 2.25rem; } }
+  .review-mark { color: inherit; background: linear-gradient(rgba(201, 162, 39, 0.38), rgba(201, 162, 39, 0.38)) 0 85% / 100% 45% no-repeat; }
+  .review-3d-card .review-mark { animation: review-mark 0.9s 0.35s cubic-bezier(0.3, 0.8, 0.3, 1) both; }
+  @keyframes review-mark { from { background-size: 0 45%; } to { background-size: 100% 45%; } }
+
+  /* About page: the people and the books */
+  .mind-3d { width: min(30rem, 100%); margin: 0 auto; perspective: 1100px; }
+  .mind-3d-plane { position: relative; aspect-ratio: 1; transform: rotateX(16deg); transform-style: preserve-3d; }
+  .mind-3d-core { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 7rem; height: 7rem; border-radius: 50%; border: 1px solid rgba(201, 162, 39, 0.6); background: radial-gradient(circle at 35% 25%, #1D3350, #0F1B2D 75%); box-shadow: 0 0 60px rgba(14, 124, 102, 0.6); transform: translate(-50%, -50%) translateZ(30px); }
+  .mind-3d-node { position: absolute; display: grid; place-items: center; min-height: 2.9rem; padding: 0 1rem; border-radius: 2rem; border: 1px solid #3A5068; background: #16263E; color: #FAF8F3; font-size: 0.9rem; font-weight: 600; white-space: nowrap; transform: translate(-50%, -50%) translateZ(20px); transition: background 0.4s, color 0.4s, box-shadow 0.4s, transform 0.4s; }
+  .mind-3d-node:hover { border-color: #C9A227; }
+  .mind-3d-node.is-on { background: #C9A227; border-color: #F0D98A; color: #0F1B2D; box-shadow: 0 0 40px rgba(201, 162, 39, 0.5); transform: translate(-50%, -50%) translateZ(60px); }
+  .mind-line { stroke-dasharray: 3 2; animation: mind-flow 0.9s linear infinite; }
+  @keyframes mind-flow { to { stroke-dashoffset: -5; } }
+  .mind-3d-words { animation: tp-rise 0.5s both; }
+  .shelf-3d { display: flex; align-items: flex-end; justify-content: center; gap: 0.3rem; height: 19rem; padding-top: 2rem; perspective: 900px; }
+  .shelf-3d-book { position: relative; display: grid; place-items: center; width: 3.1rem; border-radius: 0.3rem 0.3rem 0 0; box-shadow: inset 5px 0 8px -4px rgba(255, 255, 255, 0.45), inset -6px 0 10px -4px rgba(0, 0, 0, 0.45), 0 8px 18px -8px rgba(15, 27, 45, 0.7); transform-origin: bottom; transition: transform 0.5s cubic-bezier(0.3, 0.8, 0.3, 1); }
+  .shelf-3d-book::before, .shelf-3d-book::after { content: ''; position: absolute; left: 0; right: 0; height: 2px; background: currentColor; opacity: 0.45; }
+  .shelf-3d-book::before { top: 0.8rem; } .shelf-3d-book::after { bottom: 0.8rem; }
+  .shelf-3d-book span { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 600; font-size: 0.95rem; line-height: 1.1; white-space: nowrap; }
+  .shelf-3d-book:hover { transform: translateY(-0.5rem); }
+  .shelf-3d-book.is-out { transform: translateY(-0.9rem) rotateX(-9deg) scale(1.05); z-index: 1; }
+  .shelf-3d-board { width: min(28rem, 100%); height: 0.9rem; margin: 0 auto; border-radius: 0.2rem; background: linear-gradient(#22364F, #0F1B2D); box-shadow: 0 16px 26px -12px rgba(15, 27, 45, 0.7); }
+  @media (min-width: 640px) { .shelf-3d { gap: 0.4rem; } .shelf-3d-book { width: 4rem; } .shelf-3d-book span { font-size: 1.05rem; } }
+  @media (prefers-reduced-motion: reduce) { .mind-3d-node, .shelf-3d-book { transition: none; } .mind-line, .mind-3d-words, .review-3d-card .review-mark { animation: none; } }
+
   /* Cards that turn over, and the message card that leans */
   .flip-3d { display: block; width: 100%; height: 20rem; text-align: left; perspective: 1200px; border-radius: 1.5rem; }
   .flip-3d-inner { position: relative; display: block; height: 100%; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.3, 0.8, 0.3, 1); }

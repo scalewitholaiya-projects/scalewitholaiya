@@ -5,6 +5,7 @@ import { ArrowRight, Check, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import MotionWrap from "./MotionWrap";
 import { services } from "@/content/services";
+import { carePlans, packages, startSmall } from "@/content/pricing";
 
 const training = {
     icon: GraduationCap,
@@ -19,7 +20,14 @@ const training = {
 };
 
 const [audit, engine, managed] = services;
-const offers = [audit, engine, training, managed];
+// The prices come from the Services page, so the two always match.
+const workshop = startSmall.find((item) => item.name === 'AI Workshop for Teams')!;
+const offers = [
+    { ...audit, price: '', unit: 'Agreed on your free call' },
+    { ...engine, price: packages[0].price, unit: 'to set up' },
+    { ...training, price: workshop.prices[0].price, unit: 'for a team of 2 to 10' },
+    { ...managed, price: carePlans[0].price.split(' to ')[0], unit: 'a month' },
+];
 
 const Offers = () => (
     <MotionWrap>
@@ -32,7 +40,7 @@ const Offers = () => (
 
                 <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2">
                     {offers.map((offer) => {
-                        const main = offer === engine;
+                        const main = offer.title === engine.title;
                         return (
                             <article key={offer.title} className={`glow glass-card flex flex-col rounded-2xl p-6 sm:p-8 ${main ? 'border-2 border-primary/50 bg-primary/5' : 'border border-border'}`}>
                                 <div className="flex items-center gap-4">
@@ -42,6 +50,10 @@ const Offers = () => (
                                     <h3 className="text-xl font-semibold">{offer.title}</h3>
                                 </div>
                                 <p className="mt-4 text-muted-foreground">{offer.summary}</p>
+                                <p className="mt-5 flex min-h-10 flex-wrap items-baseline gap-x-2 border-y border-border py-3">
+                                    {offer.price && <><span className="text-sm text-muted-foreground">From</span><span className="font-display lining-nums text-3xl font-semibold text-primary">{offer.price}</span></>}
+                                    <span className={offer.price ? 'text-sm text-muted-foreground' : 'text-lg font-semibold'}>{offer.unit}</span>
+                                </p>
                                 <ul className="mt-6 space-y-3 text-sm">
                                     {offer.includes.map((item) => (
                                         <li key={item} className="flex items-start gap-3">
@@ -60,9 +72,9 @@ const Offers = () => (
                 </div>
 
                 <div className="mt-10 text-center">
-                    <p className="text-muted-foreground">Not sure which one fits? The free 20-minute call will help you decide.</p>
+                    <p className="text-muted-foreground">These are starting prices. We agree the final one in writing before any work starts. Not sure which one fits? The free 20-minute call will help you decide.</p>
                     <Button asChild variant="link" className="mt-2">
-                        <Link href="/pricing">See all services <ArrowRight className="ml-1 h-4 w-4" /></Link>
+                        <Link href="/pricing">See all services and prices <ArrowRight className="ml-1 h-4 w-4" /></Link>
                     </Button>
                 </div>
             </div>
