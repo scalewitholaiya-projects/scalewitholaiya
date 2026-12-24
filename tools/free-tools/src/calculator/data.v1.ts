@@ -11,7 +11,7 @@ export const COPY = {
   intro: 'Someone asks for your price. You get busy. They buy from someone else. Type in a few numbers and see what better follow-up could be worth each month.',
   start: 'Work out my number',
   sample: 'See an example first',
-  reassurance: 'It’s free. Tell us your name and email, then see your full result. Your numbers stay on this page, so save your result before you close it.',
+  reassurance: 'It’s free. Tell us your name and email, then see your full result. This page doesn’t save your answers, so save your result before you close it.',
   refreshWarning: 'If you refresh or close this page, your numbers are cleared.',
   sampleLabel: 'This is a made-up example. It is not a real business.',
   theChange: '“The change” is whatever you would do so nobody gets forgotten. It could be faster replies, a reminder to follow up, or a simple tool that helps with both.',

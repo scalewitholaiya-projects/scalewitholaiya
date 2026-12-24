@@ -15,6 +15,7 @@ import { PLAN_FIELDS } from '../checklist/report.ts';
 import { jobsScreens, jobsSections } from '../checklist/screens.ts';
 import { formatCompleted, localTimestamp, parseDate } from '../dates.ts';
 import { detailsScreen, known, showWho } from '../details.ts';
+import { mailCard } from '../mail.ts';
 import { announce, h } from '../dom.ts';
 import { band, body, bulletList, button, clearError, confirmThen, heading, invitation, keepSection, planSection, questionCard, radioGroup, setUpPage, showErrors } from '../ui.ts';
 import type { Choice, Part } from '../ui.ts';
@@ -101,7 +102,7 @@ const steps = (n: number, part = 1) => h('div', { class: 'progress five', 'aria-
 }));
 /** "Step 2 of 4: Compare" becomes "Your time · part 2 of 4 · Compare". */
 const place = (name: string) => (step: string) => step.replace(/^Step (\d) of (\d)(?:: )?/, (_, a, b) => `${name} · part ${a} of ${b} · `).replace(/ · $/, '');
-const warning = () => h('p', { class: 'quiet no-print' }, `Your answers stay on this page. ${COPY.refreshWarning}`);
+const warning = () => h('p', { class: 'quiet no-print' }, `Nothing is saved on this page. ${COPY.refreshWarning}`);
 const sampleBanner = () => state.sample && h('div', { class: 'sample-banner' }, h('p', { class: 'wrap' },
   h('strong', {}, COPY.sampleLabel), ' ', h('button', { type: 'button', class: 'link no-print', onclick: startOwn }, 'Use my own business')));
 
@@ -180,7 +181,7 @@ function landing(): Node[] {
 
 const freshStart = (): Node[] => [body(
   heading('There’s nothing here yet'),
-  h('p', {}, 'We never store your answers, so this page starts empty when you open or refresh it.'),
+  h('p', {}, 'This page doesn’t save your answers, so it starts empty when you open or refresh it.'),
   h('div', { class: 'buttons' }, button(COPY.start, startOwn, 'primary'), button(COPY.sample, loadSample)))];
 
 function startScreen(): Node[] {
@@ -374,10 +375,9 @@ function resultsScreen(r: Result): Node[] {
         h('details', {}, h('summary', {}, 'Your answers'), v.inputs.map((g) => [h('h3', {}, g.title), h('dl', { class: 'answers' }, g.list.map((a) => h('div', {}, h('dt', {}, a.question), h('dd', {}, a.answer))))]))),
       keepSection({
         warning: COPY.refreshWarning, file: `${r.sample ? 'example-' : ''}growth-plan-${r.completedAt.slice(0, 10)}.pdf`,
-        pdf: () => buildPdf(r, state.planStart), text: () => reportText(r, state.planStart),
+        pdf: () => buildPdf(r, state.planStart), text: () => reportText(r, state.planStart), mail: mailCard('diagnostic', () => reportText(r, state.planStart), r.sample),
         edit: 'Edit my answers', onedit: () => go('/summary'), onrestart: startAgain,
       }),
-      // The email form is left out until sending is connected, so nobody types an address that goes nowhere.
     ),
     invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: state.sample }),
   ];

@@ -3,6 +3,7 @@
 import { icon } from '../art.ts';
 import { formatCompleted, localTimestamp } from '../dates.ts';
 import { detailsScreen, known, showWho } from '../details.ts';
+import { mailCard } from '../mail.ts';
 import { announce, copyText, h, saveFile } from '../dom.ts';
 import { band, body, bulletList, button, confirmThen, heading, invitation, popup, radioGroup, setUpPage, showErrors } from '../ui.ts';
 import type { Part } from '../ui.ts';
@@ -126,7 +127,7 @@ const saveDraft = () => popup('Save your draft to finish later', (close) => [
 // ---------- shared pieces ----------
 
 const steps = (n: number, of: number) => h('div', { class: `progress ${of === 4 ? 'four' : 'eight'}`, 'aria-hidden': 'true' }, Array.from({ length: of }, (_, i) => h('span', { class: i < n ? 'done' : '' })));
-const warning = () => h('p', { class: 'quiet no-print' }, `Your answers stay on this page. ${COPY.refreshWarning} `, !state.sample && h('button', { type: 'button', class: 'link', onclick: saveDraft }, 'Save my draft for later'));
+const warning = () => h('p', { class: 'quiet no-print' }, `Nothing is saved on this page. ${COPY.refreshWarning} `, !state.sample && h('button', { type: 'button', class: 'link', onclick: saveDraft }, 'Save my draft for later'));
 const link = (label: string, onclick: () => void, name?: string) => h('button', { type: 'button', class: 'link', 'aria-label': name, onclick }, label);
 const sampleBanner = () => state.sample && h('div', { class: 'sample-banner no-print' }, h('p', { class: 'wrap' }, h('strong', {}, COPY.sampleLabel), ' ', link('Use my own business', startOwn)));
 const hero = (eyebrow: string, title: string, intro: string, picture: string, top?: Part) => band(top, h('div', { class: 'hero' }, h('div', {}, h('p', { class: 'eyebrow' }, eyebrow), heading(title), h('p', { class: 'intro' }, intro)), scene(picture)));
@@ -268,7 +269,7 @@ function landing(): Node[] {
       h('section', {}, h('h2', {}, 'What you’ll walk away with'), h('ul', { class: 'gains' }, ([['D1', 'A new promise and name', 'Built from what your customers are tired of, not from what you do.'], ['O1', 'An offer ready to send', 'A PDF with what they get, bonuses, a fair promise and your price.'], ['M1', 'Words to send', 'WhatsApp messages, emails, a full sales page, first lines to choose from, and what to say when someone isn’t sure.']] as const).map(([i, t, p]) => h('li', {}, icon(i), h('div', {}, h('h3', {}, t), h('p', {}, p))))))),
   ];
 }
-const freshStart = (): Node[] => [body(heading('There’s nothing here yet'), h('p', {}, 'We never store your answers, so this page starts empty when you open or refresh it.'), h('div', { class: 'buttons' }, button('Build my offer', startOwn, 'primary'), button('Use the long version', startLong), button('Open a saved draft', openDraft), button('See an example first', loadSample)))];
+const freshStart = (): Node[] => [body(heading('There’s nothing here yet'), h('p', {}, 'This page doesn’t save your answers, so it starts empty when you open or refresh it.'), h('div', { class: 'buttons' }, button('Build my offer', startOwn, 'primary'), button('Use the long version', startLong), button('Open a saved draft', openDraft), button('See an example first', loadSample)))];
 
 /** What decides which questions show. The screen is redrawn only when this changes. */
 const shape = (fields: Field[], a: Row) => JSON.stringify([shownFields(fields, a).map((f) => [f.id, f.parts?.filter((p) => p.show?.(a) ?? true).map((p) => p.id)]), fields.some((f) => f.kind === 'duties') && vals(a, 'q13').map((d) => [a[`duty-${d}`], a[`dutyIn-${d}`]]), fields.some((f) => f.kind === 'personal') && a.q07, fields.some((f) => f.kind === 'idea') && a.q10, fields.some((f) => f.suggest) && [a.trade, a.kind]]);
@@ -549,13 +550,15 @@ function previewScreen(): Node[] {
     h('div', { class: 'no-print' }, plainBand(d.clean ? 'Your offer' : 'Check your offer', d.clean ? 'Your offer is ready' : 'Read it like a customer', d.clean ? 'Send it to five people this week. Don’t explain it. See what they ask.' : 'This is the page your customers will see. Change any line you like.')),
     body(state.sample && h('p', { class: 'sample-mark' }, 'EXAMPLE'), isQuick() && quickBar(), offerCard(d, true), gainsSection(d), !state.sample && !isQuick() && more, say, roadmapCard(),
       d.clean && linesSection(d), d.clean && kitSection(d), d.clean && postSection(d), d.clean && movesSection(d), d.clean && wordsSection(),
-      h('section', { class: 'no-print' }, h('h2', {}, 'Keep your offer'), h('p', {}, `Save it now. ${COPY.refreshWarning}`), paperPick(),
+      h('section', { class: 'no-print' }, h('h2', {}, 'Keep your offer'), 
+        // Only an offer they have said yes to is emailed. Their private report never is.
+        d.clean && mailCard('offer', () => allText(kit(d.pub, state.withPrice).filter((k) => k.id !== 'versionb')), state.sample),
+        h('p', {}, `Save it now. ${COPY.refreshWarning}`), paperPick(),
         h('div', { class: 'buttons' }, button('Save', () => saveOffer(d, status), 'primary'), button('Print', () => window.print()), button('Copy as plain text', copyAll), button('Edit my answers', editAll), button('Start again', startAgain)), status,
         h('p', {}, link('Save my draft to finish later', saveDraft))),
       h('div', { class: 'no-print' }, whereFrom(d), strengthSection(d, '/preview'),
         d.notes.length > 0 && h('details', {}, h('summary', {}, 'What we kept off your offer, and why'), h('ul', {}, d.notes.map((n) => h('li', {}, n.text, ' ', link('Open', () => visit(n.go, '/preview'), `Open: ${n.text.slice(0, 60)}`))))),
         h('section', {}, h('h2', {}, 'Want to go deeper?'), h('p', {}, 'Check your price, add real proof, write a fair promise, or see your private report.'), h('div', { class: 'buttons' }, button('Improve one thing', () => go('/refine')), button('See my private report', () => go('/report')))),
-        // The email form is left out until sending is connected, so nobody types an address that goes nowhere.
         )),
     invitation({ heading: help.heading, body: help.body, message: inviteRequest, diy: COPY.diy, paid: help.paid, sample: state.sample }),
   ];

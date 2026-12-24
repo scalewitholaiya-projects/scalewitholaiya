@@ -9,7 +9,7 @@ const HEADERS = {
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
-  // The page can only talk to this site, and only sends the name, email and tool.
+  // The page can only talk to this site, for the name and email form and emailed results.
   'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'",
 };
 
@@ -21,6 +21,7 @@ export const server = createServer(async (req, res) => {
   try {
     // The real one saves to the website's admin. The preview only says yes.
     if (req.method === 'POST' && req.url === '/api/tool-lead') { req.resume(); return send(200, 'application/json', '{"ok":true}'); }
+    if (req.method === 'GET' && req.url === '/api/tool-result') return send(200, 'application/json', '{"on":false}');
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, 'text/plain', 'Not allowed');
     const path = (req.url ?? '/').split('?')[0];
     if (path === '/') {
