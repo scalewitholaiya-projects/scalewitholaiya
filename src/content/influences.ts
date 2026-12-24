@@ -4,7 +4,7 @@ export const people = [
   { name: 'Alex Hormozi', short: 'Hormozi', field: 'Business', lesson: 'How to build an offer people want, and how to sell it.', took: ['Building offers', 'Running sales', 'Getting leads', 'Money models'] },
   { name: 'Vusi Thembekwayo', short: 'Vusi', field: 'Business', lesson: 'How to think from Africa for the whole world, and stay hopeful when things look blurry.', took: ['African thinking', 'Global thinking', 'Disruptive thinking', 'Hope'] },
   { name: 'Gary Vaynerchuk', short: 'Gary Vee', field: 'Business', lesson: 'How to pick yourself up when things look blurry, and stand out from everyone else.', took: ['Getting back up', 'Being distinct'] },
-  { name: 'Seth Godin', short: 'Seth Godin', field: 'Business', lesson: 'One of the people who shaped how I think about business.', took: [] },
+  { name: 'Seth Godin', short: 'Seth Godin', field: 'Business', lesson: 'How to write the way people naturally talk. Dan Koe pointed me the same way, but Seth Godin set the direction.', took: ['Natural writing', 'Copywriting'] },
   { name: 'Iman Gadzhi', short: 'Gadzhi', field: 'AI', lesson: 'The big picture: how to think broadly about AI.', took: ['Broad AI thinking'] },
   { name: 'Nick Saraev', short: 'Saraev', field: 'AI', lesson: 'The detail: how to study AI tools in depth, and put them to work.', took: ['Studying AI tools in depth', 'Putting them to work'] },
 ];

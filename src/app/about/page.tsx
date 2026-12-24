@@ -120,7 +120,7 @@ const AboutPage = () => {
                     </p>
                     <h4>Always learning</h4>
                     <p>
-                        I studied English and public administration at Obafemi Awolowo University. Most of what I use every day, though, I learned by studying <a href="#thinking" className="text-primary hover:underline">people who have done it</a>, then testing it in real businesses. I also train people in psychological behavioural analysis, which helps me understand how customers think and decide.
+                        I have two degrees, first in public administration, then in English. Most of what I use every day, though, I learned by studying <a href="#thinking" className="text-primary hover:underline">people who have done it</a>, then testing it in real businesses. I also train people in psychological behavioural analysis, which helps me understand how customers think and decide.
                     </p>
                     <h4>More than a strategist</h4>
                     <p>

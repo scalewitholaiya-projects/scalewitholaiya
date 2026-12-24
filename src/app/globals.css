@@ -639,6 +639,11 @@ animation: fadeInUp 0.8s ease-out forwards;
   .post-body h2, .post-body h3 { @apply mb-4 mt-12 text-2xl font-semibold tracking-tight; }
   .post-body ul { @apply list-disc pl-6; }
   .post-body ol { @apply list-decimal pl-6; }
+  .post-body .post-change { @apply mb-6 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2; }
+  .post-body .post-change p { @apply mb-0 bg-card p-5 text-base; }
+  .post-body .post-change strong { @apply mb-1 block font-display text-xl text-muted-foreground; }
+  .post-body .post-change p:last-child { @apply bg-[#0E7C66] text-white; }
+  .post-body .post-change p:last-child strong { @apply text-[#F0D98A]; }
   .post-body a { @apply text-primary underline underline-offset-4; }
 
   .bg-grid-black\/\[0\.05\] {
