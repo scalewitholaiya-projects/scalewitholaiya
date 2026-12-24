@@ -23,7 +23,7 @@ export const services = [
       'Handover to a person when it matters',
       'Training for your team',
     ],
-    bestFor: 'Service businesses that already get enquiries but answer them by hand.',
+    bestFor: 'Businesses that already get enquiries but answer them by hand.',
   },
   {
     icon: Settings2,

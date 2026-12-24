@@ -11,6 +11,7 @@ import Reviews from '@/components/Reviews';
 import Offers from '@/components/Offers';
 import Events from '@/components/Events';
 import Blog from '@/components/Blog';
+import AiNews from '@/components/AiNews';
 import Faq from '@/components/Faq';
 import Contact from '@/components/Contact';
 
@@ -28,6 +29,7 @@ export default function Home() {
         <Offers />
         <Events />
         <Blog />
+        <AiNews />
         <Faq />
         <Contact />
       </main>

@@ -52,13 +52,12 @@ const Hero = () => {
             <span className="mt-2 block font-accent font-medium italic text-[#C9A227]">Principled growth.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#D5DCE4]">
-            I help service businesses use AI to attract more customers, answer every enquiry, follow up automatically and close more sales, without you becoming an AI expert.
+            I help small and medium businesses use AI to attract more customers, answer every enquiry, follow up automatically and close more sales, without you becoming an AI expert.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg" className="h-14 px-7 text-base font-semibold" onClick={() => trackClick('hero_book_session')}>
-              <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer"><Sparkles className="h-5 w-5" aria-hidden="true" />Book a Growth Call</a>
+            <Button asChild size="lg" className="h-14 px-7 text-base font-semibold" onClick={() => trackClick('hero_build_offer')}>
+              <a href="/offer"><Sparkles className="h-5 w-5" aria-hidden="true" />Build Your Offer Free</a>
             </Button>
-            <Button asChild size="lg" variant="outline" className="h-14 border-white/40 bg-transparent px-7 text-base text-white hover:bg-white/10"><a href="/offer">Build Your Offer Free</a></Button>
           </div>
         </div>
 

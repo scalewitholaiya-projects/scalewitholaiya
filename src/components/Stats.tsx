@@ -3,34 +3,35 @@
 
 import BrandLogos from '@/components/BrandLogos';
 import { useEffect, useRef, useState } from 'react';
-import { Users, Target, Presentation, BookHeart } from 'lucide-react';
+import { Users, Target, Presentation, BookHeart, Star } from 'lucide-react';
+import { numbers } from '@/content/numbers';
 import { useInView } from 'framer-motion';
 
 
 const stats = [
     {
         icon: Users,
-        value: 50,
+        value: numbers.brands,
         label: 'Brands Guided',
-        suffix: '+'
+        suffix: ''
     },
     {
         icon: Target,
-        value: 200,
+        value: numbers.strategies,
         label: 'Strategies Deployed',
-        suffix: '+'
+        suffix: ''
     },
     {
         icon: Presentation,
-        value: 100,
+        value: numbers.workshops,
         label: 'Client Workshops',
-        suffix: '+'
+        suffix: ''
     },
     {
         icon: BookHeart,
-        value: 90,
+        value: numbers.stars,
         label: 'Success Stories',
-        suffix: '%'
+        suffix: 'star'
     }
 ];
 
@@ -64,7 +65,7 @@ const AnimatedCounter = ({ to, suffix }: { to: number, suffix: string }) => {
         requestAnimationFrame(frame);
     }, [isInView, to]);
 
-    return <span ref={ref} className="font-display lining-nums text-5xl md:text-6xl font-semibold">{count}{suffix}</span>;
+    return <span ref={ref} className="font-display lining-nums text-5xl md:text-6xl font-semibold">{count}{suffix === 'star' ? <><span className="sr-only">-star</span><Star className="ml-2 inline-block h-9 w-9 -translate-y-1.5 fill-[#C9A227] text-[#C9A227] md:h-11 md:w-11" aria-hidden="true" /></> : suffix}</span>;
 };
 
 
@@ -85,7 +86,7 @@ const Stats = () => {
                 </div>
 
                 <div className="mt-24 border-t border-border pt-16">
-                    <h3 className="text-center font-sans text-sm uppercase tracking-[0.2em] text-muted-foreground anim-fade d-0">Brands I’ve Worked With</h3>
+                    <h3 className="text-center font-sans text-sm uppercase tracking-[0.2em] text-muted-foreground anim-fade d-0">The Names Behind the Numbers</h3>
                     <BrandLogos className="mt-8" />
                 </div>
             </div>

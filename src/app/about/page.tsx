@@ -3,6 +3,8 @@ import BrandLogos from '@/components/BrandLogos';
 import { User } from 'lucide-react';
 import Image from 'next/image';
 import FunFacts from '@/components/FunFacts';
+import { Bookshelf, Thinkers } from '@/components/Influences';
+import { numbers } from '@/content/numbers';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Metadata } from 'next';
@@ -11,7 +13,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
     title: 'About Ismail Olaiya | AI Business Growth Strategist & Educator',
-    description: 'Ismail Olaiya helps service businesses use AI to attract more customers, follow up faster and close more sales, guided by principles of trust, truthfulness, fairness and excellence.',
+    description: 'Ismail Olaiya helps small and medium businesses use AI to attract more customers, follow up faster and close more sales, guided by principles of trust, truthfulness, fairness and excellence.',
     keywords: ['about Ismail Olaiya', 'Ismail Adekunle-Olaiya', 'AI business growth strategist', 'AI consultant Nigeria', 'AI sales automation', 'Scale with Olaiya'],
 };
 
@@ -77,7 +79,7 @@ const AboutPage = () => {
                     </div>
                     <div className="absolute -top-6 left-2 sm:-left-6 rounded-xl border border-border bg-background p-4 shadow-lg">
                       <div className="text-center">
-                        <div className="font-display lining-nums text-3xl font-semibold leading-none text-primary mb-1">50+</div>
+                        <div className="font-display lining-nums text-3xl font-semibold leading-none text-primary mb-1">{numbers.brands}</div>
                         <div className="text-xs text-muted-foreground">Brands Guided</div>
                       </div>
                     </div>
@@ -105,19 +107,20 @@ const AboutPage = () => {
                     AI Business Growth Strategist &amp; Educator
                   </h3>
                   <div className="space-y-6 text-muted-foreground leading-relaxed mb-10">
-                     <h4>From strategy to AI systems</h4>
+                     <h4>Business strategy first</h4>
                      <p>
-                        For over five years I’ve helped businesses get clear on their offer, find the right customers and turn interest into sales. I’ve worked with more than 50 brands across real estate, engineering, food, retail and professional services.
+                        For over five years I’ve helped businesses get clear on their offer, find the right customers and turn interest into sales. I’ve worked with {numbers.brands} brands so far, across real estate, engineering, food, retail and professional services.
                     </p>
                     <p>
                       The same problem kept coming up. Businesses weren’t short of interest; they were losing it through slow replies, forgotten follow-ups and manual work. AI can fix most of that today, but owners are either overwhelmed by tools or burned by people selling hype.
                     </p>
-                    <h4>What I do now</h4>
+                    <h4>Then AI, taught in plain words</h4>
                     <p>
-                      So I do two things. I teach business owners how AI can help them, through street interviews, tutorials and workshops. And for businesses that want it done, my team designs, builds and runs the AI systems for them.
+                      So I do two things. I teach business owners how AI can help them, through street interviews, tutorials and workshops. And for businesses that want it done, my team designs, builds and runs the AI systems for them. The free tools on this website are ours too.
                     </p>
+                    <h4>Always learning</h4>
                     <p>
-                        I hold a Diploma in Public Administration and a BA in English &amp; Literary Studies from Obafemi Awolowo University. I also train people in psychological behavioural analysis, which helps me understand how customers think and decide.
+                        I have two degrees, first in public administration, then in English. Most of what I use every day, though, I learned by studying <a href="#thinking" className="text-primary hover:underline">people who have done it</a>, then testing it in real businesses. I also train people in psychological behavioural analysis, which helps me understand how customers think and decide.
                     </p>
                     <h4>More than a strategist</h4>
                     <p>
@@ -130,11 +133,45 @@ const AboutPage = () => {
                 </div>
               </article>
 
-              <div className="mt-16 border-t border-border pt-12">
-                <h3 className="text-center text-sm uppercase tracking-[0.2em] text-muted-foreground anim-fade d-0">Brands I’ve Worked With</h3>
+              <div className="border-t border-border pt-12">
+                <h3 className="text-center text-sm uppercase tracking-[0.2em] text-muted-foreground anim-fade d-0">The Names Behind the Numbers</h3>
                 <BrandLogos className="mt-8" />
               </div>
             </div>
+          </div>
+        </section>
+
+        <section id="thinking" className="dark scroll-mt-16 overflow-hidden bg-[#0F1B2D] py-20 text-white sm:py-24">
+          <div className="container mx-auto max-w-7xl px-6">
+            <header className="mx-auto mb-12 max-w-3xl text-center">
+              <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">The People Who Shaped My Thinking</h2>
+              <p className="mt-4 text-lg text-[#D5DCE4]">I learned a lot from these six. Tap a name to see what I took from each one.</p>
+            </header>
+            <Thinkers />
+            <p className="mt-10 text-center text-sm text-[#B9C4D0]">This is my thanks to them. They haven’t endorsed me or this website.</p>
+          </div>
+        </section>
+
+        <section className="ambient py-20 sm:py-28">
+          <div className="container mx-auto max-w-3xl px-6 text-center">
+            <p className="text-sm font-semibold uppercase tracking-widest text-primary">Above them all</p>
+            <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">The Principles That Guide My Life</h2>
+            <p className="mt-8 font-display text-2xl leading-relaxed sm:text-3xl">
+              How I live, what brings me joy, what I do and what I won’t do: I took these from the best of mankind, Muhammad <span lang="ar" title="peace and blessings be upon him">ﷺ</span>.
+            </p>
+            <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
+              When the American author Michael H. Hart ranked the 100 most influential people in history, he put him first.
+            </p>
+          </div>
+        </section>
+
+        <section className="border-t border-border bg-secondary/30 py-20 sm:py-24">
+          <div className="container mx-auto max-w-4xl px-6">
+            <header className="mx-auto mb-10 max-w-2xl text-center">
+              <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Books That Changed My View</h2>
+              <p className="mt-4 text-lg text-muted-foreground">There are more, but these sit at the front of my mind.</p>
+            </header>
+            <Bookshelf />
           </div>
         </section>
         <FunFacts />

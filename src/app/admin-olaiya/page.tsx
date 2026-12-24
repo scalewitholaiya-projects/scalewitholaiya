@@ -1,6 +1,7 @@
 
 'use client';
 
+import { loadReviews } from '@/lib/reviews';
 import { useState, useEffect } from 'react';
 import { db } from '@/lib/firebase';
 import { collection, getCountFromServer, doc, getDoc } from 'firebase/firestore';
@@ -32,7 +33,7 @@ const AdminDashboard = () => {
         const postCount = (await getCountFromServer(collection(db, 'blogPosts'))).data().count;
         const productCount = (await getCountFromServer(collection(db, 'products'))).data().count;
         const podcastCount = (await getCountFromServer(collection(db, 'podcasts'))).data().count;
-        const testimonialCount = (await getCountFromServer(collection(db, 'testimonials'))).data().count;
+        const testimonialCount = (await loadReviews()).filter((r) => !r.hidden).length;
         const waitlistCount = (await getCountFromServer(collection(db, 'waitlist'))).data().count;
         const eventCount = (await getCountFromServer(collection(db, 'events'))).data().count;
         const newsletterCount = (await getCountFromServer(collection(db, 'newsletterSubscriptions'))).data().count;
@@ -80,6 +81,7 @@ const AdminDashboard = () => {
   ];
   
   const analyticsCards = [
+    { title: 'Build Your Offer Clicks', icon: MousePointerClick, count: analytics.hero_build_offer || 0, color: 'text-amber-500' },
     { title: 'Book Session Clicks', icon: MousePointerClick, count: analytics.hero_book_session || 0, color: 'text-pink-500' },
     { title: 'Add to Cart Clicks', icon: MousePointerClick, count: analytics.add_to_cart || 0, color: 'text-blue-500' },
     { title: 'Blog CTA Clicks', icon: MousePointerClick, count: analytics.blog_cta_book_session || 0, color: 'text-indigo-500' },

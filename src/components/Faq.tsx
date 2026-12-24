@@ -10,7 +10,7 @@ import MotionWrap from "./MotionWrap";
 const faqs = [
     {
         question: "What kind of businesses do you work with?",
-        answer: "Mostly service businesses with 3 to 50 staff that already sell but lose enquiries to slow replies and manual follow-up: schools, beauty, real estate, clinics and professional firms. I work with businesses of every background."
+        answer: "Small and medium businesses, usually with 3 to 50 staff, that already sell but lose enquiries to slow replies and manual follow-up. That includes real estate, clinics, schools, beauty, shops and professional firms, whether you sell a service, a product or both. I work with businesses of every background."
     },
     {
         question: "What does 'principled growth' mean for my business?",

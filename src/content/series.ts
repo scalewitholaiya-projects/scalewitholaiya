@@ -169,7 +169,7 @@ export const seriesList: Series[] = [
       'A school that wants to answer parents faster',
       'A beauty business that takes bookings by message',
       'A shop that gets the same questions every day',
-      'A service business that struggles to follow up',
+      'A business that struggles to follow up',
     ],
     tool: { href: '/diagnostic', title: '30-Day Growth Plan', text: 'Start your own makeover. Put your customers, sales and time into one clear plan.', button: 'Build My 30-Day Plan' },
   },
