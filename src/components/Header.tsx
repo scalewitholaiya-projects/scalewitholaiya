@@ -190,7 +190,8 @@ const Header = () => {
 
           <div className="flex items-center gap-2">
             <CartButton />
-            <Button asChild className="hidden lg:inline-flex">
+            {/* The homepage opens with one button of its own, so this one waits until they scroll. */}
+            <Button asChild className={cn("hidden lg:inline-flex", pathname === '/' && !isScrolled && "invisible")}>
                 <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
             </Button>
             <ThemeToggle />

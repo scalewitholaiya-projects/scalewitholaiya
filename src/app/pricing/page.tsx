@@ -1,3 +1,4 @@
+import { numbers } from '@/content/numbers';
 import Link from 'next/link';
 import { ArrowDown, Check, Minus, StarIcon } from 'lucide-react';
 import BrandLogos from '@/components/BrandLogos';
@@ -182,7 +183,7 @@ const PricingPage = () => {
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
                 <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">Business Owners I’ve Worked With</h2>
                 <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-                    Work with a strategist trusted by more than 50 brands.
+                    Work with a strategist trusted by {numbers.brands} brands.
                 </p>
 
                 <BrandLogos className="mt-12" />

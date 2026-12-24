@@ -70,7 +70,7 @@ const Footer = () => {
                 <BrandLogo className="h-14 w-auto text-[#FAF8F3]" arrowClassName="fill-[#C9A227]" />
               </div>
               <p className="mb-2 max-w-md font-display text-xl font-semibold text-[#FAF8F3]">Practical AI. <span className="font-medium italic text-[#C9A227]">Principled growth.</span></p>
-              <p className="text-[#B9C4D0] max-w-md mb-6 text-sm">Scale with Olaiya helps service businesses use AI to win more enquiries, follow up on time and close more sales. Lagos, Nigeria, working worldwide.</p>
+              <p className="text-[#B9C4D0] max-w-md mb-6 text-sm">Scale with Olaiya helps small and medium businesses use AI to win more enquiries, follow up on time and close more sales. Lagos, Nigeria, working worldwide.</p>
                <div className="flex flex-wrap gap-4">
                     {socials.map(({ name, href, icon: Icon }) => (
                         <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="text-[#B9C4D0] hover:text-primary transition">
