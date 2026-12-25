@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
-export const LegalSection = ({ title, children }: { title: string; children: ReactNode }) => (
+export const LegalSection = ({ title, children, updated = '23 December 2026' }: { title: string; children: ReactNode; updated?: string }) => (
   <section className="space-y-4">
     <h2 className="text-2xl font-semibold text-foreground">{title}</h2>
     {children}
@@ -20,7 +20,7 @@ const LegalPage = ({ title, intro, children }: { title: string; intro: string; c
         <header className="space-y-4">
           <h1 className="text-4xl font-bold text-foreground md:text-5xl">{title}</h1>
           <p className="text-lg">{intro}</p>
-          <p className="text-sm">Last updated: 23 December 2026</p>
+          <p className="text-sm">Last updated: {updated}</p>
         </header>
         {children}
       </article>

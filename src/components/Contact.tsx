@@ -20,6 +20,7 @@ import MotionWrap from "./MotionWrap";
 import NetField from "./NetField";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { joinNewsletter } from "@/lib/join-newsletter";
 
 const formSchema = z.object({
   firstName: z.string().min(2, { message: "First name must be at least 2 characters." }),
@@ -42,6 +43,7 @@ export default function Contact() {
         createdAt: serverTimestamp(),
         read: false,
       });
+      joinNewsletter(values);
       toast({
         title: "Subscription Successful!",
         description: "Thank you for subscribing. You're now on the list for strategic insights.",

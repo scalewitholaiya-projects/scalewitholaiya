@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { app } from '@/lib/firebase';
+import { addToNewsletter } from '@/lib/newsletter';
 
 // Saves the name and email people give before they use a free tool.
 const TOOLS = ['offer', 'assessment', 'calculator', 'checklist', 'prompts', 'diagnostic'];
@@ -34,7 +35,11 @@ export async function POST(request: Request) {
   try {
     const ok = await save('toolLeads', { ...shared, name: { stringValue: name }, tool: { stringValue: body.tool }, tips: { booleanValue: tips } });
     // Only people who ticked the box join the newsletter list.
-    if (ok && tips) await save('newsletterSubscriptions', { ...shared, firstName: { stringValue: name }, lastName: { stringValue: '' }, source: { stringValue: 'free-tools' } });
+    if (ok && tips) {
+      await save('newsletterSubscriptions', { ...shared, firstName: { stringValue: name }, lastName: { stringValue: '' }, source: { stringValue: 'free-tools' } });
+      const [firstName, ...rest] = name.split(/\s+/);
+      after(() => addToNewsletter({ email, firstName, lastName: rest.join(' ') }));
+    }
     return NextResponse.json({ ok }, { status: ok ? 200 : 502 });
   } catch (error) {
     console.error('Free tools: could not save the details', error);
