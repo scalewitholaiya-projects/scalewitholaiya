@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Instagram, Youtube, Linkedin, Loader2 } from "lucide-react";
+import { Instagram, Youtube, Linkedin, Loader2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { BrandLogo, BrandMark } from "./brand/BrandMark";
@@ -115,17 +115,18 @@ const Footer = () => {
             <div className="col-span-2 md:col-span-2">
               <h4 className="font-semibold text-white mb-4">Newsletter</h4>
               <p className="text-[#B9C4D0] mb-4 text-sm">Practical AI ideas for your business. No spam.</p>
-                <form onSubmit={handleSubscribe} className="flex gap-2">
+                <form onSubmit={handleSubscribe} className="space-y-3">
                     <input 
                         type="email" 
                         placeholder="Your email..." 
+                        aria-label="Your email address"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="w-full rounded-md bg-white/5 border-border text-sm px-3 text-white placeholder:text-[#B9C4D0]/60"
+                        className="h-11 w-full rounded-md bg-white/5 border-border text-sm px-3 text-white placeholder:text-[#B9C4D0]/60"
                         required
                     />
-                    <Button type="submit" variant="secondary" size="icon" className="shrink-0 bg-primary/20 hover:bg-primary/30 border-border border" disabled={loading}>
-                        {loading ? <Loader2 className="animate-spin text-primary" /> : <Sparkles className="text-primary"/>}
+                    <Button type="submit" className="h-11 w-full" disabled={loading}>
+                        {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Subscribing…</> : 'Subscribe'}
                     </Button>
                 </form>
             </div>

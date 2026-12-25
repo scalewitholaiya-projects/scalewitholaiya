@@ -27,10 +27,13 @@ export async function addToNewsletter(person: { email: string; firstName?: unkno
     if (found.ok) return;
     if (found.status !== 404) return console.error(`Newsletter: could not check the list (${found.status})`);
 
+    // Names are left out when we don't have them, as with the email-only form in the footer.
+    const firstName = cleanName(person.firstName);
+    const lastName = cleanName(person.lastName);
     const segment = process.env.RESEND_SEGMENT_ID?.trim();
     const added = await send(API, {
       method: 'POST',
-      body: JSON.stringify({ email, first_name: cleanName(person.firstName), last_name: cleanName(person.lastName), unsubscribed: false, ...(segment && { segments: [{ id: segment }] }) }),
+      body: JSON.stringify({ email, ...(firstName && { first_name: firstName }), ...(lastName && { last_name: lastName }), unsubscribed: false, ...(segment && { segments: [{ id: segment }] }) }),
     });
     // The status only, so no personal details end up in the logs.
     if (!added.ok) console.error(`Newsletter: could not add someone (${added.status})`);
