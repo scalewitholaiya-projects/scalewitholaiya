@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { resultsEmailOn } from '@/lib/results-email';
+import { newsletterOn } from '@/lib/newsletter';
 import Link from 'next/link';
 import LegalPage, { LegalSection, legalLink, legalList } from '@/components/LegalPage';
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 const emailed = resultsEmailOn();
 
 const PrivacyPolicyPage = () => (
-  <LegalPage
+  <LegalPage updated="25 December 2026"
     title="Privacy Policy"
     intro="This page explains, in plain words, what personal details we collect, why we collect them and the choices you have."
   >
@@ -72,8 +73,10 @@ const PrivacyPolicyPage = () => (
         <li><strong>Calendly</strong> handles call bookings.</li>
         <li><strong>Google Fonts and Spline</strong> supply some fonts and visual effects, and may see your IP address when those load.</li>
         <li><strong>WhatsApp</strong> carries messages you send us there.</li>
-        {emailed && <li><strong>Resend</strong> sends free tool results by email. It handles your name, email address and result, and may keep a copy of the email for a time.</li>}
-        <li><strong>MailerLite</strong> will store subscribers’ names and email addresses and send our newsletter once it launches.</li>
+        <li>
+          <strong>Resend</strong> {emailed && 'sends free tool results by email. It handles your name, email address and result, and may keep a copy of the email for a time. It '}
+          {newsletterOn() ? 'stores newsletter subscribers’ names and email addresses, and sends our newsletter.' : 'will store newsletter subscribers’ names and email addresses, and send our newsletter once it launches.'}
+        </li>
       </ul>
       <p>We may also share details when the law requires it.</p>
       <p>

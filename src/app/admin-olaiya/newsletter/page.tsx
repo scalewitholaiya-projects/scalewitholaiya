@@ -84,16 +84,17 @@ const AdminNewsletterPage = () => {
         const headers = ['First Name', 'Last Name', 'Email', 'Date Subscribed'];
         const rows = (selected.length > 0 ? subscriptions.filter(s => selected.includes(s.id)) : subscriptions)
             .map(entry => [
-            entry.firstName || 'N/A',
-            entry.lastName || 'N/A',
+            // Left empty when we don't have it, so a newsletter never says "Hello N/A".
+            entry.firstName || '',
+            entry.lastName || '',
             entry.email,
             entry.createdAt ? format(new Date(entry.createdAt.seconds * 1000), 'PPP p') : 'N/A',
         ]);
 
-        let csvContent = "data:text/csv;charset=utf-8," 
-            + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-        
-        const encodedUri = encodeURI(csvContent);
+        // Quoted, because dates contain commas. A leading quote mark stops a spreadsheet running text as a formula.
+        const cell = (text: string) => `"${(/^[=+\-@]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
+        const csvContent = [headers, ...rows].map(row => row.map(cell).join(',')).join('\n');
+        const encodedUri = `data:text/csv;charset=utf-8,${encodeURIComponent(csvContent)}`;
         const link = document.createElement("a");
         link.setAttribute("href", encodedUri);
         link.setAttribute("download", "newsletter_subscriptions.csv");

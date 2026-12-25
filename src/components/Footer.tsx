@@ -10,6 +10,7 @@ import { BrandLogo, BrandMark } from "./brand/BrandMark";
 import { channels } from "@/content/series";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
+import { joinNewsletter } from "@/lib/join-newsletter";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 
 const WhatsApp = (props: React.SVGProps<SVGSVGElement>) => (
@@ -42,6 +43,7 @@ const Footer = () => {
                 createdAt: serverTimestamp(),
                 read: false,
             });
+            joinNewsletter({ email });
             toast({
                 title: "Subscribed!",
                 description: "Thank you for subscribing to the newsletter.",

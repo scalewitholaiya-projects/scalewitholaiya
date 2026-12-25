@@ -12,7 +12,7 @@ export const LegalSection = ({ title, children }: { title: string; children: Rea
 export const legalList = 'list-disc space-y-2 pl-6';
 export const legalLink = 'font-medium text-primary underline underline-offset-4';
 
-const LegalPage = ({ title, intro, children }: { title: string; intro: string; children: ReactNode }) => (
+const LegalPage = ({ title, intro, updated = '23 December 2026', children }: { title: string; intro: string; updated?: string; children: ReactNode }) => (
   <div className="flex min-h-screen flex-col">
     <Header />
     <main className="flex-grow pt-24">
@@ -20,7 +20,7 @@ const LegalPage = ({ title, intro, children }: { title: string; intro: string; c
         <header className="space-y-4">
           <h1 className="text-4xl font-bold text-foreground md:text-5xl">{title}</h1>
           <p className="text-lg">{intro}</p>
-          <p className="text-sm">Last updated: 23 December 2026</p>
+          <p className="text-sm">Last updated: {updated}</p>
         </header>
         {children}
       </article>
