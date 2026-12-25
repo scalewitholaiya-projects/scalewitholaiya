@@ -1,3 +1,4 @@
+import { BOOKING_LINK } from '@/content/booking';
 import Link from 'next/link';
 import { ArrowRight, Play } from 'lucide-react';
 import Header from '@/components/Header';
@@ -24,7 +25,7 @@ const DiaryPage = () => (
             <div className="mt-8 flex flex-wrap gap-4">
               <Button asChild size="lg"><a href="#explore"><Play className="mr-2 h-4 w-4" aria-hidden="true" />Explore the Series</a></Button>
               <Button asChild size="lg" variant="outline" className="border-white/60 bg-transparent text-white hover:bg-white hover:text-black">
-                <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">Book a Session</a>
+                <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Session</a>
               </Button>
             </div>
           </div>

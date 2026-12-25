@@ -1,6 +1,7 @@
 
 'use client';
 
+import { BOOKING_LINK } from '@/content/booking';
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { X, ChevronDown } from 'lucide-react';
@@ -105,7 +106,7 @@ const Header = () => {
             ))}
              <li className="w-full pt-4">
                   <Button asChild className="w-full">
-                      <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
+                      <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
                   </Button>
               </li>
           </ul>
@@ -192,7 +193,7 @@ const Header = () => {
             <CartButton />
             {/* The homepage opens with one button of its own, so this one waits until they scroll. */}
             <Button asChild className={cn("hidden lg:inline-flex", pathname === '/' && !isScrolled && "invisible")}>
-                <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
+                <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
             </Button>
             <ThemeToggle />
              <button id="menuBtn" className="p-2 rounded-md hover:bg-muted lg:hidden transition-colors" onClick={() => setIsMenuOpen(!isMenuOpen)}>
