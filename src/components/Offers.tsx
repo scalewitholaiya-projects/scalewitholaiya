@@ -1,5 +1,6 @@
 'use client'
 
+import { BOOKING_LINK } from '@/content/booking';
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, GraduationCap } from "lucide-react";
 import Link from "next/link";
@@ -64,7 +65,7 @@ const Offers = () => (
                                 </ul>
                                 <p className="mb-6 mt-6 text-sm text-muted-foreground"><strong className="text-foreground">Best for:</strong> {offer.bestFor}</p>
                                 <Button asChild variant={main ? 'default' : 'secondary'} className="mt-auto w-full">
-                                    <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
+                                    <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
                                 </Button>
                             </article>
                         );

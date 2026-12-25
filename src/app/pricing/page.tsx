@@ -1,3 +1,4 @@
+import { BOOKING_LINK } from '@/content/booking';
 import { numbers } from '@/content/numbers';
 import Link from 'next/link';
 import { ArrowDown, Check, Minus, StarIcon } from 'lucide-react';
@@ -12,10 +13,9 @@ import { GoogleIcon } from '@/components/ui/icons';
 import { carePlans, comparison, packages, pricingFaqs, startSmall } from '@/content/pricing';
 import { cn } from '@/lib/utils';
 
-const CALL = 'https://calendly.com/scalewitholaiya/20-minute-discovery-call';
 
 const CallButton = ({ children = 'Book a Growth Call', ...props }: React.ComponentProps<typeof Button>) => (
-  <Button asChild {...props}><a href={CALL} target="_blank" rel="noopener noreferrer">{children}</a></Button>
+  <Button asChild {...props}><a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">{children}</a></Button>
 );
 
 const Ticks = ({ items }: { items: string[] }) => (

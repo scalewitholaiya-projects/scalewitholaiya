@@ -1,6 +1,7 @@
 
 'use client'
 
+import { BOOKING_LINK } from '@/content/booking';
 import React from 'react';
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -57,7 +58,7 @@ const BlogPage = ({ post }: { post: BlogPost }) => {
                     Find out where AI can grow your business. Book a free 20-minute growth call and we’ll look at where enquiries slip away.
                 </p>
                 <Button size="lg" asChild onClick={() => trackClick('blog_cta_book_session')}>
-                    <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">
+                    <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">
                         <Sparkles className="w-5 h-5 mr-2"/>
                         Book a Strategy Session
                     </a>

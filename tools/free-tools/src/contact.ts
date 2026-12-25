@@ -1,7 +1,7 @@
 // How visitors reach Ismail. Shared by every tool, so each detail is set once here.
 export const CONTACT = {
   /** Paste the Calendly link between quotes to switch booking on, e.g. 'https://calendly.com/...'. */
-  booking: 'https://calendly.com/scalewitholaiya/20-minute-discovery-call' as string | null,
+  booking: 'https://calendly.com/scalewitholaiyai/growth-call' as string | null,
   /** Country code first, digits only, as wa.me needs. */
   whatsapp: '2348100985574',
 };

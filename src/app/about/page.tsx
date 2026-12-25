@@ -1,4 +1,5 @@
 
+import { BOOKING_LINK } from '@/content/booking';
 import BrandLogos from '@/components/BrandLogos';
 import { User } from 'lucide-react';
 import Image from 'next/image';
@@ -45,7 +46,7 @@ const AboutPage = () => {
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3 anim d-4">
                   <Button size="lg" asChild>
-                      <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer">Book a Session</a>
+                      <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Session</a>
                   </Button>
                   <Button size="lg" variant="outline" asChild className="bg-transparent text-white border-white hover:bg-white hover:text-black">
                       <Link href="#about-full">Learn More</Link>
@@ -127,7 +128,7 @@ const AboutPage = () => {
                         Beyond strategy, I co-founded The Agrivantage Afrika, an initiative that helps Africans see the power of agriculture in reclaiming economic independence. I also lead an advisory body for Muslim undergraduates, helping them earn from their skills before they graduate. Mentoring the next generation is a big part of who I am.
                     </p>
                     <p>
-                      I’m a practising Muslim, and Islam is the code I run my business by: be trustworthy, tell the truth, deal fairly and do excellent work. I serve businesses of every background, I won’t take on work that conflicts with those principles, and I’ll always tell you honestly what AI can and can’t do for you. Ready to grow? <a href="https://calendly.com/scalewitholaiya/20-minute-discovery-call" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Contact your business strategist today</a>.
+                      I’m a practising Muslim, and Islam is the code I run my business by: be trustworthy, tell the truth, deal fairly and do excellent work. I serve businesses of every background, I won’t take on work that conflicts with those principles, and I’ll always tell you honestly what AI can and can’t do for you. Ready to grow? <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Contact your business strategist today</a>.
                     </p>
                   </div>
                 </div>
