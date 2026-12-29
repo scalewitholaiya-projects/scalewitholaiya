@@ -340,12 +340,12 @@ export const valueWords = (v: Value, currency: Money = 'USD'): string[] => [
   ...(v.months && v.carefulMonths ? [`To earn the price back: ${months(v.months)}, or ${months(v.carefulMonths)} on the careful version. Software costs come on top`] : []),
 ];
 
-/** What each finished stage is worth, for the table in the proposal. The last one takes what is left. */
+/** What each finished stage is worth, for the table in the proposal, once any audit has come off. The last one takes what is left. */
 const SHARES = [20, 30, 30, 20];
 export function stageValues(deal: Deal): number[] {
   const price = priceOf(deal);
   if (!price || !isBuild(deal.service)) return [];
-  const unit = deal.currency === 'NGN' ? 1 : 100, all = Math.round(price * unit);
+  const unit = deal.currency === 'NGN' ? 1 : 100, all = Math.round((price - (deal.auditOff ?? 0)) * unit);
   const first = SHARES.slice(0, -1).map((s) => Math.round((all * s) / 100));
   return [...first, all - first.reduce((a, b) => a + b, 0)].map((n) => n / unit);
 }
@@ -359,6 +359,7 @@ export function proposalNotes(lead: Lead): string {
   const cur = currencyOf(d);
   const v = valueCheck(s, priceOf(d));
   const parts = split(d);
+  const less = isBuild(d.service) && priceOf(d) !== undefined ? d.auditOff : undefined;
   const n = (x: number | undefined, or: string) => (x === undefined ? `[${or}]` : new Intl.NumberFormat('en-US').format(x));
   return `FOR THE PROPOSAL: ${lead.name}${lead.business.name ? `, ${lead.business.name}` : ''}
 Word file to use: ${service && d.currency ? `${service.template}, in ${cur === 'NGN' ? 'naira' : 'dollars'}` : '[choose the service, and where the client is, first]'}
@@ -375,7 +376,8 @@ ${s.limit ?? '[one honest limit]'}
 
 Price
 ${priceText(d) ?? '[price]'}${d.leftOut ? `. Left out: ${d.leftOut}` : ''}
-${parts.map((p) => `${p.what}: ${money(p.amount, cur)}`).join('\n') || '[how it is paid]'}
+${less ? `Audit already paid, taken off: ${money(less, cur)}. The price left: ${money(cents(priceOf(d)! - less) / 100, cur)}
+` : ''}${parts.map((p) => `${p.what}: ${money(p.amount, cur)}`).join('\n') || '[how it is paid]'}
 Software, paid by them: ${s.software === undefined ? '[amount]' : money(s.software, cur)} a month
 ${cur === 'NGN' && d.naira ? `Worked out on: ${dateText(d.naira.on)}\n` : ''}${stages(d)}
 Dates

@@ -1,8 +1,8 @@
 // Module 5: the services with their prices, the eight doubts, and the messages Ismail sends himself.
 // The lead card fills in what it knows. [Square brackets] are for him to fill in before he sends.
 import type { Message } from './lead-messages.ts';
+import { AUDIT_PRICE as AUDIT } from './pricing.ts';
 
-const AUDIT = 499;
 export const auditCredit = AUDIT;
 
 /** "paper": it needs a signed agreement before it counts as won. "parts": how the price is split, in hundredths. */

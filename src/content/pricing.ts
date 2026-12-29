@@ -2,6 +2,9 @@
 
 import { WEBSITE_PRICE, freeWebsiteAnswer } from './websites.ts';
 
+/** The audit, in dollars. The sales steps use this same number. */
+export const AUDIT_PRICE = 499;
+
 export type Package = { name: string; short: string; price: string; bestFor: string; time: string; plus?: string; includes: string[]; main?: boolean };
 
 export const packages: Package[] = [
@@ -34,7 +37,7 @@ export const packages: Package[] = [
       'A system for creating content with AI',
       'A free resource that attracts new enquiries',
       'Enquiries from more than one channel',
-      'An AI voice agent for calls',
+      'An AI voice assistant on your website',
       'Approved answers to common objections',
       'Messages to past enquiries and customers',
       'A dashboard that shows what is working',
@@ -58,6 +61,15 @@ export const packages: Package[] = [
     ],
   },
 ];
+
+/** How a package is paid for, shown under the three package cards. */
+export const paying = [
+  { title: 'Half now, half later', text: 'For Starter and Accelerator, you pay half before we start and half when it passes your tests.' },
+  { title: 'A fixed price in naira', text: 'If your business is in Nigeria, you get one naira price, and it doesn’t change once you’ve agreed to it.' },
+  { title: '30 days of free fixes', text: 'If anything we agreed stops working in the 30 days after handover, we fix it at no extra cost.' },
+];
+
+export const auditBack = `The $${AUDIT_PRICE} comes off any package you buy within 60 days of your report`;
 
 export const carePlans = [
   {
@@ -84,8 +96,8 @@ export const startSmall: { name: string; summary: string; prices: { label: strin
   {
     name: 'AI Business Growth Audit',
     summary: 'Find out where you lose enquiries and time, and what to fix first, before you build anything.',
-    prices: [{ label: 'One business', price: 'Agreed on your free call' }],
-    includes: ['A review of how you get, answer and follow up enquiries', 'The problems worth fixing first', 'A written plan for what to do next'],
+    prices: [{ label: 'One business', price: `$${AUDIT_PRICE}` }],
+    includes: ['A review of how you get, answer and follow up enquiries', 'The problems worth fixing first', 'A written plan for what to do next', auditBack],
   },
   {
     name: 'AI Growth Strategy Session',
@@ -134,7 +146,7 @@ export const comparison: { title: string; rows: Row[] }[] = [
     title: 'Answering and winning customers',
     rows: [
       ['One place to manage every lead', true, true, true],
-      ['AI assistants', 'One', 'One, plus a voice agent', 'Several'],
+      ['AI assistants', 'One', 'One, plus a voice assistant on your website', 'Several'],
       ['Automatic follow-up', true, true, true],
       ['Booking and handover to a person', true, true, true],
       ['Approved answers to objections', false, true, true],
@@ -160,7 +172,7 @@ export const pricingFaqs = [
   },
   {
     question: 'Are these the final prices?',
-    answer: 'They are starting prices. What you pay depends on how many channels, assistants and connections your business needs. We agree the scope and the price with you in writing before any work starts.',
+    answer: 'Package prices are starting prices. What you pay depends on how many channels, assistants and connections your business needs. We agree the scope and the price with you in writing before any work starts.',
   },
   {
     question: 'What is not included in the price?',
@@ -172,7 +184,7 @@ export const pricingFaqs = [
   },
   {
     question: 'I’m not ready for a full system. Can I start smaller?',
-    answer: 'Yes. You can begin with an audit, a one-to-one strategy session or a team workshop. The tools under Free Resources are also there for you to use today, at no cost.',
+    answer: `Yes. You can begin with an audit, a one-to-one strategy session or a team workshop. If you start with the audit and buy a package within 60 days of your report, we take the $${AUDIT_PRICE} off its price. The tools under Free Resources are also there for you to use today, at no cost.`,
   },
   {
     question: 'How long does it take to set up?',
@@ -196,6 +208,14 @@ export const pricingFaqs = [
   },
   {
     question: 'How do I pay?',
-    answer: 'We accept major credit cards and bank transfers. We’ll send you the payment details once we’ve agreed what you need.',
+    answer: 'We accept major credit cards and bank transfers. For Starter and Accelerator, you pay half before the work starts and half when it passes your tests, before the final handover. Transformation is paid in parts that we agree with you in writing. We’ll send you the payment details once we’ve agreed what you need.',
+  },
+  {
+    question: 'Can I pay in naira?',
+    answer: 'Yes. If your business is in Nigeria, you get one fixed price in naira. We work it out from the dollar price on the day of your proposal, and it doesn’t change once you’ve agreed to it.',
+  },
+  {
+    question: 'What if something stops working after launch?',
+    answer: 'We fix it free for 30 days after we hand your system over, for everything in the scope we agreed. After that, you can choose monthly care if you’d like us to keep looking after it.',
   },
 ];
