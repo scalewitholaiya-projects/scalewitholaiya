@@ -1,11 +1,12 @@
-import { Calculator, ClipboardCheck, Clock, MessageSquareText, PenLine, Route, type LucideIcon } from 'lucide-react';
+import { Calculator, ClipboardCheck, Clock, Globe, MessageSquareText, PenLine, Route, type LucideIcon } from 'lucide-react';
 
-export type ToolId = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic';
+export type ToolId = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check';
 export type FreeTool = { id: ToolId; icon: LucideIcon; title: string; text: string; button: string; before: string; after: string };
 
 /** The Offer Builder is the main one and always comes first. "before" and "after" are for the moving display. */
 export const freeTools: FreeTool[] = [
   { id: 'offer', icon: PenLine, title: 'Offer Builder', text: 'Turn what you sell into a clear offer, with words you can send to customers today.', button: 'Build Your Offer Free', before: 'An offer that sounds like everyone else’s', after: 'An offer people understand' },
+  { id: 'website-check', icon: Globe, title: 'Website Check', text: 'Type your web address and see what a new customer would notice, and what to fix first.', button: 'Check My Website Free', before: 'Visitors look, then leave', after: 'The first three things to fix' },
   { id: 'assessment', icon: ClipboardCheck, title: 'Business Check', text: 'Answer 24 simple questions to see where you may be losing customers, and what to fix first.', button: 'Check My Business Free', before: 'Losing customers and not sure where', after: 'The first thing to fix' },
   { id: 'calculator', icon: Calculator, title: 'Follow-Up Calculator', text: 'Type in a few numbers and see what better follow-up could be worth each month.', button: 'Work Out My Numbers', before: 'People ask, then get forgotten', after: 'See what follow-up is worth' },
   { id: 'checklist', icon: Clock, title: 'Time Back Checklist', text: 'Find which repeat job to hand over to a simple system first, and how much time you could get back.', button: 'Find a Job to Hand Over', before: 'The same job, again and again', after: 'One job to hand over first' },

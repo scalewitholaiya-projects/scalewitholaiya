@@ -20,18 +20,21 @@ let asked: Promise<Switch> | null = null;
 const website = () => (asked ??= fetch('/api/lead').then((r) => (r.ok ? r.json() : null)).then((r) => ({ on: r?.on === true, cards: r?.cards === true })).catch(() => ({ on: false, cards: false })));
 const post = (body: object) => fetch('/api/lead', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-const told = new Set<Tool>();
-async function finished(tool: Tool): Promise<void> {
+const told = new Set<string>();
+/** "found" is only for the website check, which told them we keep it. */
+export interface Found { website: string; missing: string[] }
+async function finished(tool: Tool, found?: Found): Promise<void> {
   const who = visitor();
-  if (!who || told.has(tool) || !(await website()).cards) return;
-  told.add(tool);
-  await post({ kind: 'finished', tool, email: who.email }).catch(() => told.delete(tool));
+  const once = tool + (found ? ` ${found.website}` : '');
+  if (!who || told.has(once) || !(await website()).cards) return;
+  told.add(once);
+  await post({ kind: 'finished', tool, email: who.email, ...found }).catch(() => told.delete(once));
 }
 
-export function questionsCard(tool: Tool | null, sample = false): HTMLElement {
+export function questionsCard(tool: Tool | null, sample = false, found?: Found): HTMLElement {
   const box = h('div', { class: `wrap body asks${tool ? '' : ' alone'} no-print`, hidden: true });
   if (sample) return box;
-  if (tool) void finished(tool);
+  if (tool) void finished(tool, found);
   void website().then(({ on }) => { if (on) { box.hidden = false; draw(); } });
 
   const show = (next: State, focus = true) => {
