@@ -90,11 +90,40 @@ describe('the approved words', () => {
     const words = flat(draw(await c.now()).made[0].blocks);
     for (const x of ['$1,108.00', '$1,607.00', '$2,715.00', '$543.00', '$814.50']) assert.ok(words.includes(x), x);
   });
+  test('no paper mentions VAT, and each one says the price is the whole price', async () => {
+    for (const service of ['starter', 'accelerator', 'transformation', 'audit', 'session-online', 'workshop-person'] as const) for (const currency of ['NGN', 'USD']) {
+      const c = await client({ name: `${service}${currency} Person`, service, currency });
+      const { made } = draw(await c.now());
+      assert.ok(made.length);
+      for (const m of made) { const words = flat(m.blocks); assert.doesNotMatch(words, /\bVAT\b|value.added tax/i, service); assert.match(words, /[Oo]ur whole price/, service); }
+      const agree = made.find((m) => m.kind === 'agreement');
+      if (agree) assert.ok(agree.blocks.some((b) => b.t === 'cl' && b.n === (currency === 'NGN' ? '4.3' : '4.2') && b.text === 'The price in the main details is our whole price for the work. We won’t add a tax later that we didn’t tell you about, unless the law changes.'));
+    }
+  });
   test('it names what is still missing, and nothing goes until it is there', async () => {
     const c = await client({ plan: { told: '', keeper: '' } });
     assert.deepEqual(draw(await c.now()).missing, ['what they told you, in two or three sentences', 'who will look after the system']);
     await assert.rejects(c.press('paperSend', SIGN), /Still needed: what they told you/);
     assert.equal(world.sent.length, 0);
+  });
+  test('a paper that has gone out keeps its own words, number and fingerprint when the wording changes', async () => {
+    const c = await client(); await c.press('paperSend', SIGN);
+    // As it was sent before this change: other words, with their own fingerprint, already on the card.
+    const was = 'The main details say whether VAT is added. We won’t add a tax later that we didn’t tell you about, unless the law changes.', ids: string[] = [];
+    for (const kind of ['proposal', 'agreement']) {
+      const { id } = await c.ref(kind), doc = world.docs.get(`/crmPapers/${id}`)!; ids.push(id);
+      const words = doc.fields.text.stringValue.replace(/The price in the main details is our whole price for the work\. We won’t add a tax later that we didn’t tell you about, unless the law changes\./, was).replaceAll('**Our whole price.** The total above is all you pay us for this work.', '**Tax.** No VAT is added to this price.');
+      doc.fields.text.stringValue = words;
+      const print = createHash('sha256').update(words).digest('hex'); doc.fields.hash.stringValue = print;
+      if (doc.fields.ours) doc.fields.ours.mapValue.fields.hash.stringValue = print;
+    }
+    const before = await Promise.all(ids.map(getPaper));
+    await c.yes(); await c.sign();
+    const after = await Promise.all(ids.map(getPaper));
+    assert.deepEqual(after.map((p) => [p!.no, p!.text, p!.hash]), before.map((p) => [p!.no, p!.text, p!.hash]));
+    assert.equal(after[1]!.theirs!.hash, before[1]!.hash);
+    assert.ok(flat((await c.page('agreement')).blocks).includes(was));
+    assert.ok(flat((await c.page('proposal')).blocks).includes('No VAT is added'));
   });
 });
 
@@ -482,7 +511,7 @@ describe('a quotation in plain words, with every cost on it', () => {
     assert.deepEqual(draw(await c.now()).missing, ['what a web address and hosting cost a year', 'both the other cost and its amount']);
     await c.press('paperPlan', { plan: { hosting: '60', extraCost: '150', buy: 'ChatGPT Plus, $20 a month for each person' } });
     const words = flat(draw(await c.now()).made[0].blocks);
-    for (const x of ['What else you could pay', 'ChatGPT Plus, $20 a month for each person', 'About $60.00 a year', 'Our travel', 'Room for the day', '$150.00', '$1,949.99', 'Your own bank', 'No VAT is added']) assert.ok(words.includes(x), x);
+    for (const x of ['What else you could pay', 'ChatGPT Plus, $20 a month for each person', 'About $60.00 a year', 'Our travel', 'Room for the day', '$150.00', '$1,949.99', 'Your own bank', 'The total above is all you pay us for this work']) assert.ok(words.includes(x), x);
     await c.press('paperSend', {}); await c.yes('quotation');
     assert.equal((await c.now()).deal!.payments[0].amount, 1949.99);
     const s = await client({ name: 'Grace Mensah', service: 'session-online', plan: { ready: 'Friday, 2 PM' } });
