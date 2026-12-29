@@ -208,7 +208,7 @@ export const pricingFaqs = [
   },
   {
     question: 'How do I pay?',
-    answer: 'We accept major credit cards and bank transfers. For Starter and Accelerator, you pay half before the work starts and half when it passes your tests, before the final handover. Transformation is paid in parts that we agree with you in writing. We’ll send you the payment details once we’ve agreed what you need.',
+    answer: 'You pay by bank transfer. For Starter and Accelerator, you pay half before the work starts and half when it passes your tests, before the final handover. Transformation is paid in parts that we agree with you in writing. The bank details are on the invoice we send you once we’ve agreed what you need.',
   },
   {
     question: 'Can I pay in naira?',
