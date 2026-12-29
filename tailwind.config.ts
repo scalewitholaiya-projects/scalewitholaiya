@@ -25,6 +25,15 @@ export default {
       // A serif needs more room between letters than the old headline font.
       letterSpacing: { tighter: '-0.02em', tight: '-0.01em' },
       colors: {
+        // The admin menu.
+        sidebar: {
+          DEFAULT: 'hsl(var(--background))',
+          foreground: 'hsl(var(--foreground))',
+          accent: 'hsl(var(--muted))',
+          'accent-foreground': 'hsl(var(--foreground))',
+          border: 'hsl(var(--border))',
+          ring: 'hsl(var(--ring))',
+        },
         brand: {
           navy: '#0F1B2D',
           emerald: '#0E7C66',

@@ -4,6 +4,7 @@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import { speakingIntro } from '@/content/speaking';
 import { db } from '@/lib/firebase';
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
@@ -30,12 +31,7 @@ const AdminKeynotePage = () => {
 
   const form = useForm<KeynoteFormValues>({
     resolver: zodResolver(keynoteSchema),
-    defaultValues: {
-      title: '',
-      subtitle: '',
-      description: '',
-      priceInfo: '',
-    },
+    defaultValues: speakingIntro,
   });
   
   useEffect(() => {
@@ -44,7 +40,7 @@ const AdminKeynotePage = () => {
             const docRef = doc(db, 'siteContent', 'keynotePage');
             const docSnap = await getDoc(docRef);
             if (docSnap.exists()) {
-                form.reset(docSnap.data() as KeynoteFormValues);
+                form.reset({ ...speakingIntro, ...docSnap.data() });
             }
         } catch (error) {
             console.error("Error fetching keynote content:", error);
