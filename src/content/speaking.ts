@@ -65,3 +65,11 @@ export const speakingFaqs = [
   { question: 'What do we need to provide?', answer: 'For most sessions in person, that’s a screen, sound and a steady internet connection. We’ll confirm the exact list when we plan it with you.' },
   { question: 'How early should we book?', answer: 'As early as you can. A date is only held once we’ve confirmed it with you in writing.' },
 ];
+
+/** The words at the top of the page, until they are changed in the admin. */
+export const speakingIntro = {
+  title: 'Talks and workshops that make AI simple',
+  subtitle: 'Speaking and workshops',
+  description: 'Ismail speaks to business owners, teams and conferences about using AI to win more customers. Live demos, plain words and no jargon.',
+  priceInfo: 'Tap your answers and we’ll write the message for you.',
+};

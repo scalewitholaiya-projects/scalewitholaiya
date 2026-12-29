@@ -13,8 +13,8 @@ export type Product = {
     createdAt?: string; // Add this to hold the serialized timestamp
 };
 
-// Old downloads taken off the website. next.config.ts sends their old links to Free Resources.
-const retired = ['5-brutal-mistakes-killing-your-sales', 'why-your-offer-isnt-converting-what-to-do-about-it'];
+// Old downloads taken off the website and hidden in the admin. next.config.ts sends their old links to Free Resources.
+export const retired = ['5-brutal-mistakes-killing-your-sales', 'why-your-offer-isnt-converting-what-to-do-about-it'];
 
 export async function getAllProducts(): Promise<Product[]> {
     try {

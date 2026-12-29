@@ -18,7 +18,7 @@
 - Navigation: Services, Free Resources, Speaking, Events; button "Book a Growth Call". Page addresses are unchanged.
 
 ## 4. Removed
-- The Halal Grant-Readiness Community: its public page (/SMEgrant-readinessbootcamp) and its menu links. Old links to it now redirect to the homepage (next.config.ts). The admin "SME Grant" pages are kept so you can still read past registrations.
+- The Halal Grant-Readiness Community: its public page (/SMEgrant-readinessbootcamp) and its menu links. Old links to it now redirect to the homepage (next.config.ts). The admin "SME Grant" pages were removed later; past registrations are still saved in Firebase.
 
 ## 5. Left as they were (your call)
 - Client testimonials and reviews (real words, not edited).

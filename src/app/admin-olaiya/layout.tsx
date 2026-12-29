@@ -4,7 +4,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, db } from '@/lib/firebase';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { LoaderCircle, LayoutDashboard, BookOpen, ShoppingBag, Mic, LogOut, Star, ListChecks, Calendar, Clapperboard, Send, Newspaper, GraduationCap, Rocket, Wrench, Contact } from 'lucide-react';
+import { LoaderCircle, LayoutDashboard, BookOpen, ShoppingBag, Mic, LogOut, Star, Calendar, Clapperboard, Newspaper, Wrench, Contact } from 'lucide-react';
 import { SidebarProvider, Sidebar, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent, SidebarHeader, SidebarMenuBadge } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -12,6 +12,20 @@ import { ADMIN_EMAILS } from '@/content/admin';
 import { BrandMark } from '@/components/brand/BrandMark';
 import { collection, getCountFromServer, query, where } from 'firebase/firestore';
 
+const base = '/admin-olaiya';
+
+const menu = [
+  { path: base, label: 'Dashboard', icon: LayoutDashboard },
+  { path: `${base}/posts`, label: 'Blog Posts', icon: BookOpen },
+  { path: `${base}/products`, label: 'Products', icon: ShoppingBag },
+  { path: `${base}/testimonials`, label: 'Testimonials', icon: Star },
+  { path: `${base}/events`, label: 'Events', icon: Calendar },
+  { path: `${base}/keynote`, label: 'Speaking Page', icon: Clapperboard },
+  { path: `${base}/podcasts`, label: 'Past Sessions', icon: Mic },
+  { path: `${base}/leads`, label: 'Leads', icon: Contact },
+  { path: `${base}/free-tools`, label: 'Free Tools', icon: Wrench },
+  { path: `${base}/newsletter`, label: 'Newsletter', icon: Newspaper },
+];
 
 export default function AdminLayout({
   children,
@@ -21,32 +35,21 @@ export default function AdminLayout({
   const [user, loading] = useAuthState(auth);
   const router = useRouter();
   const pathname = usePathname();
-  const [unreadCounts, setUnreadCounts] = useState({ submissions: 0, waitlist: 0, newsletter: 0, smeGrant: 0 });
+  const [unreadNewsletter, setUnreadNewsletter] = useState(0);
+  const current = [...menu].reverse().find(({ path }) => pathname.startsWith(path));
 
   useEffect(() => {
     if (!loading && user) {
-        const fetchUnreadCounts = async () => {
+        const fetchUnread = async () => {
             try {
-                const waitlistQuery = query(collection(db, 'waitlist'), where('read', '==', false));
-                const waitlistSnapshot = await getCountFromServer(waitlistQuery);
-                const waitlistCount = waitlistSnapshot.data().count;
-                
                 const newsletterQuery = query(collection(db, 'newsletterSubscriptions'), where('read', '==', false));
-                const newsletterSnapshot = await getCountFromServer(newsletterQuery);
-                const newsletterCount = newsletterSnapshot.data().count;
-
-                const smeGrantQuery = query(collection(db, 'smeGrantBootcampRegistrations'), where('read', '==', false));
-                const smeGrantSnapshot = await getCountFromServer(smeGrantQuery);
-                const smeGrantCount = smeGrantSnapshot.data().count;
-                
-
-                setUnreadCounts({ submissions: 0, waitlist: waitlistCount, newsletter: newsletterCount, smeGrant: smeGrantCount });
+                setUnreadNewsletter((await getCountFromServer(newsletterQuery)).data().count);
             } catch (error) {
-                console.error("Error fetching unread counts:", error);
+                console.error("Error fetching unread count:", error);
             }
         };
 
-        fetchUnreadCounts();
+        fetchUnread();
         
         // Optionally, you can set up a real-time listener here if needed
         // For now, fetching on layout mount is sufficient
@@ -99,80 +102,14 @@ export default function AdminLayout({
             </SidebarHeader>
              <SidebarContent className="p-2 mt-4">
               <SidebarMenu>
-                 <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname === '/admin-olaiya'}>
-                      <Link href="/admin-olaiya"><LayoutDashboard />Dashboard</Link>
+                {menu.map((item) => (
+                  <SidebarMenuItem key={item.path}>
+                    <SidebarMenuButton asChild isActive={item === current}>
+                      <Link href={item.path}><item.icon />{item.label}</Link>
                     </SidebarMenuButton>
+                    {item.label === 'Newsletter' && unreadNewsletter > 0 && <SidebarMenuBadge>{unreadNewsletter}</SidebarMenuBadge>}
                   </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/posts')}>
-                      <Link href="/admin-olaiya/posts"><BookOpen />Blog Posts</Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                   <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/products')}>
-                      <Link href="/admin-olaiya/products"><ShoppingBag />Products</Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                   <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/podcasts')}>
-                      <Link href="/admin-olaiya/podcasts"><Mic />Keynote Sessions</Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                   <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/testimonials')}>
-                      <Link href="/admin-olaiya/testimonials"><Star />Testimonials</Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/events')}>
-                      <Link href="/admin-olaiya/events"><Calendar />Events</Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/keynote')}>
-                      <Link href="/admin-olaiya/keynote"><Clapperboard />Keynote Page</Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/waitlist')}>
-                        <div className='flex items-center justify-between w-full'>
-                            <Link href="/admin-olaiya/waitlist" className='flex items-center gap-2'><ListChecks />Waitlist</Link>
-                            {unreadCounts.waitlist > 0 && <SidebarMenuBadge>{unreadCounts.waitlist}</SidebarMenuBadge>}
-                        </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/leads')}>
-                      <Link href="/admin-olaiya/leads"><Contact />Leads</Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/free-tools')}>
-                      <Link href="/admin-olaiya/free-tools"><Wrench />Free Tools</Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                   <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/newsletter')}>
-                        <div className='flex items-center justify-between w-full'>
-                            <Link href="/admin-olaiya/newsletter" className='flex items-center gap-2'><Newspaper />Newsletter</Link>
-                            {unreadCounts.newsletter > 0 && <SidebarMenuBadge>{unreadCounts.newsletter}</SidebarMenuBadge>}
-                        </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                   <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/sme-grant-bootcamp') || pathname.startsWith('/admin-olaiya/sme-grant-analytics')}>
-                        <div className='flex items-center justify-between w-full'>
-                            <Link href="/admin-olaiya/sme-grant-bootcamp" className='flex items-center gap-2'><GraduationCap />SME Grant</Link>
-                            {unreadCounts.smeGrant > 0 && <SidebarMenuBadge>{unreadCounts.smeGrant}</SidebarMenuBadge>}
-                        </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/admin-olaiya/revenue-roadmap')}>
-                      <Link href="/admin-olaiya/revenue-roadmap"><Rocket />2x Revenue Roadmap</Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                ))}
               </SidebarMenu>
             </SidebarContent>
             <SidebarMenu>
@@ -186,7 +123,7 @@ export default function AdminLayout({
                 <SidebarTrigger />
                 
                 <div className="flex-1">
-                    <h1 className="text-lg font-semibold capitalize">{pathname.replace('/admin-olaiya/podcasts', '/admin-olaiya/keynote-sessions').split('/').pop()?.replace(/-/g, ' ') || 'Dashboard'}</h1>
+                    <h1 className="text-lg font-semibold">{current?.label}</h1>
                 </div>
 
                 {user.photoURL ? (

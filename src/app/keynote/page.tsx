@@ -10,7 +10,7 @@ import SessionPlanner from '@/components/SessionPlanner';
 import SpeakingStage from '@/components/SpeakingStage';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
-import { speakingFaqs, steps, topics } from '@/content/speaking';
+import { speakingFaqs, speakingIntro, steps, topics } from '@/content/speaking';
 import { db } from '@/lib/firebase';
 import { getAllPodcasts } from '@/lib/podcasts';
 
@@ -22,22 +22,15 @@ export const metadata: Metadata = {
 // Pick up changes made in the admin within about five minutes, without republishing the site.
 export const revalidate = 300;
 
-const defaults = {
-  title: 'Talks and workshops that make AI simple',
-  subtitle: 'Speaking and workshops',
-  description: 'Ismail speaks to business owners, teams and conferences about using AI to win more customers. Live demos, plain words and no jargon.',
-  priceInfo: 'Tap your answers and we’ll write the message for you.',
-};
-
-/** The words at the top can be changed in the admin, under Keynote Page. */
-async function getKeynoteContent(): Promise<typeof defaults> {
+/** The words at the top can be changed in the admin, under Speaking Page. */
+async function getKeynoteContent(): Promise<typeof speakingIntro> {
   try {
     const saved = await getDoc(doc(db, 'siteContent', 'keynotePage'));
-    if (saved.exists()) return { ...defaults, ...saved.data() };
+    if (saved.exists()) return { ...speakingIntro, ...saved.data() };
   } catch (error) {
     console.error('Error fetching keynote content: ', error);
   }
-  return defaults;
+  return speakingIntro;
 }
 
 const heading = 'text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl';
