@@ -1,0 +1,255 @@
+'use client';
+
+import { useCallback, useRef, useState } from 'react';
+import { Check, ExternalLink } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { EIGHT, LOST, PROPOSAL_DAYS, SERVICES, isBuild, proposalFollowUps } from '@/content/sales';
+import { clientNote, dateText, dollars, messagesFor, money, nairaText, needsPaper, nextPart, paidFirst, priceOf, proposalNotes, saleWords, split, valueCheck, valueWords } from '@/lib/leads/deal';
+import { lagosDay } from '@/lib/leads/score';
+import { STAGES, type Deal, type Lead, type Payment, type Sheet } from '@/lib/leads/types';
+import { cn } from '@/lib/utils';
+import { MessageBox } from './MessageBox';
+import { CopyButton, Part, Pick, day, type Act, type Card } from './shared';
+
+const empty: Deal = { sheet: {}, sale: 1, past: [], followUps: 0, doubts: [], payments: [] };
+const WHERE: [string, string][] = [['', 'Not known yet'], ['NGN', 'In Nigeria, so one fixed price in naira'], ['USD', 'Abroad, so dollars']];
+const num = (v?: number) => (v === undefined ? '' : String(v));
+
+/** Saves a box when he leaves it, and only if it changed. */
+function Box({ label, value, save, hint, area, type = 'text', className, again = true }: { label: string; value: string; save: (v: string) => unknown; hint?: string; area?: boolean; type?: string; className?: string; again?: boolean }) {
+  const Field = area ? Textarea : Input;
+  return (
+    <label className={cn('block text-sm font-medium', className)}>{label}
+      <Field key={`${value}${again}`} type={area ? undefined : type} inputMode={type === 'number' ? 'decimal' : undefined} rows={area ? 2 : undefined} className="mt-1 font-normal" defaultValue={value} placeholder={hint} onBlur={(e: React.FocusEvent<HTMLInputElement & HTMLTextAreaElement>) => { if (e.target.value !== value) save(e.target.value); }} />
+    </label>
+  );
+}
+
+function CallSheet({ card, act, deal }: { card: Card; act: Act; deal: Deal }) {
+  const s = deal.sheet;
+  const save = (key: keyof Sheet) => (v: string | boolean) => act('sheet', { id: card.id, sheet: { [key]: v } });
+  const value = valueCheck(s, isBuild(deal.service) ? priceOf(deal) : undefined);
+  const unit = deal.currency === 'NGN' ? 'naira' : 'dollars';
+  return (
+    <Part title="Call sheet">
+      <div className="space-y-4">
+        <Box area label="0 to 2: what would make this call useful for them" value={s.goal ?? ''} save={save('goal')} />
+        <Box area label="2 to 8: their last ten enquiries, and what happened to each one" value={s.ten ?? ''} save={save('ten')} />
+        <div>
+          <p className="mb-2 text-sm font-medium">8 to 12: the four numbers, in their words</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Pick label="Where is this client?" className="sm:col-span-2" value={deal.currency ?? ''} onChange={(currency) => void act('deal', { id: card.id, currency })} options={WHERE} />
+            <Box type="number" label="Enquiries in a month" value={num(s.enquiries)} save={save('enquiries')} />
+            <Box type="number" label="How many of those buy" value={num(s.bought)} save={save('bought')} />
+            <Box type="number" label={`What an average customer is worth, in ${unit}`} value={num(s.worth)} save={save('worth')} />
+            <Box type="number" label="How many never hear from them a second time" value={num(s.missed)} save={save('missed')} />
+          </div>
+          <label className="mt-3 flex items-center gap-3 text-sm"><Checkbox checked={Boolean(s.guess)} onCheckedChange={(v) => void save('guess')(v === true)} />These numbers are a careful guess</label>
+          <div className="mt-3 rounded-lg bg-muted/60 p-4 text-sm">
+            {value ? <><ul className="space-y-1">{valueWords(value, deal.currency).map((l) => <li key={l}>{l}</li>)}</ul>{value.worthIt === false && <p className="mt-2 font-medium">That’s longer than 12 months, so don’t recommend this build. Suggest something smaller, and say why.</p>}</>
+              : <p className="text-muted-foreground">Fill in all four numbers to see what the problem costs them{s.enquiries && s.missed && s.missed >= s.enquiries ? '. More people can’t be missed than wrote in, so check those two' : ''}.</p>}
+          </div>
+        </div>
+        <Box area label="12 to 15: the problem in their words, once they said “yes, that’s it”" value={s.words ?? ''} save={save('words')} />
+        <Box area label="The free fix you gave them" value={s.fix ?? ''} save={save('fix')} />
+        <Box area label="15 to 18: why it fits, from what they said" value={s.fit ?? ''} save={save('fit')} />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Box label="One thing it won’t do" value={s.limit ?? ''} save={save('limit')} hint="It won’t bring new enquiries" />
+          <Box type="number" label={`Software cost a month, in ${unit}`} value={num(s.software)} save={save('software')} />
+        </div>
+        <Box area label="18 to 20: what you promised, and by when" value={deal.promises ?? ''} save={(promises) => act('deal', { id: card.id, promises })} />
+      </div>
+    </Part>
+  );
+}
+
+function StopHere({ card, act }: { card: Card; act: Act }) {
+  const [on, setOn] = useState('');
+  const [reason, setReason] = useState('');
+  const [words, setWords] = useState('');
+  const [why, setWhy] = useState('');
+  const row = 'flex flex-wrap items-end gap-2';
+  return (
+    <details className="mt-4 rounded-lg border p-4"><summary className="cursor-pointer text-sm font-semibold">It stops here: Later, Lost or Not a fit</summary>
+      <div className="mt-4 space-y-5">
+        <form className={row} onSubmit={(e) => { e.preventDefault(); void act('later', { id: card.id, on }); }}>
+          <label className="flex-1 text-sm font-medium">Later, on a day they chose<Input type="date" className="mt-1 font-normal" value={on} onChange={(e) => setOn(e.target.value)} /></label><Button type="submit" variant="outline" disabled={!on}>Move to Later</Button>
+        </form>
+        <form className={row} onSubmit={(e) => { e.preventDefault(); void act('lost', { id: card.id, reason, words }); }}>
+          <Pick label="Lost, because of" value={reason} onChange={setReason} options={[['', 'Choose one'], ...Object.entries(LOST)]} />
+          <label className="min-w-40 flex-1 text-sm font-medium">Their words, if they told you<Input className="mt-1 font-normal" value={words} onChange={(e) => setWords(e.target.value)} /></label><Button type="submit" variant="outline" disabled={!reason}>Move to Lost</Button>
+        </form>
+        <form className={row} onSubmit={(e) => { e.preventDefault(); void act('notfit', { id: card.id, why }); }}>
+          <label className="min-w-40 flex-1 text-sm font-medium">Not a fit. What should they fix first?<Input className="mt-1 font-normal" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="No enquiries yet, so start with one clear offer" /></label><Button type="submit" variant="outline" disabled={!why.trim()}>Move to Not a fit</Button>
+        </form>
+      </div>
+    </details>
+  );
+}
+
+function Sale({ card, act, deal }: { card: Card; act: Act; deal: Deal }) {
+  const lead = card as Lead;
+  const id = card.id;
+  const service = SERVICES[deal.service ?? ''];
+  const parts = split(deal);
+  const [by, setBy] = useState('');
+  const [less, setLess] = useState<{ price: string; why: string } | null>(null);
+  const change = (c: Record<string, unknown>) => act('deal', { id, ...c });
+  const setPrice = (price: string) => { if (service && price && Number(price) < service.price) setLess({ price, why: '' }); else { setLess(null); void change({ price }); } };
+  const press = (action: string, label: string, body?: Record<string, unknown>, outline?: boolean) => <Button key={action} size="sm" variant={outline ? 'outline' : 'default'} onClick={() => void act(action, { id, ...body })}>{label}</Button>;
+  const s = card.stage;
+  const over = ['won', 'lost', 'notfit'].includes(s);
+  const early = !over && !['proposal', 'deciding', 'agreed'].includes(s);
+  const ready = Boolean(deal.service && deal.currency && priceOf(deal) !== undefined);
+  const steps: [string, boolean][] = [['Proposal sent', Boolean(deal.sentAt)], ['They said yes', Boolean(deal.agreedAt)], ...(needsPaper(deal) ? [['Agreement signed', Boolean(deal.signedAt)] as [string, boolean]] : []), ['First payment', paidFirst(deal)]];
+  return (
+    <Part title={`Sale: ${STAGES[s]}`} action={s === 'won' ? <CopyButton text={clientNote(lead)} label="Copy note for delivery" /> : <CopyButton text={proposalNotes(lead)} label="Copy proposal words" />}>
+      <ul className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">{steps.map(([name, done]) => <li key={name} className={cn('flex items-center gap-1.5', !done && 'text-muted-foreground')}><Check className={cn('h-4 w-4', done ? 'text-primary' : 'opacity-25')} aria-hidden />{name}<span className="sr-only">{done ? ', done' : ', not yet'}</span></li>)}</ul>
+      {s === 'later' && deal.later && <p className="mb-4 rounded-lg bg-muted/60 p-4 text-sm">Write to them on {dateText(deal.later.on)}, and not before.{deal.later.why ? ` ${deal.later.why}` : ''}</p>}
+      {s === 'lost' && deal.lost && <p className="mb-4 rounded-lg bg-muted/60 p-4 text-sm">Lost on {day(deal.lost.at)}. Reason: {LOST[deal.lost.reason]}.{deal.lost.words ? ` “${deal.lost.words}”` : ''}</p>}
+      {s === 'notfit' && deal.notFit && <p className="mb-4 rounded-lg bg-muted/60 p-4 text-sm">Not a fit for now. First thing to fix: {deal.notFit}</p>}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Pick label="Service" className="sm:col-span-2" value={deal.service ?? ''} onChange={(v) => { setLess(null); void change({ service: v }); }} options={[['', 'Choose one'], ...Object.entries(SERVICES).map(([k, v]): [string, string] => [k, `${v.name}, ${v.from ? 'from ' : ''}${dollars(v.price)}`])]} />
+        <Box type="number" label={`Your price in dollars${service?.monthly ? ', each month' : ''}`} value={num(deal.price)} save={setPrice} again={less === null} />
+        <Pick label="Where is this client?" value={deal.currency ?? ''} onChange={(currency) => void change({ currency })} options={WHERE} />
+        <Box type="date" label="The price holds until" value={deal.holdsUntil ?? ''} save={(holdsUntil) => change({ holdsUntil })} />
+        <Box type="date" label="Work can start on" value={deal.startOn ?? ''} save={(startOn) => change({ startOn })} />
+      </div>
+      {less && service && <form className="mt-3 rounded-lg border border-amber-500/60 p-4 text-sm" onSubmit={async (e) => { e.preventDefault(); if (await change({ price: less.price, why: less.why })) setLess(null); }}>
+        <label className="font-medium">{dollars(Number(less.price))} is below your price of {dollars(service.price)}. What did you take out?<Input className="mt-1 font-normal" value={less.why} onChange={(e) => setLess({ ...less, why: e.target.value })} placeholder="No booking calendar" /></label>
+        <div className="mt-3 flex gap-2"><Button type="submit" size="sm" disabled={!less.why.trim()}>Save this price</Button><Button type="button" size="sm" variant="outline" onClick={() => setLess(null)}>Keep {dollars(deal.price ?? service.price)}</Button></div>
+      </form>}
+      {deal.currency === 'NGN' && deal.price !== undefined && <div className="mt-3 rounded-lg bg-muted/60 p-4 text-sm">
+        {deal.naira && priceOf(deal) !== undefined ? <><p><span className="text-lg font-semibold tabular-nums">{nairaText(deal.naira.total)}</span> is this client’s fixed price.</p><p className="mt-1 text-muted-foreground">Worked out on {dateText(deal.naira.on)}, at the Central Bank’s official rate of {nairaText(deal.naira.rate)} to $1 from {dateText(deal.naira.date)}. Use the same amount in the proposal, the agreement and every invoice.</p>{deal.naira.moved !== undefined && <p className="mt-2 font-medium">That rate is {Math.abs(deal.naira.moved)}% {deal.naira.moved > 0 ? 'higher' : 'lower'} than the last one you used. Check it on the Central Bank’s website before you send this price.</p>}</>
+          : <p>Work out the naira price on the day you write the proposal. This client then sees naira only, and the amount stays the same to the end.</p>}
+        {!deal.agreedAt && <Button size="sm" variant={priceOf(deal) === undefined ? 'default' : 'outline'} className="mt-3" onClick={() => void act('naira', { id })}>{priceOf(deal) === undefined ? 'Work out the naira price' : 'Work it out again'}</Button>}
+      </div>}
+      {isBuild(deal.service) && <label className="mt-3 flex items-center gap-3 text-sm"><Checkbox checked={Boolean(deal.auditOff)} onCheckedChange={(v) => void change({ auditPaid: v === true })} />They paid for an audit in the last 60 days, so take {money(deal.auditOff ?? 499, deal.auditOff && deal.currency === 'NGN' ? 'NGN' : 'USD')} off</label>}
+      {parts.length > 0 && <p className="mt-3 text-sm text-muted-foreground">{parts.map((p) => `${p.what}: ${money(p.amount, deal.currency ?? 'USD')}`).join('. ')}.{deal.leftOut ? ` Left out: ${deal.leftOut}.` : ''}</p>}
+
+      <div className="mt-4 flex flex-wrap items-end gap-2">
+        {early && s !== 'scoping' && <><label className="text-sm font-medium">I promised a proposal by<Input type="date" className="mt-1 h-9 font-normal" value={by} onChange={(e) => setBy(e.target.value)} /></label>{press('scoping', 'Move to Scoping', { by }, true)}</>}
+        {early && ready && press('proposalSent', 'I sent the proposal')}
+        {!over && s !== 'agreed' && ready && press('agreed', 'They said yes in writing', undefined, early)}
+        {!over && needsPaper(deal) && deal.agreedAt && !deal.signedAt && press('signed', 'The agreement is signed')}
+        {!over && deal.signedAt && press('signed', 'Not signed after all', { undo: true }, true)}
+        {['won', 'lost', 'notfit'].includes(s) && press('newSale', 'Start another sale', undefined, true)}
+        {s === 'won' && !deal.handedOver && press('handedOver', 'Handed over to delivery')}
+      </div>
+      {s === 'agreed' && <p className="mt-2 text-sm text-muted-foreground">This card moves to Won by itself{needsPaper(deal) ? ', once the agreement is signed and the first payment has arrived' : ' when the payment arrives'}.</p>}
+      {!['won', 'lost', 'notfit'].includes(s) && <StopHere card={card} act={act} />}
+    </Part>
+  );
+}
+
+function Doubts({ card, act, deal }: { card: Card; act: Act; deal: Deal }) {
+  return (
+    <Part title="Doubts">
+      <p className="mb-3 text-sm text-muted-foreground">Ask first, answer once, and accept a no. Press the button when they say it, so you can count it later.</p>
+      <ul className="divide-y rounded-lg border">{EIGHT.map((d) => { const said = deal.doubts.filter((x) => x.key === d.key); return (
+        <li key={d.key} className="p-3">
+          <div className="flex items-center justify-between gap-3">
+            <details className="min-w-0 flex-1"><summary className="cursor-pointer text-sm font-medium">“{d.doubt}”{said.length > 0 && <span className="ml-2 font-normal text-muted-foreground">{said.length === 1 ? `said ${day(said[0].at)}` : `said ${said.length} times`}</span>}</summary>
+              <div className="mt-3 space-y-2 text-sm"><p><span className="font-medium">Ask:</span> “{d.ask}”</p>{d.paths.map(([when, say]) => <p key={when}><span className="font-medium">{when}:</span> {say}</p>)}<p><span className="font-medium">Stop when</span> {d.stop}</p><CopyButton text={d.ask} label="Copy the question" /></div>
+            </details>
+            <Button size="sm" variant={said.length ? 'secondary' : 'outline'} aria-label={said.length ? `Take back “${d.doubt}”` : `They said “${d.doubt}”`} onClick={() => void act('doubt', { id: card.id, key: d.key, ...(said.length && { undo: true }) })}>{said.length ? 'Take back' : 'They said it'}</Button>
+          </div>
+        </li>
+      ); })}</ul>
+    </Part>
+  );
+}
+
+function Payments({ card, act, deal, payOn }: { card: Card; act: Act; deal: Deal; payOn: boolean }) {
+  const id = card.id;
+  const [form, setForm] = useState<{ what: string; amount: string; part?: number; due: string; number: string } | null>(null);
+  const [hand, setHand] = useState<{ pay: string; amount: string; on: string; ref: string } | null>(null);
+  const next = nextPart(deal);
+  const unit = deal.currency === 'NGN' ? 'naira' : 'dollars';
+  const link = (p: Payment) => `https://www.scalewitholaiya.com/pay/${id}/${p.key}`;
+  const start = () => setForm({ what: next?.what ?? '', amount: num(next?.amount), part: next?.part, due: '', number: '' });
+  const field = 'mt-1 font-normal';
+  return (
+    <Part title="Payments" action={!form && deal.currency && <Button size="sm" variant="outline" onClick={start}>New payment</Button>}>
+      {!deal.payments.length && !form && <p className="text-sm text-muted-foreground">{deal.currency ? 'None yet. Make one when they say yes, with the same amount and number as your Excel invoice.' : 'Choose where the client is first, because it decides the currency.'}</p>}
+      {form && <form className="mb-4 space-y-3 rounded-lg border p-4" onSubmit={async (e) => { e.preventDefault(); if (await act('payNew', { id, ...form })) setForm(null); }}>
+        <label className="block text-sm font-medium">What it’s for<Input className={field} value={form.what} onChange={(e) => setForm({ ...form, what: e.target.value })} placeholder="First half of AI Growth Starter" /></label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="text-sm font-medium sm:col-span-2">Amount in {unit}<Input inputMode="decimal" className={field} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></label>
+          <label className="text-sm font-medium">Invoice number<Input className={field} value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} placeholder="SWO-2027-001" /></label>
+          <label className="text-sm font-medium">Due<Input type="date" className={field} value={form.due} onChange={(e) => setForm({ ...form, due: e.target.value })} /></label>
+        </div>
+        <div className="flex gap-2"><Button type="submit" size="sm" disabled={!form.what || !form.amount}>Create payment request</Button><Button type="button" size="sm" variant="outline" onClick={() => setForm(null)}>Not now</Button></div>
+      </form>}
+      <ul className="space-y-3">{deal.payments.map((p) => (
+        <li key={p.id} className={cn('rounded-lg border p-4 text-sm', p.status === 'cancelled' && 'opacity-60')}>
+          <div className="flex justify-between gap-4"><span className="font-medium">{p.what}</span><span className="font-semibold tabular-nums">{money(p.amount, p.currency)}</span></div>
+          <p className="mt-1 text-muted-foreground">{p.status === 'cancelled' ? 'Cancelled' : p.status === 'paid' ? `${p.paid!.test ? 'Test only, no money moved. ' : p.paid!.check ? 'You had cancelled this, and then money came. ' : ''}Paid on ${day(p.paid!.at)}${p.paid!.amount !== p.amount ? `, ${money(p.paid!.amount, p.currency)}` : ''}. ${p.paid!.how === 'transfer' ? 'By transfer' : 'By Paystack'}, ${p.paid!.ref}` : `Not paid yet${p.due ? `. Due ${dateText(p.due)}` : ''}${p.tries.length ? '. They opened Paystack' : ''}`}{p.number ? `. Invoice ${p.number}` : ''}</p>
+          {p.status === 'open' && <div className="mt-3 flex flex-wrap gap-2">
+            {payOn && !card.email && <p className="w-full">Add their email address under Details first. Paystack needs it to take a payment.</p>}
+            {payOn && card.email && <><CopyButton text={link(p)} label="Copy payment link" /><Button asChild size="sm" variant="outline"><a href={link(p)} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" />See it</a></Button>{p.tries.length > 0 && <Button size="sm" variant="outline" onClick={() => void act('payCheck', { id })}>Check with Paystack</Button>}</>}
+            <Button size="sm" variant="outline" onClick={() => setHand({ pay: p.id, amount: num(p.amount), on: '', ref: '' })}>It came another way</Button>
+            <Button size="sm" variant="ghost" onClick={() => void act('payCancel', { id, pay: p.id })}>Cancel it</Button>
+          </div>}
+          {p.status === 'paid' && p.paid?.check && <Button size="sm" variant="outline" className="mt-3" onClick={() => void act('payFine', { id, pay: p.id })}>I checked it, and it counts</Button>}
+          {p.status === 'paid' && p.paid?.test && <Button size="sm" variant="outline" className="mt-3" onClick={() => void act('payCancel', { id, pay: p.id })}>Clear this test</Button>}
+          {hand?.pay === p.id && p.status === 'open' && <form className="mt-4 space-y-3 border-t pt-4" onSubmit={async (e) => { e.preventDefault(); if (await act('payByHand', { id, ...hand })) setHand(null); }}>
+            <p>For a transfer, or a link you made in Paystack yourself. Check that the money is in the account first.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="font-medium">Amount that arrived, in {p.currency === 'NGN' ? 'naira' : 'dollars'}<Input inputMode="decimal" className={field} value={hand.amount} onChange={(e) => setHand({ ...hand, amount: e.target.value })} /></label>
+              <label className="font-medium">Day it arrived<Input type="date" className={field} value={hand.on} onChange={(e) => setHand({ ...hand, on: e.target.value })} /></label>
+              <label className="font-medium">Reference<Input className={field} value={hand.ref} onChange={(e) => setHand({ ...hand, ref: e.target.value })} /></label>
+            </div>
+            <div className="flex gap-2"><Button type="submit" size="sm" disabled={!hand.amount || !hand.on}>Mark as paid</Button><Button type="button" size="sm" variant="outline" onClick={() => setHand(null)}>Not now</Button></div>
+          </form>}
+        </li>
+      ))}</ul>
+      {!payOn && deal.payments.some((p) => p.status === 'open') && <p className="mt-3 text-sm text-muted-foreground">The payment page is off, so send a link from Paystack yourself, then press “It came another way” when the money arrives.</p>}
+    </Part>
+  );
+}
+
+function SaleMessages({ card, act, deal, payOn }: { card: Card; act: Act; deal: Deal; payOn: boolean }) {
+  const lead = card as Lead;
+  const today = lagosDay(Date.now());
+  const owed = deal.payments.find((p) => p.status === 'open');
+  const m = messagesFor(lead, { ...(owed && { amount: money(owed.amount, owed.currency), ...(owed.due && { due: dateText(owed.due) }), ...(payOn && { link: `https://www.scalewitholaiya.com/pay/${card.id}/${owed.key}` }) }) });
+  const after = proposalFollowUps(saleWords(lead));
+  const late = Boolean(owed?.due && owed.due < today);
+  const s = card.stage;
+  const first = s === 'proposal' ? after[deal.followUps] : s === 'agreed' ? (owed ? m.payment : m.agreed) : s === 'won' ? (late ? m.late : owed && deal.handedOver ? m.payment : m.won) : s === 'lost' ? m.lost : s === 'later' ? m.later : s === 'scoping' ? m.proposal : null;
+  const rest = [m.proposal, m.quotation, m.partner, ...after, m.agreed, m.payment, m.won, m.late, m.lost, m.later].filter((x) => x.name !== first?.name);
+  const box = (x: typeof rest[number], top = false) => <MessageBox key={`${x.name}-${deal.sale}-${deal.followUps}`} first={top} lead={card} message={x} act={act} followUp={s === 'proposal' && after.includes(x)} />;
+  return (
+    <Part title="Messages for this sale">
+      <div className="space-y-3">
+        {s === 'proposal' && deal.followUps >= PROPOSAL_DAYS.length && <p className="text-sm text-muted-foreground">You’ve sent all five. If they haven’t answered, move the card to Lost with the reason “No reply”.</p>}
+        {first && box(first, true)}
+        <details className="rounded-lg border p-4"><summary className="cursor-pointer text-sm font-semibold">Every message for a sale</summary><div className="mt-4 space-y-3">{rest.map((x) => box(x))}</div></details>
+      </div>
+    </Part>
+  );
+}
+
+export function SalesPanel({ card, act: send, payOn }: { card: Card; act: Act; payOn: boolean }) {
+  const deal = card.deal ?? empty;
+  // One at a time, so a box he just left is saved before the button he pressed next.
+  const line = useRef<Promise<unknown>>(Promise.resolve());
+  const act: Act = useCallback((action, body) => { const mine = line.current.then(() => send(action, body)); line.current = mine.catch(() => undefined); return mine; }, [send]);
+  const props = { card, act, deal };
+  const calling = !['proposal', 'deciding', 'agreed', 'won', 'later', 'lost', 'notfit'].includes(card.stage);
+  if (card.stage === 'stop') return deal.payments.length ? <Payments {...props} payOn={payOn} /> : null;
+  return (
+    <>
+      {calling && <CallSheet {...props} />}
+      <Sale {...props} />
+      {!['won', 'lost', 'notfit'].includes(card.stage) && <Doubts {...props} />}
+      {card.stage !== 'booked' && <SaleMessages {...props} payOn={payOn} />}
+      <Payments {...props} payOn={payOn} />
+      {!calling && <CallSheet {...props} />}
+    </>
+  );
+}

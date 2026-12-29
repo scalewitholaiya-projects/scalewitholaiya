@@ -10,11 +10,16 @@ export const isTool = (value: unknown): value is Tool => typeof value === 'strin
 
 export const STAGES = {
   new: 'New', qualifying: 'Qualifying', qualified: 'Qualified', booked: 'Call booked', held: 'Call held', ready: 'Ready for sales',
+  scoping: 'Scoping', proposal: 'Proposal sent', deciding: 'Deciding', agreed: 'Agreed', won: 'Won', later: 'Later', lost: 'Lost', notfit: 'Not a fit',
   nurturing: 'Nurturing', quiet: 'Quiet', closed: 'Closed', stop: 'Do not contact',
 } as const;
 export type Stage = keyof typeof STAGES;
 /** Cards in these lists get no next action and no automatic email. */
-export const RESTING: Stage[] = ['quiet', 'closed', 'stop'];
+export const RESTING: Stage[] = ['quiet', 'closed', 'stop', 'lost', 'notfit'];
+/** Module 5. These stages show only when the sales switch in Settings is on. Nobody in them gets an automatic selling email. */
+export const SALES: Stage[] = ['scoping', 'proposal', 'deciding', 'agreed', 'won', 'later', 'lost', 'notfit'];
+/** A sale in progress. A new call or a moved booking never takes a card out of these. */
+export const DEALS: Stage[] = ['scoping', 'proposal', 'deciding', 'agreed', 'won'];
 
 export const GROUPS = { hot: 'Hot', warm: 'Warm', learning: 'Learning', unknown: 'Not known yet' } as const;
 export type Group = keyof typeof GROUPS;
@@ -33,6 +38,40 @@ export interface Call {
 export interface NextStep { what: string; who: string; due: string; own?: boolean }
 export interface Entry { at: string; kind: 'tool' | 'answers' | 'email' | 'message' | 'reply' | 'call' | 'note' | 'change' | 'stop'; text: string }
 export interface Checks { problem: boolean; number: boolean; decider: boolean; realistic: boolean }
+
+/** What was heard on the Growth Call. The four numbers are always theirs, never ours, and money is in their own currency. */
+export interface Sheet {
+  goal?: string; ten?: string; words?: string; enquiries?: number; bought?: number; worth?: number; missed?: number;
+  /** They weren't sure, so the numbers are a careful guess. */
+  guess?: boolean; fix?: string; fit?: string; limit?: string; software?: number;
+}
+/** A client in Nigeria has one fixed price in naira. A client abroad has one in dollars. Nobody sees both. */
+export type Money = 'NGN' | 'USD';
+/** One press of the Pay button. "odd": Paystack shows another amount. "again": the payment was already paid. */
+export interface PayTry { ref: string; at: string; odd?: boolean; again?: boolean }
+export interface Payment {
+  id: string; key: string; what: string; amount: number; currency: Money;
+  /** Which sale on this card it belongs to, and which part of the price it is. */
+  sale: number; part?: number; service?: string;
+  number?: string; due?: string; createdAt: string; status: 'open' | 'paid' | 'cancelled'; tries: PayTry[];
+  /** "check": the money came after Ismail cancelled it, so he looks before it counts. */
+  paid?: { at: string; ref: string; amount: number; how: 'paystack' | 'transfer'; test?: boolean; check?: boolean };
+}
+/** The naira price, worked out once from the dollar price at the official rate, and then fixed. */
+export interface NairaPrice { total: number; usd: number; rate: number; date: string; on: string; moved?: number }
+/** What belongs to one sale. A second sale on the same card starts these again. */
+export interface OneSale {
+  service?: string; price?: number; currency?: Money; naira?: NairaPrice; auditOff?: number;
+  sentAt?: string; agreedAt?: string; signedAt?: string; wonAt?: string; handedOver?: string;
+  lost?: { reason: string; at: string; words?: string };
+}
+export interface Deal extends OneSale {
+  sheet: Sheet; sale: number; past: (OneSale & { sale: number })[];
+  /** When the proposal was promised for, and how long its price holds. */
+  promised?: string; holdsUntil?: string; startOn?: string; followUps: number;
+  doubts: { key: string; at: string }[]; payments: Payment[];
+  promises?: string; leftOut?: string; later?: { on: string; why?: string }; notFit?: string;
+}
 
 export interface Lead {
   id: string;
@@ -64,6 +103,7 @@ export interface Lead {
   /** The same list for test mode, so practice emails never count as real ones. */
   tested?: Record<string, string>;
   call?: Call;
+  deal?: Deal;
   repliedAt?: string;
   hotAt?: string;
   /** When Ismail first wrote to them himself after they turned hot. */
@@ -87,8 +127,14 @@ export interface Settings {
   /** Whether the seven questions show to visitors. Needs the new Privacy Policy wording first. */
   questions: boolean;
   alertTo: string;
+  /** Module 5: the sales stages, call sheet and doubts on each card. */
+  sales: boolean;
+  /** Whether clients can open a payment link. Needs PAYSTACK_SECRET_KEY too. */
+  pay: boolean;
+  /** The last official rate that was used, so a big move can be pointed out. */
+  rate?: { value: number; date: string };
   calendly?: string;
   lastRun?: string;
   lastRunNote?: string;
 }
-export const DEFAULT_SETTINGS: Settings = { sending: 'off', questions: false, alertTo: 'info@scalewitholaiya.com' };
+export const DEFAULT_SETTINGS: Settings = { sending: 'off', questions: false, sales: false, pay: false, alertTo: 'info@scalewitholaiya.com' };

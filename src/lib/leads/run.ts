@@ -4,10 +4,11 @@ import { dayBefore, hourBefore, missed as missedMail, type CallWords } from '../
 import { deliver, takeBack, tellIsmail, leaveNewsletter } from './email.ts';
 import { iso, log, morningList, move, refresh, summary, whenText } from './card.ts';
 import { DAY, lagosDay, service, track } from './score.ts';
+import { checkPayments, paymentsReady, unsettled } from './pay.ts';
 import { dueEmail } from './sequences.ts';
 import type { CheckId } from '../website-check/read.ts';
 import { allLeads, changeLead, findByEmail, getLead, getSettings, saveSettings, upsertLead } from './store.ts';
-import { RESTING, TOOL_NAMES, type Call, type Lead, type Settings, type Tool } from './types.ts';
+import { DEALS, RESTING, SALES, TOOL_NAMES, type Call, type Lead, type Settings, type Tool } from './types.ts';
 
 const HOUR = 3_600_000;
 const stopped = (lead: Lead) => lead.stage === 'stop';
@@ -83,7 +84,7 @@ export async function answered(given: Given): Promise<void> {
     delete card.repliedAt;
     delete card.next;
     log(card, 'answers', `${summary(card)}\nNotice about points: ${given.notice ? `shown (${given.notice})` : 'not shown'}`, now);
-    if (['new', 'nurturing', 'quiet', 'closed'].includes(card.stage)) move(card, 'qualifying', now);
+    if (['new', 'nurturing', 'quiet', 'closed', 'later', 'lost', 'notfit'].includes(card.stage)) move(card, 'qualifying', now);
     card.lastActivityAt = now;
     hot = refresh(card);
   });
@@ -130,7 +131,7 @@ export async function callBooked(b: Booking): Promise<void> {
     delete card.next;
     card.lastActivityAt = now;
     log(card, 'call', `Booked a Growth Call for ${whenText(b.start)}`, now);
-    move(card, 'booked', now);
+    if (!DEALS.includes(card.stage)) move(card, 'booked', now);
     refresh(card);
     fresh = true;
   });
@@ -156,7 +157,7 @@ export async function callCancelled(email: string, event: string, moved: boolean
     delete lead.call.waiting;
     lead.lastActivityAt = now;
     log(lead, 'call', moved ? 'Moved their Growth Call to another time' : 'Cancelled their Growth Call', now);
-    if (!moved) move(lead, 'qualified', now);
+    if (!moved && !DEALS.includes(lead.stage)) move(lead, 'qualified', now);
     refresh(lead);
   });
   if (waiting) await stopReminders(waiting);
@@ -217,7 +218,7 @@ export async function callMissed(id: string): Promise<boolean> {
     if (!card.call) return false;
     card.call.status = 'missed';
     log(card, 'call', 'Missed the Growth Call', now);
-    move(card, 'qualified', now);
+    if (!DEALS.includes(card.stage)) move(card, 'qualified', now);
     refresh(card);
   });
   if (!lead?.call || stopped(lead)) return false;
@@ -269,7 +270,7 @@ export async function dailyRun(now = Date.now()): Promise<Report> {
     const before = state();
     // A week after "I'll stop these emails", with no answer, the card closes and the tips end.
     const said = card.sent.quiet;
-    const closed = Boolean(said) && !RESTING.includes(card.stage) && !card.repliedAt && now - Date.parse(said) > 7 * DAY - HOUR && card.lastActivityAt < said;
+    const closed = Boolean(said) && !RESTING.includes(card.stage) && !SALES.includes(card.stage) && !card.repliedAt && now - Date.parse(said) > 7 * DAY - HOUR && card.lastActivityAt < said;
     if (closed) { if (card.may.tips) card.may.tips.stoppedAt = iso(now); move(card, 'quiet', iso(now)); }
     const hot = refresh(card, now);
     return state() === before && !hot ? false : { hot, closed };
@@ -285,6 +286,7 @@ export async function dailyRun(now = Date.now()): Promise<Report> {
         if (did && did.hot) { report.hot++; await hotAlert(settings, lead); }
       }
       if (lead.call?.status === 'booked') await holdReminders(settings, lead.id, now);
+      if (paymentsReady() && lead.deal?.payments.some((p) => unsettled(p, now))) lead = (await checkPayments(lead.id, settings, now)).lead ?? lead;
 
       // In test mode the emails come to Ismail, and are counted apart from the real ones.
       const seen = (card: Lead) => (test ? { ...card, sent: card.tested ?? {} } : card);

@@ -24,7 +24,8 @@ export async function POST(request: Request) {
     if (!(await isAdmin(request))) return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 });
     if (!leadsOn()) return NextResponse.json({ error: 'not-connected' }, { status: 503 });
     const { action, ...body } = await request.json();
-    return NextResponse.json({ result: await act(action, body) });
+    const result = JSON.stringify({ result: await act(action, body) }, (key, value) => (key === 'stopKey' ? undefined : value)); // Only email links need it.
+    return new NextResponse(result, { headers: { 'Content-Type': 'application/json' } });
   } catch (error) {
     if (error instanceof Refused) return NextResponse.json({ error: error.message }, { status: 400 });
     console.error('Lead desk:', error instanceof Error ? error.message : 'error');
