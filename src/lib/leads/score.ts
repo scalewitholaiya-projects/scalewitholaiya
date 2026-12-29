@@ -1,0 +1,112 @@
+// The score, the group and the service to discuss. Fixed rules, no AI, so every number can be checked by hand.
+// To change a point, change it here. Wait for about 20 scored calls first, because fewer can mislead.
+import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
+import type { Group, Lead, NextStep } from './types.ts';
+
+export const DAY = 86_400_000;
+export const POINTS = {
+  often: { daily: 20, weekly: 15, sometimes: 5, unsure: 0 },
+  timing: { '30days': 20, quarter: 12, exploring: 3, unsure: 0 },
+  decides: { me: 15, together: 12, other: 5, private: 0 },
+  help: { build: 15, teach: 10, unsure: 0, self: 0 },
+  readiness: 5,
+  action: { booked: 20, talk: 15, engaged: 8, oneTool: 4 },
+} as const;
+export const HOT = 70;
+export const WARM = 40;
+/** Old interest shouldn't look fresh. */
+const SILENCE = 30 * DAY;
+
+export interface Line { name: string; points: number; why: string }
+export interface Scored { points: number; lines: Line[]; group: Group; byHand: boolean }
+
+const of = (table: Record<string, number>, key?: string) => (key && Object.hasOwn(table, key) ? table[key] : 0);
+
+function action(lead: Lead, now: number): Line {
+  const quiet = now - Date.parse(lead.lastActivityAt) > SILENCE;
+  const booked = lead.call && lead.call.status !== 'cancelled' && lead.call.status !== 'missed';
+  const upcoming = lead.call?.status === 'booked' && Date.parse(lead.call.end) > now;
+  if (quiet && !upcoming) return { name: 'Action', points: 0, why: 'Nothing for 30 days' };
+  if (booked) return { name: 'Action', points: POINTS.action.booked, why: 'Booked a call' };
+  if (lead.contact === 'talk') return { name: 'Action', points: POINTS.action.talk, why: 'Asked to talk' };
+  const tools = Object.keys(lead.tools).length;
+  if (tools > 1 || lead.repliedAt) return { name: 'Action', points: POINTS.action.engaged, why: lead.repliedAt ? 'Replied' : `Used ${tools} tools` };
+  return tools ? { name: 'Action', points: POINTS.action.oneTool, why: 'Used one tool' } : { name: 'Action', points: 0, why: 'Nothing yet' };
+}
+
+export function score(lead: Lead, now = Date.now()): Scored {
+  const a = lead.answers;
+  const said = (id: 'often' | 'timing' | 'decides' | 'help') => (a[id] ? labelOf(id, a[id]) : 'Not answered');
+  const ready = Number(!!lead.readiness.enquiries) + Number(!!lead.readiness.owner);
+  const lines: Line[] = [
+    { name: 'Problem', points: of(POINTS.often, a.often), why: said('often') },
+    { name: 'Timing', points: of(POINTS.timing, a.timing), why: said('timing') },
+    { name: 'Decision', points: of(POINTS.decides, a.decides), why: said('decides') },
+    { name: 'Money', points: of(POINTS.help, a.help), why: said('help') },
+    { name: 'Readiness', points: ready * POINTS.readiness, why: ready ? [lead.readiness.enquiries && 'Customers already enquire', lead.readiness.owner && 'Someone can look after it'].filter(Boolean).join('. ') : 'Learned on the call' },
+    action(lead, now),
+  ];
+  const points = lines.reduce((sum, l) => sum + l.points, 0);
+  // A blank is never read as a no. "Prefer not to say" is a blank too.
+  const blanks = [a.often, a.timing, a.decides === 'private' ? undefined : a.decides, a.help].filter((v) => !v).length;
+  const wantsHelp = Boolean(lead.contact || lead.call) && a.help !== 'self';
+  const group: Group = lead.manual?.group ?? (blanks >= 2 ? 'unknown' : points >= HOT && wantsHelp ? 'hot' : points >= WARM ? 'warm' : 'learning');
+  return { points, lines, group, byHand: Boolean(lead.manual) };
+}
+
+/** Where the conversation could start. Ismail still diagnoses before he recommends. */
+export function service(lead: Lead): string {
+  const { help, team, problem } = lead.answers;
+  if (help === 'self') return 'Free tools and the newsletter';
+  if (help === 'teach') return !team || team === '1' ? 'Strategy Session, $99.99 online' : 'Team workshop, from $1,299.99';
+  if (help === 'build') {
+    if (team === '50+') return 'Transformation, from $10,000';
+    return problem === 'enquiries' || problem === 'closing' ? 'Accelerator, from $4,999' : 'Starter, from $3,214';
+  }
+  return help === 'unsure' ? 'AI Business Growth Audit, price agreed on the free call' : 'Not known yet';
+}
+
+/** Lagos is one hour ahead of UTC all year. */
+export const LAGOS = 3_600_000;
+export const lagosDay = (time: number | string) => new Date((typeof time === 'string' ? Date.parse(time) : time) + LAGOS).toISOString().slice(0, 10);
+/** Ismail's working hours, from the Contact page: Monday to Thursday until 6 PM, Friday until 11 AM, Lagos time. */
+const closes = (d: Date) => (d.getUTCDay() === 5 ? 11 : 18);
+/** The end of a working day, so many working days from now. */
+export function workingDay(now: number, days: number): string {
+  const d = new Date(now + LAGOS);
+  const next = () => d.setUTCDate(d.getUTCDate() + 1);
+  const rest = () => d.getUTCDay() === 0 || d.getUTCDay() === 6;
+  if (!rest() && d.getUTCHours() >= closes(d)) next(); // Today is over.
+  while (rest()) next();
+  for (let left = days; left > 0;) { next(); if (!rest()) left--; }
+  return `${d.toISOString().slice(0, 10)}T${closes(d) - 1}:00:00.000Z`;
+}
+
+/** Personal follow-ups to a hot lead who hasn't booked: the same day, then days 1, 3, 7, 14 and 30. */
+export const FOLLOW_UP_DAYS = [0, 1, 3, 7, 14, 30];
+
+/** The next step a card gets by itself. Ismail can change it at any time. */
+export function nextStep(lead: Lead, group: Group, now = Date.now()): NextStep | undefined {
+  const who = 'Ismail';
+  if (lead.stage === 'booked' && lead.call) return { what: 'Prepare for the call: fill in the research note', who, due: lead.call.start };
+  if (lead.stage === 'held') return { what: 'Write your call notes and tick the four checks', who, due: workingDay(now, 0) };
+  if (lead.stage === 'ready') return { what: 'Copy the handover note and prepare the proposal', who, due: workingDay(now, 2) };
+  if (group === 'hot') {
+    const step = lead.followUps;
+    if (step >= FOLLOW_UP_DAYS.length) return { what: 'No answer after six messages. Move to Nurturing or Closed', who, due: workingDay(now, 1) };
+    const from = Date.parse(lead.answeredHotAt ?? new Date(now).toISOString());
+    return { what: step === 0 ? 'Send a personal message with the booking link' : `Personal follow-up ${step + 1} of ${FOLLOW_UP_DAYS.length}`, who, due: step === 0 ? workingDay(now, 0) : workingDay(from + FOLLOW_UP_DAYS[step] * DAY, 0) };
+  }
+  if (lead.repliedAt) return { what: 'Read their reply and answer it', who, due: workingDay(now, 0) };
+  if (lead.answeredAt && group === 'unknown') return { what: 'Ask the one thing still missing', who, due: workingDay(now, 2) };
+  if (group === 'warm' && lead.contact) return { what: 'Check whether they answered the personal invitation', who: 'Website, then Ismail', due: workingDay(now, 5) };
+  return { what: 'Nothing for you to do. The website follows up if they agreed to it', who: 'Website', due: new Date(now + 90 * DAY).toISOString() };
+}
+
+/** Which of the five tracks someone's emails follow: what they told us, or else the tool they used. */
+export type Track = 'enquiries' | 'replies' | 'followup' | 'closing' | 'time';
+export function track(lead: Lead): Track {
+  if (lead.answers.problem) return lead.answers.problem as Track;
+  const last = Object.entries(lead.tools).sort((a, b) => b[1].startedAt.localeCompare(a[1].startedAt))[0]?.[0];
+  return ({ offer: 'enquiries', diagnostic: 'enquiries', prompts: 'replies', calculator: 'followup', assessment: 'followup', checklist: 'time' } as Record<string, Track>)[last ?? ''] ?? 'followup';
+}

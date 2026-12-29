@@ -1,5 +1,7 @@
 import { NextResponse, after } from 'next/server';
 import { app } from '@/lib/firebase';
+import { leadsOn } from '@/lib/leads/config';
+import { toolStarted } from '@/lib/leads/run';
 import { addToNewsletter } from '@/lib/newsletter';
 
 // Saves the name and email people give before they use a free tool.
@@ -40,6 +42,8 @@ export async function POST(request: Request) {
       const [firstName, ...rest] = name.split(/\s+/);
       after(() => addToNewsletter({ email, firstName, lastName: rest.join(' ') }));
     }
+    // Keeps their lead card up to date. Off until the lead system is connected.
+    if (ok && leadsOn()) after(() => toolStarted({ name, email, tool: body.tool, tips }).catch(() => console.error('Leads: could not update a card')));
     return NextResponse.json({ ok }, { status: ok ? 200 : 502 });
   } catch (error) {
     console.error('Free tools: could not save the details', error);

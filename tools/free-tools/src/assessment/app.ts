@@ -2,6 +2,7 @@
 // answers are never written to storage or the address bar. See ../details.ts for the name and email, and ../mail.ts for emailed results.
 import { detailsScreen, known, showWho } from '../details.ts';
 import { mailCard } from '../mail.ts';
+import { questionsCard } from '../questions/card.ts';
 import { announce, h } from '../dom.ts';
 import { icon } from '../art.ts';
 import { band, body, bulletList, button, confirmThen, heading, invitation, keepSection, planSection, setUpPage, showMissing } from '../ui.ts';
@@ -206,6 +207,7 @@ function resultsScreen(result: Result): Node[] {
         edit: 'Edit my answers', onedit: () => go('/summary'), onrestart: startAgain,
       }),
       h('p', { class: 'no-print' }, 'Want your sales and your time in one plan too? ', h('a', { href: '/diagnostic', target: '_blank', rel: 'noopener' }, 'Build my 30-day plan'), '. Not sure your offer is clear? ', h('a', { href: '/offer', target: '_blank', rel: 'noopener' }, 'Build a better one'), '.')),
+    questionsCard('assessment', state.sample),
     invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: state.sample }),
   ];
 }

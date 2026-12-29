@@ -16,6 +16,7 @@ import { jobsScreens, jobsSections } from '../checklist/screens.ts';
 import { formatCompleted, localTimestamp, parseDate } from '../dates.ts';
 import { detailsScreen, known, showWho } from '../details.ts';
 import { mailCard } from '../mail.ts';
+import { questionsCard } from '../questions/card.ts';
 import { announce, h } from '../dom.ts';
 import { band, body, bulletList, button, clearError, confirmThen, heading, invitation, keepSection, planSection, questionCard, radioGroup, setUpPage, showErrors } from '../ui.ts';
 import type { Choice, Part } from '../ui.ts';
@@ -379,6 +380,7 @@ function resultsScreen(r: Result): Node[] {
         edit: 'Edit my answers', onedit: () => go('/summary'), onrestart: startAgain,
       }),
     ),
+    questionsCard('diagnostic', state.sample),
     invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: state.sample }),
   ];
 }

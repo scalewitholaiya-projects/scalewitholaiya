@@ -4,6 +4,7 @@ import { icon } from '../art.ts';
 import { formatCompleted, localTimestamp } from '../dates.ts';
 import { detailsScreen, known, showWho } from '../details.ts';
 import { mailCard } from '../mail.ts';
+import { questionsCard } from '../questions/card.ts';
 import { announce, copyText, h, saveFile } from '../dom.ts';
 import { band, body, bulletList, button, confirmThen, heading, invitation, popup, radioGroup, setUpPage, showErrors } from '../ui.ts';
 import type { Part } from '../ui.ts';
@@ -560,6 +561,7 @@ function previewScreen(): Node[] {
         d.notes.length > 0 && h('details', {}, h('summary', {}, 'What we kept off your offer, and why'), h('ul', {}, d.notes.map((n) => h('li', {}, n.text, ' ', link('Open', () => visit(n.go, '/preview'), `Open: ${n.text.slice(0, 60)}`))))),
         h('section', {}, h('h2', {}, 'Want to go deeper?'), h('p', {}, 'Check your price, add real proof, write a fair promise, or see your private report.'), h('div', { class: 'buttons' }, button('Improve one thing', () => go('/refine')), button('See my private report', () => go('/report')))),
         )),
+    questionsCard('offer', state.sample),
     invitation({ heading: help.heading, body: help.body, message: inviteRequest, diy: COPY.diy, paid: help.paid, sample: state.sample }),
   ];
 }

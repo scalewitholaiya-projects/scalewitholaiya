@@ -1,0 +1,305 @@
+// Everything that happens to a lead card: a tool used, questions answered, a call booked, and the daily run.
+import { CONTACT_ASK, CONTACT_OPTIONS, TIPS_ASK, WHATSAPP_ASK, WORDING_VERSION, type Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
+import { dayBefore, hourBefore, missed as missedMail, type CallWords } from '../../content/lead-emails.ts';
+import { deliver, takeBack, tellIsmail, leaveNewsletter } from './email.ts';
+import { iso, log, morningList, move, refresh, summary, whenText } from './card.ts';
+import { DAY, lagosDay, service, track } from './score.ts';
+import { dueEmail } from './sequences.ts';
+import { allLeads, changeLead, findByEmail, getLead, getSettings, saveSettings, upsertLead } from './store.ts';
+import { RESTING, TOOL_NAMES, type Call, type Lead, type Settings, type Tool } from './types.ts';
+
+const HOUR = 3_600_000;
+const stopped = (lead: Lead) => lead.stage === 'stop';
+
+// ---------- the free tools ----------
+
+export async function toolStarted(o: { name: string; email: string; tool: Tool; tips: boolean }): Promise<void> {
+  const now = iso();
+  await upsertLead(o, TOOL_NAMES[o.tool], (lead, isNew) => {
+    const known = lead.tools[o.tool];
+    if (known && !o.tips) return false;
+    if (!known) { lead.tools[o.tool] = { startedAt: now }; log(lead, 'tool', `Started ${TOOL_NAMES[o.tool]}`, now); }
+    if (!isNew) lead.source.latest = TOOL_NAMES[o.tool];
+    delete lead.imported;
+    // A tick on the form never undoes a stop, because anyone could type their address. Ismail can, once they ask him.
+    if (o.tips && !stopped(lead) && (!lead.may.tips || lead.may.tips.stoppedAt)) lead.may.tips = { at: now, wording: `“${TIPS_ASK}” (${WORDING_VERSION})` };
+    if (lead.stage === 'quiet') move(lead, 'nurturing', now);
+    lead.lastActivityAt = now;
+    refresh(lead);
+  });
+}
+
+/** Marks a tool as finished. Only for someone who already has a card: this never starts one. */
+export async function toolFinished(email: string, tool: Tool): Promise<void> {
+  const found = await findByEmail(email);
+  if (!found || found.tools[tool]?.finishedAt) return;
+  const now = iso();
+  await changeLead(found.id, (lead) => {
+    if (lead.tools[tool]?.finishedAt) return false;
+    lead.tools[tool] = { startedAt: lead.tools[tool]?.startedAt ?? now, finishedAt: now };
+    log(lead, 'tool', `Finished ${TOOL_NAMES[tool]}`, now);
+    lead.lastActivityAt = now;
+    refresh(lead);
+  });
+}
+
+// ---------- the seven questions ----------
+
+export interface Given { name: string; email: string; from: string; answers: Answers; contact: 'talk' | 'email'; phone?: string; whatsapp: boolean }
+
+export async function answered(given: Given): Promise<void> {
+  const now = iso();
+  let hot = false;
+  let back = false;
+  const lead = await upsertLead(given, given.from, (card) => {
+    hot = false;
+    back = stopped(card);
+    // New answers replace old ones. A question they skipped this time keeps its earlier answer.
+    card.answers = { ...card.answers, ...given.answers };
+    card.answeredAt = now;
+    card.contact = given.contact;
+    card.source.latest = given.from;
+    delete card.imported;
+    // Someone who stopped everything stays stopped until Ismail has checked that it is really them.
+    if (!back) card.may.contact = { at: now, wording: `“${CONTACT_ASK}” ${CONTACT_OPTIONS.find((o) => o.value === given.contact)!.label} (${WORDING_VERSION})` };
+    if (given.phone) card.phone = given.phone;
+    if (given.phone && given.whatsapp && !back) card.may.whatsapp = { at: now, wording: `“${WHATSAPP_ASK}” (${WORDING_VERSION})` };
+    delete card.repliedAt;
+    delete card.next;
+    log(card, 'answers', summary(card), now);
+    if (['new', 'nurturing', 'quiet', 'closed'].includes(card.stage)) move(card, 'qualifying', now);
+    card.lastActivityAt = now;
+    hot = refresh(card);
+  });
+  if (back) {
+    await tellIsmail(await getSettings(), `${lead.name} stopped your emails before, and now asks for help`, [
+      `**${lead.name}** (${lead.email}) once stopped all emails. Someone has now answered your questions with that address and said you may contact them.`, '',
+      ...summary(lead).split('\n'), '', 'The website will not write to them. If you believe it is them, reply yourself and move the card out of Do not contact.',
+    ], `back-${lead.id}-${now}`);
+  } else if (hot) await hotAlert(await getSettings(), lead);
+}
+
+async function hotAlert(settings: Settings, lead: Lead): Promise<void> {
+  await tellIsmail(settings, `Hot lead: ${lead.name}, ${lead.score} points`, [
+    `**${lead.name}** has turned hot with ${lead.score} points. Please reply yourself this working day.`, '',
+    ...summary(lead).split('\n'), '',
+    `Service to discuss: ${service(lead)}`,
+    `Email: ${lead.email || 'not given'}`,
+    `WhatsApp: ${lead.phone ? `${lead.phone}${lead.may.whatsapp ? '' : ' (they did not agree to WhatsApp messages)'}` : 'not given'}`,
+    '', 'A message you can copy is on the lead card.',
+  ], `hot-${lead.id}-${lead.hotAt}`);
+}
+
+// ---------- Growth Calls ----------
+
+export interface Booking { event: string; name: string; email: string; start: string; end: string; join?: string; reschedule?: string; cancel?: string; answers: Answers; phone?: string; zone?: string; bookedAt: string }
+
+export async function callBooked(b: Booking): Promise<void> {
+  const now = iso();
+  let old: Call | undefined;
+  let fresh = false;
+  const lead = await upsertLead(b, 'Growth Call', (card, isNew) => {
+    old = undefined; fresh = false;
+    if (card.call?.event === b.event) return false; // Calendly sometimes tells us twice.
+    // News can arrive late or out of order. An older booking never replaces a newer one.
+    if (card.call?.status === 'booked' && card.call.bookedAt && card.call.bookedAt > b.bookedAt) return false;
+    old = card.call;
+    card.call = { event: b.event, start: b.start, end: b.end, status: 'booked', bookedAt: b.bookedAt, ...(b.join && { join: b.join }), ...(b.reschedule && { reschedule: b.reschedule }), ...(b.cancel && { cancel: b.cancel }), ...(b.zone && { zone: b.zone }) };
+    card.answers = { ...b.answers, ...card.answers };
+    if (b.phone && !card.phone) card.phone = b.phone;
+    if (!isNew) card.source.latest = 'Growth Call';
+    // Booking asks us to contact them about the call. It is not a yes to tips or WhatsApp messages.
+    delete card.repliedAt;
+    delete card.imported;
+    delete card.next;
+    card.lastActivityAt = now;
+    log(card, 'call', `Booked a Growth Call for ${whenText(b.start)}`, now);
+    move(card, 'booked', now);
+    refresh(card);
+    fresh = true;
+  });
+  if (!fresh) return;
+  if (old?.waiting) await stopReminders(old);
+  const settings = await getSettings();
+  await holdReminders(settings, lead.id);
+  await tellIsmail(settings, `Growth Call booked: ${lead.name}`, [
+    `**${lead.name}** booked a Growth Call for ${whenText(b.start)}.`, '', ...summary(lead).split('\n'), '', `Service to discuss: ${service(lead)}`,
+  ], `booked-${b.event.split('/').pop()}`);
+}
+
+export async function callCancelled(email: string, event: string, moved: boolean): Promise<void> {
+  const found = await findByEmail(email);
+  if (!found || found.call?.event !== event || found.call.status !== 'booked') return;
+  const now = iso();
+  let waiting: Call | undefined;
+  await changeLead(found.id, (lead) => {
+    waiting = undefined;
+    if (lead.call?.event !== event || lead.call.status !== 'booked') return false;
+    waiting = { ...lead.call };
+    lead.call.status = 'cancelled';
+    delete lead.call.waiting;
+    lead.lastActivityAt = now;
+    log(lead, 'call', moved ? 'Moved their Growth Call to another time' : 'Cancelled their Growth Call', now);
+    if (!moved) move(lead, 'qualified', now);
+    refresh(lead);
+  });
+  if (waiting) await stopReminders(waiting);
+}
+
+async function stopReminders(call: Call): Promise<number> {
+  const ids = Object.values(call.waiting ?? {}).filter((id): id is string => Boolean(id));
+  const done = await Promise.all(ids.map(takeBack));
+  return done.filter((ok) => !ok).length;
+}
+
+/** Resend holds an email for up to 30 days. Calls further away are picked up by the daily run. */
+const FURTHEST = 29 * DAY;
+const MARGIN = 10 * 60_000;
+
+/** Hands the two reminders to the email service, which sends each at its exact time. Safe to run again. */
+export async function holdReminders(settings: Settings, id: string, now = Date.now()): Promise<void> {
+  if (settings.sending === 'off') return;
+  const lead = await getLead(id);
+  if (!lead?.call || lead.call.status !== 'booked' || stopped(lead)) return;
+  const start = Date.parse(lead.call.start);
+  const words: CallWords = { when: whenText(lead.call.start, lead.call.zone), join: lead.call.join, reschedule: lead.call.reschedule, cancel: lead.call.cancel };
+  const tag = lead.call.event.split('/').pop();
+  for (const [name, before, mail] of [['day', DAY, dayBefore(words)], ['hour', HOUR, hourBefore(words)]] as const) {
+    const time = start - before;
+    if (lead.call.waiting?.[name] || time < now + MARGIN || time > now + FURTHEST) continue;
+    const held = await deliver(settings, { lead, mail, key: `call-${name}-${tag}`, marketing: false, at: new Date(time) });
+    if (!held) continue;
+    const event = lead.call.event;
+    let kept = false;
+    await changeLead(id, (card) => {
+      kept = false;
+      if (card.call?.event !== event || card.call.status !== 'booked' || card.call.waiting?.[name] || stopped(card)) return false;
+      card.call.waiting = { ...card.call.waiting, [name]: held };
+      kept = true;
+    });
+    // They cancelled, or another request held the same one, in the same second. Take this one back.
+    if (!kept) await takeBack(held);
+  }
+}
+
+/** Turning sending off (or into test) takes back every reminder still waiting. Returns how many could not be stopped. */
+export async function takeBackAllReminders(): Promise<number> {
+  let failed = 0;
+  const now = Date.now();
+  for (const lead of await allLeads()) {
+    if (!lead.call?.waiting || Date.parse(lead.call.start) < now) continue;
+    failed += await stopReminders(lead.call);
+    await changeLead(lead.id, (card) => { if (!card.call?.waiting) return false; delete card.call.waiting; });
+  }
+  return failed;
+}
+
+/** Ismail marks a call as missed. The message goes only if sending is on. */
+export async function callMissed(id: string): Promise<boolean> {
+  const now = iso();
+  const lead = await changeLead(id, (card) => {
+    if (!card.call) return false;
+    card.call.status = 'missed';
+    log(card, 'call', 'Missed the Growth Call', now);
+    move(card, 'qualified', now);
+    refresh(card);
+  });
+  if (!lead?.call || stopped(lead)) return false;
+  const key = `missed-${lead.call.event.split('/').pop()}`;
+  if (lead.sent[key]) return false;
+  const settings = await getSettings();
+  const sent = await deliver(settings, { lead, mail: missedMail(track(lead)), key, marketing: false });
+  if (sent && settings.sending === 'on') await changeLead(id, (card) => { card.sent[key] = now; log(card, 'email', 'Missed call message sent', now); });
+  return Boolean(sent);
+}
+
+// ---------- stop ----------
+
+/** One yes to stop ends everything: tips, follow-ups, WhatsApp, reminders and the newsletter. */
+export async function stopAll(id: string, how: string): Promise<boolean> {
+  const now = iso();
+  let waiting: Call | undefined;
+  const lead = await changeLead(id, (card) => {
+    waiting = card.call?.status === 'booked' ? { ...card.call } : undefined;
+    for (const p of Object.values(card.may)) if (p && !p.stoppedAt) p.stoppedAt = now;
+    if (card.call) delete card.call.waiting;
+    log(card, 'stop', how, now);
+    move(card, 'stop', now);
+    refresh(card);
+  });
+  if (!lead) return false;
+  if (waiting) await stopReminders(waiting);
+  if (lead.email) await leaveNewsletter(lead.email);
+  return true;
+}
+
+// ---------- once a day ----------
+
+export interface Report { sent: { name: string; what: string }[]; closed: number; hot: number; skipped: number; note: string }
+
+/** The most automatic emails in one run. Resend's free plan allows 100 a day, and results and replies need room too. */
+export const MOST = 60;
+
+export async function dailyRun(now = Date.now()): Promise<Report> {
+  const settings = await getSettings();
+  const report: Report = { sent: [], closed: 0, hot: 0, skipped: 0, note: '' };
+  const list: Lead[] = [];
+
+  const test = settings.sending === 'test';
+
+  /** What the passing of a day changes on a card. False when nothing did. */
+  const age = (card: Lead): { hot: boolean; closed: boolean } | false => {
+    const state = () => JSON.stringify([card.score, card.group, card.stage, card.next?.what]);
+    const before = state();
+    // A week after "I'll stop these emails", with no answer, the card closes and the tips end.
+    const said = card.sent.quiet;
+    const closed = Boolean(said) && !RESTING.includes(card.stage) && !card.repliedAt && now - Date.parse(said) > 7 * DAY - HOUR && card.lastActivityAt < said;
+    if (closed) { if (card.may.tips) card.may.tips.stoppedAt = iso(now); move(card, 'quiet', iso(now)); }
+    const hot = refresh(card, now);
+    return state() === before && !hot ? false : { hot, closed };
+  };
+
+  for (let lead of await allLeads()) {
+    try {
+      if (age(structuredClone(lead))) {
+        let result: ReturnType<typeof age> = false;
+        lead = await changeLead(lead.id, (card) => { result = age(card); return result ? undefined : false; }) ?? lead;
+        const did = result as { hot: boolean; closed: boolean } | false;
+        if (did && did.closed) report.closed++;
+        if (did && did.hot) { report.hot++; await hotAlert(settings, lead); }
+      }
+      if (lead.call?.status === 'booked') await holdReminders(settings, lead.id, now);
+
+      // In test mode the emails come to Ismail, and are counted apart from the real ones.
+      const seen = (card: Lead) => (test ? { ...card, sent: card.tested ?? {} } : card);
+      const due = settings.sending !== 'off' && report.sent.length < MOST ? dueEmail(seen(lead), now) : null;
+      if (due) {
+        // The card is marked first. If anything then goes wrong they miss one email, and never get two.
+        let clear = false;
+        const marked = await changeLead(lead.id, (card) => {
+          clear = dueEmail(seen(card), now)?.key === due.key; // Asked again on the newest card, in case they just stopped or replied.
+          if (!clear) return false;
+          if (test) card.tested = { ...card.tested, [due.key]: iso(now) };
+          else { card.sent[due.key] = iso(now); log(card, 'email', `Sent: ${due.label}. “${due.mail.subject}”`, iso(now)); }
+        });
+        if (marked && clear) {
+          lead = marked;
+          const id = await deliver(settings, { lead, mail: due.mail, key: due.key, marketing: due.marketing }).catch(() => null);
+          if (id) report.sent.push({ name: lead.name, what: due.label });
+          else if (!test) await changeLead(lead.id, (card) => { log(card, 'email', `“${due.mail.subject}” may not have been delivered`, iso(now)); });
+        }
+      }
+    } catch (error) {
+      console.error('Leads: a card was skipped today', error instanceof Error ? error.message : 'error');
+      report.skipped++;
+    }
+    list.push(lead);
+  }
+
+  const morning = morningList(list, now);
+  if (morning.length) await tellIsmail(settings, `Your leads for ${new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Lagos' }).format(now)}`, morning.flatMap((s) => [`**${s.title}**`, ...s.items.map((i) => `${i.name}: ${i.text}`), '']), `morning-${lagosDay(now)}`);
+  report.note = settings.sending === 'off' ? 'Sending is off, so nothing was sent.' : `${report.sent.length} ${report.sent.length === 1 ? 'email' : 'emails'} sent${settings.sending === 'test' ? ' to you as a test' : ''}.`;
+  if (report.skipped) report.note += ` ${report.skipped} ${report.skipped === 1 ? 'card was' : 'cards were'} skipped because of an error.`;
+  await saveSettings({ lastRun: iso(now), lastRunNote: report.note });
+  return report;
+}
