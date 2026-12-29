@@ -182,7 +182,7 @@ function Payments({ card, act, deal, payOn, old }: { card: Card; act: Act; deal:
   const field = 'mt-1 font-normal';
   return (
     <Part title={old ? 'Payments from before' : 'Payments'} action={!old && !form && deal.currency && <Button size="sm" variant="outline" onClick={start}>New payment</Button>}>
-      {!deal.payments.length && !form && <p className="text-sm text-muted-foreground">{deal.currency ? 'None yet. Make one when they say yes, with the same amount and number as your Excel invoice.' : 'Choose where the client is first, because it decides the currency.'}</p>}
+      {!deal.payments.length && !form && <p className="text-sm text-muted-foreground">{deal.currency ? 'None yet. Make one when they say yes, with the same amount and number as their invoice.' : 'Choose where the client is first, because it decides the currency.'}</p>}
       {form && <form className="mb-4 space-y-3 rounded-lg border p-4" onSubmit={async (e) => { e.preventDefault(); if (await act('payNew', { id, ...form })) setForm(null); }}>
         <label className="block text-sm font-medium">What it’s for<Input className={field} value={form.what} onChange={(e) => setForm({ ...form, what: e.target.value })} placeholder="First half of AI Growth Starter" /></label>
         <div className="grid gap-3 sm:grid-cols-2">

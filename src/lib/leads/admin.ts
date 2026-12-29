@@ -204,7 +204,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     if (!(await getSettings()).sales) throw new Refused('Turn on the sales steps in Settings first.');
     need(await getLead(b.id));
     const rate = await officialRate(await getSettings());
-    if (!rate) throw new Refused('The rate service didn’t give a rate from the last 7 days. Try again later, or use the Naira prices sheet in your invoice file.');
+    if (!rate) throw new Refused('The rate service didn’t give a rate from the last 7 days. Try again later today.');
     return need(await changeLead(b.id, (lead) => { dealStep(lead, 'naira', { rate: rate.value, date: rate.date, moved: rate.moved }); }));
   },
 
