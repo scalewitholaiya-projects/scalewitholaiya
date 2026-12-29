@@ -207,7 +207,7 @@ function Payments({ card, act, deal, payOn }: { card: Card; act: Act; deal: Deal
           </form>}
         </li>
       ))}</ul>
-      {!payOn && deal.payments.some((p) => p.status === 'open') && <p className="mt-3 text-sm text-muted-foreground">The payment page is off, so send a link from Paystack yourself, then press “It came another way” when the money arrives.</p>}
+      {!payOn && deal.payments.some((p) => p.status === 'open') && <p className="mt-3 text-sm text-muted-foreground">The payment page is off, so send your invoice with the bank details. When the money is in your account, press “It came another way”.</p>}
     </Part>
   );
 }
