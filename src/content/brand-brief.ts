@@ -102,7 +102,7 @@ export const STEPS: Step[] = [
   {
     id: 'print', name: 'Details', title: 'What goes on the finished designs?', intro: 'These go on your cards, posts and signs. You can send any you skip later, but printing waits for them.',
     questions: [
-      { id: 'pphone', ask: 'Phone or WhatsApp number to print', short: 'Phone to print', kind: 'text', half: true, most: 80, keyboard: 'tel', chase: 'the phone or WhatsApp number to print' },
+      { id: 'pphone', ask: 'Phone number to print', short: 'Phone to print', kind: 'text', half: true, most: 80, keyboard: 'tel', chase: 'the phone or WhatsApp number to print' },
       { id: 'pemail', ask: 'Email address to print', short: 'Email to print', kind: 'text', half: true, most: 160, keyboard: 'email', chase: 'the email address to print' },
       { id: 'address', ask: 'Business address and opening hours', short: 'Address and hours', hint: 'Leave out your home address if you don’t want it printed.', kind: 'area', chase: 'your business address and hours, if you want them printed' },
       { id: 'handles', ask: 'Website and social media names', short: 'Website and handles', kind: 'area', example: '@yourbrand on Instagram and TikTok', chase: 'your website and social media names' },
