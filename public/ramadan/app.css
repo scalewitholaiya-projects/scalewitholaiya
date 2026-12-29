@@ -75,7 +75,8 @@ textarea{resize:none;overflow:auto}
 /* buttons */
 .btn{display:inline-block;font:700 18px/1.2 "Alegreya Sans",sans-serif;background:var(--red);color:#fff;border:2px solid var(--red);border-radius:12px;padding:12px 18px;min-height:48px;text-decoration:none;cursor:pointer;margin:0 0 8px}
 .btn.line{background:none;color:var(--tx);border-color:var(--edge)}.btn.big{width:100%;font-size:20px;margin:18px 0}.btn.ink{background:var(--ink);border-color:var(--ink)}
-.btns{margin:14px 0 6px}.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:60px}.file:focus-within{outline:3px solid var(--acc);outline-offset:3px}
+.btns{margin:14px 0;display:flex;flex-wrap:wrap;gap:10px}.btns .btn{margin:0}.file{position:relative;overflow:hidden}
+#dateRows+p{margin-top:18px}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:60px}.file:focus-within{outline:3px solid var(--acc);outline-offset:3px}
 .text{background:none;border:0;padding:0;font:inherit;font-weight:700;text-decoration:underline;color:inherit;cursor:pointer;min-height:32px}
 /* our own voice: the red card */
 .fb{background:var(--red);color:#fff;border-radius:16px;padding:20px 18px 14px;margin:18px 0}
