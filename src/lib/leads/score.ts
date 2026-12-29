@@ -10,7 +10,7 @@ export const POINTS = {
   decides: { me: 15, together: 12, other: 5, private: 0 },
   help: { build: 15, teach: 10, unsure: 0, self: 0 },
   readiness: 5,
-  action: { booked: 20, talk: 15, engaged: 8, oneTool: 4 },
+  action: { booked: 20, brand: 20, talk: 15, engaged: 8, oneTool: 4 },
 } as const;
 export const HOT = 70;
 export const WARM = 40;
@@ -28,6 +28,8 @@ function action(lead: Lead, now: number): Line {
   const upcoming = lead.call?.status === 'booked' && Date.parse(lead.call.end) > now;
   if (quiet && !upcoming) return { name: 'Action', points: 0, why: 'Nothing for 30 days' };
   if (booked) return { name: 'Action', points: POINTS.action.booked, why: 'Booked a call' };
+  if (lead.brands?.some((b) => b.doneAt)) return { name: 'Action', points: POINTS.action.brand, why: 'Answered the brand questions' };
+  if (lead.brands?.length) return { name: 'Action', points: POINTS.action.talk, why: 'Registered a brand' };
   if (lead.contact === 'talk') return { name: 'Action', points: POINTS.action.talk, why: 'Asked to talk' };
   const tools = Object.keys(lead.tools).length;
   if (tools > 1 || lead.repliedAt) return { name: 'Action', points: POINTS.action.engaged, why: lead.repliedAt ? 'Replied' : `Used ${tools} tools` };
@@ -35,21 +37,23 @@ function action(lead: Lead, now: number): Line {
 }
 
 export function score(lead: Lead, now = Date.now()): Scored {
-  const a = lead.answers;
+  // Registering a brand is asking us to build something, whatever they said about AI before.
+  const wantsBrand = Boolean(lead.brands?.length);
+  const a = wantsBrand ? { ...lead.answers, help: 'build' } : lead.answers;
   const said = (id: 'often' | 'timing' | 'decides' | 'help') => (a[id] ? labelOf(id, a[id]) : 'Not answered');
   const ready = Number(!!lead.readiness.enquiries) + Number(!!lead.readiness.owner);
   const lines: Line[] = [
     { name: 'Problem', points: of(POINTS.often, a.often), why: said('often') },
     { name: 'Timing', points: of(POINTS.timing, a.timing), why: said('timing') },
     { name: 'Decision', points: of(POINTS.decides, a.decides), why: said('decides') },
-    { name: 'Money', points: of(POINTS.help, a.help), why: said('help') },
+    { name: 'Money', points: of(POINTS.help, a.help), why: wantsBrand ? 'Asked us to build a brand' : said('help') },
     { name: 'Readiness', points: ready * POINTS.readiness, why: ready ? [lead.readiness.enquiries && 'Customers already enquire', lead.readiness.owner && 'Someone can look after it'].filter(Boolean).join('. ') : 'Learned on the call' },
     action(lead, now),
   ];
   const points = lines.reduce((sum, l) => sum + l.points, 0);
   // A blank is never read as a no. "Prefer not to say" is a blank too.
   const blanks = [a.often, a.timing, a.decides === 'private' ? undefined : a.decides, a.help].filter((v) => !v).length;
-  const wantsHelp = Boolean(lead.contact || lead.call) && a.help !== 'self';
+  const wantsHelp = Boolean(lead.contact || lead.call || wantsBrand) && a.help !== 'self';
   const group: Group = lead.manual?.group ?? (blanks >= 2 ? 'unknown' : points >= HOT && wantsHelp ? 'hot' : points >= WARM ? 'warm' : 'learning');
   return { points, lines, group, byHand: Boolean(lead.manual) };
 }
@@ -57,6 +61,7 @@ export function score(lead: Lead, now = Date.now()): Scored {
 /** Where the conversation could start. Ismail still diagnoses before he recommends. */
 export function service(lead: Lead): string {
   const { help, team, problem } = lead.answers;
+  if (lead.brands?.length) return 'Brand identity, price to agree';
   if (help === 'self') return 'Free tools and the newsletter';
   if (help === 'teach') return !team || team === '1' ? 'Strategy Session, $99.99 online' : 'Team workshop, from $1,299.99';
   if (help === 'build') {
@@ -85,12 +90,22 @@ export function workingDay(now: number, days: number): string {
 /** Personal follow-ups to a hot lead who hasn't booked: the same day, then days 1, 3, 7, 14 and 30. */
 export const FOLLOW_UP_DAYS = [0, 1, 3, 7, 14, 30];
 
+/** Which news about a brand still waits for Ismail. Nothing once he has written to them about the newest one. */
+export function brandWaiting(lead: Lead): 'finished' | 'started' | undefined {
+  const newest = lead.brands?.reduce((a, b) => ((b.doneAt ?? b.at) > (a.doneAt ?? a.at) ? b : a));
+  if (!newest || lead.history.some((h) => h.kind === 'message' && h.at > (newest.doneAt ?? newest.at))) return undefined;
+  return newest.doneAt ? 'finished' : 'started';
+}
+
 /** The next step a card gets by itself. Ismail can change it at any time. */
 export function nextStep(lead: Lead, group: Group, now = Date.now()): NextStep | undefined {
   const who = 'Ismail';
   if (lead.stage === 'booked' && lead.call) return { what: 'Prepare for the call: fill in the research note', who, due: lead.call.start };
   if (lead.stage === 'held') return { what: 'Write your call notes and tick the four checks', who, due: workingDay(now, 0) };
   if (lead.stage === 'ready') return { what: 'Copy the handover note and prepare the proposal', who, due: workingDay(now, 2) };
+  const brand = lead.repliedAt ? undefined : brandWaiting(lead);
+  if (brand === 'finished') return { what: 'Read their brand answers and reply', who, due: workingDay(now, 0) };
+  if (brand === 'started') return { what: 'They registered a brand but haven’t finished. Offer to help', who, due: workingDay(now, 1) };
   if (group === 'hot') {
     const step = lead.followUps;
     if (step >= FOLLOW_UP_DAYS.length) return { what: 'No answer after six messages. Move to Nurturing or Closed', who, due: workingDay(now, 1) };

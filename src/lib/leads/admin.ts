@@ -128,6 +128,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
       lead.business = { ...other.business, ...lead.business };
       lead.answers = { ...other.answers, ...lead.answers };
       lead.answeredAt ??= other.answeredAt; lead.contact ??= other.contact; lead.pointsNotice ??= other.pointsNotice; lead.call ??= other.call;
+      if (other.brands?.length) lead.brands = [...(lead.brands ?? []), ...other.brands];
       lead.tools = { ...other.tools, ...lead.tools };
       lead.sent = { ...other.sent, ...lead.sent };
       // A stop on either card wins.
