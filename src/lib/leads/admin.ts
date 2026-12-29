@@ -1,0 +1,226 @@
+// What Ismail can do from his admin. Every request is checked against his own sign-in first (see the route).
+import { randomUUID } from 'node:crypto';
+import { cleanAnswers } from '../../../tools/free-tools/src/questions/data.v1.ts';
+import { SITE, env } from './config.ts';
+import { deliver } from './email.ts';
+import { calendlyKey, cleanPhone, validEmail } from './guard.ts';
+import { iso, log, move, refresh } from './card.ts';
+import { callMissed, dailyRun, holdReminders, stopAll, takeBackAllReminders } from './run.ts';
+import { samples } from './samples.ts';
+import { addLead, allLeads, blankLead, changeLead, deleteLead, findByEmail, findByPhone, getLead, getSettings, oldToolLeads, saveSettings } from './store.ts';
+import { GROUPS, STAGES, TOOL_NAMES, isTool, type Lead, type Permission, type Settings } from './types.ts';
+
+export class Refused extends Error {}
+type Body = Record<string, any>;
+const text = (v: unknown, most = 200) => (typeof v === 'string' ? v.trim().slice(0, most) : '');
+const need = (lead: Lead | null) => { if (!lead) throw new Refused('That card no longer exists.'); return lead; };
+
+const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
+  async load() {
+    const [settings, leads] = await Promise.all([getSettings(), allLeads()]);
+    // The stop key is only for email links, so the browser never needs it.
+    return { settings, leads: leads.map(({ stopKey: _, ...lead }) => lead), ready: { email: Boolean(env.resend()), takeBack: Boolean(process.env.RESEND_CONTACTS_KEY), calendly: Boolean(env.calendly()) } };
+  },
+
+  /** Details, stage, next step, checks: whatever the form on the card changed. */
+  async update(b) {
+    const c: Body = b.change ?? {};
+    if (c.stage === 'stop') { await stopAll(b.id, 'You moved them to Do not contact'); return need(await getLead(b.id)); }
+    return need(await changeLead(b.id, (lead) => {
+      for (const key of ['name', 'role', 'language'] as const) if (key in c) lead[key] = text(c[key], 80) || (key === 'name' ? lead.name : '');
+      if ('phone' in c) { const phone = cleanPhone(c.phone); if (c.phone && !phone) throw new Refused('Please check the phone number.'); if (phone) lead.phone = phone; else delete lead.phone; }
+      if (c.business) for (const key of ['name', 'sector', 'website'] as const) if (key in c.business) lead.business[key] = text(c.business[key], 120);
+      if (c.answers) lead.answers = cleanAnswers({ ...lead.answers, ...c.answers });
+      if (c.readiness) lead.readiness = { enquiries: Boolean(c.readiness.enquiries), owner: Boolean(c.readiness.owner) };
+      if (c.checks) {
+        for (const key of ['problem', 'number', 'decider', 'realistic'] as const) if (key in c.checks) lead.checks[key] = Boolean(c.checks[key]);
+        if (Object.values(lead.checks).every(Boolean) && lead.stage === 'held') move(lead, 'ready');
+      }
+      if ('manual' in c) {
+        if (c.manual) {
+          if (!Object.hasOwn(GROUPS, c.manual.group) || !text(c.manual.reason)) throw new Refused('Please give a short reason for moving this lead.');
+          lead.manual = { group: c.manual.group, reason: text(c.manual.reason), at: iso() };
+          log(lead, 'change', `You set the group to ${GROUPS[lead.manual.group]}: ${lead.manual.reason}`);
+        } else if (lead.manual) { delete lead.manual; log(lead, 'change', 'You went back to the score'); }
+      }
+      if (c.stage && Object.hasOwn(STAGES, c.stage) && c.stage !== lead.stage) {
+        if (c.stage === 'closed' && !text(c.closedReason)) throw new Refused('Please give a reason for closing this card.');
+        // Only here can someone leave Do not contact. Their earlier permissions stay withdrawn.
+        lead.closedReason = c.stage === 'closed' ? text(c.closedReason) : undefined;
+        if (c.stage === 'nurturing') delete lead.repliedAt;
+        move(lead, c.stage);
+        delete lead.next;
+      }
+      if (c.next) { if (!text(c.next.what) || Number.isNaN(Date.parse(c.next.due))) throw new Refused('A next step needs words and a date.'); lead.next = { what: text(c.next.what), who: text(c.next.who, 60) || 'Ismail', due: iso(Date.parse(c.next.due)), own: true }; }
+      if (c.nextDone && lead.next) { log(lead, 'note', `Done: ${lead.next.what}`); delete lead.next; }
+      refresh(lead);
+    }));
+  },
+
+  async note(b) {
+    if (!text(b.text)) throw new Refused('The note is empty.');
+    return need(await changeLead(b.id, (lead) => { log(lead, 'note', text(b.text, 4000)); }));
+  },
+  /** Ismail sent them a message himself. */
+  async wrote(b) {
+    return need(await changeLead(b.id, (lead) => {
+      const now = iso();
+      log(lead, 'message', `You wrote by ${b.by === 'whatsapp' ? 'WhatsApp' : 'email'}${text(b.text) ? `: ${text(b.text, 2000)}` : ''}`, now);
+      if (lead.group === 'hot') { lead.answeredHotAt ??= now; lead.followUps++; }
+      delete lead.repliedAt;
+      delete lead.next;
+      refresh(lead);
+    }));
+  },
+  /** They wrote back. Every automatic email to them stops here. */
+  async replied(b) {
+    return need(await changeLead(b.id, (lead) => {
+      const now = iso();
+      lead.repliedAt = now; lead.lastActivityAt = now;
+      log(lead, 'reply', `They wrote back${text(b.text) ? `: ${text(b.text, 2000)}` : ''}`, now);
+      if (lead.may.contact === undefined && ['nurturing', 'quiet'].includes(lead.stage)) move(lead, 'qualifying', now);
+      delete lead.next;
+      refresh(lead);
+    }));
+  },
+  async stopped(b) { if (!(await stopAll(b.id, 'They asked to stop, and you recorded it'))) throw new Refused('That card no longer exists.'); return need(await getLead(b.id)); },
+  /** They said yes to WhatsApp or tips in a message or on a call. The words they used are kept. */
+  async permission(b) {
+    if (!['tips', 'whatsapp', 'contact'].includes(b.kind) || !text(b.words)) throw new Refused('Please write what they said, so you can show it later.');
+    return need(await changeLead(b.id, (lead) => {
+      lead.may[b.kind as 'tips'] = { at: iso(), wording: `They told you: “${text(b.words, 300)}”` };
+      log(lead, 'change', `Recorded a yes to ${b.kind === 'contact' ? 'follow-up' : b.kind === 'tips' ? 'tips by email' : 'WhatsApp messages'}`);
+      refresh(lead);
+    }));
+  },
+  async held(b) {
+    return need(await changeLead(b.id, (lead) => {
+      if (!lead.call) throw new Refused('There is no call on this card.');
+      lead.call.status = 'held'; lead.lastActivityAt = iso();
+      log(lead, 'call', 'The Growth Call took place');
+      move(lead, 'held'); delete lead.next; refresh(lead);
+    }));
+  },
+  async missed(b) { const sent = await callMissed(b.id); return { lead: need(await getLead(b.id)), sent }; },
+
+  /** Someone from WhatsApp, an event or a referral. */
+  async add(b) {
+    const name = text(b.name, 80), email = text(b.email, 254).toLowerCase(), phone = cleanPhone(b.phone);
+    if (!name || (!email && !phone)) throw new Refused('A card needs a name, and an email address or a phone number.');
+    if (email && !validEmail(email)) throw new Refused('Please check the email address.');
+    const known = (email && await findByEmail(email)) || (phone && await findByPhone(phone));
+    if (known) throw new Refused(`${known.name} already has a card with that ${email && known.email === email ? 'email address' : 'number'}.`);
+    const lead = blankLead({ name, email, phone }, text(b.source, 60) || 'Added by you');
+    lead.answers = cleanAnswers(b.answers);
+    if (Object.keys(lead.answers).length) { lead.answeredAt = lead.createdAt; lead.stage = 'qualifying'; }
+    if (b.contact === 'talk' || b.contact === 'email') lead.contact = b.contact;
+    log(lead, 'change', 'You added this card');
+    refresh(lead);
+    return addLead(lead);
+  },
+
+  /** Joins two cards for the same person. The first one stays. */
+  async join(b) {
+    const other = need(await getLead(b.other));
+    if (b.id === b.other) throw new Refused('Choose a different card to join.');
+    const joined = need(await changeLead(b.id, (lead) => {
+      lead.email ||= other.email; lead.phone ||= other.phone; lead.role ||= other.role; lead.language ||= other.language;
+      lead.business = { ...other.business, ...lead.business };
+      lead.answers = { ...other.answers, ...lead.answers };
+      lead.answeredAt ??= other.answeredAt; lead.contact ??= other.contact; lead.call ??= other.call;
+      lead.tools = { ...other.tools, ...lead.tools };
+      lead.sent = { ...other.sent, ...lead.sent };
+      // A stop on either card wins.
+      for (const kind of ['tips', 'contact', 'whatsapp'] as const) {
+        const both = [lead.may[kind], other.may[kind]].filter((p): p is Permission => Boolean(p));
+        const pick = both.find((p) => p.stoppedAt) ?? both[0];
+        if (pick) lead.may[kind] = pick;
+      }
+      if (other.stage === 'stop') move(lead, 'stop');
+      if (other.createdAt < lead.createdAt) { lead.createdAt = other.createdAt; lead.source.first = other.source.first; }
+      if (other.lastActivityAt > lead.lastActivityAt) lead.lastActivityAt = other.lastActivityAt;
+      lead.history = [...other.history, ...lead.history].sort((x, y) => x.at.localeCompare(y.at));
+      log(lead, 'change', `Joined with the card for ${other.name}`);
+      refresh(lead);
+    }));
+    await deleteLead(other.id);
+    return joined;
+  },
+  async remove(b) { need(await getLead(b.id)); await deleteLead(b.id); return { gone: b.id }; },
+
+  async settings(b) {
+    const change: Partial<Settings> = {};
+    if (['off', 'test', 'on'].includes(b.sending)) change.sending = b.sending;
+    if (typeof b.questions === 'boolean') change.questions = b.questions;
+    if ('alertTo' in b) { if (!validEmail(text(b.alertTo, 254))) throw new Refused('Please check the email address.'); change.alertTo = text(b.alertTo, 254); }
+    const before = await getSettings();
+    if (change.sending && change.sending !== 'off' && !env.resend()) throw new Refused('Emails are not connected yet, so sending can’t be turned on.');
+    // Save "off" first, so nothing new can leave while the waiting reminders are taken back.
+    const settings = Object.keys(change).length ? await saveSettings(change) : before;
+    let failed = 0;
+    if (change.sending && change.sending !== before.sending) {
+      if (before.sending !== 'off') failed = await takeBackAllReminders();
+      if (change.sending !== 'off') for (const lead of await allLeads()) if (lead.call?.status === 'booked') await holdReminders(settings, lead.id);
+    }
+    return { settings, failed };
+  },
+  async run() { return dailyRun(); },
+
+  /** Sends one of the emails to Ismail, so he can read it in his own inbox. */
+  async sample(b) {
+    const found = samples().find((s) => s.key === b.key);
+    if (!found) throw new Refused('That email was not found.');
+    const settings = await getSettings();
+    if (settings.sending === 'off') throw new Refused('Turn on test mode first. While sending is off, nothing leaves the website.');
+    const lead = { ...blankLead({ name: 'Amina (made up)', email: settings.alertTo }, 'Sample'), id: randomUUID() };
+    const id = await deliver({ ...settings, sending: 'test' }, { lead, mail: found.mail, key: `sample-${b.key}-${Date.now()}`, marketing: found.key.startsWith('series') || found.key === 'quiet' });
+    if (!id) throw new Refused('The email service did not accept it.');
+    return { to: settings.alertTo };
+  },
+
+  /** Brings over the people already on the Free Tools list. They get a card, and never an automatic email. */
+  async bringOver() {
+    const rows = (await oldToolLeads()).filter((r) => typeof r.email === 'string' && validEmail(r.email.trim())).sort((x, y) => String(x.createdAt).localeCompare(String(y.createdAt)));
+    const people = new Map<string, typeof rows>();
+    for (const row of rows) { const email = row.email.trim().toLowerCase(); people.set(email, [...(people.get(email) ?? []), row]); }
+    const have = new Set((await allLeads()).map((l) => l.email));
+    let added = 0;
+    for (const [email, visits] of people) {
+      if (have.has(email)) continue;
+      const lead = blankLead({ name: text(visits[0].name, 80) || email.split('@')[0], email }, 'Free tools, before lead cards', visits[0].createdAt);
+      for (const v of visits) if (isTool(v.tool)) { lead.tools[v.tool] ??= { startedAt: v.createdAt }; log(lead, 'tool', `Started ${TOOL_NAMES[v.tool]}`, v.createdAt); }
+      const tips = visits.find((v) => v.tips === true);
+      if (tips) lead.may.tips = { at: tips.createdAt, wording: 'Ticked “Also email me practical AI tips. I can stop at any time.” on the free tools form' };
+      lead.lastActivityAt = visits.at(-1)!.createdAt;
+      lead.imported = true;
+      refresh(lead);
+      await addLead(lead);
+      added++;
+    }
+    return { added, already: people.size - added };
+  },
+
+  /** Asks Calendly to tell the website about bookings. Works on Calendly's free plan. */
+  async calendly() {
+    if (!env.calendly()) throw new Refused('Add CALENDLY_TOKEN in Vercel first.');
+    const api = process.env.LEADS_CALENDLY_URL ?? 'https://api.calendly.com';
+    const ask = async (path: string, init?: RequestInit) => {
+      const response = await fetch(`${api}${path}`, { ...init, cache: 'no-store', signal: AbortSignal.timeout(9000), headers: { Authorization: `Bearer ${env.calendly()}`, 'Content-Type': 'application/json' } });
+      if (!response.ok) throw new Refused(response.status === 401 || response.status === 403 ? 'Calendly did not accept the token. Check that it can read your account and manage webhooks.' : `Calendly answered with an error (${response.status}).`);
+      return response.status === 204 ? null : response.json();
+    };
+    const { resource: me } = await ask('/users/me');
+    const url = `${SITE}/api/leads/calendly`;
+    const { collection } = await ask(`/webhook_subscriptions?organization=${encodeURIComponent(me.current_organization)}&user=${encodeURIComponent(me.uri)}&scope=user&count=100`);
+    // An older one may have been signed with an older key, so it is replaced.
+    for (const old of collection.filter((s: Body) => s.callback_url === url)) await ask(`/webhook_subscriptions/${old.uri.split('/').pop()}`, { method: 'DELETE' });
+    await ask('/webhook_subscriptions', { method: 'POST', body: JSON.stringify({ url, events: ['invitee.created', 'invitee.canceled'], organization: me.current_organization, user: me.uri, scope: 'user', signing_key: calendlyKey() }) });
+    await saveSettings({ calendly: iso() });
+    return getSettings();
+  },
+};
+
+export async function act(action: unknown, body: Body): Promise<unknown> {
+  if (typeof action !== 'string' || !Object.hasOwn(ACTIONS, action)) throw new Refused('That is not something the lead desk can do.');
+  return ACTIONS[action](body);
+}

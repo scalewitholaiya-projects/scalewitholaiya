@@ -227,6 +227,7 @@ select { font: inherit; min-height: 2.9rem; padding: .3rem .8rem; border: 1.5px 
 .status { font-weight: 700; color: var(--emerald-dark); }
 .status.wait { color: var(--alert); }
 .card .link { margin-left: -.4rem; }
+.card .picked .link { margin-left: 0; padding-left: 0; }
 
 /* Prompts */
 .words { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--navy); }
@@ -315,7 +316,9 @@ input[type=datetime-local] { font: inherit; min-height: 2.9rem; padding: .3rem .
 .nudge:focus { outline: none; }
 .options + .quiet, .options + div > .field { margin-top: 1rem; }
 section.card > h3, section.card > .ladders + h3 { margin-top: 1.6rem; }
-section.card > label { display: block; font-weight: 700; color: var(--navy); margin-top: 1rem; }
+section.card > label:not(.option) { display: block; font-weight: 700; color: var(--navy); margin-top: 1rem; }
+section.card > label.option { font-weight: 600; margin-top: 1rem; }
+#quick-bar + .offer { margin-top: 1.2rem; }
 form > .fix { margin: -.4rem 0 1.4rem; padding-inline: 1.7rem; }
 .versus { gap: 1rem; }
 .versus > div { background: var(--sand-soft); border-radius: 14px; padding: 1rem; min-width: 0; overflow-wrap: anywhere; }
@@ -473,3 +476,16 @@ section.card .field input, section.card .field select { width: 100%; }
 @media (min-width: 640px) { .picks { grid-template-columns: 1fr 1fr; } .levels li { margin-left: calc((var(--n, 0)) * 1rem); } .levels li:nth-child(2) { --n: 1; } .levels li:nth-child(3) { --n: 2; } .levels li:nth-child(4) { --n: 3; } .levels li:nth-child(5) { --n: 4; } }
 /* On a phone the question comes first. */
 @media (max-width: 40rem) { .hero.short .scene { display: none; } }
+
+/* The seven questions */
+.asks { padding-block: 0 2.6rem; }
+.asks.alone { padding-top: 2.6rem; }
+.asks-card { background: #e9f4f0; border: 1px solid #c4dfd6; border-radius: 22px; padding: 1.6rem 1.25rem; }
+.asks-card > :last-child { margin-bottom: 0; }
+.asks-card h2:focus { outline: none; }
+.asks-card details { margin-bottom: 1.4rem; }
+.asks-card details .field { margin-top: 1rem; }
+.asks-card input[type=tel] { font: inherit; width: 100%; min-height: 2.9rem; padding: .3rem .8rem; border: 1.5px solid #8d95a0; border-radius: 10px; background: #fff; color: var(--navy); }
+.asks-card .option:hover { background: var(--ivory); }
+.asks-card input[aria-invalid] { border-color: var(--alert); }
+@media (min-width: 48rem) { .asks-card { padding: 2.2rem 2.4rem; } }

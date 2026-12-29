@@ -8,7 +8,8 @@
     "build:tools": "node tools/free-tools/build.mjs",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:leads": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/leads/*.test.ts\""
   },
   "dependencies": {
     "@hookform/resolvers": "^4.1.3",

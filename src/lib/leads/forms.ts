@@ -1,0 +1,51 @@
+// Checks what the website's own forms and Calendly send in, before any of it reaches a card.
+import { cleanAnswers, type Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
+import { cleanPhone, validEmail } from './guard.ts';
+import { TOOL_NAMES, isTool, type Tool } from './types.ts';
+import type { Booking, Given } from './run.ts';
+
+const text = (v: unknown, most: number) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, most) : '');
+
+export type Form = { kind: 'finished'; email: string; tool: Tool } | { kind: 'answers'; given: Given } | null;
+
+export function readForm(body: unknown): Form {
+  const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
+  const email = text(b.email, 255).toLowerCase();
+  if (!validEmail(email)) return null;
+  if (b.kind === 'finished') return isTool(b.tool) ? { kind: 'finished', email, tool: b.tool } : null;
+  const name = text(b.name, 80);
+  // Without a clear yes, nothing is kept. The form itself doesn't send a "no" at all.
+  if (b.kind !== 'answers' || !name || (b.contact !== 'talk' && b.contact !== 'email')) return null;
+  const phone = cleanPhone(b.phone);
+  return { kind: 'answers', given: { name, email, from: isTool(b.tool) ? TOOL_NAMES[b.tool] : 'Questions page', answers: cleanAnswers(b.answers), contact: b.contact, ...(phone && { phone }), whatsapp: Boolean(phone) && b.whatsapp === true } };
+}
+
+const PROBLEMS: [RegExp, string][] = [[/enquir|lead/i, 'enquiries'], [/repl/i, 'replies'], [/follow/i, 'followup'], [/clos|sales/i, 'closing'], [/time/i, 'time']];
+
+export type CalendlyNews = { kind: 'booked'; booking: Booking } | { kind: 'cancelled'; email: string; event: string; moved: boolean } | null;
+export function readCalendly(message: unknown): CalendlyNews {
+  const m = message as { event?: string; created_at?: string; payload?: Record<string, any> } | null;
+  const p = m?.payload;
+  const s = p?.scheduled_event;
+  const email = text(p?.email, 254).toLowerCase();
+  if (!p || typeof s?.uri !== 'string' || !validEmail(email)) return null;
+  if (m!.event === 'invitee.canceled') return { kind: 'cancelled', email, event: s.uri, moved: p.rescheduled === true };
+  if (m!.event !== 'invitee.created' || Number.isNaN(Date.parse(s.start_time)) || Number.isNaN(Date.parse(s.end_time))) return null;
+
+  const answers: Answers = {};
+  let phone = cleanPhone(p.text_reminder_number);
+  for (const qa of Array.isArray(p.questions_and_answers) ? p.questions_and_answers : []) {
+    const question = text(qa?.question, 300), answer = text(qa?.answer, 300);
+    if (!answer) continue;
+    if (/what does your business do/i.test(question)) answers.what = answer;
+    else if (/help with/i.test(question)) answers.problem = PROBLEMS.find(([r]) => r.test(answer))?.[1];
+    else if (/whatsapp|phone/i.test(question)) phone ??= cleanPhone(answer);
+  }
+  if (!answers.problem) delete answers.problem;
+  const link = (v: unknown) => (typeof v === 'string' && /^https:\/\/[^\s"<>()]+$/.test(v) ? v : undefined);
+  return { kind: 'booked', booking: {
+    event: s.uri, name: text(p.name, 80) || email.split('@')[0], email, start: new Date(s.start_time).toISOString(), end: new Date(s.end_time).toISOString(),
+    join: link(s.location?.join_url), reschedule: link(p.reschedule_url), cancel: link(p.cancel_url), answers, phone,
+    zone: text(p.timezone, 60) || undefined, bookedAt: new Date(p.created_at ?? m!.created_at ?? Date.now()).toISOString(),
+  } };
+}

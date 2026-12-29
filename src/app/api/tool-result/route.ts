@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { practice } from '@/lib/leads/config';
 import { MAX_COPIES, MAX_TEXT, TOOLS, resultsEmailOn, sendResult } from '@/lib/results-email';
 
 export const dynamic = 'force-dynamic';
@@ -15,11 +16,14 @@ function tooMany(visitor: string): boolean {
   return times.length >= 12;
 }
 
+// A preview never emails anyone.
+const emailOn = () => resultsEmailOn() && !practice();
+
 /** Tells the free tools whether results can be emailed yet. */
-export const GET = () => NextResponse.json({ on: resultsEmailOn() });
+export const GET = () => NextResponse.json({ on: emailOn() });
 
 export async function POST(request: Request) {
-  if (!resultsEmailOn()) return answer(false, 503);
+  if (!emailOn()) return answer(false, 503);
   const origin = request.headers.get('origin');
   let from = '';
   try { from = new URL(origin ?? '').host; } catch { /* no usable origin */ }
