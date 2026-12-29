@@ -16,8 +16,8 @@ const About = () => {
                 <div className="relative">
                   <div className="relative overflow-hidden h-96 md:h-[500px] ring-1 ring-white/10">
                     <Image
-                      src="/images/about-smile.jpg"
-                      alt="Ismail Olaiya smiling at a desk in the office"
+                      src="/images/about-portrait.jpg"
+                      alt="Ismail Olaiya, AI business growth strategist, sitting in the office"
                       fill
                       className="absolute inset-0 w-full h-full object-cover object-top"
                       sizes="(max-width: 1024px) 100vw, 50vw"
