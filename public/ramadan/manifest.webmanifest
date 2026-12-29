@@ -1,0 +1,35 @@
+{
+ "id": "/ramadan",
+ "name": "One Ayah a Day",
+ "short_name": "One Ayah",
+ "description": "Four weeks to prepare for Ramadan, thirty days to live it, and a plan to keep it. Free, private, and it works offline.",
+ "start_url": "/ramadan#today",
+ "scope": "/ramadan",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#D22F1B",
+ "theme_color": "#D22F1B",
+ "lang": "en",
+ "categories": [
+  "lifestyle",
+  "books"
+ ],
+ "icons": [
+  {
+   "src": "/ramadan/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/ramadan/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/ramadan/icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

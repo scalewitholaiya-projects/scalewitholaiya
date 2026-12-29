@@ -10,6 +10,13 @@ const freeToolHeaders = [
   { key: 'Referrer-Policy', value: 'no-referrer' },
 ];
 
+// One Ayah a Day, the free Ramadan app at /ramadan (public/ramadan). It keeps what people write on their own phone and sends nothing.
+// The last header lets its offline copy cover /ramadan itself, and nothing else on this website.
+const ramadanHeaders = [
+  { source: '/ramadan/:path*', headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }, { key: 'Referrer-Policy', value: 'no-referrer' }] },
+  { source: '/ramadan/sw.js', headers: [{ key: 'Service-Worker-Allowed', value: '/ramadan' }] },
+];
+
 const nextConfig: NextConfig = {
   /* config options here */
   // Free tools: separate pages, built from tools/free-tools.
@@ -17,6 +24,7 @@ const nextConfig: NextConfig = {
     return [
       // A private proposal for a client. Not in the menu or the sitemap.
       { source: '/peritus', destination: '/peritus/index.html' },
+      { source: '/ramadan', destination: '/ramadan/index.html' },
       ...freeTools.flatMap((tool) => [
         { source: `/${tool}`, destination: `/free-tools/${tool}.html` },
         { source: `/${tool}/:path*`, destination: `/free-tools/${tool}.html` },
@@ -24,10 +32,13 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return freeTools.flatMap((tool) => [
-      { source: `/${tool}`, headers: freeToolHeaders },
-      { source: `/${tool}/:path*`, headers: freeToolHeaders },
-    ]);
+    return [
+      ...ramadanHeaders,
+      ...freeTools.flatMap((tool) => [
+        { source: `/${tool}`, headers: freeToolHeaders },
+        { source: `/${tool}/:path*`, headers: freeToolHeaders },
+      ]),
+    ];
   },
   async redirects() {
     return [
