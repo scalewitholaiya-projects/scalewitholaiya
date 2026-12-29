@@ -66,7 +66,7 @@ export const packages: Package[] = [
 export const paying = [
   { title: 'Half now, half later', text: 'For Starter and Accelerator, you pay half before we start and half when it passes your tests.' },
   { title: 'A fixed price in naira', text: 'If your business is in Nigeria, you get one naira price, and it doesn’t change once you’ve agreed to it.' },
-  { title: '30 days of free fixes', text: 'If anything we agreed stops working in the 30 days after handover, we fix it at no extra cost.' },
+  { title: '7 days of free fixes', text: 'If anything we agreed stops working in the 7 days after handover, we fix it at no extra cost.' },
 ];
 
 export const auditBack = `The $${AUDIT_PRICE} comes off any package you buy within 60 days of your report`;
@@ -216,6 +216,6 @@ export const pricingFaqs = [
   },
   {
     question: 'What if something stops working after launch?',
-    answer: 'We fix it free for 30 days after we hand your system over, for everything in the scope we agreed. After that, you can choose monthly care if you’d like us to keep looking after it.',
+    answer: 'We fix it free for 7 days after we hand your system over, for everything in the scope we agreed. After that, you can choose monthly care if you’d like us to keep looking after it.',
   },
 ];
