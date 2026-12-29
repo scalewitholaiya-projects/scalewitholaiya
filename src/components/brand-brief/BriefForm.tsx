@@ -90,7 +90,8 @@ export function BriefForm() {
     await save(false);
     setBusy(false);
     // Their answers are safe on this device, so a bad connection never blocks the next step. Only the last send must work.
-    go(step + 1);
+    // Someone who came back to change one thing goes straight back to the last look.
+    go(kept.furthest >= REVIEW ? REVIEW : step + 1);
   };
   const send = async () => {
     // Someone can go back and empty an answer, so every step is checked once more.
@@ -166,8 +167,8 @@ export function BriefForm() {
             </div>
 
             <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-border pt-6">
-              {step > 0 && <Button type="button" variant="outline" size="lg" onClick={() => go(step - 1)} disabled={busy}><ArrowLeft />Back</Button>}
-              <Button type="submit" size="lg" disabled={busy || !ready} className="ml-auto">{busy ? <Loader2 className="animate-spin" /> : null}{step === 0 ? 'Save my place' : 'Next'}{!busy && <ArrowRight />}</Button>
+              {step > 0 && <Button type="button" variant="outline" size="lg" onClick={() => go(kept.furthest >= REVIEW ? REVIEW : step - 1)} disabled={busy}><ArrowLeft />Back</Button>}
+              <Button type="submit" size="lg" disabled={busy || !ready} className="ml-auto">{busy ? <Loader2 className="animate-spin" /> : null}{kept.furthest >= REVIEW ? 'Save and go back' : step === 0 ? 'Save my place' : 'Next'}{!busy && <ArrowRight />}</Button>
             </div>
           </form>
         )}
