@@ -49,6 +49,13 @@ async function call(method: string, path: string, query = '', body?: unknown): P
   });
 }
 
+/** Adds one record to a list the public can't add to. */
+export async function saveAsWebsite(collection: 'toolLeads', fields: Record<string, Value>): Promise<boolean> {
+  const response = await call('POST', `/${collection}`, '', { fields });
+  if (!response.ok) console.error(`Free tools: could not save to ${collection} (${response.status})`);
+  return response.ok;
+}
+
 // ---------- Firebase's way of writing values ----------
 
 export function toValue(v: unknown): Value {

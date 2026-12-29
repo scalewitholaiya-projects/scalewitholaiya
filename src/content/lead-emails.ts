@@ -11,7 +11,7 @@ export const LINKS = {
   book: 'https://calendly.com/scalewitholaiya/growth-call',
   questions: `${BASE}/questions`,
   offer: `${BASE}/offer`, assessment: `${BASE}/assessment`, calculator: `${BASE}/calculator`,
-  checklist: `${BASE}/checklist`, prompts: `${BASE}/prompts`, diagnostic: `${BASE}/diagnostic`,
+  checklist: `${BASE}/checklist`, prompts: `${BASE}/prompts`, diagnostic: `${BASE}/diagnostic`, 'website-check': `${BASE}/website-check`,
 };
 
 /** The main problem, as it reads in the middle of a sentence. */
@@ -39,6 +39,7 @@ const CHECK_IN: Record<Tool, string> = {
   checklist: 'Did it find the right job to hand over first?',
   prompts: 'Did the words you copied do the job?',
   diagnostic: 'Does the plan fit the time you have?',
+  'website-check': 'Did it find the right thing to fix on your website?',
 };
 export const checkIn = (tool: Tool, name: string): Mail => ({
   subject: tool === 'prompts' ? `Did the ${name} help?` : `How did the ${name} go?`,
@@ -84,6 +85,13 @@ If your page has no stars, it’s a good job to hand over.` },
 The first time is the slowest, because you’re adding your own details. Save the version that worked. The second time is quicker. By the third, you’ll know whether it saves you time.
 
 Read everything it writes before you send it. Check the names, prices and dates first. Those are the mistakes your customers will notice.` },
+  'website-check': { subject: 'Try the five-second test on your website', body: `Your Website Check gave you something to fix first. Before you change it, try this.
+
+Show your home page to three people who don’t know your business well. Give them five seconds, then close it. Ask what you sell, and what they would press next.
+
+If all three get it right, leave your words alone and fix the next thing on your list. If they can’t say, start with your main heading. Say who you help and what they get.
+
+If you’re not sure what to write, reply with your web address and your best try. I’ll read it.` },
   diagnostic: { subject: 'The first week of your 30-day plan', body: `Your plan covers 30 days, but only the first week matters today.
 
 Look at the first step. Choose the day you’ll do it, and tell one person in your business. Then write down the number the plan asks you to watch.

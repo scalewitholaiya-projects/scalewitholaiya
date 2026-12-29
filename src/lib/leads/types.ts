@@ -1,10 +1,10 @@
 // One card per person. Everything Module 4 knows about them is on it.
 import type { Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
 
-export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic';
+export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check';
 export const TOOL_NAMES: Record<Tool, string> = {
   offer: 'Offer Builder', assessment: 'Business Check', calculator: 'Follow-Up Calculator',
-  checklist: 'Time Back Checklist', prompts: 'Ready-Made Prompts', diagnostic: '30-Day Growth Plan',
+  checklist: 'Time Back Checklist', prompts: 'Ready-Made Prompts', diagnostic: '30-Day Growth Plan', 'website-check': 'Website Check',
 };
 export const isTool = (value: unknown): value is Tool => typeof value === 'string' && Object.hasOwn(TOOL_NAMES, value);
 

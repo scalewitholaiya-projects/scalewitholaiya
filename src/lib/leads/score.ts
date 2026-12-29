@@ -130,5 +130,5 @@ export type Track = 'enquiries' | 'replies' | 'followup' | 'closing' | 'time';
 export function track(lead: Lead): Track {
   if (lead.answers.problem) return lead.answers.problem as Track;
   const last = Object.entries(lead.tools).sort((a, b) => b[1].startedAt.localeCompare(a[1].startedAt))[0]?.[0];
-  return ({ offer: 'enquiries', diagnostic: 'enquiries', prompts: 'replies', calculator: 'followup', assessment: 'followup', checklist: 'time' } as Record<string, Track>)[last ?? ''] ?? 'followup';
+  return ({ offer: 'enquiries', 'website-check': 'enquiries', diagnostic: 'enquiries', prompts: 'replies', calculator: 'followup', assessment: 'followup', checklist: 'time' } as Record<string, Track>)[last ?? ''] ?? 'followup';
 }

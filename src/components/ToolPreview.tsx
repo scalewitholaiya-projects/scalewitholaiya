@@ -149,8 +149,27 @@ const PlanPreview = ({ index, pick }: Auto) => (
   </Panel>
 );
 
+const pages = [
+  { label: 'Salon', text: 'We read: “Welcome to our website”', found: 6, fix: 'Say what you do in your main heading' },
+  { label: 'Caterer', text: 'We couldn’t find a WhatsApp link', found: 7, fix: 'Add a WhatsApp button' },
+  { label: 'School', text: 'We couldn’t find any reviews', found: 8, fix: 'Show what real parents say' },
+];
+const WebsitePreview = ({ index, pick }: Auto) => (
+  <Panel>
+    <p className="mb-3 text-sm font-medium">Whose website shall we look at?</p>
+    <Choices label="Pick a website" items={pages.map((p) => p.label)} index={index} pick={pick} />
+    <div key={index} className="tp-play mt-4 rounded-xl bg-[#FAF8F3] p-4 text-[#0F1B2D]">
+      <div className="flex gap-1" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <span key={i} className={cn('h-2 flex-1 rounded-full', i < pages[index].found ? 'bg-[#0E7C66]' : 'bg-[#0F1B2D]/15')} />)}</div>
+      <p className="tp-1 mt-2 text-xs">{pages[index].found} of 10 found. {pages[index].text}</p>
+      <p className="tp-2 mt-2 text-xs font-semibold text-[#0E7C66]">Fix this first</p>
+      <p className="tp-3 font-display text-lg font-semibold leading-tight">{pages[index].fix}</p>
+    </div>
+  </Panel>
+);
+
 const previews: Record<ToolId, { View: (props: Auto) => ReactNode; count: number; ms: number }> = {
   offer: { View: OfferPreview, count: offers.length, ms: 6000 },
+  'website-check': { View: WebsitePreview, count: pages.length, ms: 4600 },
   assessment: { View: CheckPreview, count: 3, ms: 3400 },
   calculator: { View: CalculatorPreview, count: 8, ms: 1300 },
   checklist: { View: ChecklistPreview, count: 3, ms: 3800 },

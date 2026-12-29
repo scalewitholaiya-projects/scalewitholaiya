@@ -232,6 +232,25 @@ describe('Grace: not known yet, and treated well', () => {
     await run.toolFinished('grace@example.com', 'prompts');
     assert.deepEqual(await days('Grace', 30), ['2: Did the Ready-Made Prompts help?']);
   });
+  test('the Website Check notes the address and what is missing, a few times at most', async () => {
+    const form = readForm({ kind: 'finished', tool: 'website-check', email: 'ruth@example.com', website: 'ruthbakes.com', missing: ['whatsapp', 'proof', '<b>made up</b>'] });
+    assert.deepEqual(form, { kind: 'finished', email: 'ruth@example.com', tool: 'website-check', found: { website: 'ruthbakes.com', missing: ['whatsapp', 'proof'] } });
+    assert.equal((readForm({ kind: 'finished', tool: 'website-check', email: 'a@b.co', website: 'http://127.0.0.1' }) as any).found, undefined);
+    assert.equal((readForm({ kind: 'finished', tool: 'offer', email: 'a@b.co', website: 'x.com' }) as any).found, undefined);
+    const found = (form as any).found;
+    await run.toolFinished('nobody@example.com', 'website-check', found, 1);
+    await run.toolStarted({ name: 'Ruth', email: 'ruth@example.com', tool: 'website-check', tips: false });
+    await run.toolFinished('ruth@example.com', 'website-check', found, 1);
+    await run.toolFinished('ruth@example.com', 'website-check', found, 1);
+    for (let i = 0; i < 9; i++) await run.toolFinished('ruth@example.com', 'website-check', { website: `other${i}.com`, missing: [] }, 1);
+    const card = (await findByEmail('ruth@example.com'))!;
+    assert.equal(card.business.website, 'ruthbakes.com');
+    const notes = card.history.filter((h) => h.text.startsWith('Checked '));
+    assert.equal(notes[0].text, 'Checked ruthbakes.com. Not found: a WhatsApp link, reviews');
+    assert.equal(notes.length, 5);
+    assert.equal(await findByEmail('nobody@example.com'), null);
+  });
+
   test('an unfinished tool gets one reminder', async () => {
     await saveSettings({ sending: 'on' });
     await run.toolStarted({ name: 'Grace', email: 'grace@example.com', tool: 'offer', tips: false });

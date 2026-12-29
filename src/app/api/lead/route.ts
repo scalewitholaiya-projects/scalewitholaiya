@@ -34,7 +34,7 @@ export async function POST(request: Request) {
 
   try {
     if (form.kind === 'finished') {
-      after(() => toolFinished(form.email, form.tool).catch(() => console.error('Leads: could not note a finished tool')));
+      after(() => toolFinished(form.email, form.tool, form.found).catch(() => console.error('Leads: could not note a finished tool')));
       return NextResponse.json({ ok: true });
     }
     if (!(await getSettings()).questions) return no(503);

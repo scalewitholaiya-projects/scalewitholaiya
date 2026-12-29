@@ -1,5 +1,7 @@
 // Prices shown on the Services page. Change them here and the cards, table and questions all follow.
 
+import { WEBSITE_PRICE, freeWebsiteAnswer } from './websites.ts';
+
 export type Package = { name: string; short: string; price: string; bestFor: string; time: string; plus?: string; includes: string[]; main?: boolean };
 
 export const packages: Package[] = [
@@ -10,6 +12,7 @@ export const packages: Package[] = [
     bestFor: 'Businesses losing enquiries because everything is done by hand.',
     time: '2 to 3 weeks',
     includes: [
+      'A free website',
       'AI business audit',
       'One place to see and manage every lead',
       'One page or form that captures enquiries',
@@ -77,7 +80,7 @@ export const carePlans = [
   },
 ];
 
-export const startSmall = [
+export const startSmall: { name: string; summary: string; prices: { label: string; price: string }[]; includes: string[]; link?: { href: string; label: string } }[] = [
   {
     name: 'AI Business Growth Audit',
     summary: 'Find out where you lose enquiries and time, and what to fix first, before you build anything.',
@@ -94,7 +97,14 @@ export const startSmall = [
     name: 'AI Workshop for Teams',
     summary: 'Practical training that shows your team how to use AI safely in their daily work.',
     prices: [{ label: 'Online, 2 to 3 hours', price: '$1,299.99' }, { label: 'In person, half a day', price: '$1,799.99' }],
-    includes: ['For 2 to 10 people', 'Examples from your own business', '2 weeks of follow-up support'],
+    includes: ['A free website for your business', 'For 2 to 10 people', 'Examples from your own business', '2 weeks of follow-up support'],
+  },
+  {
+    name: 'Simple Website',
+    summary: 'A clear, good-looking page that shows what you do and makes it easy to contact you.',
+    prices: [{ label: 'One page', price: WEBSITE_PRICE }],
+    includes: ['Works well on phones', 'A WhatsApp button and your contact details', 'Free with anything above $1,000'],
+    link: { href: '/websites', label: 'See Our Websites' },
   },
 ];
 
@@ -112,6 +122,7 @@ export const comparison: { title: string; rows: Row[] }[] = [
   {
     title: 'Getting enquiries',
     rows: [
+      ['A free website', true, true, true],
       ['A page or form that captures enquiries', true, true, true],
       ['Help to sharpen your offer', false, true, true],
       ['AI content system', false, true, true],
@@ -154,6 +165,10 @@ export const pricingFaqs = [
   {
     question: 'What is not included in the price?',
     answer: 'Advertising budgets, software subscriptions, call minutes and messaging charges are separate, because they depend on how much you use. We explain the likely costs before you decide.',
+  },
+  {
+    question: 'Do I get a website too?',
+    answer: freeWebsiteAnswer,
   },
   {
     question: 'I’m not ready for a full system. Can I start smaller?',

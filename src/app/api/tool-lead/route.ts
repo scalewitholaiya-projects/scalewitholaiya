@@ -2,10 +2,11 @@ import { NextResponse, after } from 'next/server';
 import { app } from '@/lib/firebase';
 import { leadsOn, practice } from '@/lib/leads/config';
 import { toolStarted } from '@/lib/leads/run';
+import { saveAsWebsite } from '@/lib/leads/store';
 import { addToNewsletter } from '@/lib/newsletter';
 
 // Saves the name and email people give before they use a free tool.
-const TOOLS = ['offer', 'assessment', 'calculator', 'checklist', 'prompts', 'diagnostic'];
+const TOOLS = ['offer', 'assessment', 'calculator', 'checklist', 'prompts', 'diagnostic', 'website-check'];
 
 type Value = { stringValue: string } | { booleanValue: boolean } | { timestampValue: string };
 
@@ -37,7 +38,9 @@ export async function POST(request: Request) {
   const shared = { email: { stringValue: email }, createdAt: { timestampValue: new Date().toISOString() }, read: { booleanValue: false } };
   const tips = body.tips === true;
   try {
-    const ok = await save('toolLeads', { ...shared, name: { stringValue: name }, tool: { stringValue: body.tool }, tips: { booleanValue: tips } });
+    const entry = { ...shared, name: { stringValue: name }, tool: { stringValue: body.tool }, tips: { booleanValue: tips } };
+    // Firebase's rules list the first six tools by name. The website's own key saves the newer one.
+    const ok = body.tool === 'website-check' && leadsOn() ? await saveAsWebsite('toolLeads', entry) : await save('toolLeads', entry);
     // Only people who ticked the box join the newsletter list.
     if (ok && tips) {
       await save('newsletterSubscriptions', { ...shared, firstName: { stringValue: name }, lastName: { stringValue: '' }, source: { stringValue: 'free-tools' } });

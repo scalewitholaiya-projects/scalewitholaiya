@@ -1,7 +1,7 @@
 import { BOOKING_LINK } from '@/content/booking';
 import { numbers } from '@/content/numbers';
 import Link from 'next/link';
-import { ArrowDown, Check, Minus, StarIcon } from 'lucide-react';
+import { ArrowDown, Check, Globe, Minus, StarIcon } from 'lucide-react';
 import BrandLogos from '@/components/BrandLogos';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
@@ -48,7 +48,7 @@ const Cell = ({ value }: { value: boolean | string }) => {
 const paths = [
   { href: '#growth-engine', title: 'Build it for me', text: 'We set up the full system.' },
   { href: '#monthly-care', title: 'Look after it for me', text: 'Monthly care once it’s running.' },
-  { href: '#start-small', title: 'Let me start small', text: 'An audit, a session or a workshop.' },
+  { href: '#start-small', title: 'Let me start small', text: 'An audit, a workshop or a website.' },
 ];
 
 const PricingPage = () => {
@@ -101,6 +101,11 @@ const PricingPage = () => {
             <p className="mx-auto mt-10 max-w-3xl text-center text-sm text-muted-foreground">
               We agree the scope and price in writing before any work starts. Advertising, software subscriptions, call minutes and messaging costs are separate, and we explain them up front.
             </p>
+            <div className="glow mx-auto mt-10 flex max-w-4xl flex-col items-center gap-5 rounded-2xl border-2 border-[#C9A227] bg-card p-6 text-center sm:flex-row sm:p-8 sm:text-left">
+              <Globe className="h-10 w-10 flex-shrink-0 text-primary" aria-hidden="true" />
+              <p className="flex-grow"><span className="block font-display text-2xl font-semibold">A free website with every package</span><span className="mt-1 block text-muted-foreground">Our team builds you a website that works well on every phone and makes it easy for people to contact you.</span></p>
+              <Button asChild variant="outline" className="flex-shrink-0"><Link href="/websites">See Our Websites</Link></Button>
+            </div>
             <div className="mt-6 text-center"><Button asChild variant="link"><a href="#comparison">Compare all plans</a></Button></div>
           </div>
         </section>
@@ -125,21 +130,21 @@ const PricingPage = () => {
         <section id="start-small" className="scroll-mt-16 py-20">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHead step="Let me start small" title="Not Ready for a Full System?" text="Get clear on what your business needs first, or teach your team to use AI themselves." />
-            <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
+            <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2">
               {startSmall.map((item) => (
                 <article key={item.name} className="glow flex flex-col rounded-2xl border border-border bg-card p-6">
                   <h3 className="text-xl font-semibold">{item.name}</h3>
                   <p className="mt-3 text-muted-foreground">{item.summary}</p>
                   <dl className="my-6 space-y-3 border-y border-border py-5">
                     {item.prices.map((p) => (
-                      <div key={p.label} className="flex items-baseline justify-between gap-4 md:block lg:flex">
+                      <div key={p.label} className="flex items-baseline justify-between gap-4">
                         <dt className="text-sm text-muted-foreground">{p.label}</dt>
-                        <dd className="text-right md:text-left lg:text-right">{p.price.startsWith('$') ? <Price className="text-2xl">{p.price}</Price> : <span className="text-sm font-semibold">{p.price}</span>}</dd>
+                        <dd className="text-right">{p.price.startsWith('$') ? <Price className="text-2xl">{p.price}</Price> : <span className="text-sm font-semibold">{p.price}</span>}</dd>
                       </div>
                     ))}
                   </dl>
                   <Ticks items={item.includes} />
-                  <div className="mt-auto pt-6"><CallButton variant="outline" className="w-full" /></div>
+                  <div className="mt-auto pt-6">{item.link ? <Button asChild variant="outline" className="w-full"><Link href={item.link.href}>{item.link.label}</Link></Button> : <CallButton variant="outline" className="w-full" />}</div>
                 </article>
               ))}
             </div>

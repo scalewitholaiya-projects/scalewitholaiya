@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 
 const COUNT = freeTools.length;
 
-/** The six tools on a turning 3D ring. The one in front shows the problem, then what the tool gives you. */
+/** The free tools on a turning 3D ring. The one in front shows the problem, then what the tool gives you. */
 const ToolsCarousel = () => {
   const { ref, step, choose } = useAutoStep<HTMLDivElement>(3800);
   const active = ((step % COUNT) + COUNT) % COUNT;

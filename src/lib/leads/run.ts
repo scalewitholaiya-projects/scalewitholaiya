@@ -6,6 +6,7 @@ import { iso, log, morningList, move, refresh, summary, whenText } from './card.
 import { DAY, lagosDay, service, track } from './score.ts';
 import { checkPayments, paymentsReady, unsettled } from './pay.ts';
 import { dueEmail } from './sequences.ts';
+import type { CheckId } from '../website-check/read.ts';
 import { allLeads, changeLead, findByEmail, getLead, getSettings, saveSettings, upsertLead } from './store.ts';
 import { DEALS, RESTING, SALES, TOOL_NAMES, type Call, type Lead, type Settings, type Tool } from './types.ts';
 
@@ -30,15 +31,29 @@ export async function toolStarted(o: { name: string; email: string; tool: Tool; 
   });
 }
 
+/** What the Website Check couldn't find on someone's page. */
+export interface Found { website: string; missing: CheckId[] }
+const MISSING: Record<CheckId, string> = { says: 'a clear heading', whatsapp: 'a WhatsApp link', next: 'a clear next step', proof: 'reviews', reach: 'contact details', phone: 'a page that fits phones', speed: 'a quick answer', safe: 'a secure address', google: 'words for Google', share: 'a share picture' };
+/** Anyone can type any address, so a card only ever notes a few. */
+const MOST_CHECKS = 5;
+
 /** Marks a tool as finished. Only for someone who already has a card: this never starts one. */
-export async function toolFinished(email: string, tool: Tool): Promise<void> {
-  const found = await findByEmail(email);
-  if (!found || found.tools[tool]?.finishedAt) return;
+export async function toolFinished(email: string, tool: Tool, seen?: Found, wait = 2500): Promise<void> {
+  let found = await findByEmail(email);
+  // The Website Check is so quick that their new card may still be on its way.
+  for (let i = 0; !found && seen && i < 2; i++) { await new Promise((r) => setTimeout(r, wait)); found = await findByEmail(email); }
+  if (!found || (found.tools[tool]?.finishedAt && !seen)) return;
   const now = iso();
+  const checked = seen && `Checked ${seen.website}. ${seen.missing.length ? `Not found: ${seen.missing.map((id) => MISSING[id]).join(', ')}` : 'Nothing missing'}`;
   await changeLead(found.id, (lead) => {
-    if (lead.tools[tool]?.finishedAt) return false;
-    lead.tools[tool] = { startedAt: lead.tools[tool]?.startedAt ?? now, finishedAt: now };
-    log(lead, 'tool', `Finished ${TOOL_NAMES[tool]}`, now);
+    const first = !lead.tools[tool]?.finishedAt;
+    const note = checked && !lead.history.some((x) => x.text === checked) && lead.history.filter((x) => x.kind === 'tool' && x.text.startsWith('Checked ')).length < MOST_CHECKS;
+    if (!first && !note) return false;
+    if (first) {
+      lead.tools[tool] = { startedAt: lead.tools[tool]?.startedAt ?? now, finishedAt: now };
+      log(lead, 'tool', `Finished ${TOOL_NAMES[tool]}`, now);
+    }
+    if (note) { log(lead, 'tool', checked, now); lead.business.website ||= seen!.website; }
     lead.lastActivityAt = now;
     refresh(lead);
   });

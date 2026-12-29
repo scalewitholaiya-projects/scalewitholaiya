@@ -14,11 +14,11 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
     title: 'Free Resources | Scale with Olaiya',
-    description: 'Six free tools to grow your business with practical AI, from Ismail Olaiya.',
+    description: 'Seven free tools to grow your business with practical AI, from Ismail Olaiya.',
     keywords: ['AI business resources', 'free offer builder', 'free business tools', 'Ismail Olaiya'],
     openGraph: {
         title: 'Free Resources | Scale with Olaiya',
-        description: 'Six free tools to grow your business with practical AI.',
+        description: 'Seven free tools to grow your business with practical AI.',
         type: 'website',
         url: 'https://www.scalewitholaiya.com/shop',
     },
@@ -40,7 +40,7 @@ const ShopPage = async () => {
             <div className="min-w-0">
               <p className="text-sm/6 text-[#B9C4D0]">Learn AI. Implement AI. Grow with AI.</p>
               <h1 className="mt-3 text-balance text-5xl font-semibold tracking-tight md:text-6xl">Free tools to grow with AI</h1>
-              <p className="mt-4 max-w-xl text-lg text-[#B9C4D0]">Six simple tools to help you find where AI can grow your business. Start with your offer.</p>
+              <p className="mt-4 max-w-xl text-lg text-[#B9C4D0]">Seven simple tools to help you find where AI can grow your business. Start with your offer.</p>
               <div className="mt-8">
                 <Button asChild size="lg" className="tools-main-button h-16 px-8 text-lg font-semibold sm:px-10 sm:text-xl"><a href="/offer">Build Your Offer Free</a></Button>
                 <p className="mt-4 text-sm text-[#B9C4D0]">Free to use. Just tell us your name and email to start.</p>
@@ -67,12 +67,12 @@ const ShopPage = async () => {
             </article>
 
             <header className="mx-auto mb-12 mt-20 max-w-3xl text-center md:mt-28">
-              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Five more free tools you can use now</h2>
-              <p className="mt-4 text-lg text-muted-foreground">Try the small samples, then open the full tool. Your name and email unlock all six.</p>
+              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Six more free tools you can use now</h2>
+              <p className="mt-4 text-lg text-muted-foreground">Try the small samples, then open the full tool. Your name and email unlock all seven.</p>
             </header>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-6">
               {otherTools.map((tool, i) => (
-                <article key={tool.id} className={`glow flex flex-col overflow-hidden rounded-2xl border border-border bg-card lg:col-span-2 ${i === 3 ? 'lg:col-start-2' : ''} ${i === 4 ? 'md:col-span-2 lg:col-span-2' : ''}`}>
+                <article key={tool.id} className={`glow flex flex-col overflow-hidden rounded-2xl border border-border bg-card lg:col-span-2`}>
                   <ToolPreview tool={tool.id} />
                   <div className="flex flex-grow flex-col p-6">
                     <h3 className="flex items-center gap-3 text-2xl font-semibold"><tool.icon className="h-6 w-6 flex-shrink-0 text-primary" aria-hidden="true" />{tool.title}</h3>
