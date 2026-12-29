@@ -180,7 +180,7 @@ export function LeadDesk({ ask, banner }: { ask: Act; banner?: string }) {
       {tab === 'numbers' && <Numbers leads={data.leads} sales={data.settings.sales} />}
       {tab === 'emails' && <LeadEmails act={act} sending={data.settings.sending} />}
       {tab === 'settings' && <LeadSettings data={data} act={act} />}
-      {card && <LeadCard key={card.id} card={card} others={data.leads.filter((l) => l.id !== card.id)} act={act} sales={data.settings.sales} payOn={data.settings.pay && Boolean(data.ready.pay)} billing={data.billing} onClose={() => setOpen(null)} />}
+      {card && <LeadCard key={card.id} card={card} others={data.leads.filter((l) => l.id !== card.id)} act={act} sales={data.settings.sales} payOn={data.settings.pay && Boolean(data.ready.pay)} papersOn={data.settings.papers} billing={data.billing} onClose={() => setOpen(null)} />}
     </div>
   );
 }

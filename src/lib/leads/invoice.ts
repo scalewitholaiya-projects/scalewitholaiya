@@ -4,7 +4,7 @@ import { SERVICES, isBuild } from '../../content/sales.ts';
 import { iso, log } from './card.ts';
 import { Refused, billed, counts, dateText, money, needsPaper, ofPrice, priceOf, split } from './deal.ts';
 import { DAY, lagosDay } from './score.ts';
-import type { Bank, Bill, BillLine, BillTo, Billing, Deal, Lead, Money, OneSale, Payment } from './types.ts';
+import type { Bank, Bill, BillLine, BillTo, Billing, Deal, Lead, Money, OneSale, PaperKind, Payment } from './types.ts';
 
 export const COMPANY = { name: 'Scale with Olaiya Limited', rc: 'RC 8910856', phone: '+234 810 098 5574', whatsapp: 'https://wa.me/2348100985574', email: 'info@scalewitholaiya.com', site: 'scalewitholaiya.com' };
 
@@ -61,12 +61,16 @@ function ofSale(deal: Deal, d: OneSale & { sale: number }, billing: Pick<Billing
   const sent = deal.payments.filter((p) => p.sale === d.sale && p.status !== 'cancelled' && !p.paid?.test);
   const has = (part: number) => sent.some((p) => p.part === part);
   const paper = needsPaper({ ...deal, service: d.service });
-  const agreed = d.paperAt ?? d.signedAt;
+  // Signed online, the agreement has the day they signed, and the first invoice waits for that. Both happen by themselves.
+  const online = (d.papers ?? []).some((p) => p.kind === 'agreement' && !p.stopped);
+  const care = service.monthly && (d.papers ?? []).some((p) => !p.stopped) ? deal.past.find((s) => isBuild(s.service) && s.signedAt)?.signedAt : undefined;
+  const agreed = care ?? (online ? d.signedAt : d.paperAt ?? d.signedAt);
   const under = paper && agreed ? `, under our agreement of ${dateText(lagosDay(agreed))}` : '';
   const off = isBuild(d.service) ? d.auditOff ?? 0 : 0;
   const begun = Boolean(d.agreedAt || d.paperAt || d.signedAt || sent.length);
 
   const first = !paper ? { when: 'once they say yes to the quotation', ready: d.agreedAt, step: 'agreed' as const }
+    : online ? { when: 'once they sign the agreement online', ready: d.signedAt, step: 'signed' as const }
     : billing.start === 'signed' ? { when: 'once the agreement is signed', ready: d.signedAt, step: 'signed' as const }
       : { when: 'once you’ve sent the agreement', ready: agreed, step: 'paperSent' as const };
   const make = (part: number, words: string, share: number, less: number, why: string, t: { when: string; ready?: string; step?: Lined['step'] }, latest?: string): Lined => {
@@ -129,7 +133,7 @@ export function problem(lead: Lead, item: Pick<Lined, 'amount' | 'currency' | 'l
 export const invoiceNo = (year: string, n: number) => `SWO-${year}-${String(n).padStart(3, '0')}`;
 export const receiptNo = (year: string, n: number) => `SWO-R-${year}-${String(n).padStart(3, '0')}`;
 /** Takes the next number. The website does this in one save with the card, so no number is skipped or used twice. */
-export type Take = (kind: 'invoice' | 'receipt', year: string) => number;
+export type Take = (kind: 'invoice' | 'receipt' | PaperKind, year: string) => number;
 
 /** Turns a lined-up invoice into a real one. From here on, what it says never changes. */
 export function issue(lead: Lead, item: Pick<Lined, 'what' | 'currency' | 'lines' | 'less' | 'amount' | 'due' | 'why'> & { sale: number; part?: number; ofPrice?: number }, take: Take, now = Date.now(), replaces?: Payment): Payment {

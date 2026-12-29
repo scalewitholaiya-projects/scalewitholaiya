@@ -2,7 +2,7 @@
 // collections have no rule that lets a visitor or a browser in, so only this code reaches them.
 import { createHash, createSign, randomUUID } from 'node:crypto';
 import { env } from './config.ts';
-import { DEFAULT_BILLING, DEFAULT_SETTINGS, type Billing, type Lead, type Settings } from './types.ts';
+import { DEFAULT_BILLING, DEFAULT_SETTINGS, type Billing, type Lead, type Paper, type Settings } from './types.ts';
 
 type Value = Record<string, unknown>;
 interface Doc { name: string; fields?: Record<string, Value>; updateTime: string }
@@ -164,16 +164,21 @@ export const getNumbers = async () => (await readNumbers()).numbers;
  * Changes a card and takes the next invoice or receipt number in one save. Either both are kept or neither is,
  * so a number is never skipped, and two invoices at the same moment can't get the same one.
  */
-export async function numberLead(id: string, change: (lead: Lead, take: (kind: 'invoice' | 'receipt', year: string) => number) => void | false): Promise<Lead | null> {
+export async function numberLead(id: string, change: (lead: Lead, take: (kind: 'invoice' | 'receipt' | 'proposal' | 'quotation' | 'agreement', year: string) => number, papers: Record<string, Paper>) => void | false, ids: string[] = []): Promise<Lead | null> {
   for (let attempt = 0; attempt < 8; attempt++) {
-    const [found, { numbers, version }] = await Promise.all([read(id), readNumbers()]);
+    const [found, { numbers, version }, ...had] = await Promise.all([read(id), readNumbers(), ...ids.map(readPaper)]);
     if (!found) return null;
+    const papers: Record<string, Paper> = {}, before = new Map<string, { version: string; as: string }>();
+    for (const p of had) if (p) { papers[p.paper.id] = p.paper; before.set(p.paper.id, { version: p.version, as: JSON.stringify(p.paper) }); }
     let took = false;
     const take = (kind: string, year: string) => { took = true; numbers[kind + year] = (numbers[kind + year] ?? 0) + 1; return numbers[kind + year]; };
-    if (change(found.lead, take) === false) return found.lead;
+    if (change(found.lead, take, papers) === false) return found.lead;
+    const changed = Object.values(papers).filter((p) => before.get(p.id)?.as !== JSON.stringify(p));
     found.lead.updatedAt = new Date().toISOString();
     if (await commit([
       { path: `${LEADS}/${id}`, fields: cardFields(found.lead), was: { updateTime: found.version } },
+      // The card and its papers are saved together, so one never says "signed" without the other.
+      ...changed.map(({ id: paper, ...rest }) => ({ path: `${PAPERS}/${paper}`, fields: toFields(rest), was: before.has(paper) ? { updateTime: before.get(paper)!.version } : { exists: false } })),
       ...(took ? [{ path: NUMBERS, fields: toFields(numbers), was: version ? { updateTime: version } : { exists: false } }] : []),
     ])) return found.lead;
     await new Promise((r) => setTimeout(r, 40 * 2 ** attempt * Math.random()));
@@ -234,8 +239,21 @@ export async function addLead(lead: Lead): Promise<Lead> {
   return lead;
 }
 
-/** Deletes the card and everything on it. There is no way back. */
-export async function deleteLead(id: string): Promise<void> {
+// ---------- proposals and agreements ----------
+
+const PAPERS = 'crmPapers';
+async function readPaper(id: string): Promise<{ paper: Paper; version: string } | null> {
+  const response = await call('GET', `/${PAPERS}/${id}`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Papers: could not read one (${response.status})`);
+  const doc = await response.json() as Doc;
+  return { paper: { ...fromFields(doc.fields ?? {}), id } as unknown as Paper, version: doc.updateTime };
+}
+export const getPaper = async (id: string) => (await readPaper(id))?.paper ?? null;
+
+/** Deletes the card and everything on it, with any papers nobody signed. There is no way back. */
+export async function deleteLead(id: string, papers: string[] = []): Promise<void> {
+  for (const paper of papers) { const gone = await call('DELETE', `/${PAPERS}/${paper}`); if (!gone.ok) throw new Error(`Papers: could not delete one (${gone.status})`); }
   const response = await call('DELETE', `/${LEADS}/${id}`);
   if (!response.ok) throw new Error(`Leads: could not delete a card (${response.status})`);
 }

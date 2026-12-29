@@ -1,0 +1,293 @@
+// Proposals, quotations and agreements: what they say, when each one goes, and what happens on a yes or a signature.
+// No secrets and no internet here, so the practice page runs exactly the same steps as the real one.
+import { CARE, SIGNER, SMALL, agreement, paperKind, proposal, quotation, type Block, type Build, type Facts, type QuoteFacts } from '../../content/papers.ts';
+import { SERVICES, isBuild } from '../../content/sales.ts';
+import { iso, log, move } from './card.ts';
+import { Refused, dateText, dealOf, dealStep, isDay, live, nairaText, priceOf, split, stageValues, toNaira, valueCheck } from './deal.ts';
+import { DAY, lagosDay } from './score.ts';
+import type { Deal, Lead, Money, OneSale, Paper, PaperClient, PaperKind, PaperPlan, PaperRef, Signature } from './types.ts';
+
+type Body = Record<string, any>;
+const text = (v: unknown, most = 200) => (typeof v === 'string' ? v.replace(/\s+\n/g, '\n').trim().slice(0, most) : '');
+const plus = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) + n * DAY).toISOString().slice(0, 10);
+/** On paper, dollars always show their cents. */
+export const exact = (n: number, c: Money) => (c === 'USD' ? `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : nairaText(n));
+const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/;
+
+/** Days a client has to read and sign, from the day the agreement goes. */
+export const SIGN_DAYS = 14;
+export const NAMES: Record<PaperKind, string> = { proposal: 'Proposal', quotation: 'Quotation', agreement: 'Service agreement' };
+const SHORT: Record<PaperKind, string> = { proposal: 'P', quotation: 'Q', agreement: 'A' };
+export const paperNo = (kind: PaperKind, year: string, n: number) => `SWO-${SHORT[kind]}-${year}-${String(n).padStart(3, '0')}`;
+
+// ---------- the details, with what the card already knows ----------
+
+export type Client = Required<Omit<PaperClient, 'rc'>> & { rc?: string };
+export function clientOf(lead: Lead): Client {
+  const c = lead.deal?.client ?? {}, b = lead.deal?.billTo ?? {};
+  return { legal: c.legal ?? b.business ?? lead.business.name ?? '', ...(c.rc && { rc: c.rc }), address: c.address ?? b.address ?? '', signer: c.signer ?? b.name ?? lead.name, role: c.role ?? lead.role ?? '', email: c.email ?? b.email ?? lead.email };
+}
+const WEEKS: Record<string, number> = { starter: 21, accelerator: 42 };
+/** His own words first, then the call sheet, then the usual words from the approved papers. */
+export function planOf(lead: Lead): PaperPlan {
+  const d = dealOf(structuredClone(lead)), p = d.plan ?? {}, small = SMALL[d.service ?? ''];
+  return {
+    told: d.sheet.words, fit: d.sheet.fit, access: 'website, WhatsApp Business and calendar', holders: 'Google (lead list and calendar), WhatsApp Business, and the AI service that writes replies',
+    ...(d.startOn && WEEKS[d.service ?? ''] && { handover: plus(d.startOn, WEEKS[d.service!]) }), ...(small && { work: small.work, not: small.not }), ...Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined)),
+  };
+}
+/** Fourteen days, as in the approved proposal, unless he chose a day that hasn't passed. */
+export const holdsOf = (d: Pick<Deal, 'holdsUntil'>, now = Date.now()) => (d.holdsUntil && d.holdsUntil > lagosDay(now) ? d.holdsUntil : plus(lagosDay(now), 14));
+
+export interface Draft { missing: string[]; kind: 'proposal' | 'quotation'; made: { kind: PaperKind; no: string; title: string; date: string; to: Paper['to']; blocks: Block[] }[] }
+const months = (n: number) => (n < 1 ? 'less than a month' : `about ${Math.round(n)} ${Math.round(n) === 1 ? 'month' : 'months'}`);
+const num = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 1 });
+const share = (rate: number) => (rate >= 0.95 ? 'nearly everyone' : rate > 0.55 ? `about ${Math.round(rate * 10)} in 10` : `about 1 in ${Math.round(1 / rate)}`);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Fills the approved papers in from the card. "missing" names what he still has to add before they can go. */
+export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperNo(k, lagosDay(Date.now()).slice(0, 4), 0).replace('000', '···'), now = Date.now()): Draft {
+  const d = dealOf(structuredClone(lead)), c = clientOf(lead), p = planOf(lead), s = d.sheet;
+  const service = d.service ?? '', kind = paperKind(service), today = lagosDay(now), build = isBuild(service), big = service === 'transformation';
+  const price = priceOf(d), cur: Money = d.currency ?? 'USD', naira = cur === 'NGN', m = (n: number) => exact(n, cur);
+  const missing: string[] = [];
+  const want = (ok: unknown, what: string) => { if (!ok) missing.push(what); };
+  want(service, 'the service'); want(d.currency, 'where the client is'); want(price, naira && d.price ? 'the naira price' : 'the price');
+  want(!naira || !d.naira || d.naira.on >= plus(today, -7), 'a fresh naira price, because the one here is more than a week old');
+  want(c.signer, 'the name of the person who signs'); want(EMAIL.test(c.email), 'a correct email address');
+  const client = { ...c, legal: c.legal || c.signer }, to = { legal: client.legal, name: c.signer, role: c.role, email: c.email };
+  const holds = dateText(holdsOf(d, now)), date = dateText(today);
+  const made: Draft['made'] = [];
+  const add = (k: PaperKind, n: string, blocks: Block[]) => made.push({ kind: k, no: n, title: NAMES[k], date: today, to, blocks });
+
+  if (!build) {
+    const under = d.past.find((x) => isBuild(x.service) && x.signedAt), monthly = service === 'care', care = CARE[p.care ?? ''];
+    if (monthly) { want(under, 'a signed agreement for a build. Monthly Care joins that one'); want(care, 'the Monthly Care plan'); want(d.startOn, 'the day the first month starts'); }
+    else if (service) {
+      want(p.work, 'the work, in a sentence or two'); want(p.ready, SMALL[service]?.ready ?? 'when it’s ready'); want(p.not, 'what isn’t included');
+      if (SMALL[service]?.site) want(p.siteBy, 'the day the free website is ready');
+      if (SMALL[service]?.travel) want(!p.travelCost === !p.travelFor, 'both the travel and what it costs');
+    }
+    const travel = p.travelFor && p.travelCost ? { what: p.travelFor, amount: m(p.travelCost) } : undefined;
+    const n = no('quotation');
+    const f: QuoteFacts = {
+      no: n, date, service, serviceName: SERVICES[service]?.name ?? '', naira, client, price: m(price ?? 0), ...(travel && { travel }), total: m((price ?? 0) + (travel ? p.travelCost! : 0)), holds,
+      work: p.work ?? '', ready: service === 'audit' && isDay(p.ready) ? dateText(p.ready) : p.ready ?? '', not: p.not ?? '', ...(p.siteBy && isDay(p.siteBy) && { siteBy: dateText(p.siteBy) }),
+      ...(monthly && care && { care: { name: care.name, price: m(price ?? 0), rows: care.rows, under: under?.signedAt ? dateText(lagosDay(under.signedAt)) : '', start: d.startOn ? dateText(d.startOn) : '' } }),
+    };
+    if (service && (!monthly || care)) add('quotation', n, quotation(f));
+    return { missing, kind: 'quotation', made };
+  }
+
+  want(c.legal, 'the client’s full legal name'); want(c.address, 'their address and country'); want(c.role, 'the role of the person who signs');
+  want(p.told, 'what they told you, in two or three sentences'); want(s.software, 'the software cost a month'); want(p.tools, 'the software they’ll need, and what each one costs');
+  want(p.access, 'what you need access to'); want(p.keeper, 'who will look after the system'); want(p.holders, 'the services that hold their customers’ details');
+  want(d.startOn, 'the day the work can start'); want(!d.startOn || (p.handover && p.handover > d.startOn), 'a handover date after the start');
+  if (big) { want(p.departments, 'the departments'); want(p.assistants, 'what each assistant does'); want(p.systems, 'the systems you’ll connect'); want(p.app, 'what the simple app does'); want([0, 1, 2, 3].every((i) => p.when?.[i]), 'when each of the four stages happens'); }
+  if (p.care) want(CARE[p.care] && p.carePrice, 'the price of the Monthly Care plan');
+
+  const v = valueCheck(s, price), off = d.auditOff ? Math.min(d.auditOff, price ?? 0) : 0;
+  const names = big ? ['First part, 40%', 'Second part, 30%', 'Third part, 30%'] : ['First half', 'Second half'];
+  const when = big ? ['Before the work starts', 'When the first department passes your tests', 'When everything passes your tests, before final handover'] : ['Before the work starts', 'When it passes your tests, before final handover'];
+  const care = CARE[p.care ?? ''], carePrice = p.carePrice && (naira ? (d.naira ? toNaira(p.carePrice, d.naira.rate) : 0) : p.carePrice);
+  const first = no('proposal');
+  const f: Facts = {
+    no: first, date, service, serviceName: SERVICES[service].name, naira, client, total: m(price ?? 0), ...(off && { off: m(off), left: m(Math.round(((price ?? 0) - off) * 100) / 100) }), ...(d.leftOut && { out: d.leftOut.replace(/\.$/, '') }),
+    parts: split(d).map((x, i) => [`${names[i]}${i === 0 && off ? ', less the audit' : ''}`, when[i], m(x.amount)]), stages: stageValues(d).map(m),
+    priced: d.naira ? dateText(d.naira.on) : date, holds, start: d.startOn ? dateText(d.startOn) : '…', handover: p.handover ? dateText(p.handover) : '…', told: p.told ?? '…', ...(p.fit && { fit: p.fit }),
+    numbers: v ? [['Enquiries in a month', `About ${num(s.enquiries!)}`], ['People who never hear from you a second time', `About ${num(s.missed!)}`], ['How many buy when you do follow up', cap(share(v.rate))], ['What an average customer is worth', m(s.worth!)],
+      ['What slips away in a month', `About ${m(Math.round(v.month))}: ${num(s.missed!)} people, ${share(v.rate)} buys, so about ${num(v.jobs)} ${v.jobs === 1 ? 'sale' : 'sales'} at ${m(s.worth!)}`]] : [],
+    guess: s.guess, ...(v?.months && v.carefulMonths && { back: `If it won back everything that slips away, it would earn back its price in ${months(v.months)}. If it won back only half, ${months(v.carefulMonths)}.` }),
+    software: s.software !== undefined ? m(s.software) : '…', tools: p.tools ?? '…', access: p.access ?? '…', keeper: p.keeper ?? '…', holders: p.holders ?? '…',
+    departments: p.departments ?? '…', assistants: p.assistants ?? '…', systems: p.systems ?? '…', app: p.app ?? '…', ...(big && p.when && { when: p.when }),
+    ...(care && carePrice && { care: { name: care.name, price: m(carePrice), rows: care.rows } }),
+  };
+  add('proposal', first, proposal(f));
+  add('agreement', no('agreement'), agreement(f, { no: first, date, blocks: proposal(f, true) }));
+  return { missing, kind, made };
+}
+
+// ---------- saving the details ----------
+
+export function savePlan(lead: Lead, b: Body): void {
+  const d = dealOf(lead);
+  if (live(d)) throw new Refused('These papers have gone out, so their details can’t change. Take them back first.');
+  const c: Body = b.client ?? {}, p: Body = b.plan ?? {};
+  const put = (o: Body, k: string, v: unknown) => { if (v === '' || v === undefined || (Array.isArray(v) && !v.some(Boolean))) delete o[k]; else o[k] = v; };
+  d.client ??= {}; d.plan ??= {};
+  for (const [k, most] of [['legal', 160], ['rc', 80], ['address', 300], ['signer', 80], ['role', 80], ['email', 254]] as const) if (k in c) put(d.client, k, text(c[k], most));
+  if (d.client.email && !EMAIL.test(d.client.email)) throw new Refused('Please check the email address.');
+  for (const [k, most] of [['told', 1500], ['fit', 1000], ['tools', 500], ['access', 300], ['keeper', 120], ['holders', 500], ['departments', 300], ['assistants', 400], ['systems', 300], ['app', 300], ['work', 1000], ['ready', 200], ['not', 500], ['travelFor', 300]] as const) if (k in p) put(d.plan, k, text(p[k], most));
+  for (const k of ['handover', 'siteBy'] as const) if (k in p) { if (p[k] && !isDay(p[k])) throw new Refused('Please choose a date.'); put(d.plan, k, p[k]); }
+  if ('care' in p) { if (p.care && !Object.hasOwn(CARE, p.care)) throw new Refused('Please choose a plan from the list.'); put(d.plan, 'care', p.care); if (!p.care) delete d.plan.carePrice; }
+  for (const k of ['carePrice', 'travelCost'] as const) if (k in p) { const n = p[k] === '' ? undefined : Number(p[k]); if (n !== undefined && !(n >= 0 && n < 1e9)) throw new Refused('Please check that number.'); put(d.plan, k, n || undefined); }
+  if (d.plan.care && d.plan.carePrice) {
+    const { low, high, name } = CARE[d.plan.care];
+    if (d.plan.carePrice < low || (high && d.plan.carePrice > high)) throw new Refused(`${name} is ${high ? `between $${low} and $${high.toLocaleString('en-US')}` : `from $${low.toLocaleString('en-US')}`} a month.`);
+  }
+  if ('when' in p) put(d.plan, 'when', (Array.isArray(p.when) ? p.when : []).slice(0, 4).map((x: unknown) => text(x, 40)));
+}
+
+// ---------- the steps ----------
+
+export type Hash = (text: string) => string;
+export type PaperTake = (kind: PaperKind, year: string) => number;
+export const refsOf = (d?: OneSale) => d?.papers ?? [];
+/** Finds a paper on any sale of this card. */
+export function findRef(lead: Lead, is: (r: PaperRef) => boolean): { ref: PaperRef; sale: number; now: boolean } | undefined {
+  const d = lead.deal;
+  if (!d) return undefined;
+  for (const s of [d, ...d.past]) { const ref = refsOf(s).find(is); if (ref) return { ref, sale: s.sale, now: s === d }; }
+  return undefined;
+}
+export type PaperState = 'waits' | 'open' | 'late' | 'agreed' | 'signed' | 'stopped' | 'replaced';
+export function paperState(lead: Pick<Lead, 'stage'>, r: PaperRef, now = Date.now()): PaperState {
+  if (r.signed) return 'signed';
+  if (r.replacedBy) return 'replaced';
+  if (r.stopped) return 'stopped';
+  if (r.yes) return 'agreed';
+  if (['stop', 'lost', 'notfit'].includes(lead.stage)) return 'stopped';
+  if (r.waits) return 'waits';
+  return r.until && r.until < lagosDay(now) ? 'late' : 'open';
+}
+const OURS = (legal: string) => `I’ve read this agreement and its schedules. I sign it for Scale with Olaiya Limited, and it binds us once ${legal} signs the same words.`;
+
+/** Makes the papers for this sale, exactly as they will stay. For a build, Ismail signs the agreement here, himself. */
+export function sendPapers(lead: Lead, b: Body, how: Pick<Signature, 'how' | 'email' | 'ip' | 'agent'>, take: PaperTake, hash: Hash, now = Date.now()): Paper[] {
+  const d = dealOf(lead), year = lagosDay(now).slice(0, 4);
+  if (lead.stage === 'stop') throw new Refused('They asked you to stop. Move the card out of Do not contact first, if they contacted you.');
+  if (refsOf(d).some((r) => r.signed) || (refsOf(d).some((r) => r.yes && !r.stopped && r.kind === 'quotation'))) throw new Refused('They already agreed to these. Start another sale for something new.');
+  if (['won', 'lost', 'notfit'].includes(lead.stage)) throw new Refused('This sale is finished. Start another sale first.');
+  if (d.payments.some((p) => p.sale === d.sale && p.status !== 'cancelled')) throw new Refused('An invoice for this sale has gone out already. Cancel it first.');
+  const old = refsOf(d).filter((r) => !r.stopped);
+  if (old.length && !b.again) throw new Refused('These papers have gone out already. Take them back first, or correct them and send new ones.');
+  const check = draw(lead, undefined, now);
+  if (check.missing.length) throw new Refused(`Still needed: ${check.missing.join(', ')}.`);
+  if (check.kind === 'proposal' && (!b.agree || text(b.name).toLowerCase() !== SIGNER.name.toLowerCase())) throw new Refused(`Type your full name, ${SIGNER.name}, and tick the box to sign the agreement.`);
+
+  if (old.length) takeBack(lead, now);
+  const holds = holdsOf(d, now);
+  dealStep(lead, 'proposalSent', { holdsUntil: holds }, now);
+  const made = draw(lead, (k) => paperNo(k, year, take(k, year)), now).made;
+  d.papers ??= [];
+  const papers = made.map(({ blocks, ...m }): Paper => {
+    const id = crypto.randomUUID(), words = JSON.stringify({ ...m, blocks }), print = hash(words);
+    const ours: Signature | undefined = m.kind === 'agreement' ? { name: SIGNER.name, role: SIGNER.role, ...how, at: iso(now), words: OURS(m.to.legal), hash: print } : undefined;
+    d.papers!.push({ id, key: crypto.randomUUID().replace(/-/g, ''), kind: m.kind, no: m.no, date: m.date, to: { name: m.to.name, email: m.to.email }, ...(m.kind === 'agreement' ? { waits: true } : { until: holds }), tries: 1 });
+    return { id, card: lead.id, sale: d.sale, ...m, text: words, hash: print, madeAt: iso(now), ...(ours && { ours }) };
+  });
+  for (const r of old) r.replacedBy = d.papers.find((x) => x.kind === (r.kind === 'agreement' ? 'agreement' : check.kind))?.no;
+  // Invoices use the same details, unless he chose someone else for them.
+  const c = clientOf(lead);
+  d.billTo = { name: c.signer, ...(c.legal && c.legal !== c.signer && { business: c.legal }), ...(c.address && { address: c.address }), email: c.email, ...d.billTo };
+  const p = planOf(lead);
+  if (check.kind === 'quotation' && p.travelFor && p.travelCost) d.edits = { ...d.edits, 0: { ...d.edits?.[0], lines: [{ what: SERVICES[d.service!].name, each: priceOf(d)!, many: 1 }, { what: p.travelFor, each: p.travelCost, many: 1 }] } };
+  if (check.kind === 'proposal') log(lead, 'change', `You signed agreement ${made[1].no}. It goes to ${made[1].to.name} when they say yes`, iso(now));
+  return papers;
+}
+
+const last = (lead: Lead, kind: PaperKind) => refsOf(lead.deal).filter((r) => r.kind === kind && !r.stopped && !r.replacedBy).at(-1);
+/** The agreement goes out now. Its days to sign start today. */
+function letGo(lead: Lead, now: number): void {
+  const a = last(lead, 'agreement');
+  if (!a?.waits) return;
+  delete a.waits; a.until = plus(lagosDay(now), SIGN_DAYS);
+  dealStep(lead, 'paperSent', {}, now);
+}
+const answerable = (lead: Lead, ref: PaperRef, now: number) => {
+  const s = paperState(lead, ref, now);
+  if (s !== 'open') throw new Refused(s === 'late' ? 'The date on this page has passed. Message Ismail, and he’ll send you a new one.' : 'This page can’t be answered any more. Message Ismail if that’s a surprise.');
+};
+/** They pressed “Yes, go ahead”. */
+export function sayYes(lead: Lead, ref: PaperRef, paper: Paper, by: Signature, now = Date.now()): void {
+  if (ref.kind === 'agreement') throw new Refused('An agreement needs a signature.');
+  answerable(lead, ref, now);
+  paper.yes = by; ref.yes = { name: by.name, at: by.at };
+  log(lead, 'reply', `${by.name} said yes to ${ref.kind} ${ref.no} online`, iso(now));
+  dealStep(lead, 'agreed', {}, now);
+  if (ref.kind === 'proposal') letGo(lead, now);
+  // Monthly Care joins an agreement they already signed, so their yes is all it needs.
+  else if (lead.deal!.service === 'care') { lead.deal!.paperAt = iso(now); dealStep(lead, 'signed', {}, now); }
+  lead.lastActivityAt = iso(now);
+}
+export function signPaper(lead: Lead, ref: PaperRef, paper: Paper, by: Signature, now = Date.now()): void {
+  if (ref.kind !== 'agreement' || !paper.ours) throw new Refused('This isn’t an agreement.');
+  answerable(lead, ref, now);
+  if (by.hash !== paper.hash || paper.ours.hash !== paper.hash) throw new Refused('This page has changed since you opened it. Load it again before you sign.');
+  paper.theirs = by; delete paper.code;
+  ref.signed = { name: by.name, at: by.at, ticks: by.ticks ?? {} };
+  log(lead, 'reply', `${by.name} signed agreement ${ref.no} online`, iso(now));
+  if (by.ticks?.care) log(lead, 'note', 'They ticked Monthly Care. After handover, start another sale for it', iso(now));
+  dealStep(lead, 'signed', {}, now);
+  lead.lastActivityAt = iso(now);
+}
+/** Closes everything that isn't signed. The client's link says so. */
+export function takeBack(lead: Lead, now = Date.now()): void {
+  const d = dealOf(lead), open = refsOf(d).filter((r) => !r.stopped && !r.signed);
+  if (refsOf(d).some((r) => r.signed && !r.stopped)) throw new Refused('This agreement is signed, so it can’t be taken back here. Section 8 of it says how either of you can stop.');
+  if (!open.length) throw new Refused('There’s nothing to take back.');
+  if (d.payments.some((p) => p.sale === d.sale && p.status !== 'cancelled')) throw new Refused('An invoice for this sale has gone out already. Cancel it first.');
+  for (const r of open) r.stopped = iso(now);
+  delete d.agreedAt; delete d.paperAt; if (d.service === 'care') delete d.signedAt;
+  log(lead, 'change', `Took back ${open.map((r) => r.no).join(' and ')}`, iso(now));
+  if (['proposal', 'agreed'].includes(lead.stage)) { move(lead, 'deciding', iso(now)); delete lead.next; }
+}
+/** More days to answer, for a date that is close or has passed. */
+export function moreDays(lead: Lead, ref: PaperRef, b: Body, now = Date.now()): void {
+  if (!isDay(b.until) || b.until <= lagosDay(now)) throw new Refused('Choose a day after today.');
+  if (!['open', 'late'].includes(paperState(lead, ref, now))) throw new Refused('Only a paper that waits for an answer can get more days.');
+  ref.until = b.until;
+  log(lead, 'change', `${NAMES[ref.kind]} ${ref.no} can be answered until ${dateText(b.until)}`, iso(now));
+}
+/** What a button for papers sent by hand does to the online ones. */
+export function byHand(lead: Lead, action: string, now = Date.now()): void {
+  const p = last(lead, 'proposal') ?? last(lead, 'quotation');
+  if (action === 'agreed' && p && !p.yes) { p.yes = { name: p.to.name, at: iso(now), by: 'you' }; letGo(lead, now); }
+  if (action === 'signed') for (const r of refsOf(lead.deal)) if (r.kind === 'agreement' && !r.signed && !r.stopped) { r.stopped = iso(now); log(lead, 'change', `Closed the online agreement ${r.no}, because they signed another way`, iso(now)); }
+}
+
+// ---------- the emails that are due ----------
+
+/** Papers that should go now and haven't been handed to the email service. Marks them, so nobody else sends them too. */
+export function claimMail(lead: Lead, now = Date.now()): { ref: PaperRef; what: 'paper' | 'copies' } | undefined {
+  for (const s of lead.deal ? [lead.deal, ...lead.deal.past] : []) for (const r of refsOf(s)) {
+    if (!r.tried && !r.waits && ['open', 'agreed'].includes(paperState(lead, r, now)) && !r.yes) { r.tried = iso(now); return { ref: r, what: 'paper' }; }
+    if (r.signed && !r.signed.copies) { r.signed.copies = { tried: iso(now) }; return { ref: r, what: 'copies' }; }
+  }
+  return undefined;
+}
+
+// ---------- what a client sees ----------
+
+/** The page shows who signed, when and how. The internet address and browser stay in the record. */
+const shown = ({ ip: _ip, agent: _agent, ...rest }: Signature): Signature => rest;
+export type PaperView = { state: 'gone' | 'error' } | {
+  state: PaperState | 'draft'; kind: PaperKind; no: string; title: string; date: string; to: Paper['to']; blocks: Block[]; hash: string; until?: string;
+  ours?: Signature; yes?: { name: string; at: string }; theirs?: Signature; ticks?: Record<string, boolean>;
+  /** Where to go next: the agreement after a yes, the invoice after that, or the paper that took this one's place. */
+  next?: { agreement?: string; invoice?: string; replaced?: string };
+};
+const blocksOf = (paper: Paper): Block[] => JSON.parse(paper.text).blocks;
+export function paperView(lead: Lead, ref: PaperRef, paper: Paper, now = Date.now()): PaperView {
+  const d = lead.deal!, sale = [d, ...d.past].find((s) => refsOf(s).includes(ref))!;
+  const state = paperState(lead, ref, now), at = (r?: PaperRef) => (r && !r.waits ? `/papers/${lead.id}/${r.key}` : undefined);
+  const agree = refsOf(sale).filter((r) => r.kind === 'agreement' && !r.stopped).at(-1), bill = d.payments.find((p) => p.sale === sale.sale && p.bill && p.status !== 'cancelled');
+  return {
+    state, kind: ref.kind, no: ref.no, title: paper.title, date: paper.date, to: paper.to, blocks: blocksOf(paper), hash: paper.hash, ...(ref.until && { until: ref.until }),
+    ...(paper.ours && { ours: shown(paper.ours) }), ...(ref.yes && { yes: ref.yes }), ...(paper.theirs && { theirs: shown(paper.theirs), ticks: paper.theirs.ticks }),
+    next: { ...(ref.kind === 'proposal' && ref.yes && at(agree) && { agreement: at(agree) }), ...((ref.signed || (ref.kind === 'quotation' && ref.yes)) && bill && { invoice: `/invoice/${lead.id}/${bill.key}` }),
+      ...(ref.replacedBy && { replaced: at(refsOf(sale).find((r) => r.no === ref.replacedBy)) }) },
+  };
+}
+/** A look before anything goes. */
+export function previewPaper(lead: Lead, kind: PaperKind, now = Date.now()): { view: PaperView; missing: string[] } {
+  const d = draw(lead, undefined, now), m = d.made.find((x) => x.kind === kind) ?? d.made[0];
+  if (!m) throw new Refused(`Still needed: ${d.missing.join(', ')}.`);
+  return { missing: d.missing, view: { state: 'draft', kind: m.kind, no: m.no, title: m.title, date: m.date, to: m.to, blocks: m.blocks, hash: '', ...(m.kind !== 'agreement' && { until: holdsOf(dealOf(lead), now) }) } };
+}
+
+/** Everything on all cards, newest first, for the papers page. */
+export interface PaperRow { lead: Lead; ref: PaperRef; sale: OneSale & { sale: number }; state: PaperState }
+export const paperRows = (leads: Lead[], now = Date.now()): PaperRow[] => leads.flatMap((lead) => (lead.deal ? [lead.deal, ...lead.deal.past] : []).flatMap((sale) => refsOf(sale).map((ref) => ({ lead, ref, sale, state: paperState(lead, ref, now) })))).sort((a, b) => b.ref.date.localeCompare(a.ref.date) || b.ref.no.localeCompare(a.ref.no));
+
+export type { Build };

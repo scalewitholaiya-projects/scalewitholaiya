@@ -19,7 +19,7 @@ export function useDesk(ask: Act, banner?: string) {
     try {
       const result = await ask(action, body);
       const lead: LeadData | undefined = result?.lead ?? (result?.history ? result : undefined);
-      if (action === 'invSee') return result;
+      if (action === 'invSee' || action === 'paperSee') return result;
       if (result?.billing) setData((d) => d && { ...d, billing: result.billing });
       else if (result?.numbers) setData((d) => d && { ...d, numbers: result.numbers });
       else if (action === 'settings') {

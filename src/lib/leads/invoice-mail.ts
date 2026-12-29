@@ -10,9 +10,9 @@ export const invoiceLink = (card: string, key: string) => `${SITE}/invoice/${car
 export const receiptLink = (card: string, key: string) => `${invoiceLink(card, key)}/receipt`;
 
 const FONT = 'Inter,Arial,Helvetica,sans-serif', SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
-interface Parts { subject: string; name: string; title: string; first: string; figure?: [string, string]; rows: [string, string][]; button: [string, string]; after: string[] }
+export interface Parts { subject: string; name: string; title: string; first: string; figure?: [string, string]; rows: [string, string][]; button: [string, string]; after: string[] }
 
-function lay(p: Parts): Made {
+export function lay(p: Parts): Made {
   const hello = firstName(p.name) ? `Hi ${firstName(p.name)},` : 'Hi,';
   const para = (t: string, extra = '') => `<p style="margin:0 0 16px;font:400 16px/1.6 ${FONT};color:#0F1B2D;${extra}">${escape(t)}</p>`;
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escape(p.subject)}</title></head>

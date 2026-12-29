@@ -1,5 +1,6 @@
 // Everything that happens to a lead card: a tool used, questions answered, a call booked, and the daily run.
 import { dailyInvoices } from './billing.ts';
+import { dailyPapers } from './paperwork.ts';
 import { CONTACT_ASK, CONTACT_OPTIONS, TIPS_ASK, WHATSAPP_ASK, WORDING_VERSION, type Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { dayBefore, hourBefore, missed as missedMail, type CallWords } from '../../content/lead-emails.ts';
 import { deliver, takeBack, tellIsmail, leaveNewsletter } from './email.ts';
@@ -315,12 +316,15 @@ export async function dailyRun(now = Date.now()): Promise<Report> {
     list.push(lead);
   }
 
+  const papers = await dailyPapers(list, now).catch((error) => { console.error('Papers: the daily check failed', error instanceof Error ? error.message : 'error'); return { sent: 0, look: ['The papers check: it didn’t finish today. Open your papers to see what is waiting'] }; });
   const bills = await dailyInvoices(list, now).catch((error) => { console.error('Invoices: the daily check failed', error instanceof Error ? error.message : 'error'); return { sent: 0, look: ['The invoice check: it didn’t finish today. Open your invoices to see what is waiting'] }; });
   const morning = morningList(list, now);
   if (bills.look.length) morning.push({ title: 'Invoices to look at', items: bills.look.map((l) => { const [name, ...rest] = l.split(': '); return { id: '', name, text: rest.join(': ') || 'look at your invoices' }; }) });
+  if (papers.look.length) morning.push({ title: 'Proposals and agreements to look at', items: papers.look.map((l) => { const [name, ...rest] = l.split(': '); return { id: '', name, text: rest.join(': ') }; }) });
   if (morning.length) await tellIsmail(settings, `Your leads for ${new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Lagos' }).format(now)}`, morning.flatMap((s) => [`**${s.title}**`, ...s.items.map((i) => `${i.name}: ${i.text}`), '']), `morning-${lagosDay(now)}`);
   report.note = settings.sending === 'off' ? 'Sending is off, so nothing was sent.' : `${report.sent.length} ${report.sent.length === 1 ? 'email' : 'emails'} sent${settings.sending === 'test' ? ' to you as a test' : ''}.`;
   if (bills.sent) report.note += ` ${bills.sent} ${bills.sent === 1 ? 'invoice' : 'invoices'} sent.`;
+  if (papers.sent) report.note += ` ${papers.sent} ${papers.sent === 1 ? 'paper' : 'papers'} sent.`;
   if (report.skipped) report.note += ` ${report.skipped} ${report.skipped === 1 ? 'card was' : 'cards were'} skipped because of an error.`;
   await saveSettings({ lastRun: iso(now), lastRunNote: report.note });
   return report;

@@ -87,6 +87,35 @@ export interface Payment {
 }
 /** The naira price, worked out once from the dollar price at the official rate, and then fixed. */
 export interface NairaPrice { total: number; usd: number; rate: number; date: string; on: string; moved?: number }
+/** Who signs, and the legal details that go on the papers. */
+export interface PaperClient { legal?: string; rc?: string; address?: string; signer?: string; role?: string; email?: string }
+/** What a proposal or quotation needs that the call sheet doesn't hold. */
+export interface PaperPlan {
+  told?: string; fit?: string; tools?: string; access?: string; keeper?: string; holders?: string; handover?: string;
+  departments?: string; assistants?: string; systems?: string; app?: string; when?: string[];
+  care?: string; carePrice?: number; work?: string; ready?: string; not?: string; siteBy?: string; travelFor?: string; travelCost?: number;
+}
+/** One signature or yes, and everything that shows who gave it. "hash" is the fingerprint of the exact words they saw. */
+export interface Signature { name: string; role?: string; email: string; at: string; how: string; words: string; hash: string; ip?: string; agent?: string; ticks?: Record<string, boolean> }
+export type PaperKind = 'proposal' | 'quotation' | 'agreement';
+/** A paper on a card. The words themselves are kept apart, and never change after it is made. */
+export interface PaperRef {
+  id: string; key: string; kind: PaperKind; no: string; date: string; to: { name: string; email: string };
+  /** The last day it can be answered. An agreement gets its own once it goes. */
+  until?: string;
+  /** An agreement that is ready and waits for their yes to the proposal. */
+  waits?: boolean;
+  tries: number; tried?: string; mailed?: string; opened?: string;
+  yes?: { name: string; at: string; by?: 'you' }; signed?: { name: string; at: string; ticks: Record<string, boolean>; copies?: { tried: string; mailed?: string } };
+  stopped?: string; replacedBy?: string;
+}
+export interface Paper {
+  id: string; card: string; sale: number; kind: PaperKind; no: string; date: string; title: string; to: { legal: string; name: string; role: string; email: string };
+  /** The blocks of the paper as one text, and its SHA-256 fingerprint. */
+  text: string; hash: string; madeAt: string;
+  ours?: Signature; yes?: Signature; theirs?: Signature;
+  code?: { hash: string; until: string; wrong: number; at: string[] };
+}
 /** What belongs to one sale. A second sale on the same card starts these again. */
 export interface BillEdit { hold?: string; lines?: BillLine[]; less?: number; due?: string; replaces?: string }
 export interface OneSale {
@@ -98,6 +127,7 @@ export interface OneSale {
   reached?: Record<string, string>;
   /** What Ismail changed on an invoice before it went, by part. "hold": it waits until he says so. */
   edits?: Record<string, BillEdit>;
+  plan?: PaperPlan; papers?: PaperRef[];
   lost?: { reason: string; at: string; words?: string };
 }
 export interface Deal extends OneSale {
@@ -105,6 +135,8 @@ export interface Deal extends OneSale {
   /** When the proposal was promised for, and how long its price holds. */
   promised?: string; holdsUntil?: string; followUps: number;
   doubts: { key: string; at: string }[]; payments: Payment[];
+  /** Who signs. Invoices use these too, unless he chose someone else for them. */
+  client?: PaperClient;
   /** Who invoices are for, where it differs from the card. */
   billTo?: Partial<BillTo>;
   promises?: string; leftOut?: string; later?: { on: string; why?: string }; notFit?: string;
@@ -170,13 +202,15 @@ export interface Settings {
   sales: boolean;
   /** Whether clients can open a payment link. Needs PAYSTACK_SECRET_KEY too. */
   pay: boolean;
+  /** Proposals and agreements that clients answer and sign online. */
+  papers: boolean;
   /** The last official rate that was used, so a big move can be pointed out. */
   rate?: { value: number; date: string };
   calendly?: string;
   lastRun?: string;
   lastRunNote?: string;
 }
-export const DEFAULT_SETTINGS: Settings = { sending: 'off', questions: false, sales: false, pay: false, alertTo: 'info@scalewitholaiya.com' };
+export const DEFAULT_SETTINGS: Settings = { sending: 'off', questions: false, sales: false, pay: false, papers: false, alertTo: 'info@scalewitholaiya.com' };
 
 /** Where clients send money, in one currency. Kept only in the private database, and typed in only by Ismail. */
 export interface Bank {

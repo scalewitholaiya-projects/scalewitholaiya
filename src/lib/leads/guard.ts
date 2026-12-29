@@ -37,3 +37,9 @@ export function cleanPhone(given: unknown): string | undefined {
   if (!/^\+?\d{7,15}$/.test(digits)) return undefined;
   return digits.startsWith('+') ? digits : /^0\d{10}$/.test(digits) ? `+234${digits.slice(1)}` : `+${digits}`;
 }
+
+/** Where a request came from, for the record of a signature. */
+export const from = (request: Request): { ip?: string; agent?: string } => {
+  const ip = (request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0])?.trim().slice(0, 60), agent = request.headers.get('user-agent')?.trim().slice(0, 300);
+  return { ...(ip && { ip }), ...(agent && { agent }) };
+};

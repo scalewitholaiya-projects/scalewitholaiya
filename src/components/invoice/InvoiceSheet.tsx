@@ -9,11 +9,11 @@ import { CopyValue, SaveButton } from './CopyValue';
 /** On paper, dollars always show their cents. */
 const exact = (n: number, c: Money) => (c === 'USD' ? `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : money(n, c));
 // Paper stays paper: these are the brand's own colours, whatever theme the visitor uses.
-const label = 'text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5B6B7C]';
+export const label = 'text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5B6B7C]';
 const Meta = ({ name, children, className }: { name: string; children: ReactNode; className?: string }) => <div className={className}><p className={label}>{name}</p><div className="mt-1.5 text-[15px] leading-relaxed">{children}</div></div>;
 
 /** One sheet of paper with the brand's band on top. On a phone it fills the screen, and on paper it fills an A4 page. */
-function Paper({ title, no, mark, children }: { title: string; no: string; mark?: { text: string; tone: 'good' | 'wait' | 'off' }; children: ReactNode }) {
+export function Paper({ title, no, mark, children }: { title: string; no: string; mark?: { text: string; tone: 'good' | 'wait' | 'off' }; children: ReactNode }) {
   return (
     <article className="invoice-paper relative mx-auto flex w-full max-w-[820px] flex-col overflow-hidden bg-white font-sans text-[#0F1B2D] shadow-[0_30px_80px_-40px_rgba(15,27,45,0.55)] sm:rounded-2xl">
       <header className="relative overflow-hidden border-b-[3px] border-[#C9A227] bg-[#0F1B2D] px-6 py-8 text-[#FAF8F3] sm:px-12 sm:py-10 print:py-8">
@@ -120,11 +120,11 @@ export function ReceiptSheet({ doc }: { doc: InvoiceDoc }) {
   );
 }
 
-const PLAIN: Record<'gone' | 'error', [string, string]> = {
+export const PLAIN: Record<'gone' | 'error', [string, string]> = {
   gone: ['This link isn’t open', 'It may have been copied without its last letters. Message Ismail and he’ll send you the right one.'],
   error: ['This page didn’t load', 'Please open your link once more in a few minutes, or message Ismail.'],
 };
-const quiet = 'inline-flex h-11 items-center rounded-full border border-[#0F1B2D]/25 px-6 text-sm font-semibold text-[#0F1B2D] transition-colors hover:bg-[#0F1B2D]/5';
+export const quiet = 'inline-flex h-11 items-center rounded-full border border-[#0F1B2D]/25 px-6 text-sm font-semibold text-[#0F1B2D] transition-colors hover:bg-[#0F1B2D]/5';
 
 /** The whole page at a client's private link. "here" is that link, so the invoice and its receipt can point to each other. */
 export function InvoicePage({ view, here, receipt, replaced }: { view: InvoiceView; here: string; receipt?: boolean; replaced?: string }) {

@@ -1,0 +1,399 @@
+// The words of every proposal, quotation and agreement. The lead card fills in the client's own details.
+// Changing a word here changes only papers made after that. One that has gone keeps the words it went with.
+import { isBuild } from './sales.ts';
+
+/** One piece of a paper. The page and the PDF both draw from these. **Two stars** make words bold. */
+export type Block =
+  | { t: 'h1' | 'h2' | 'h3'; text: string; page?: boolean }
+  | { t: 'p'; text: string }
+  | { t: 'cl'; n: string; text: string }
+  | { t: 'ul' | 'ol'; items: string[] }
+  | { t: 'table'; rows: string[][]; cols: number[]; head?: boolean; right?: number; total?: boolean }
+  | { t: 'box'; title: string; lines: string[] }
+  /** Boxes that only the client ticks, when they sign. */
+  | { t: 'ticks'; items: { key: string; text: string }[] }
+  | { t: 'sign' };
+
+export type Build = 'starter' | 'accelerator' | 'transformation';
+type Rows = [string, string][];
+
+const WEB = 'One page that says what you do and who it’s for, with a WhatsApp button, your contact details and a place for reviews. One round of changes. You pay for the web address and hosting';
+/** What a build includes, and where it stops. {departments}, {assistants}, {systems} and {app} come from the card. */
+export const SCOPE: Record<Build, Rows> = {
+  starter: [
+    ['AI business audit', 'One business, one location'],
+    ['One place to manage every lead', 'One lead list, up to 3 people using it'],
+    ['A free website', WEB],
+    ['A page or form for enquiries', 'One. It sits on your free website, or on a website you already have, and sends each enquiry to your lead list'],
+    ['AI assistant', 'One, on one channel, up to 30 approved questions'],
+    ['Automatic follow-up', 'One series of up to 5 messages'],
+    ['Booking, and handover to a person', 'One calendar, one person to alert'],
+    ['Team training', 'One session, up to 10 people'],
+    ['Changes before launch', 'Two rounds, and one for the free website'],
+    ['Fixes after launch', 'Free for 7 days after handover, on anything in this table'],
+  ],
+  accelerator: [
+    ['AI business audit', 'One business, one location'],
+    ['Help to sharpen your offer', 'One main offer, one working session, one round of changes'],
+    ['One place to manage every lead', 'One lead list, up to 5 people using it'],
+    ['A free website', WEB],
+    ['Ways to enquire', 'Up to 3, such as WhatsApp, Instagram and the form on your website. The form on your free website counts as one of the 3'],
+    ['Free resource that attracts enquiries', 'One, up to 8 pages or one simple tool'],
+    ['A system for creating content with AI', 'Templates and prompts for 2 channels, and a first 30-day plan. Your team posts'],
+    ['AI text assistant', 'One, on up to 2 channels, up to 50 approved questions'],
+    ['AI voice assistant', 'One, on your website, through the visitor’s microphone. Same approved answers. It doesn’t ring phone numbers'],
+    ['Approved answers to objections', 'Up to 8'],
+    ['Automatic follow-up', 'Two series of up to 5 messages each'],
+    ['Booking, and handover to a person', 'Up to 2 calendars'],
+    ['Messages to past enquiries', 'One campaign of up to 3 messages, to up to 500 people who agreed to hear from you'],
+    ['Results dashboard', 'One page, up to 8 numbers'],
+    ['Team training', 'Two sessions, up to 10 people each'],
+    ['Changes before launch', 'Two rounds, and one for the free website'],
+    ['Fixes after launch', 'Free for 7 days after handover, on anything in this table'],
+  ],
+  transformation: [
+    ['Everything in Accelerator', 'With the same limits, unless this table says otherwise'],
+    ['A free website', 'The same one-page website as in Accelerator. One for the whole business, not one for each department'],
+    ['Departments', 'Up to 3: {departments}'],
+    ['AI assistants', 'Up to 4, each with one job: {assistants}'],
+    ['Automation for whole departments', 'Up to 3 processes in each department, written down before we build'],
+    ['Custom connections', 'Up to 3: {systems}'],
+    ['Simple apps', 'One: {app}'],
+    ['Customer support automation', 'One support channel, up to 60 approved questions'],
+    ['Advanced reports', 'One report for managers, each month during the build'],
+    ['Staff training', 'Up to 30 people, in 3 groups'],
+    ['Changes before launch', 'Two rounds for each department, and one for the free website'],
+    ['Fixes after launch', 'Free for 7 days after each department goes live'],
+  ],
+};
+
+/** Name, what they have at the end, when, and its share of the price in hundredths. */
+export const STAGES_OF: Record<Build, [string, string, string, number][]> = {
+  starter: [
+    ['1. Audit and plan', 'We look at your enquiries together and agree what gets built', 'Days 1 to 4', 20],
+    ['2. Set-up', 'Your lead list, enquiry form, calendar and free website are ready to see', 'Week 1 to 2', 30],
+    ['3. Assistant and follow-up', 'Your assistant answers approved questions, and follow-up runs', 'Week 2', 30],
+    ['4. Tests, training and handover', 'Your tests pass, your team is trained, and you hold the keys', 'Week 3', 20],
+  ],
+  accelerator: [
+    ['1. Audit, plan and offer', 'We look at your enquiries together, sharpen your offer and agree what gets built', 'Week 1', 20],
+    ['2. Enquiries', 'Lead list, forms, channels, free resource, content system and free website are ready to see', 'Weeks 2 to 3', 30],
+    ['3. Assistants and follow-up', 'Text and voice assistants, objection answers, follow-up and past enquiries are ready', 'Weeks 3 to 5', 30],
+    ['4. Tests, training and handover', 'Dashboard done, tests passed, team trained, and you hold the keys', 'Weeks 5 to 6', 20],
+  ],
+  transformation: [
+    ['1. Audit and plan', 'We map each department and agree every process in writing', '', 20],
+    ['2. First department', 'Built, tested by you and in use. Your free website is ready to see too', '', 30],
+    ['3. Other departments', 'Built, tested by you and in use', '', 30],
+    ['4. Reports, training and handover', 'Managers’ report done, staff trained, and you hold the keys', '', 20],
+  ],
+};
+
+const FIRST_TESTS = [
+  'A new enquiry through your form shows in the lead list within 5 minutes.',
+  'The assistant gives the right price for a service you choose.',
+  'The assistant answers a question about your opening hours or area correctly.',
+  'Asked something that isn’t on the approved list, it says so and offers a person.',
+  'When someone asks for a person, your team gets an alert.',
+  'A visitor books a free time, and it shows in your calendar.',
+  'A new enquiry gets its first follow-up message on time.',
+  'When that person replies, the follow-up stops.',
+  'When someone asks you to stop, nothing more is sent to them.',
+  'Two enquiries from one person make one entry in the list, not two.',
+];
+const MORE_TESTS = [
+  'An enquiry from your second channel shows in the same list.',
+  'The voice assistant says it’s an AI in its first sentence.',
+  'The voice assistant answers the same price question correctly.',
+  'The message to past enquiries goes only to people who agreed to hear from you.',
+  'The numbers on the dashboard match the lead list on the same day.',
+  'You’ve approved the sharpened offer in writing, after one round of changes.',
+  'The free resource opens, and someone who asks for it shows in the lead list.',
+  'Your team makes one post for each of the 2 channels with the templates, without our help.',
+  'The assistant gives the approved answer to each of the agreed doubts, up to 8.',
+  'The second follow-up series starts for the right people, and stops when they reply.',
+];
+const WEB_TEST = 'Your free website opens on a phone, and its WhatsApp button and contact details work.';
+export const TESTS: Record<Build, string[]> = {
+  starter: [...FIRST_TESTS, WEB_TEST],
+  accelerator: [...FIRST_TESTS, ...MORE_TESTS, 'Both training sessions are done, and each person has done their own task once.', WEB_TEST],
+  transformation: [...FIRST_TESTS, ...MORE_TESTS, 'Every training group has had its session, and each person has done their own task once.', WEB_TEST],
+};
+
+const LEAD: Record<Build, string> = {
+  starter: 'It gives you one place for every enquiry, quick first answers, and follow-up that doesn’t depend on who is free.',
+  accelerator: 'It brings in enquiries from more than one place, answers and follows them up, and shows you what works.',
+  transformation: 'It puts AI to work across {departments}, one department at a time, with each one tested before the next begins.',
+};
+const WONT: Record<Build, string> = {
+  starter: 'It won’t bring you new enquiries. It helps you answer the ones you already get.',
+  accelerator: 'It won’t make people buy an offer they don’t want, and it doesn’t include money for adverts. The voice assistant works on your website. It doesn’t ring phone numbers.',
+  transformation: 'It won’t replace the people who make decisions, and it won’t fix a process nobody follows. We agree each process with you before we build it.',
+};
+export const BUILD_TIME: Record<Build, string> = { starter: '2 to 3 weeks', accelerator: '4 to 6 weeks', transformation: '' };
+
+/** Monthly Care plans, with the lines that go into the agreement. "low" and "high" are the price range in dollars a month. */
+export const CARE: Record<string, { name: string; low: number; high?: number; rows: Rows }> = {
+  essential: { name: 'Essential Care', low: 300, high: 500, rows: [['Checks on your system', 'Once a week'], ['Fixes when something stops working', 'We start within 1 working day'], ['Updates to what your AI knows', 'Up to 10 answers a month'], ['Help by message', 'Up to 2 hours a month']] },
+  growth: { name: 'Growth Care', low: 750, high: 1500, rows: [['Everything in Essential Care', 'Up to 20 answers a month'], ['Improvements to your AI assistant', 'Up to 2 a month, agreed with you'], ['Your lead records kept in order', 'One tidy-up a month'], ['A plain report', 'One a month, and a 30-minute call']] },
+  managed: { name: 'Fully Managed AI', low: 2000, rows: [['Everything in Growth Care', 'For up to 3 assistants or automations'], ['New improvements', 'Up to 4 a month, agreed with you'], ['Planning', 'One 60-minute call a month']] },
+};
+
+/** Everything a paper says about one client. Dates and amounts are already in words. */
+export interface Facts {
+  no: string; date: string; service: string; serviceName: string; naira: boolean;
+  client: { legal: string; rc?: string; address: string; signer: string; role: string; email: string };
+  total: string; parts: [string, string, string][]; stages: string[]; off?: string; left?: string; out?: string;
+  priced: string; holds: string; start: string; handover: string;
+  told: string; numbers: [string, string][]; guess?: boolean; fit?: string; back?: string;
+  software: string; tools: string; access: string; keeper: string; holders: string;
+  departments?: string; assistants?: string; systems?: string; app?: string; when?: string[];
+  care?: { name: string; price: string; rows: Rows };
+}
+
+const fill = (words: string, f: Facts) => words.replace(/\{(departments|assistants|systems|app)\}/g, (_, k: 'app') => f[k] ?? '');
+const YOU = ['Ismail Olaiya, Scale with Olaiya Limited (RC 8910856)  ·  info@scalewitholaiya.com'];
+export const SIGNER = { name: 'Ismail Olaiya', role: 'CEO, Founder and Lead Strategist' };
+
+/** The proposal for a build. "inside": it is Schedule 1 of the agreement, so it no longer asks for a yes. */
+export function proposal(f: Facts, inside = false): Block[] {
+  const k = f.service as Build, big = k === 'transformation';
+  const h = (text: string, page = false): Block => ({ t: 'h2', text, ...(page && !inside && { page }) });
+  const p = (text: string): Block => ({ t: 'p', text });
+  const paid = f.naira
+    ? `**A fixed price.** This price is in naira. I worked it out on ${f.priced}, and it won’t change: the agreement and every invoice use the same amount, as long as you say yes by the date at the end. You pay by bank transfer, and the bank details are on your invoice.`
+    : '**Paying.** This price is in United States dollars. You pay by bank transfer, and the bank details are on your invoice.';
+  const tests = TESTS[k];
+  return [
+    h('What you told me'), p(f.told),
+    ...(f.numbers.length ? [{ t: 'table', cols: [1, 1], head: true, rows: [['The numbers you gave me', ''], ...f.numbers] } as Block] : []),
+    ...(f.numbers.length && f.guess ? [p('These numbers are a careful guess, and we’ll check them in the first week.')] : []),
+    h('What I suggest'), p(`**${f.serviceName}.** ${fill(LEAD[k], f)}${f.fit ? ` ${f.fit}` : ''}`),
+    { t: 'h3', text: 'What it won’t do' }, p(WONT[k]),
+    h('What you get, and the limits', big), p('The limits keep the price fair for both of us. If you need more, I’ll give you a price first, and nothing extra starts without your written yes.'),
+    { t: 'table', cols: [6.6, 10.2], head: true, rows: [['Included', 'Limit'], ...SCOPE[k].map(([a, b]) => [a, fill(b, f)])] },
+    ...(f.out ? [p(`**Left out, to bring the price down:** ${f.out}. This comes before the table above.`)] : []),
+    p('**About the free website.** It’s one website for each business, and it’s free, so it doesn’t change the price or what a stage costs. The form for enquiries goes on it, or on a website you already have. It isn’t a second website. We agree what goes on the free website in writing before we build it, and if your web address isn’t ready, we show it on a temporary one.'),
+    h('Price and payment'),
+    { t: 'table', cols: [4.6, 8.4, 3.8], head: true, right: 2, total: true, rows: [['What you pay', 'When', 'Amount'], ...f.parts.map((x) => [...x]), ['Total', '', f.left ?? f.total]] },
+    p(paid),
+    p(`**Your software.** You pay for it directly, in your own name. I expect about ${f.software} a month: ${f.tools}. Advertising, call minutes, message charges, and the web address and hosting for your free website are separate too.`),
+    p('**Tax.** No VAT is added to this price.'),
+    ...(f.back ? [p(`**Will it pay for itself?** ${f.back} Software costs come on top. This is a sum from your own numbers. It isn’t a promise.`)] : []),
+    h('How the work goes'),
+    p(`**Start:** ${f.start}, once your first payment and the things I need have arrived. **Handover:** by ${f.handover}.${BUILD_TIME[k] ? ` I expect ${BUILD_TIME[k]}.` : ''}`),
+    { t: 'table', cols: [4.2, 6.8, 2.6, 3.2], head: true, right: 3, rows: [['Stage', 'What you have at the end', 'When', 'Share of price'], ...STAGES_OF[k].map(([name, what, when, share], i) => [name, what, f.when?.[i] || when, `${f.stages[i]}\n${share}%`])] },
+    ...(f.off ? [p(`**You’ve already paid for an audit:** we take what you paid for it, ${f.off}, off this price, because you’re buying within 60 days of getting the report. It comes off your first payment, and each stage is then its share of the price that’s left.`)] : []),
+    p('**If you stop early:** before the work starts, you get everything back. After that, you pay only for the stages that are finished.'),
+    h('How we’ll know it works'),
+    p(big ? 'Each department has its own test list, which we write together before we build. It covers every part listed above for that department. This is the starting list.'
+      : k === 'accelerator' ? `You send at least fifteen test enquiries yourself, and we check the rest together. The system passes when all ${tests.length} of these are true.`
+        : `You send ten test enquiries yourself, and open your free website on your phone. The system passes when all ${tests.length} of these are true.`),
+    { t: 'ol', items: tests },
+    h('My commitment'), p(`If an agreed part fails its test during the build, or in the 7 days after ${big ? 'a department goes live' : 'handover'}, I’ll fix it at no extra cost. I don’t promise a sales figure, because your sales also depend on your offer, your market and your team.`),
+    h('What I need from you'),
+    { t: 'ul', items: ['Your price list, and your most common questions with the answers you want given', 'For the free website: your logo, your pictures, and your web address if you have one', `Access to your ${f.access}. I never need your passwords`, `One person who will look after the system: ${f.keeper}`, 'Answers to my questions within 3 working days, so the dates hold'] },
+    ...(inside ? [] : [{ t: 'box', title: 'To say yes', lines: [
+      `Press “Yes, go ahead” on this page by **${f.holds}**. Your agreement then comes to you by email, to read and sign online, and your first invoice follows as soon as you’ve signed.`,
+      `I’m keeping this price and the ${f.start} start for you until then. This proposal becomes part of the agreement once we both sign it. Until then, neither of us owes the other anything.`, ...YOU] } as Block]),
+  ];
+}
+
+export const SHOW = [
+  { key: 'name', text: 'You may name us as a client' },
+  { key: 'pictures', text: 'You may show pictures of the system, with no customer details' },
+  { key: 'results', text: 'You may share our results, after we’ve seen and approved the words' },
+];
+export const CARE_TICK = { key: 'care', text: 'Yes, add Monthly Care after handover' };
+/** What someone agrees to when they sign, word for word. It is kept with the signature. */
+export const AGREE = 'I’ve read this agreement and its schedules. I agree to them, and I’m allowed to sign.';
+
+/** The service agreement for a build, with the proposal inside it as Schedule 1. */
+export function agreement(f: Facts, first: { no: string; date: string; blocks: Block[] }): Block[] {
+  const out: Block[] = [];
+  let n = 0, c = 0;
+  const H = (text: string) => { n++; c = 0; out.push({ t: 'h2', text: `${n}. ${text}` }); };
+  const C = (text: string) => { c++; out.push({ t: 'cl', n: `${n}.${c}`, text }); };
+  const money = f.naira ? 'naira' : 'United States dollars';
+  out.push(
+    { t: 'p', text: 'In this agreement, “we” and “us” mean Scale with Olaiya Limited. “You” means the client named below.' },
+    { t: 'table', cols: [4.2, 12.6], head: true, rows: [['The main details', ''],
+      ['Date', 'The day the last of us signs, shown under Signatures'],
+      ['Us', 'Scale with Olaiya Limited, registered in Nigeria (RC 8910856)\nLagos, Nigeria'],
+      ['You', `${f.client.legal}${f.client.rc ? `, ${f.client.rc}` : ''}\n${f.client.address}`],
+      ['The work', `${f.serviceName}, as set out in the proposal dated ${first.date} (Schedule 1)`],
+      ['Price', `${f.off ? `${f.total}, less ${f.off} already paid for the audit, so ${f.left}` : f.total}. No VAT is added`],
+      ['Payments', f.parts.map(([, when, amount]) => `${amount} ${when.charAt(0).toLowerCase()}${when.slice(1)}`).join('\n')],
+      ['Planned dates', `Start on ${f.start}. Handover by ${f.handover}`],
+      ['Who decides for you', `${f.client.signer}, ${f.client.role}`],
+      ['Emails for notices', `Us: info@scalewitholaiya.com\nYou: ${f.client.email}`]] },
+  );
+  H('What this agreement covers');
+  C('We’ll do the work in the proposal attached as Schedule 1. The proposal sets the scope, the limits, the stages, the price and the tests.');
+  C('If two documents say different things, this agreement comes first, then the proposal, then the Terms of Service on our website.');
+  C('The work starts when we’ve both signed, your first payment has arrived, and we have the information and access listed in the proposal. We’ll confirm the start date by email.');
+  H('What we’ll do');
+  C('We’ll work with reasonable care and skill, and tell you each week what’s done and what’s next.');
+  C('Ismail Olaiya leads the work. If someone else helps us, we stay responsible for what they do, and they must keep your information private too.');
+  C('We’ll tell you quickly if we find a problem that could change the dates, the price or the result.');
+  H('What we need from you');
+  C('One person who can make decisions, and answers to our questions within 3 working days.');
+  C('Accurate information, and answers you’ve approved for the assistant to use.');
+  C('Access to the accounts we need, as a team member. Please don’t send us passwords.');
+  C('The right to share with us anything you give us, including your customers’ details.');
+  C('If we’re waiting for something from you, the dates move by the same number of days. If we’ve waited 30 days, we may pause the work and agree a new date with you.');
+  H('Price and payment');
+  if (f.naira) {
+    C('The price is in naira, and is the amount in the main details. You pay it in the parts shown there.');
+    C(`We worked out this naira price on ${f.priced}. It stays the same for this agreement.`);
+  } else C('The price is in United States dollars, and is the amount in the main details. You pay it in the parts shown there.');
+  C('The main details say whether VAT is added. We won’t add a tax later that we didn’t tell you about, unless the law changes.');
+  C('If the law makes you hold back tax from a payment, pay us the rest and send us the tax credit note or receipt within 30 days. We’ll count the amount you held back as paid.');
+  C('If a payment is late, we may pause the work until it arrives. We don’t charge interest or a late fee.');
+  C('You pay directly for your own software, adverts, call minutes and messages. We won’t sign you up for anything that costs money without your written yes.');
+  H('Changes');
+  C('The proposal includes the number of rounds of changes shown there. A round is one list of changes, sent together.');
+  C('For anything beyond the proposal, we’ll send a short quotation. We start it only when you say yes in writing.');
+  H('Tests and handover');
+  C('The tests are in the proposal. When the system is ready, we’ll tell you, and you’ll have 5 working days to run them. We’ll help.');
+  C('We’ll both write each result on the test sheet in Schedule 2. If a test fails, we’ll fix the problem and you run that test again.');
+  C('If we hear nothing within those 5 working days, we’ll remind you in writing. If we still hear nothing 5 working days after the reminder, we’ll treat the tests as passed.');
+  C('Final handover happens when the tests have passed and your last payment has arrived. We’ll give you control of everything, a written guide and the training in the proposal.');
+  H('Our commitment, and what we can’t promise');
+  C('If an agreed part fails its test during the build, or in the 7 days after final handover, we’ll fix it at no extra cost. If the proposal counts the 7 days from the day each department goes live, we use that instead.');
+  C('This doesn’t cover problems caused by changes that you or someone else made, by another company’s service, or by a new request.');
+  C('We don’t promise particular results, sales or income. Those depend on many things we don’t control, including your market, your offer and how you use the system.');
+  H('Stopping early, and refunds');
+  C('You can stop at any time by telling us in writing.');
+  C('**Before the work starts,** you get back everything you’ve paid.');
+  C('**After the work starts,** you pay only for the stages that are finished. The proposal shows each stage and its share of the price. A stage is finished when we’ve given you what the proposal lists for it and told you in writing. We don’t charge for a stage we’re still working on.');
+  C('If you’ve paid more than the finished stages cost, we’ll refund the difference. If you’ve paid less, you’ll pay the difference.');
+  C('If we stop for a reason that isn’t your fault, you pay only for finished stages that you can use without the rest. We’ll refund anything else you’ve paid.');
+  C('If we’ve tried twice to fix a failed test and it still fails, you can ask us to try again, or ask for a fair refund for that part.');
+  C(`We send refunds within 14 days of agreeing the amount, in ${money}, to the way you paid where possible.`);
+  C('Nothing here takes away any refund or other right the law gives you.');
+  H('Who owns what');
+  C('You own your accounts, your information, your customers’ details and your brand, always.');
+  C('Once you’ve paid for a stage, you own the content and set-up we made only for you in that stage.');
+  C('We keep the methods, templates and tools we already had, or that we could use for any client. You may keep using the ones inside your system for as long as you like, in your own business.');
+  H('Your customers’ details');
+  C('We’ll look after your customers’ details as Schedule 3 says.');
+  H('How the AI behaves');
+  C('The assistant uses only the answers you’ve approved. It says that it’s an AI, and passes people to a person when they ask or when it doesn’t know.');
+  C('It won’t give a discount, promise a date, take card details, or give medical, legal or financial advice.');
+  C('AI can still make mistakes. Please read some of its conversations each week, and tell us if an answer is wrong. You’re responsible for the approved answers being true.');
+  H('Keeping things private');
+  C('We’ll each keep the other’s private information private, and use it only for this work. This continues after the agreement ends.');
+  C('This doesn’t cover information that’s already public, or that the law makes one of us share.');
+  H('Showing the work');
+  C('We’ll show your business only in the ways you choose here. An empty box means no.');
+  out.push({ t: 'ticks', items: SHOW });
+  H('Our responsibility to each other');
+  C('As far as the law allows, neither of us is responsible to the other for indirect losses, such as lost profit, or for problems caused by services we don’t control.');
+  C('As far as the law allows, the most we would have to pay you under this agreement is the price of the work.');
+  C('Nothing here limits any responsibility that the law doesn’t allow us to limit.');
+  H('Ending because of a serious problem');
+  C('Either of us may end this agreement if the other breaks it seriously and doesn’t put it right within 14 days of being told in writing.');
+  C('We may also end it if we’re asked to build something that deceives people or breaks the law.');
+  C('Section 8 says what is paid or refunded. When the agreement ends, we’ll give you everything you’ve paid for and remove our own access to your accounts.');
+  H('Things nobody can control');
+  C('If something outside our control stops one of us, such as a long power or network failure, illness or a new law, the dates move. If it lasts more than 30 days, either of us may end the agreement, and section 8 applies.');
+  H('If we disagree');
+  C('We’ll talk first, within 14 days of either of us asking.');
+  C('If that doesn’t settle it, we’ll try mediation in Lagos, and share its cost equally. If mediation hasn’t settled it within 45 days of either of us asking for it, clause 17.3 applies.');
+  C('All disputes arising out of or in connection with the present contract shall be finally settled under the Rules of Arbitration of the International Chamber of Commerce by one or more arbitrators appointed in accordance with the said Rules.');
+  C('The place of arbitration is Lagos, Nigeria. The language is English. The laws of the Federal Republic of Nigeria govern this agreement and this section.');
+  H('General points');
+  C('This agreement and its schedules are the whole agreement between us about this work. We can change it only in writing, with a yes from both of us.');
+  C('Email counts as writing. Notices go to the emails in the main details.');
+  C('Neither of us is the other’s employee or partner. Neither of us may pass this agreement to someone else without the other’s written yes.');
+  C('If one part can’t be enforced, the rest still stands.');
+  C('We may each sign electronically and on separate copies.');
+  out.push({ t: 'h2', text: 'Signatures' }, { t: 'p', text: 'By signing, we each agree to this agreement and its schedules, and confirm we’re allowed to sign.' }, { t: 'sign' });
+
+  out.push({ t: 'h1', text: 'Schedule 1. The proposal', page: true }, { t: 'p', text: `This is the proposal ${first.no}, dated ${first.date}. It holds the scope and limits, the stages and their share of the price, the tests, the dates, and what we need from you.` }, ...first.blocks);
+
+  out.push({ t: 'h1', text: 'Schedule 2. The test sheet', page: true }, { t: 'p', text: 'Run each test yourself. Write “pass” or “fail” and the date. A failed test is run again after we fix it.' },
+    { t: 'table', cols: [0.9, 10.7, 2.6, 2.6], head: true, rows: [['', 'Test', 'Result', 'Date'], ...TESTS[f.service as Build].map((x, i) => [String(i + 1), x, '', ''])] },
+    { t: 'table', cols: [4.2, 6.3, 6.3], head: true, rows: [['All tests passed', 'For us', 'For you'], ['Name', '', ''], ['Signature', '', ''], ['Date', '', '']] });
+
+  out.push({ t: 'h1', text: 'Schedule 3. Looking after your customers’ details', page: true },
+    { t: 'p', text: 'This follows the Nigeria Data Protection Act 2023. You decide why and how your customers’ details are used, so you’re the “controller”. We handle them only for you, so we’re the “processor”.' },
+    { t: 'table', cols: [4.4, 12.4], head: true, rows: [['What', 'Details'],
+      ['Whose details', 'Your customers, people who enquire, and your staff who use the system'],
+      ['Which details', 'Names, phone numbers, email addresses, enquiries, bookings and messages'],
+      ['Why', 'To answer enquiries, follow them up, book appointments and test the system'],
+      ['Services that hold them', f.holders],
+      ['How long', 'Until the work ends, plus up to 30 days. After that, only you hold them']] },
+    { t: 'h3', text: 'We will:' },
+    { t: 'ul', items: ['use the details only as you tell us in writing, and never for our own marketing or to train an AI model;',
+      'let only the people doing this work see them, and make sure those people keep them private;',
+      'protect them with sensible security, such as two-step sign-in and separate accounts;',
+      'ask you before a new service or person handles them, and give you a chance to say no;',
+      'send them outside Nigeria only with a safeguard the law accepts;',
+      'help you when someone asks to see, correct or delete their details;',
+      'tell you within 24 hours if we learn that details were lost or seen by the wrong person, and help you report it;',
+      'delete or return them within 30 days of the work ending, and tell you when it’s done;',
+      'answer fair questions about how we do all this, and show you our records.'] },
+    { t: 'h3', text: 'You will:' },
+    { t: 'ul', items: ['have a lawful reason to hold the details, and permission for any marketing messages;', 'tell your customers, in your privacy notice, that an AI assistant may answer them and who handles their details;', 'send us only what the work needs, and never card numbers, passwords or health details.'] });
+
+  out.push({ t: 'h1', text: 'Schedule 4. Monthly Care', page: true },
+    ...(f.care ? [{ t: 'p', text: 'This part applies only if the box is ticked:' }, { t: 'ticks', items: [CARE_TICK] }] as Block[] : [{ t: 'p', text: 'This part applies only if Monthly Care is chosen. It isn’t chosen now.' } as Block]),
+    { t: 'table', cols: [4.4, 12.4], head: true, rows: [['Point', 'What we agree'], ...careRows(f)] });
+  return out;
+}
+const careRows = (f: Pick<Facts, 'care'>): Rows => [
+  ['Plan and price', f.care ? `${f.care.name} at ${f.care.price} a month` : 'Not chosen'],
+  ['What’s included', f.care ? f.care.rows.map(([a, b]) => `${a}: ${b.charAt(0).toLowerCase()}${b.slice(1)}`).join('\n') : 'Not chosen'],
+  ['When you pay', 'Before each month begins. The amount stays the same each month until we tell you otherwise'],
+  ['How to stop', 'Tell us in writing before the next billing date. We don’t normally refund a month that has started'],
+  ['If the price changes', 'We’ll tell you at least 30 days before. You can stop instead'],
+  ['What it doesn’t replace', 'The free fixes in section 7. You never pay Monthly Care to get those'],
+];
+
+// ---------- quotations ----------
+
+interface Small { work: string; what?: Rows; not: string; cancel: string[]; ready: string; site?: boolean; travel?: boolean }
+const NOTICE = 'With less notice there’s normally no refund, but you can';
+const SESSION = `Cancel at least 48 hours before and you get a full refund. ${NOTICE} move it once at no extra cost.`;
+/** The services with no long agreement: what goes on their quotation, before Ismail changes anything. */
+export const SMALL: Record<string, Small> = {
+  'session-online': { work: 'One-to-one time, 60 to 75 minutes online, to see where AI fits in your business. You get one written plan, and 2 weeks of follow-up support by message.', not: 'Building anything, software and adverts', cancel: [SESSION], ready: 'the day and time of the session' },
+  'session-person': { work: 'One-to-one time, 90 minutes in person, to see where AI fits in your business. You get one written plan, and 2 weeks of follow-up support by message.', not: 'Building anything, software and adverts', cancel: [SESSION], ready: 'the day, time and place', travel: true },
+  'workshop-online': { work: 'Two to three hours of practical training for up to 10 of your team, with examples from your own business, and 2 weeks of follow-up support.', not: 'Software subscriptions, more than 10 people, and changes to the website after it’s finished', cancel: [`Cancel at least 7 days before and you get a full refund. ${NOTICE} send someone in your place or ask about another date.`], ready: 'the day and time of the workshop', site: true },
+  'workshop-person': { work: 'Half a day of practical training in person for up to 10 of your team, with examples from your own business, and 2 weeks of follow-up support.', not: 'Software subscriptions, more than 10 people, and changes to the website after it’s finished', cancel: [`Cancel at least 7 days before and you get a full refund, less any travel or venue costs in this quotation that we can’t get back. ${NOTICE} send someone in your place or ask about another date.`], ready: 'the day, time and place', site: true, travel: true },
+  audit: { work: 'We find out where you lose enquiries and time, and what to fix first, before you build anything.', what: [['A review of your enquiries', 'How you get, answer and follow them up. One business, up to 3 channels'], ['Two working calls', 'Up to 60 minutes each'], ['A written report', 'Up to 10 pages: what to fix first, and what to do next'], ['A call to go through it', 'Up to 45 minutes']],
+    not: 'Building anything, software, adverts, and visits in person', ready: 'the day the report is due',
+    cancel: ['Cancel before our first working call and you get everything back.', 'After that call, there’s no refund for the audit. If you never get the report, you get all your money back.', 'If the report leaves out something promised above, tell us and we’ll add it at no extra cost.', 'Buy a build within 60 days of getting the report, and we take what you paid for it off its price.', 'We keep what you tell us private, and we don’t promise a sales result.'] },
+};
+export interface QuoteFacts {
+  no: string; date: string; service: string; serviceName: string; naira: boolean; client: Facts['client'];
+  price: string; travel?: { what: string; amount: string }; total: string; holds: string; work: string; ready: string; not: string; siteBy?: string;
+  care?: Facts['care'] & { under: string; start: string };
+}
+export function quotation(f: QuoteFacts): Block[] {
+  const s = SMALL[f.service];
+  const top: Block = { t: 'table', cols: [4.2, 12.6], rows: [['Quotation no.', f.no], ['Date', f.date], ['For', `${f.client.signer}${f.client.legal !== f.client.signer ? `, ${f.client.legal}` : ''}`], ['Price holds until', f.holds]] };
+  if (f.care) return [
+    top, { t: 'h2', text: 'The work' }, { t: 'p', text: `**Monthly Care: ${f.care.name}.** It adds Schedule 4 to our agreement of ${f.care.under}. Everything else in that agreement stays the same.` },
+    { t: 'table', cols: [6.6, 10.2], head: true, rows: [['Included each month', 'Limit'], ...f.care.rows] },
+    { t: 'h2', text: 'What we agree' }, { t: 'table', cols: [4.4, 12.4], rows: [['Price', `${f.care.price} a month. No VAT is added`], ['First month', `Starts on ${f.care.start}`], ...careRows(f).slice(2)] },
+    { t: 'box', title: 'To say yes', lines: [`Press “Yes, go ahead” on this page by **${f.holds}**. The invoice for the first month comes to you by email.`, ...YOU] },
+  ];
+  return [
+    top, { t: 'h2', text: 'The work' }, { t: 'p', text: `**${f.serviceName}.** ${f.work}` },
+    ...(s.what ? [{ t: 'table', cols: [5.6, 11.2], head: true, rows: [['What you get', 'Limit'], ...s.what] } as Block] : []),
+    { t: 'h2', text: 'The price' },
+    { t: 'table', cols: [12.4, 4.4], head: true, right: 1, total: true, rows: [['For', 'Price'], [f.serviceName, f.price], ...(f.travel ? [[f.travel.what, f.travel.amount]] : []), ['Total, paid before the work starts', f.total]] },
+    ...(f.travel ? [{ t: 'p', text: '**Travel.** The travel cost above is all you pay for our travel. If anything about the trip changes the cost, we agree it with you in writing first.' } as Block] : []),
+    { t: 'p', text: f.naira ? '**A fixed price.** This price is in naira, and it won’t change if you say yes by the date above.' : '**Paying.** This price is in United States dollars. You pay by bank transfer.' },
+    { t: 'p', text: '**Tax.** No VAT is added to this price.' },
+    ...(s.site ? [{ t: 'p', text: `**Free website.** This workshop comes with a free website: one page that says what you do and who it’s for, with a WhatsApp button, your contact details, a place for reviews and one round of changes. It adds nothing to the price, and you pay for the web address and hosting. We start it after the workshop, and it’s ready by ${f.siteBy}. It’s finished when it opens on your phone, and its WhatsApp button and contact details work. It’s one for each business, so if you also buy a package, it’s the same website and not a second one.` } as Block] : []),
+    { t: 'p', text: `**Ready by:** ${f.service === 'audit' ? `Report by ${f.ready}, within 10 working days of our first working call` : f.ready}.` }, { t: 'p', text: `**Not included:** ${f.not}.` },
+    { t: 'h2', text: 'If things change' }, s.cancel.length > 1 ? { t: 'ul', items: s.cancel } : { t: 'p', text: s.cancel[0] },
+    { t: 'box', title: 'To say yes', lines: [`Press “Yes, go ahead” on this page by **${f.holds}**, and the invoice with the bank details comes to you by email. Our Terms of Service, at scalewitholaiya.com/terms, apply to anything this page doesn’t cover.`, ...YOU] },
+  ];
+}
+
+export const paperKind = (service: string) => (isBuild(service) ? 'proposal' as const : 'quotation' as const);

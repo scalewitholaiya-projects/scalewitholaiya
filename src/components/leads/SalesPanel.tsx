@@ -5,30 +5,21 @@ import { Check, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { EIGHT, LOST, PROPOSAL_DAYS, SERVICES, isBuild, proposalFollowUps } from '@/content/sales';
 import { clientNote, dateText, dollars, messagesFor, money, nairaText, needsPaper, nextPart, paidFirst, priceOf, proposalNotes, saleWords, split, valueCheck, valueWords } from '@/lib/leads/deal';
 import { lineUp } from '@/lib/leads/invoice';
+import { paperState, refsOf } from '@/lib/leads/papers';
 import { lagosDay } from '@/lib/leads/score';
 import { STAGES, type Billing, type Deal, type Lead, type Payment, type Sheet } from '@/lib/leads/types';
 import { cn } from '@/lib/utils';
 import { InvoicePanel, StepButton } from '@/components/invoice/InvoicePanel';
 import { MessageBox } from './MessageBox';
-import { CopyButton, Part, Pick, day, type Act, type Card } from './shared';
+import { PapersPanel } from '@/components/paper/PapersPanel';
+import { Box, CopyButton, Part, Pick, day, type Act, type Card } from './shared';
 
 const empty: Deal = { sheet: {}, sale: 1, past: [], followUps: 0, doubts: [], payments: [] };
 const WHERE: [string, string][] = [['', 'Not known yet'], ['NGN', 'In Nigeria, so one fixed price in naira'], ['USD', 'Abroad, so dollars']];
 const num = (v?: number) => (v === undefined ? '' : String(v));
-
-/** Saves a box when he leaves it, and only if it changed. */
-function Box({ label, value, save, hint, area, type = 'text', className, again = true }: { label: string; value: string; save: (v: string) => unknown; hint?: string; area?: boolean; type?: string; className?: string; again?: boolean }) {
-  const Field = area ? Textarea : Input;
-  return (
-    <label className={cn('block text-sm font-medium', className)}>{label}
-      <Field key={`${value}${again}`} type={area ? undefined : type} inputMode={type === 'number' ? 'decimal' : undefined} rows={area ? 2 : undefined} className="mt-1 font-normal" defaultValue={value} placeholder={hint} onBlur={(e: React.FocusEvent<HTMLInputElement & HTMLTextAreaElement>) => { if (e.target.value !== value) save(e.target.value); }} />
-    </label>
-  );
-}
 
 function CallSheet({ card, act, deal }: { card: Card; act: Act; deal: Deal }) {
   const s = deal.sheet;
@@ -92,11 +83,13 @@ function StopHere({ card, act }: { card: Card; act: Act }) {
   );
 }
 
-function Sale({ card, act, deal, billing }: { card: Card; act: Act; deal: Deal; billing?: Billing }) {
+function Sale({ card, act, deal, billing, papersOn }: { card: Card; act: Act; deal: Deal; billing?: Billing; papersOn?: boolean }) {
   const lead = card as Lead;
   const id = card.id;
   const service = SERVICES[deal.service ?? ''];
   const parts = split(deal);
+  // Papers that went out online move the sale along by themselves.
+  const online = refsOf(deal).filter((r) => !r.stopped), asked = online.some((r) => r.kind !== 'agreement' && paperState(lead, r) === 'open');
   const [by, setBy] = useState('');
   const [less, setLess] = useState<{ price: string; why: string } | null>(null);
   const change = (c: Record<string, unknown>) => act('deal', { id, ...c });
@@ -136,12 +129,12 @@ function Sale({ card, act, deal, billing }: { card: Card; act: Act; deal: Deal; 
 
       <div className="mt-4 flex flex-wrap items-end gap-2">
         {early && s !== 'scoping' && <><label className="text-sm font-medium">I promised a proposal by<Input type="date" className="mt-1 h-9 font-normal" value={by} onChange={(e) => setBy(e.target.value)} /></label>{press('scoping', 'Move to Scoping', { by }, true)}</>}
-        {early && ready && press('proposalSent', 'I sent the proposal')}
-        {!over && s !== 'agreed' && ready && step('agreed', 'They said yes in writing', early)}
-        {!over && ready && needsPaper(deal) && deal.sentAt && !deal.paperAt && !deal.signedAt && step('paperSent', 'I sent the agreement', !deal.agreedAt)}
-        {!over && deal.paperAt && !deal.signedAt && !deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled') && press('paperSent', 'I didn’t send it after all', { undo: true }, true)}
-        {!over && needsPaper(deal) && deal.agreedAt && !deal.signedAt && step('signed', 'The agreement is signed', !deal.paperAt)}
-        {!over && deal.signedAt && press('signed', 'Not signed after all', { undo: true }, true)}
+        {early && ready && !online.length && (papersOn ? press('proposalSent', 'I sent it another way', undefined, true) : press('proposalSent', 'I sent the proposal'))}
+        {!over && s !== 'agreed' && ready && step('agreed', asked ? 'They said yes by message' : 'They said yes in writing', early || asked)}
+        {!over && ready && needsPaper(deal) && deal.sentAt && !deal.paperAt && !deal.signedAt && !online.length && step('paperSent', 'I sent the agreement', !deal.agreedAt)}
+        {!over && deal.paperAt && !deal.signedAt && !online.length && !deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled') && press('paperSent', 'I didn’t send it after all', { undo: true }, true)}
+        {!over && needsPaper(deal) && deal.agreedAt && !deal.signedAt && step('signed', online.length ? 'They signed another way' : 'The agreement is signed', !deal.paperAt || Boolean(online.length))}
+        {!over && deal.signedAt && !online.some((r) => r.signed) && press('signed', 'Not signed after all', { undo: true }, true)}
         {['won', 'lost', 'notfit'].includes(s) && press('newSale', 'Start another sale', undefined, true)}
         {s === 'won' && !deal.handedOver && press('handedOver', 'Handed over to delivery')}
       </div>
@@ -220,7 +213,7 @@ function Payments({ card, act, deal, payOn, old }: { card: Card; act: Act; deal:
   );
 }
 
-function SaleMessages({ card, act, deal, payOn, billing }: { card: Card; act: Act; deal: Deal; payOn: boolean; billing?: Billing }) {
+function SaleMessages({ card, act, deal, payOn, billing, papersOn }: { card: Card; act: Act; deal: Deal; payOn: boolean; billing?: Billing; papersOn?: boolean }) {
   const lead = card as Lead;
   const today = lagosDay(Date.now());
   const owed = deal.payments.find((p) => p.status === 'open');
@@ -228,7 +221,7 @@ function SaleMessages({ card, act, deal, payOn, billing }: { card: Card; act: Ac
   const after = proposalFollowUps(saleWords(lead));
   const late = Boolean(owed?.due && owed.due < today);
   const s = card.stage;
-  const first = s === 'proposal' ? after[deal.followUps] : s === 'agreed' ? (owed?.bill ? null : owed ? m.payment : m.agreed) : s === 'won' ? (late ? m.late : owed && !owed.bill && deal.handedOver ? m.payment : m.won) : s === 'lost' ? m.lost : s === 'later' ? m.later : s === 'scoping' ? m.proposal : null;
+  const first = s === 'proposal' ? after[deal.followUps] : s === 'agreed' ? (owed?.bill || refsOf(deal).some((r) => !r.stopped) ? null : owed ? m.payment : m.agreed) : s === 'won' ? (late ? m.late : owed && !owed.bill && deal.handedOver ? m.payment : m.won) : s === 'lost' ? m.lost : s === 'later' ? m.later : s === 'scoping' && !papersOn ? m.proposal : null;
   const rest = [m.proposal, m.quotation, m.partner, ...after, m.agreed, m.payment, m.won, m.late, m.lost, m.later].filter((x) => x.name !== first?.name);
   const box = (x: typeof rest[number], top = false) => <MessageBox key={`${x.name}-${deal.sale}-${deal.followUps}`} first={top} lead={card} message={x} act={act} followUp={s === 'proposal' && after.includes(x)} />;
   return (
@@ -242,7 +235,7 @@ function SaleMessages({ card, act, deal, payOn, billing }: { card: Card; act: Ac
   );
 }
 
-export function SalesPanel({ card, act: send, payOn, billing }: { card: Card; act: Act; payOn: boolean; billing?: Billing }) {
+export function SalesPanel({ card, act: send, payOn, billing, papersOn }: { card: Card; act: Act; payOn: boolean; billing?: Billing; papersOn?: boolean }) {
   const deal = card.deal ?? empty;
   // One at a time, so a box he just left is saved before the button he pressed next.
   const line = useRef<Promise<unknown>>(Promise.resolve());
@@ -254,13 +247,16 @@ export function SalesPanel({ card, act: send, payOn, billing }: { card: Card; ac
   const money = billing && (billing.on || bills)
     ? <><Part title="Invoices"><InvoicePanel card={card} act={act} billing={billing} payOn={payOn} blocked={billing.on ? undefined : 'Invoices are switched off, so nothing new goes out. The ones below still open.'} /></Part>{before && <Payments {...props} payOn={payOn} old />}</>
     : <Payments {...props} payOn={payOn} />;
-  if (card.stage === 'stop') return deal.payments.length ? money : null;
+  // With online papers on, they are made and followed here. Any that went out always show.
+  const papers = (papersOn || [deal, ...deal.past].some((x) => refsOf(x).length)) && <PapersPanel card={card} act={act} billing={billing} on={Boolean(papersOn)} />;
+  if (card.stage === 'stop') return <>{papers}{deal.payments.length ? money : null}</>;
   return (
     <>
       {calling && <CallSheet {...props} />}
-      <Sale {...props} billing={billing} />
+      <Sale {...props} billing={billing} papersOn={papersOn} />
+      {papers}
       {!['won', 'lost', 'notfit'].includes(card.stage) && <Doubts {...props} />}
-      {card.stage !== 'booked' && <SaleMessages {...props} payOn={payOn} billing={billing} />}
+      {card.stage !== 'booked' && <SaleMessages {...props} payOn={payOn} billing={billing} papersOn={papersOn} />}
       {money}
       {!calling && <CallSheet {...props} />}
     </>

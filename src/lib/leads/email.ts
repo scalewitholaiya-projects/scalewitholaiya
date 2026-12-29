@@ -57,7 +57,7 @@ export async function deliver(settings: Settings, o: { lead: Lead; mail: Mail; k
   return handOver(settings, { ...o, id: o.lead.id, to: o.lead.email, who: o.lead.name, made: render(o.mail, o.lead, o.marketing) });
 }
 
-export interface Made { subject: string; html: string; text: string; headers?: Record<string, string> }
+export interface Made { subject: string; html: string; text: string; headers?: Record<string, string>; attachments?: { filename: string; content: string }[] }
 /** Hands over an email that is already laid out. Invoices and receipts come here directly. */
 export async function handOver(settings: Settings, o: { id: string; to: string; who: string; made: Made; key: string; at?: Date }): Promise<string | null> {
   if (settings.sending === 'off' || !env.resend() || !o.to) return null;
@@ -80,11 +80,11 @@ export async function takeBack(id: string): Promise<boolean> {
 }
 
 /** Notes to Ismail himself: a hot lead, and the morning list. Off means off for these too. */
-export async function tellIsmail(settings: Settings, subject: string, lines: string[], key: string, to: [string, string] = ['Open your leads', '/admin-olaiya/leads']): Promise<boolean> {
+export async function tellIsmail(settings: Settings, subject: string, lines: string[], key: string, to: [string, string] = ['Open your leads', '/admin-olaiya/leads'], attachments?: Made['attachments']): Promise<boolean> {
   if (settings.sending === 'off' || !env.resend()) return false;
   const text = `${lines.join('\n')}\n\n${to[0]}: ${SITE}${to[1]}\n`;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#0F1B2D;max-width:600px">${lines.map((l) => (l ? `<div>${inline(l)}</div>` : '<div style="height:14px">&nbsp;</div>')).join('')}<p><a href="${SITE}${to[1]}" style="color:#0E7C66;font-weight:bold">${to[0]}</a></p></div>`;
-  const response = await send('/emails', { from: 'Your website <info@scalewitholaiya.com>', to: [settings.alertTo], subject, text: plain(text), html }, env.resend(), { 'Idempotency-Key': key.slice(0, 256) });
+  const response = await send('/emails', { from: 'Your website <info@scalewitholaiya.com>', to: [settings.alertTo], subject, text: plain(text), html, ...(attachments && { attachments }) }, env.resend(), { 'Idempotency-Key': key.slice(0, 256) });
   if (!response.ok) console.error(`Leads: your note was not accepted (${response.status})`);
   return response.ok;
 }

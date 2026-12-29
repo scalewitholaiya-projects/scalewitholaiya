@@ -3,6 +3,8 @@
 import { useState, type ReactNode } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import type { Billing, Group, Lead, Settings } from '@/lib/leads/types';
 import { GROUPS } from '@/lib/leads/types';
@@ -58,3 +60,13 @@ export const Part = ({ title, children, action }: { title: string; children: Rea
     {children}
   </section>
 );
+
+/** Saves a box when he leaves it, and only if it changed. */
+export function Box({ label, value, save, hint, area, type = 'text', className, again = true }: { label: string; value: string; save: (v: string) => unknown; hint?: string; area?: boolean; type?: string; className?: string; again?: boolean }) {
+  const Field = area ? Textarea : Input;
+  return (
+    <label className={cn('block text-sm font-medium', className)}>{label}
+      <Field key={`${value}${again}`} type={area ? undefined : type} inputMode={type === 'number' ? 'decimal' : undefined} rows={area ? 2 : undefined} className="mt-1 font-normal" defaultValue={value} placeholder={hint} onBlur={(e: React.FocusEvent<HTMLInputElement & HTMLTextAreaElement>) => { if (e.target.value !== value) save(e.target.value); }} />
+    </label>
+  );
+}

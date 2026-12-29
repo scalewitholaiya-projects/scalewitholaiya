@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { cleanAnswers } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { maskBilling } from './invoice.ts';
 import { INVOICE_ACTIONS, sendDue, sendReceipts, tellCancelled } from './billing.ts';
+import { byHand, refsOf } from './papers.ts';
+import { PAPER_ACTIONS, mailPapers } from './paperwork.ts';
 import { SITE, env } from './config.ts';
 import { deliver } from './email.ts';
 import { calendlyKey, cleanPhone, validEmail } from './guard.ts';
@@ -125,6 +127,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     if (b.id === b.other) throw new Refused('Choose a different card to join.');
     // Payment links belong to one card, so that card has to be the one that stays.
     if (other.deal?.payments.length) throw new Refused(`${other.name}’s other card has payments on it. Open that card, and join this one into it.`);
+    if ([other.deal, ...(other.deal?.past ?? [])].some((s) => refsOf(s).length)) throw new Refused(`${other.name}’s other card has proposals or agreements on it, and their links belong to that card. Open it, and join this one into it.`);
     if (other.deal?.sentAt && (await getLead(b.id))?.deal?.sentAt) throw new Refused('Both cards have a sale on them. Copy what you need into a note first, then finish one of them as Not a fit.');
     const joined = need(await changeLead(b.id, (lead) => {
       lead.email ||= other.email; lead.phone ||= other.phone; lead.role ||= other.role; lead.language ||= other.language;
@@ -157,8 +160,10 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
   },
   async remove(b) {
     // The law asks a company to keep its invoices, and a missing one would leave a gap in the numbers.
-    if (need(await getLead(b.id)).deal?.payments.some((p) => p.bill)) throw new Refused('This client has invoices, and you need to keep those. Move the card to Closed or Do not contact instead.');
-    await deleteLead(b.id); return { gone: b.id };
+    const lead = need(await getLead(b.id)), papers = [lead.deal, ...(lead.deal?.past ?? [])].flatMap((s) => refsOf(s));
+    if (lead.deal?.payments.some((p) => p.bill)) throw new Refused('This client has invoices, and you need to keep those. Move the card to Closed or Do not contact instead.');
+    if (papers.some((p) => p.signed || (p.yes && p.kind === 'quotation'))) throw new Refused('This client agreed to something in writing, and you need to keep that. Move the card to Closed or Do not contact instead.');
+    await deleteLead(b.id, papers.map((p) => p.id)); return { gone: b.id };
   },
 
   async settings(b) {
@@ -168,7 +173,9 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     if ('alertTo' in b) { if (!validEmail(text(b.alertTo, 254))) throw new Refused('Please check the email address.'); change.alertTo = text(b.alertTo, 254); }
     if (typeof b.sales === 'boolean') change.sales = b.sales;
     if (typeof b.pay === 'boolean') change.pay = b.pay;
+    if (typeof b.papers === 'boolean') change.papers = b.papers;
     const before = await getSettings();
+    if (b.papers === true && !before.sales) throw new Refused('Turn on the sales steps first. The papers follow them.');
     if (b.pay === true && !paymentsReady()) throw new Refused('Add PAYSTACK_SECRET_KEY in Vercel and redeploy first.');
     if (change.sending && change.sending !== 'off' && !env.resend()) throw new Refused('Emails are not connected yet, so sending can’t be turned on.');
     // Save "off" first, so nothing new can leave while the waiting reminders are taken back.
@@ -185,12 +192,15 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
   // ---------- Module 5 ----------
   ...Object.fromEntries(Object.keys(DEAL_ACTIONS).map((name) => [name, async (b: Body) => {
     if (!(await getSettings()).sales) throw new Refused('Turn on the sales steps in Settings first.');
-    const lead = need(await changeLead(b.id, (card) => { dealStep(card, name, b); }));
+    const lead = need(await changeLead(b.id, (card) => { dealStep(card, name, b); if (!b.undo) byHand(card, name); }));
     // Some steps are what an invoice or a receipt was waiting for. With invoices off, these answer nothing.
+    // He may record a yes himself, when it came by message. The agreement he signed then goes, the same as if they had pressed it.
+    const papers = name === 'agreed' ? await mailPapers(b.id) : [];
     const said = SENDS.includes(name) && !b.undo ? await sendDue(b.id, Date.now(), true) : RECEIPTS.includes(name) ? await sendReceipts(b.id) : name === 'invCancel' && b.tell ? await tellCancelled(lead, b.pay) : [];
-    return said.length ? { lead: need(await getLead(b.id)), said: said.join(' ') } : lead;
+    return said.length || papers.length ? { lead: need(await getLead(b.id)), said: [...papers, ...said].join(' ') } : lead;
   }])),
   ...INVOICE_ACTIONS,
+  ...PAPER_ACTIONS,
   /** Asks Paystack now, for when a client says they have paid. */
   async payCheck(b) {
     if (!paymentsReady()) throw new Refused('Paystack is not connected yet.');
