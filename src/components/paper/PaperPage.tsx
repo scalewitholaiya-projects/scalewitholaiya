@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { ArrowDown, ArrowRight, Check, Download, Loader2 } from 'lucide-react';
 import { BrandLogo } from '@/components/brand/BrandMark';
 import { PLAIN, label, quiet } from '@/components/invoice/InvoiceSheet';
-import { AGREE, type Block } from '@/content/papers';
+import { AGREE, YES_WORDS, type Block } from '@/content/papers';
 import { dateText } from '@/lib/leads/deal';
 import { COMPANY } from '@/lib/leads/invoice';
 import type { PaperView } from '@/lib/leads/papers';
@@ -37,9 +37,10 @@ function SayYes({ view, press }: { view: Shown; press: (b: Record<string, unknow
   const go = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setProblem(await press({ do: 'yes', name, hash: view.hash })); setBusy(false); };
   return (
     <Panel title="Would you like to go ahead?">
-      <p className="mt-3 leading-relaxed text-[#33424F]">{quote ? 'Type your name and press the button. That accepts this quotation, and your invoice with the bank details comes to you by email.' : 'Type your name and press the button. You owe nothing at this point. Your agreement opens next, to read and sign.'}</p>
+      <p className="mt-3 leading-relaxed text-[#33424F]">{quote ? 'Your invoice with the bank details then comes to you by email.' : 'Your agreement opens next, to read and sign.'}</p>
       <form className="mt-6 max-w-md" onSubmit={go}>
         <label className="font-medium">Your full name<input className={input} value={name} autoComplete="name" maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
+        <p className="mt-5 leading-relaxed">{YES_WORDS[quote ? 'quotation' : 'proposal']}</p>
         <Problem text={problem} />
         <button className={cn(solid, 'mt-5 w-full sm:w-auto')} disabled={busy || name.trim().length < 3}>{busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}Yes, go ahead</button>
       </form>

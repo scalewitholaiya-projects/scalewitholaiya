@@ -1,6 +1,6 @@
 // Proposals, quotations and agreements: what they say, when each one goes, and what happens on a yes or a signature.
 // No secrets and no internet here, so the practice page runs exactly the same steps as the real one.
-import { CARE, SIGNER, SMALL, agreement, paperKind, proposal, quotation, type Block, type Build, type Facts, type QuoteFacts } from '../../content/papers.ts';
+import { CARE, OUR_AGREE, SIGNER, SMALL, agreement, paperKind, proposal, quotation, type Block, type Build, type Facts, type QuoteFacts } from '../../content/papers.ts';
 import { SERVICES, isBuild } from '../../content/sales.ts';
 import { iso, log, move } from './card.ts';
 import { Refused, dateText, dealOf, dealStep, isDay, live, nairaText, priceOf, split, stageValues, toNaira, valueCheck } from './deal.ts';
@@ -150,7 +150,6 @@ export function paperState(lead: Pick<Lead, 'stage'>, r: PaperRef, now = Date.no
   if (r.waits) return 'waits';
   return r.until && r.until < lagosDay(now) ? 'late' : 'open';
 }
-const OURS = (legal: string) => `I’ve read this agreement and its schedules. I sign it for Scale with Olaiya Limited, and it binds us once ${legal} signs the same words.`;
 
 /** Makes the papers for this sale, exactly as they will stay. For a build, Ismail signs the agreement here, himself. */
 export function sendPapers(lead: Lead, b: Body, how: Pick<Signature, 'how' | 'email' | 'ip' | 'agent'>, take: PaperTake, hash: Hash, now = Date.now()): Paper[] {
@@ -172,7 +171,7 @@ export function sendPapers(lead: Lead, b: Body, how: Pick<Signature, 'how' | 'em
   d.papers ??= [];
   const papers = made.map(({ blocks, ...m }): Paper => {
     const id = crypto.randomUUID(), words = JSON.stringify({ ...m, blocks }), print = hash(words);
-    const ours: Signature | undefined = m.kind === 'agreement' ? { name: SIGNER.name, role: SIGNER.role, ...how, at: iso(now), words: OURS(m.to.legal), hash: print } : undefined;
+    const ours: Signature | undefined = m.kind === 'agreement' ? { name: SIGNER.name, role: SIGNER.role, ...how, at: iso(now), words: OUR_AGREE, hash: print } : undefined;
     d.papers!.push({ id, key: crypto.randomUUID().replace(/-/g, ''), kind: m.kind, no: m.no, date: m.date, to: { name: m.to.name, email: m.to.email }, ...(m.kind === 'agreement' ? { waits: true } : { until: holds }), tries: 1 });
     return { id, card: lead.id, sale: d.sale, ...m, text: words, hash: print, madeAt: iso(now), ...(ours && { ours }) };
   });

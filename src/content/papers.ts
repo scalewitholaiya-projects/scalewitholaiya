@@ -207,6 +207,13 @@ export const SHOW = [
 export const CARE_TICK = { key: 'care', text: 'Yes, add Monthly Care after handover' };
 /** What someone agrees to when they sign, word for word. It is kept with the signature. */
 export const AGREE = 'I’ve read this agreement and its schedules. I agree to them, and I’m allowed to sign.';
+/** The words beside Ismail's own box in the admin, kept with his signature exactly as they stand there. */
+export const OUR_AGREE = 'I’ve read this agreement and its schedules, and I sign it for Scale with Olaiya Limited.';
+/** The words beside the “Yes, go ahead” button, kept with the yes exactly as they stand there. */
+export const YES_WORDS = {
+  proposal: 'By pressing “Yes, go ahead”, I ask for the agreement for this proposal. I owe nothing until we’ve both signed it.',
+  quotation: 'By pressing “Yes, go ahead”, I accept this quotation, and I’m allowed to do that.',
+};
 
 /** The service agreement for a build, with the proposal inside it as Schedule 1. */
 export function agreement(f: Facts, first: { no: string; date: string; blocks: Block[] }): Block[] {

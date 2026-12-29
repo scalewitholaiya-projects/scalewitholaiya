@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { CARE, SIGNER, SMALL } from '@/content/papers';
+import { CARE, OUR_AGREE, SIGNER, SMALL } from '@/content/papers';
 import { isBuild } from '@/content/sales';
 import { dateText } from '@/lib/leads/deal';
 import { unsure } from '@/lib/leads/invoice';
@@ -107,7 +107,7 @@ function SendBox({ card, act, build, again, on, onClose }: { card: Card; act: Ac
       {build ? <>
         <p className="mt-4 leading-relaxed">The proposal goes now. The agreement you sign here goes by itself when they say yes, word for word, and it binds you once they sign it too. Until then you can take both back.</p>
         <label className="mt-4 block font-medium">Type your full name to sign<Input className="mt-1 font-normal" value={name} autoComplete="off" placeholder={SIGNER.name} onChange={(e) => setName(e.target.value)} /></label>
-        <label className="mt-3 flex items-start gap-3"><Checkbox className="mt-0.5" checked={agree} onCheckedChange={(v) => setAgree(v === true)} /><span>I’ve read this agreement and its schedules, and I sign it for Scale with Olaiya Limited.</span></label>
+        <label className="mt-3 flex items-start gap-3"><Checkbox className="mt-0.5" checked={agree} onCheckedChange={(v) => setAgree(v === true)} /><span>{OUR_AGREE}</span></label>
       </> : <p className="mt-4 leading-relaxed">It goes now. When they press “Yes, go ahead”, their invoice goes by itself.</p>}
       {!on && <p className="mt-3 font-medium text-amber-700 dark:text-amber-400">Online papers are switched off, so nothing can go yet. Turn them on under Proposals, Settings.</p>}
       <div className="mt-4 flex flex-wrap gap-2"><Button type="submit" size="sm" disabled={busy || !on || draft.missing.length > 0 || (build && (!agree || name.trim().toLowerCase() !== SIGNER.name.toLowerCase()))}>{busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : build ? <PenLine className="mr-1.5 h-4 w-4" /> : <Send className="mr-1.5 h-4 w-4" />}{build ? 'Sign and send' : 'Send it'}</Button><Button type="button" size="sm" variant="outline" onClick={onClose}>Not now</Button></div>

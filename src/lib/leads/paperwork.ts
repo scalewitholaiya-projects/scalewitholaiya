@@ -1,6 +1,6 @@
 // Sends proposals, quotations and agreements, and takes a client's yes or signature. Everything passes the switch in the papers settings.
 import { createHash, createHmac, randomInt } from 'node:crypto';
-import { AGREE, SIGNER } from '../../content/papers.ts';
+import { AGREE, SIGNER, YES_WORDS } from '../../content/papers.ts';
 import { SERVICES } from '../../content/sales.ts';
 import { sendDue } from './billing.ts';
 import { iso, log } from './card.ts';
@@ -103,7 +103,7 @@ export const PAPER_ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
   async paperSend(b) {
     const settings = await ready();
     const lead = need(await numberLead(b.id, (card, take, papers) => {
-      for (const p of sendPapers(card, b, { how: `Signed in to the company’s own admin as ${b.by?.email ?? settings.alertTo}, typed his name, ticked the box and pressed “Sign and send”`, email: b.by?.email ?? settings.alertTo, ...(b.by?.ip && { ip: b.by.ip }), ...(b.by?.agent && { agent: b.by.agent }) }, take, print)) papers[p.id] = p;
+      for (const p of sendPapers(card, b, { how: `Signed in to the company’s own admin as ${b.by?.email ?? settings.alertTo}, typed their name, ticked the box and pressed “Sign and send”`, email: b.by?.email ?? settings.alertTo, ...(b.by?.ip && { ip: b.by.ip }), ...(b.by?.agent && { agent: b.by.agent }) }, take, print)) papers[p.id] = p;
     }));
     const said = await mailPapers(lead.id, settings);
     return { lead: await getLead(b.id), said: said.join(' ') };
@@ -175,7 +175,6 @@ export async function paperFile(id: string, key: string): Promise<{ name: string
 export interface From { ip?: string; agent?: string }
 const CODE = { minutes: 15, wrong: 5, hour: 4, day: 10 };
 const seal = (paper: Paper, code: string) => createHmac('sha256', env.cronSecret()).update(`${paper.id}.${paper.hash}.${code}`).digest('hex');
-const YES = (kind: string) => (kind === 'quotation' ? 'I accept this quotation, and I’m allowed to.' : 'Yes, go ahead. Please send me the agreement for this proposal.');
 const nameOf = (b: Body) => { const n = text(b.name, 80); if (n.length < 3 || !/\p{L}.*\s.*\p{L}/u.test(n)) throw new Refused('Please type your full name.'); return n; };
 const sureOn = (s: Settings) => { if (papersBlocked(s)) throw new Refused('Signing online is paused right now. Please message Ismail.'); };
 
@@ -199,7 +198,7 @@ export async function clientPaper(b: Body, from: From): Promise<{ view?: PaperVi
     if (b.hash !== got.paper.hash) throw new Refused('This page has changed since you opened it. Please load it again.');
     need(await numberLead(id, (card, _take, papers) => {
       const r = findRef(card, (x) => x.id === ref.id)!.ref, paper = papers[ref.id];
-      sayYes(card, r, paper, { name, email: paper.to.email, at: iso(), how: 'Opened the private link sent to this email address, typed their name and pressed “Yes, go ahead”', words: YES(r.kind), hash: paper.hash, ...from });
+      sayYes(card, r, paper, { name, email: paper.to.email, at: iso(), how: 'Opened the private link sent to this email address, typed their name and pressed “Yes, go ahead”', words: YES_WORDS[r.kind as 'proposal'], hash: paper.hash, ...from });
     }, [ref.id]));
     await mailPapers(id, settings);
     const bills = ref.kind === 'quotation' ? await sendDue(id) : [];

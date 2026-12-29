@@ -1,8 +1,9 @@
 // Proposals, agreements and signatures: the approved words, the order things happen in, and everything that must never happen. Every person here is made up.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
-import { SCOPE, STAGES_OF, TESTS, type Block } from '../../src/content/papers.ts';
+import { AGREE, OUR_AGREE, SCOPE, STAGES_OF, TESTS, YES_WORDS, type Block } from '../../src/content/papers.ts';
 import { act } from '../../src/lib/leads/admin.ts';
 import { lineUp } from '../../src/lib/leads/invoice.ts';
 import { draw } from '../../src/lib/leads/papers.ts';
@@ -145,12 +146,24 @@ describe('from the proposal to the first invoice', () => {
     assert.match(a.theirs!.how, /typed the 6-digit code/);
     assert.match(a.theirs!.words, /I agree to them, and I’m allowed to sign/);
     assert.deepEqual([a.ours!.name, a.ours!.hash === a.hash, a.ours!.at < a.theirs!.at], ['Ismail Olaiya', true, true]);
-    assert.match(a.ours!.how, /typed his name/);
+    assert.match(a.ours!.how, /typed their name/);
     assert.equal(p.yes!.name, 'Amina Bello');
     assert.equal(a.code, undefined, 'the code is not kept');
     const view = await c.page('agreement');
     assert.equal(JSON.stringify(view).includes('203.0.113.7'), false, 'the page does not show the internet address');
     assert.ok((await paperPdf(a)).length > 50_000);
+  });
+  test('each record holds the words that stood beside that button or box, letter for letter', async () => {
+    const c = await client(); await c.press('paperSend', SIGN); await c.yes(); await c.sign();
+    const a = (await getPaper((await c.ref('agreement')).id))!, p = (await getPaper((await c.ref('proposal')).id))!;
+    const q = await client({ name: 'Grace Mensah', service: 'audit', currency: 'USD', plan: { ready: inDays(15) } }); await q.press('paperSend', {}); await q.yes('quotation');
+    const quote = (await getPaper((await q.ref('quotation')).id))!;
+    assert.deepEqual([p.yes!.words, quote.yes!.words, a.theirs!.words, a.ours!.words], [YES_WORDS.proposal, YES_WORDS.quotation, AGREE, OUR_AGREE]);
+    assert.equal(new Set([YES_WORDS.proposal, YES_WORDS.quotation, AGREE, OUR_AGREE]).size, 4);
+    // The pages print those same constants beside the button or box, and never a copy typed by hand.
+    const page = readFileSync('src/components/paper/PaperPage.tsx', 'utf8'), admin = readFileSync('src/components/paper/PapersPanel.tsx', 'utf8');
+    assert.ok(page.includes("{YES_WORDS[quote ? 'quotation' : 'proposal']}</p>") && page.includes('onChange={setAgree}>{AGREE}</TickBox>') && admin.includes('<span>{OUR_AGREE}</span>'));
+    for (const source of [page, admin]) assert.doesNotMatch(source, /I’ve read this agreement and its schedules|I accept this quotation/);
   });
   test('a quotation needs no agreement, and its invoice follows the yes, travel included', async () => {
     const c = await client({ service: 'workshop-person', currency: 'USD', plan: { ready: 'Thursday 4 March 2027, 10 AM', siteBy: inDays(40), travelFor: 'Ismail, Lagos to Ibadan and back', travelCost: '120' } });

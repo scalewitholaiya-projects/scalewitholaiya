@@ -1,5 +1,5 @@
 // Proposals and agreements on the practice page. Made-up clients, and the same steps as the real ones.
-import { AGREE, SIGNER } from '../../content/papers.ts';
+import { AGREE, SIGNER, YES_WORDS } from '../../content/papers.ts';
 import { iso } from './card.ts';
 import { Refused, dealStep } from './deal.ts';
 import type { Take } from './invoice.ts';
@@ -43,7 +43,7 @@ export function practicePaperSee(lead: Lead, b: Body) {
   return { view: paperView(lead, ref, made.get(ref.id)!) };
 }
 
-const by = (p: Paper, now: number, ticks: Record<string, boolean> = {}): Signature => ({ name: p.to.name, role: p.to.role, email: p.to.email, at: iso(now), how: 'Made up', words: AGREE, hash: p.hash, ticks });
+const by = (p: Paper, now: number, ticks?: Record<string, boolean>): Signature => ({ name: p.to.name, role: p.to.role, email: p.to.email, at: iso(now), how: 'Made up', words: p.kind === 'agreement' ? AGREE : YES_WORDS[p.kind], hash: p.hash, ...(ticks && { ticks }) });
 /** Four made-up clients at different points: filling in, waiting for a yes, waiting for a signature, and signed. */
 export function practicePaperClients(make: (name: string, business: string, days: number) => Lead, billing: Billing, take: Take, now = Date.now()): Lead[] {
   const on = (days: number) => lagosDay(now + days * DAY);
