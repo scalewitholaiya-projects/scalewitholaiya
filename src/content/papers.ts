@@ -194,7 +194,7 @@ export function proposal(f: Facts, inside = false): Block[] {
     h('What I need from you'),
     { t: 'ul', items: ['Your price list, and your most common questions with the answers you want given', 'For the free website: your logo, your pictures, and your web address if you have one', `Access to your ${f.access}. I never need your passwords`, `One person who will look after the system: ${f.keeper}`, 'Answers to my questions within 3 working days, so the dates hold'] },
     ...(inside ? [] : [{ t: 'box', title: 'To say yes', lines: [
-      `Press “Yes, go ahead” on this page by **${f.holds}**. Your agreement then comes to you by email, to read and sign online, and your first invoice follows as soon as you’ve signed.`,
+      `Press “Yes, go ahead” on this page by **${f.holds}**. Your agreement then comes to you by email, to read and sign online or on paper, whichever you prefer. Your first invoice follows once you’ve signed.`,
       `I’m keeping this price and the ${f.start} start for you until then. This proposal becomes part of the agreement once we both sign it. Until then, neither of us owes the other anything.`, ...YOU] } as Block]),
   ];
 }
@@ -207,6 +207,8 @@ export const SHOW = [
 export const CARE_TICK = { key: 'care', text: 'Yes, add Monthly Care after handover' };
 /** What someone agrees to when they sign, word for word. It is kept with the signature. */
 export const AGREE = 'I’ve read this agreement and its schedules. I agree to them, and I’m allowed to sign.';
+/** What both sides say above the signatures, in every agreement. It is what someone agrees to when they sign by hand. */
+export const SIGN_LINE = 'By signing, we each agree to this agreement and its schedules, and confirm we’re allowed to sign.';
 /** The words beside Ismail's own box in the admin, kept with his signature exactly as they stand there. */
 export const OUR_AGREE = 'I’ve read this agreement and its schedules, and I sign it for Scale with Olaiya Limited.';
 /** The words beside the “Yes, go ahead” button, kept with the yes exactly as they stand there. */
@@ -214,6 +216,8 @@ export const YES_WORDS = {
   proposal: 'By pressing “Yes, go ahead”, I ask for the agreement for this proposal. I owe nothing until we’ve both signed it.',
   quotation: 'By pressing “Yes, go ahead”, I accept this quotation, and I’m allowed to do that.',
 };
+/** The same yes, for a quotation that someone signs by hand. */
+export const PEN_YES = 'I accept this quotation, and I’m allowed to do that.';
 
 /** The service agreement for a build, with the proposal inside it as Schedule 1. */
 export function agreement(f: Facts, first: { no: string; date: string; blocks: Block[] }): Block[] {
@@ -316,7 +320,7 @@ export function agreement(f: Facts, first: { no: string; date: string; blocks: B
   C('Neither of us is the other’s employee or partner. Neither of us may pass this agreement to someone else without the other’s written yes.');
   C('If one part can’t be enforced, the rest still stands.');
   C('We may each sign electronically and on separate copies.');
-  out.push({ t: 'h2', text: 'Signatures' }, { t: 'p', text: 'By signing, we each agree to this agreement and its schedules, and confirm we’re allowed to sign.' }, { t: 'sign' });
+  out.push({ t: 'h2', text: 'Signatures' }, { t: 'p', text: SIGN_LINE }, { t: 'sign' });
 
   out.push({ t: 'h1', text: 'Schedule 1. The proposal', page: true }, { t: 'p', text: `This is the proposal ${first.no}, dated ${first.date}. It holds the scope and limits, the stages and their share of the price, the tests, the dates, and what we need from you.` }, ...first.blocks);
 
@@ -361,24 +365,37 @@ const careRows = (f: Pick<Facts, 'care'>): Rows => [
 
 // ---------- quotations ----------
 
-interface Small { work: string; what?: Rows; not: string; cancel: string[]; ready: string; site?: boolean; travel?: boolean }
+interface Small { work: string; what?: Rows; not: string; cancel: string[]; late: string; ready: string; site?: boolean; travel?: boolean }
 const NOTICE = 'With less notice there’s normally no refund, but you can';
 const SESSION = `Cancel at least 48 hours before and you get a full refund. ${NOTICE} move it once at no extra cost.`;
+const LATE = 'If you cancel with less than 48 hours to go, there’s normally no refund.', LATE_WEEK = 'If you cancel with less than 7 days to go, there’s normally no refund.';
 /** The services with no long agreement: what goes on their quotation, before Ismail changes anything. */
 export const SMALL: Record<string, Small> = {
-  'session-online': { work: 'One-to-one time, 60 to 75 minutes online, to see where AI fits in your business. You get one written plan, and 2 weeks of follow-up support by message.', not: 'Building anything, software and adverts', cancel: [SESSION], ready: 'the day and time of the session' },
-  'session-person': { work: 'One-to-one time, 90 minutes in person, to see where AI fits in your business. You get one written plan, and 2 weeks of follow-up support by message.', not: 'Building anything, software and adverts', cancel: [SESSION], ready: 'the day, time and place', travel: true },
-  'workshop-online': { work: 'Two to three hours of practical training for up to 10 of your team, with examples from your own business, and 2 weeks of follow-up support.', not: 'Software subscriptions, more than 10 people, and changes to the website after it’s finished', cancel: [`Cancel at least 7 days before and you get a full refund. ${NOTICE} send someone in your place or ask about another date.`], ready: 'the day and time of the workshop', site: true },
-  'workshop-person': { work: 'Half a day of practical training in person for up to 10 of your team, with examples from your own business, and 2 weeks of follow-up support.', not: 'Software subscriptions, more than 10 people, and changes to the website after it’s finished', cancel: [`Cancel at least 7 days before and you get a full refund, less any travel or venue costs in this quotation that we can’t get back. ${NOTICE} send someone in your place or ask about another date.`], ready: 'the day, time and place', site: true, travel: true },
+  'session-online': { work: 'One-to-one time, 60 to 75 minutes online, to see where AI fits in your business. You get one written plan, and 2 weeks of follow-up support by message.', not: 'Building anything, software and adverts', cancel: [SESSION], late: LATE, ready: 'the day and time of the session' },
+  'session-person': { work: 'One-to-one time, 90 minutes in person, to see where AI fits in your business. You get one written plan, and 2 weeks of follow-up support by message.', not: 'Building anything, software and adverts', cancel: [SESSION], late: LATE, ready: 'the day, time and place', travel: true },
+  'workshop-online': { work: 'Two to three hours of practical training for up to 10 of your team, with examples from your own business, and 2 weeks of follow-up support.', not: 'Software subscriptions, more than 10 people, and changes to the website after it’s finished', cancel: [`Cancel at least 7 days before and you get a full refund. ${NOTICE} send someone in your place or ask about another date.`], late: LATE_WEEK, ready: 'the day and time of the workshop', site: true },
+  'workshop-person': { work: 'Half a day of practical training in person for up to 10 of your team, with examples from your own business, and 2 weeks of follow-up support.', not: 'Software subscriptions, more than 10 people, and changes to the website after it’s finished', cancel: [`Cancel at least 7 days before and you get a full refund, less any travel or venue costs in this quotation that we can’t get back. ${NOTICE} send someone in your place or ask about another date.`], late: LATE_WEEK, ready: 'the day, time and place', site: true, travel: true },
   audit: { work: 'We find out where you lose enquiries and time, and what to fix first, before you build anything.', what: [['A review of your enquiries', 'How you get, answer and follow them up. One business, up to 3 channels'], ['Two working calls', 'Up to 60 minutes each'], ['A written report', 'Up to 10 pages: what to fix first, and what to do next'], ['A call to go through it', 'Up to 45 minutes']],
     not: 'Building anything, software, adverts, and visits in person', ready: 'the day the report is due',
+    late: 'Once our first working call has happened, there’s no refund for the audit.',
     cancel: ['Cancel before our first working call and you get everything back.', 'After that call, there’s no refund for the audit. If you never get the report, you get all your money back.', 'If the report leaves out something promised above, tell us and we’ll add it at no extra cost.', 'Buy a build within 60 days of getting the report, and we take what you paid for it off its price.', 'We keep what you tell us private, and we don’t promise a sales result.'] },
 };
 export interface QuoteFacts {
+  /** What else could cost them money: a room or anything else we charge for, software, and what a web address and hosting cost a year. */
+  extra?: { what: string; amount: string }; tools?: string; hosting?: string;
   no: string; date: string; service: string; serviceName: string; naira: boolean; client: Facts['client'];
   price: string; travel?: { what: string; amount: string }; total: string; holds: string; work: string; ready: string; not: string; siteBy?: string;
   care?: Facts['care'] & { under: string; start: string };
 }
+/** What a yes to this quotation means, in a few plain lines. It stands beside the button, in the email and on the paper copy, and is kept with the yes. */
+export const yesNote = (f: QuoteFacts): string[] => [
+  'Your yes makes a firm agreement between you and Scale with Olaiya Limited.',
+  ...(f.care ? [`You’ll owe ${f.care.price} every month, and the first invoice comes by email. It carries on until you tell us in writing to stop, before the next billing date.`, 'We don’t normally refund a month that has started.']
+    : [`You’ll owe ${f.total}, and the invoice comes by email.`, SMALL[f.service].late]),
+  `If you’re not sure yet, ask Ismail before you answer. The price holds until ${f.holds}.`,
+];
+const BANK = ['Your own bank', 'It may charge you for sending the transfer. That goes to your bank, not to us'];
+const costs = (rows: string[][]): Block => ({ t: 'table', cols: [5.6, 11.2], head: true, rows: [['What else you could pay', ''], ...rows] });
 export function quotation(f: QuoteFacts): Block[] {
   const s = SMALL[f.service];
   const top: Block = { t: 'table', cols: [4.2, 12.6], rows: [['Quotation no.', f.no], ['Date', f.date], ['For', `${f.client.signer}${f.client.legal !== f.client.signer ? `, ${f.client.legal}` : ''}`], ['Price holds until', f.holds]] };
@@ -386,16 +403,21 @@ export function quotation(f: QuoteFacts): Block[] {
     top, { t: 'h2', text: 'The work' }, { t: 'p', text: `**Monthly Care: ${f.care.name}.** It adds Schedule 4 to our agreement of ${f.care.under}. Everything else in that agreement stays the same.` },
     { t: 'table', cols: [6.6, 10.2], head: true, rows: [['Included each month', 'Limit'], ...f.care.rows] },
     { t: 'h2', text: 'What we agree' }, { t: 'table', cols: [4.4, 12.4], rows: [['Price', `${f.care.price} a month. No VAT is added`], ['First month', `Starts on ${f.care.start}`], ...careRows(f).slice(2)] },
+    costs([['Your software', f.tools || 'You keep paying for the software your system uses, directly and in your own name, as you do now'], BANK, ['More than the limits above', 'Nothing starts and nothing is charged until we’ve sent you a price and you’ve said yes in writing']]),
     { t: 'box', title: 'To say yes', lines: [`Press “Yes, go ahead” on this page by **${f.holds}**. The invoice for the first month comes to you by email.`, ...YOU] },
   ];
   return [
     top, { t: 'h2', text: 'The work' }, { t: 'p', text: `**${f.serviceName}.** ${f.work}` },
     ...(s.what ? [{ t: 'table', cols: [5.6, 11.2], head: true, rows: [['What you get', 'Limit'], ...s.what] } as Block] : []),
     { t: 'h2', text: 'The price' },
-    { t: 'table', cols: [12.4, 4.4], head: true, right: 1, total: true, rows: [['For', 'Price'], [f.serviceName, f.price], ...(f.travel ? [[f.travel.what, f.travel.amount]] : []), ['Total, paid before the work starts', f.total]] },
+    { t: 'table', cols: [12.4, 4.4], head: true, right: 1, total: true, rows: [['For', 'Price'], [f.serviceName, f.price], ...(f.travel ? [[f.travel.what, f.travel.amount]] : []), ...(f.extra ? [[f.extra.what, f.extra.amount]] : []), ['Total, paid before the work starts', f.total]] },
     ...(f.travel ? [{ t: 'p', text: '**Travel.** The travel cost above is all you pay for our travel. If anything about the trip changes the cost, we agree it with you in writing first.' } as Block] : []),
     { t: 'p', text: f.naira ? '**A fixed price.** This price is in naira, and it won’t change if you say yes by the date above.' : '**Paying.** This price is in United States dollars. You pay by bank transfer.' },
     { t: 'p', text: '**Tax.** No VAT is added to this price.' },
+    costs([['Software', f.tools || 'None. You don’t need to buy any for this work'],
+      ...(s.site ? [['Web address and hosting, for the free website', `About ${f.hosting} a year. You pay the company that provides them, not us. If you already have both, there’s nothing new to pay`]] : []),
+      ...(s.travel ? [...(f.travel ? [] : [['Our travel', 'Nothing. It’s included']]), ['A room, food or anything else for the day', f.extra ? 'We charge only what’s in the price above. Anything you arrange yourself is yours to pay' : 'We don’t charge for any. Anything you arrange yourself is yours to pay']] : []),
+      BANK, ['Anything else', 'Nothing. If you ask for more, we send you a price first, and it starts only when you’ve said yes in writing']]),
     ...(s.site ? [{ t: 'p', text: `**Free website.** This workshop comes with a free website: one page that says what you do and who it’s for, with a WhatsApp button, your contact details, a place for reviews and one round of changes. It adds nothing to the price, and you pay for the web address and hosting. We start it after the workshop, and it’s ready by ${f.siteBy}. It’s finished when it opens on your phone, and its WhatsApp button and contact details work. It’s one for each business, so if you also buy a package, it’s the same website and not a second one.` } as Block] : []),
     { t: 'p', text: `**Ready by:** ${f.service === 'audit' ? `Report by ${f.ready}, within 10 working days of our first working call` : f.ready}.` }, { t: 'p', text: `**Not included:** ${f.not}.` },
     { t: 'h2', text: 'If things change' }, s.cancel.length > 1 ? { t: 'ul', items: s.cancel } : { t: 'p', text: s.cancel[0] },

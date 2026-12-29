@@ -61,7 +61,7 @@ function ofSale(deal: Deal, d: OneSale & { sale: number }, billing: Pick<Billing
   const sent = deal.payments.filter((p) => p.sale === d.sale && p.status !== 'cancelled' && !p.paid?.test);
   const has = (part: number) => sent.some((p) => p.part === part);
   const paper = needsPaper({ ...deal, service: d.service });
-  // Signed online, the agreement has the day they signed, and the first invoice waits for that. Both happen by themselves.
+  // Sent from here, the agreement has the day they signed, and the first invoice waits for that. Both happen by themselves.
   const online = (d.papers ?? []).some((p) => p.kind === 'agreement' && !p.stopped);
   const care = service.monthly && (d.papers ?? []).some((p) => !p.stopped) ? deal.past.find((s) => isBuild(s.service) && s.signedAt)?.signedAt : undefined;
   const agreed = care ?? (online ? d.signedAt : d.paperAt ?? d.signedAt);
@@ -70,7 +70,7 @@ function ofSale(deal: Deal, d: OneSale & { sale: number }, billing: Pick<Billing
   const begun = Boolean(d.agreedAt || d.paperAt || d.signedAt || sent.length);
 
   const first = !paper ? { when: 'once they say yes to the quotation', ready: d.agreedAt, step: 'agreed' as const }
-    : online ? { when: 'once they sign the agreement online', ready: d.signedAt, step: 'signed' as const }
+    : online ? { when: 'once they sign the agreement', ready: d.signedAt, step: 'signed' as const }
     : billing.start === 'signed' ? { when: 'once the agreement is signed', ready: d.signedAt, step: 'signed' as const }
       : { when: 'once you’ve sent the agreement', ready: agreed, step: 'paperSent' as const };
   const make = (part: number, words: string, share: number, less: number, why: string, t: { when: string; ready?: string; step?: Lined['step'] }, latest?: string): Lined => {

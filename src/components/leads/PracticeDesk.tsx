@@ -11,7 +11,7 @@ import { DEAL_ACTIONS, dealStep, wroteBack, wroteTo } from '@/lib/leads/deal';
 import { maskBilling } from '@/lib/leads/invoice';
 import { PRACTICE_RATE, practiceLeads } from '@/lib/leads/practice';
 import { PRACTICE_BILLING, PRACTICE_STEPS, practiceClients, practiceDue, practiceSee, takeFrom, type Counters } from '@/lib/leads/practice-invoices';
-import { PRACTICE_PAPER_STEPS, practicePaperClients, practiceClientsAnswer, practicePaperSee } from '@/lib/leads/practice-papers';
+import { PRACTICE_PAPER_STEPS, practicePaperClients, practiceClientsAnswer, practicePaperSee, practiceScan } from '@/lib/leads/practice-papers';
 import { byHand } from '@/lib/leads/papers';
 import { DEFAULT_BILLING, DEFAULT_SETTINGS, SALES, type Billing, type Lead } from '@/lib/leads/types';
 
@@ -46,6 +46,7 @@ function practiceAsk(sales: boolean, bills = false, everyone = true): Act {
     if (action === 'load') return { settings, billing: maskBilling(billing), numbers, leads, ready: { email: bills, takeBack: false, calendly: false, pay: '' } };
     const found = leads.find((l) => l.id === body.id) as Lead | undefined;
     if (bills && action === 'paperSee' && found) return practicePaperSee(found, body);
+    if (bills && ['penSee', 'penStart', 'penPiece'].includes(action) && found) return practiceScan(found, action, body);
     if (bills && action === 'invSee') return practiceSee(found, body, billing);
     if (bills && action === 'billing') { const { on, start } = body as Partial<Billing>; billing = { ...billing, ...(on !== undefined && { on }), ...(start && { start }) }; return { billing: maskBilling(billing) }; }
     const steps: Record<string, (lead: Lead) => void> = { ...Object.fromEntries(Object.keys(DEAL_ACTIONS).map((name) => [name, (lead: Lead) => dealStep(lead, name, name === 'naira' ? PRACTICE_RATE() : body)])), wrote: (lead) => wroteTo(lead, body), replied: (lead) => wroteBack(lead, body) };

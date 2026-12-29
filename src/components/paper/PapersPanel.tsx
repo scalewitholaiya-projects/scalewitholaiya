@@ -1,9 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CircleAlert, Download, Eye, Loader2, PenLine, Send } from 'lucide-react';
+import { CircleAlert, Download, Eye, FileCheck2, Loader2, PenLine, Printer, Send } from 'lucide-react';
 import { Box, CopyButton, Part, Pick, day, dayTime, type Act, type Card } from '@/components/leads/shared';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,8 @@ import { lagosDay } from '@/lib/leads/score';
 import type { Billing, Lead, PaperKind, PaperRef } from '@/lib/leads/types';
 import { cn } from '@/lib/utils';
 import { PaperSheet } from './PaperSheet';
+import { PenRecord, SignedCopy } from './PenRecord';
+import { SendScan } from './SendScan';
 
 const SITE = 'https://www.scalewitholaiya.com';
 const CHIP: Record<PaperState, [string, string]> = {
@@ -23,7 +25,11 @@ const CHIP: Record<PaperState, [string, string]> = {
   late: ['Its date has passed', 'bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200'], agreed: ['They said yes', 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200'],
   signed: ['Signed by both', 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200'], stopped: ['Closed', 'bg-muted text-muted-foreground'], replaced: ['Replaced', 'bg-muted text-muted-foreground'],
 };
-export const PaperChip = ({ state }: { state: PaperState }) => <span className={cn('inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold', CHIP[state][1])}>{CHIP[state][0]}</span>;
+/** "pen": they chose paper, so what we wait for has another name. */
+export const PaperChip = ({ state, pen }: { state: PaperState; pen?: PaperRef['pen'] }) => {
+  const [words, look] = pen?.sent && ['open', 'late'].includes(state) ? ['Check their signed copy', CHIP.waits[1]] : pen && state === 'open' ? ['Signing on paper', CHIP.open[1]] : CHIP[state];
+  return <span className={cn('inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold', look)}>{words}</span>;
+};
 
 /** The real page, as the client sees it, opened over the desk. */
 export function LookAt({ act, ask, onClose }: { act: Act; ask: { id: string; kind?: PaperKind; paper?: string }; onClose: () => void }) {
@@ -85,6 +91,9 @@ function Details({ card, act }: { card: Card; act: Act }) {
         <Box type={service === 'audit' ? 'date' : 'text'} label={service === 'audit' ? 'The report is ready by' : 'Day, time and place'} value={p.ready ?? ''} save={plan('ready')} hint="Thursday 4 March 2027, 10 AM to 1 PM, Lagos time" />
         {small.site && <Box type="date" label="The free website is ready by" value={p.siteBy ?? ''} save={plan('siteBy')} />}
         {small.travel && <><Box label="Travel: who, from where and to where" value={p.travelFor ?? ''} save={plan('travelFor')} hint="Ismail, Lagos to Ibadan and back" /><Box type="number" label={`What the travel costs, in ${unit}`} value={p.travelCost === undefined ? '' : String(p.travelCost)} save={plan('travelCost')} /></>}
+        {small.travel && <><Box label="A room, food or anything else you charge for" value={p.extraFor ?? ''} save={plan('extraFor')} hint="Room for the day, in Ibadan" /><Box type="number" label={`What that costs, in ${unit}`} value={p.extraCost === undefined ? '' : String(p.extraCost)} save={plan('extraCost')} /></>}
+        {small.site && <Box className="sm:col-span-2" type="number" label={`About what a web address and hosting cost a year, in ${unit}. They pay that themselves`} value={p.hosting === undefined ? '' : String(p.hosting)} save={plan('hosting')} />}
+        <Box className="sm:col-span-2" label="Software they need to pay for, with what it costs. Leave it empty if there’s none, and the quotation says so" value={p.buy ?? ''} save={plan('buy')} hint="ChatGPT Plus, $20 a month for each person" />
         <Box area className="sm:col-span-2" label="What isn’t included" value={p.not ?? ''} save={plan('not')} />
       </>}
       {service === 'care' && <Pick label="Which plan" value={p.care ?? ''} onChange={(v) => void plan('care')(v)} options={[['', 'Choose one'], ...Object.entries(CARE).map(([k, v]): [string, string] => [k, `${v.name}, from $${v.low.toLocaleString('en-US')}`])]} />}
@@ -108,7 +117,7 @@ function SendBox({ card, act, build, again, on, onClose }: { card: Card; act: Ac
         <p className="mt-4 leading-relaxed">The proposal goes now. The agreement you sign here goes by itself when they say yes, word for word, and it binds you once they sign it too. Until then you can take both back.</p>
         <label className="mt-4 block font-medium">Type your full name to sign<Input className="mt-1 font-normal" value={name} autoComplete="off" placeholder={SIGNER.name} onChange={(e) => setName(e.target.value)} /></label>
         <label className="mt-3 flex items-start gap-3"><Checkbox className="mt-0.5" checked={agree} onCheckedChange={(v) => setAgree(v === true)} /><span>{OUR_AGREE}</span></label>
-      </> : <p className="mt-4 leading-relaxed">It goes now. When they press “Yes, go ahead”, their invoice goes by itself.</p>}
+      </> : <p className="mt-4 leading-relaxed">It goes now. When they say yes, their invoice goes by itself. Read the part called “What else you could pay” first, because it has to name every cost.</p>}
       {!on && <p className="mt-3 font-medium text-amber-700 dark:text-amber-400">Online papers are switched off, so nothing can go yet. Turn them on under Proposals, Settings.</p>}
       <div className="mt-4 flex flex-wrap gap-2"><Button type="submit" size="sm" disabled={busy || !on || draft.missing.length > 0 || (build && (!agree || name.trim().toLowerCase() !== SIGNER.name.toLowerCase()))}>{busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : build ? <PenLine className="mr-1.5 h-4 w-4" /> : <Send className="mr-1.5 h-4 w-4" />}{build ? 'Sign and send' : 'Send it'}</Button><Button type="button" size="sm" variant="outline" onClick={onClose}>Not now</Button></div>
     </form>
@@ -118,28 +127,39 @@ function SendBox({ card, act, build, again, on, onClose }: { card: Card; act: Ac
 function Row({ card, act, r }: { card: Card; act: Act; r: PaperRef }) {
   const [see, setSee] = useState(false);
   const [until, setUntil] = useState<string | null>(null);
+  const [pen, setPen] = useState<'' | 'look' | 'record'>('');
+  const [problem, setProblem] = useState('');
   const [now] = useState(() => Date.now());
   const state = paperState(card as Lead, r), at = { id: card.id, paper: r.id }, link = `${SITE}/papers/${card.id}/${r.key}`;
-  const waiting = state === 'open' || state === 'late', lost = waiting ? unsure(r, now) : Boolean(r.signed?.copies && unsure(r.signed.copies, now));
-  const said = state === 'signed' ? `${r.signed!.name} signed on ${dayTime(r.signed!.at)}. ${r.signed!.copies?.mailed ? 'You both have a signed copy by email.' : ''}`
-    : state === 'agreed' ? `${r.yes!.by === 'you' ? 'You recorded their yes' : `${r.yes!.name} said yes`} on ${dayTime(r.yes!.at)}.`
+  const waiting = state === 'open' || state === 'late', byHand = waiting && r.kind !== 'proposal', lost = waiting ? unsure(r, now) : Boolean(r.signed?.copies && unsure(r.signed.copies, now));
+  const said = state === 'signed' ? `${r.signed!.name} signed ${r.signed!.pen ? `on paper, dated ${dateText(r.signed!.pen)}. You recorded it on ${dayTime(r.signed!.at)}` : `on ${dayTime(r.signed!.at)}`}. ${r.signed!.copies?.mailed ? 'You both have a signed copy by email.' : ''}`
+    : state === 'agreed' ? `${r.yes!.by === 'paper' ? `${r.yes!.name} signed it on paper, and you recorded it` : r.yes!.by === 'you' ? 'You recorded their yes' : `${r.yes!.name} said yes`} on ${dayTime(r.yes!.at)}.`
       : state === 'waits' ? `You signed it on ${day(r.date)}. It goes by itself when they say yes.`
         : state === 'replaced' ? `${r.replacedBy} took its place.` : state === 'stopped' ? (r.stopped ? `Closed on ${day(r.stopped)}.` : 'Closed, because this sale has ended.')
-          : `Sent to ${r.to.email}${r.mailed ? ` on ${dayTime(r.mailed)}` : ''}. ${r.opened ? `Opened on ${dayTime(r.opened)}.` : 'Not opened yet.'} They have until ${dateText(r.until!)}.`;
+          : `Sent to ${r.to.email}${r.mailed ? ` on ${dayTime(r.mailed)}` : ''}. ${r.opened ? `Opened on ${dayTime(r.opened)}.` : 'Not opened yet.'} They have until ${dateText(r.until!)}.${r.pen?.sent ? ` A signed copy came on ${dayTime(r.pen.sent)}.` : r.pen ? ` ${r.pen.by === 'them' ? 'They chose' : 'You chose'} paper on ${day(r.pen.at)}, and nothing has come back yet.` : ''}`;
   return (
     <li className={cn('rounded-xl border p-4 text-sm', ['stopped', 'replaced'].includes(state) && 'opacity-60', state === 'waits' && 'border-dashed')}>
-      <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{NAMES[r.kind]} <span className="tabular-nums text-muted-foreground">{r.no}</span></p><PaperChip state={state} /></div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{NAMES[r.kind]} <span className="tabular-nums text-muted-foreground">{r.no}</span></p><PaperChip state={state} pen={r.pen} /></div>
       <p className="mt-1.5 leading-relaxed text-muted-foreground">{said}</p>
       {r.signed && <p className="mt-1.5 text-muted-foreground">{[['name', 'Name them'], ['pictures', 'Show pictures'], ['results', 'Share results']].map(([k, w]) => `${w}: ${r.signed!.ticks[k] ? 'yes' : 'no'}`).join('. ')}.{r.signed.ticks.care ? ' They want Monthly Care after handover.' : ''}</p>}
       {lost && <p className="mt-2 font-medium text-amber-700 dark:text-amber-400">The email may not have gone. Check with them before you send it again.</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={() => setSee(true)}><Eye className="mr-1.5 h-4 w-4" />See it</Button>
         {state !== 'waits' && state !== 'stopped' && state !== 'replaced' && <Button asChild size="sm" variant="outline"><a href={`${link}/pdf`} target="_blank" rel="noopener noreferrer"><Download className="mr-1.5 h-4 w-4" />PDF</a></Button>}
+        {byHand && r.pen && <Button asChild size="sm" variant="outline"><a href={`${link}/pdf?copy=paper`} target="_blank" rel="noopener noreferrer"><Printer className="mr-1.5 h-4 w-4" />Paper copy</a></Button>}
+        {byHand && (r.pen || state === 'late') && <Button size="sm" variant={r.pen?.sent ? 'default' : 'outline'} onClick={() => setPen(pen ? '' : 'record')}><FileCheck2 className="mr-1.5 h-4 w-4" />{r.pen?.sent ? 'Check and record it' : 'It came back signed on paper'}</Button>}
+        {state === 'open' && byHand && !r.pen && <Button size="sm" variant="ghost" onClick={() => void act('penWant', at)}>They’d rather sign on paper</Button>}
+        {r.signed?.pen && <Button size="sm" variant="outline" onClick={() => setPen(pen ? '' : 'look')}><FileCheck2 className="mr-1.5 h-4 w-4" />Their signed copy</Button>}
         {state === 'signed' && <Button size="sm" variant="ghost" onClick={() => void act('paperAgain', { ...at, copies: true })}>Send the signed copies again</Button>}
         {state === 'open' && <Button size="sm" variant="outline" onClick={() => void act('paperAgain', at)}>Send it again</Button>}
         {waiting && <Button size="sm" variant="ghost" onClick={() => setUntil(until === null ? '' : null)}>Give them more days</Button>}
         {state === 'open' && <CopyButton text={link} label="Copy their link" />}
       </div>
+      {byHand && pen === 'record' && <PenRecord card={card} act={act} r={r} onClose={() => setPen('')}>
+        <SendScan className={buttonVariants({ variant: 'outline', size: 'sm' })} onProblem={setProblem} step={async (s, b) => { const got = await act(({ start: 'penStart', piece: 'penPiece', done: 'penDone' } as const)[s], { ...at, ...b }); if (!got) throw new Error('The files didn’t go. Please try again.'); return got; }}>{r.pen?.sent ? 'Add a better copy' : 'Add the scan or photos'}</SendScan>
+        {problem && <p role="alert" className="mt-2 font-medium text-destructive">{problem}</p>}
+      </PenRecord>}
+      {r.signed?.pen && pen === 'look' && <div className="mt-3 border-t pt-3"><SignedCopy act={act} at={at} /></div>}
       {until !== null && <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={async (e) => { e.preventDefault(); if (await act('paperDays', { ...at, until })) setUntil(null); }}><label className="font-medium">They can answer until<Input type="date" className="mt-1 h-9 font-normal" min={lagosDay(now)} value={until} onChange={(e) => setUntil(e.target.value)} /></label><Button type="submit" size="sm" disabled={!until}>Save</Button></form>}
       {see && <LookAt act={act} ask={at} onClose={() => setSee(false)} />}
     </li>

@@ -72,6 +72,7 @@ export function toValue(v: unknown): Value {
 const toFields = (o: object) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => [k, toValue(v)]));
 export function fromValue(v: Value): unknown {
   if ('stringValue' in v) return v.stringValue;
+  if ('bytesValue' in v) return v.bytesValue; // Base64, as it came. Kept this way, a file takes a quarter less room.
   if ('booleanValue' in v) return v.booleanValue;
   if ('integerValue' in v) return Number(v.integerValue);
   if ('doubleValue' in v) return v.doubleValue;
@@ -250,6 +251,23 @@ async function readPaper(id: string): Promise<{ paper: Paper; version: string } 
   return { paper: { ...fromFields(doc.fields ?? {}), id } as unknown as Paper, version: doc.updateTime };
 }
 export const getPaper = async (id: string) => (await readPaper(id))?.paper ?? null;
+
+/** One piece of a signed copy that came back. Only this website's own server can read or write these. */
+const PIECES = 'crmFiles';
+export async function putPiece(name: string, data: string): Promise<void> {
+  const response = await call('PATCH', `/${PIECES}/${name}`, '', { fields: { data: { bytesValue: data } } });
+  if (!response.ok) throw new Error(`Papers: could not keep a file (${response.status})`);
+}
+export async function getPiece(name: string): Promise<string | null> {
+  const response = await call('GET', `/${PIECES}/${name}`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Papers: could not read a file (${response.status})`);
+  return String(fromFields((await response.json() as Doc).fields ?? {}).data ?? '');
+}
+export async function dropPiece(name: string): Promise<void> {
+  const response = await call('DELETE', `/${PIECES}/${name}`);
+  if (!response.ok && response.status !== 404) throw new Error(`Papers: could not delete a file (${response.status})`);
+}
 
 /** Deletes the card and everything on it, with any papers nobody signed. There is no way back. */
 export async function deleteLead(id: string, papers: string[] = []): Promise<void> {

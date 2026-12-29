@@ -41,10 +41,11 @@ ${mail.body.split(/\n{2,}/).map((p) => `<p style="margin:0 0 16px">${inline(p).r
 }
 
 async function send(path: string, body: unknown, key: string, headers: Record<string, string> = {}): Promise<Response> {
+  const payload = body === null ? undefined : JSON.stringify(body), wait = payload && payload.length > 1_000_000 ? 40_000 : 9000; // A signed scan is a big email, so it gets longer.
   const once = () => fetch(`${API()}${path}`, {
-    method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(9000),
+    method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(wait),
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...headers },
-    ...(body !== null && { body: JSON.stringify(body) }),
+    ...(payload && { body: payload }),
   });
   const response = await once();
   if (response.status !== 429) return response;

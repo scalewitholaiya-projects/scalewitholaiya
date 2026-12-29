@@ -254,7 +254,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
     winIfDone(lead, iso(now));
   },
   signed(lead, deal, b, now) {
-    if (b.undo && (deal.papers ?? []).some((p) => p.signed)) throw new Refused('They signed this online, and that record stays.');
+    if (b.undo && (deal.papers ?? []).some((p) => p.signed)) throw new Refused('Their signature is on record, and that record stays.');
     if (b.undo) { delete deal.signedAt; log(lead, 'change', 'Took back “signed”', iso(now)); return; }
     deal.signedAt = iso(now);
     log(lead, 'change', 'The agreement is signed', iso(now));
@@ -517,7 +517,7 @@ Doubts they had
 ${[...new Set(d.doubts.map((x) => EIGHT.find((e) => e.key === x.key)?.doubt))].map((x) => `- ${x}`).join('\n') || '- None recorded'}
 
 Papers
-Agreement signed: ${d.signedAt ? `${dateText(lagosDay(d.signedAt))}${signed ? `, online, ${signed.no}` : ''}` : needsPaper(d) ? 'NOT YET' : 'not needed for this service'}
+Agreement signed: ${d.signedAt ? `${dateText(lagosDay(d.signedAt))}${signed ? `, ${signed.signed!.pen ? 'on paper' : 'online'}, ${signed.no}` : ''}` : needsPaper(d) ? 'NOT YET' : 'not needed for this service'}
 ${paid.join('\n') || '- No payments recorded'}
 May I name them or show the work? ${signed ? `${['name', 'pictures', 'results'].map((k, i) => `${['Name them', 'Show pictures', 'Share results'][i]}: ${signed.signed!.ticks[k] ? 'yes' : 'no'}`).join('. ')}. From their signed agreement` : '[yes or no]'}`;
 }

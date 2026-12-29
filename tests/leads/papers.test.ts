@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
-import { AGREE, OUR_AGREE, SCOPE, STAGES_OF, TESTS, YES_WORDS, type Block } from '../../src/content/papers.ts';
+import { AGREE, OUR_AGREE, PEN_YES, SCOPE, SIGN_LINE, STAGES_OF, TESTS, YES_WORDS, type Block } from '../../src/content/papers.ts';
 import { act } from '../../src/lib/leads/admin.ts';
 import { lineUp } from '../../src/lib/leads/invoice.ts';
 import { draw } from '../../src/lib/leads/papers.ts';
 import { paperPdf } from '../../src/lib/leads/paper-pdf.ts';
 import { clientPaper, paperFile, viewPaper } from '../../src/lib/leads/paperwork.ts';
+import { SCAN, scanPieces } from '../../src/lib/leads/scan-rules.ts';
 import { dailyRun, stopAll } from '../../src/lib/leads/run.ts';
 import { DAY, lagosDay } from '../../src/lib/leads/score.ts';
 import { changeLead, getLead, getNumbers, getPaper, saveSettings } from '../../src/lib/leads/store.ts';
@@ -117,7 +118,7 @@ describe('from the proposal to the first invoice', () => {
     assert.match(toClients().at(-1)!.subject, /^Your agreement from Scale with Olaiya/);
     assert.equal((await c.now()).stage, 'agreed');
     assert.equal((await c.now()).deal!.payments.length, 0, 'no invoice before the signature');
-    assert.match(lineUp(await c.now(), { start: 'sent', days: 7 })[0].when, /once they sign the agreement online/);
+    assert.match(lineUp(await c.now(), { start: 'sent', days: 7 })[0].when, /once they sign the agreement$/);
 
     const done = await c.sign({ ticks: { pictures: true, care: true, made: true } }) as any;
     assert.equal(done.view.state, 'signed');
@@ -158,15 +159,15 @@ describe('from the proposal to the first invoice', () => {
     const a = (await getPaper((await c.ref('agreement')).id))!, p = (await getPaper((await c.ref('proposal')).id))!;
     const q = await client({ name: 'Grace Mensah', service: 'audit', currency: 'USD', plan: { ready: inDays(15) } }); await q.press('paperSend', {}); await q.yes('quotation');
     const quote = (await getPaper((await q.ref('quotation')).id))!;
-    assert.deepEqual([p.yes!.words, quote.yes!.words, a.theirs!.words, a.ours!.words], [YES_WORDS.proposal, YES_WORDS.quotation, AGREE, OUR_AGREE]);
+    assert.deepEqual([p.yes!.words, quote.yes!.words, a.theirs!.words, a.ours!.words], [YES_WORDS.proposal, [YES_WORDS.quotation, ...JSON.parse(quote.text).note].join(' '), AGREE, OUR_AGREE]);
     assert.equal(new Set([YES_WORDS.proposal, YES_WORDS.quotation, AGREE, OUR_AGREE]).size, 4);
     // The pages print those same constants beside the button or box, and never a copy typed by hand.
     const page = readFileSync('src/components/paper/PaperPage.tsx', 'utf8'), admin = readFileSync('src/components/paper/PapersPanel.tsx', 'utf8');
-    assert.ok(page.includes("{YES_WORDS[quote ? 'quotation' : 'proposal']}</p>") && page.includes('onChange={setAgree}>{AGREE}</TickBox>') && admin.includes('<span>{OUR_AGREE}</span>'));
+    assert.ok(page.includes("{YES_WORDS[quote ? 'quotation' : 'proposal']}</p>") && page.includes('<Means title="What your yes means" note={view.note} />') && page.includes('onChange={setAgree}>{AGREE}</TickBox>') && admin.includes('<span>{OUR_AGREE}</span>'));
     for (const source of [page, admin]) assert.doesNotMatch(source, /I’ve read this agreement and its schedules|I accept this quotation/);
   });
   test('a quotation needs no agreement, and its invoice follows the yes, travel included', async () => {
-    const c = await client({ service: 'workshop-person', currency: 'USD', plan: { ready: 'Thursday 4 March 2027, 10 AM', siteBy: inDays(40), travelFor: 'Ismail, Lagos to Ibadan and back', travelCost: '120' } });
+    const c = await client({ service: 'workshop-person', currency: 'USD', plan: { ready: 'Thursday 4 March 2027, 10 AM', siteBy: inDays(40), hosting: '60', travelFor: 'Ismail, Lagos to Ibadan and back', travelCost: '120' } });
     await c.press('paperSend', {});
     assert.match(toClients()[0].text, /The price: \$1,919\.99/);
     const got = await c.yes('quotation') as any;
@@ -259,7 +260,7 @@ describe('what must never happen', () => {
     assert.equal((await c.ref('proposal')).no, `SWO-P-${year}-002`);
     await c.yes(); await c.sign();
     await assert.rejects(c.press('paperBack'), /signed, so it can’t be taken back/);
-    await assert.rejects(c.press('signed', { undo: true }), /signed this online/);
+    await assert.rejects(c.press('signed', { undo: true }), /signature is on record/);
   });
   test('a date that has passed stops the yes, and more days open it again', async () => {
     const c = await client(); await c.press('paperSend', SIGN);
@@ -321,5 +322,170 @@ describe('what must never happen', () => {
     assert.deepEqual([card, page.view.state, page.sample.kind, page.sample.state], ['sample', 'open', 'agreement', 'open']);
     await assert.rejects(clientPaper({ card, key, do: 'yes', name: 'Amina Bello' }, FROM), /isn’t open/);
     assert.equal(JSON.stringify(await getNumbers()), before);
+  });
+});
+
+/** Made-up files with the first bytes of a real PDF or photo. */
+const pdf = (size: number) => Buffer.concat([Buffer.from('%PDF-1.4 made up '), Buffer.alloc(size - 17, 7)]), jpg = (size: number) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(size - 4, 3)]);
+type C = Awaited<ReturnType<typeof client>>;
+/** Sends files the way the page does: say what is coming, send every piece, say it's done. */
+async function send(files: Buffer[], step: (s: 'start' | 'piece' | 'done', b: object) => Promise<any>, skip = -1) {
+  const { set } = await step('start', { files: files.map((f, i) => ({ name: `page ${i + 1}.pdf`, size: f.length })) });
+  let k = 0;
+  for (const [file, f] of files.entries()) for (let n = 0; n < scanPieces(f.length); n++) if (k++ !== skip) await step('piece', { set, file, n, data: f.subarray(n * SCAN.piece, (n + 1) * SCAN.piece).toString('base64') });
+  return step('done', { set });
+}
+const asClient = (c: C, kind = 'agreement') => (s: string, b: object) => c.ask(kind, { ...b, do: { start: 'scan', piece: 'piece', done: 'scanned' }[s] });
+const asIsmail = async (c: C, kind = 'agreement') => { const paper = (await c.ref(kind)).id; return (s: string, b: object) => act({ start: 'penStart', piece: 'penPiece', done: 'penDone' }[s]!, { id: c.id, paper, ...b }) as Promise<any>; };
+const record = async (c: C, more: object = {}, kind = 'agreement') => c.press('penRecord', { paper: (await c.ref(kind)).id, name: 'Amina Bello', on: today, came: 'scan', checked: true, by: { email: 'info@scalewitholaiya.com' }, ...more });
+const pieces = () => [...world.docs.keys()].filter((k) => k.startsWith('/crmFiles/'));
+
+describe('signing on paper', () => {
+  const atAgreement = async () => { const c = await client(); await c.press('paperSend', SIGN); await c.yes(); return c; };
+  test('they choose paper, send it back, Ismail checks it, and then everything follows as it does online', async () => {
+    const c = await atAgreement(); world.sent.length = 0;
+    const chose = await c.ask('agreement', { do: 'pen' }) as any;
+    assert.equal(chose.view.state, 'open'); assert.ok(chose.view.pen.at);
+    const print = toClients()[0] as any;
+    assert.equal(print.subject, `Your agreement to sign on paper, SWO-A-${year}-001`);
+    assert.equal(print.attachments[0].filename, `Paper copy SWO-A-${year}-001.pdf`);
+    assert.match(notes()[0].subject, /^They chose paper/);
+    await c.ask('agreement', { do: 'pen' });
+    assert.equal(world.sent.length, 2, 'a second press sends nothing');
+
+    const scan = [pdf(SCAN.piece + 5000), jpg(9000)];
+    const back = await send(scan, asClient(c) as any);
+    assert.ok(back.view.pen.sent);
+    assert.equal((await c.now()).deal!.signedAt, undefined, 'nothing counts before Ismail has looked');
+    assert.equal((await c.now()).deal!.payments.length, 0);
+    assert.match(notes().at(-1)!.subject, /^Signed on paper, for you to check/);
+    const kept = await act('penSee', { id: c.id, paper: (await c.ref('agreement')).id }) as any;
+    assert.deepEqual(kept.files.map((f: any) => [f.type, f.size, f.hash]), scan.map((b, i) => [['application/pdf', 'image/jpeg'][i], b.length, createHash('sha256').update(b).digest('hex')]));
+
+    const { said } = await record(c, { ticks: { pictures: true, made: true }, mine: today });
+    assert.match(said!, /signed copy of SWO-A-\d{4}-001 has gone.*Invoice SWO-\d{4}-001/);
+    const lead = await c.now(), r = await c.ref('agreement'), a = (await getPaper(r.id))!;
+    assert.deepEqual([r.signed!.pen, r.signed!.ticks], [today, { name: false, pictures: true, results: false }]);
+    assert.deepEqual([a.theirs!.name, a.theirs!.pen!.on, a.theirs!.pen!.files!.length, a.theirs!.hash === a.hash, a.theirs!.words, a.theirs!.ip], ['Amina Bello', today, 2, true, SIGN_LINE, undefined]);
+    assert.match(a.theirs!.how, /Signed a printed copy by hand.*as a scan or photos.*Ismail Olaiya checked it and recorded it, signed in to the company’s own admin as info@scalewitholaiya\.com$/);
+    assert.equal(a.ours!.pen!.on, today);
+    assert.equal(lead.deal!.payments[0].bill!.no, `SWO-${year}-001`);
+    const copy = toClients().find((m) => m.subject.startsWith('Your signed agreement')) as any;
+    assert.deepEqual(copy.attachments.map((x: any) => x.filename), [`Signed agreement SWO-A-${year}-001.pdf`, `Signed by hand SWO-A-${year}-001, 1.pdf`, `Signed by hand SWO-A-${year}-001, 2.jpg`]);
+    assert.ok(Buffer.from(copy.attachments[1].content, 'base64').equals(scan[0]), 'the scan arrives whole');
+    const page = await c.page('agreement');
+    assert.deepEqual([page.state, page.theirs.pen], ['signed', { on: today }]);
+    const count = toClients().length; await dailyRun(); await dailyRun();
+    assert.equal(toClients().length, count, 'the daily run sends none of it again');
+    await assert.rejects(record(c), /waits for a signature/);
+    await assert.rejects(c.press('paperBack'), /signed, so it can’t be taken back/);
+  });
+  test('Ismail can choose it for them, and record the paper itself with no scan', async () => {
+    const c = await atAgreement(); await c.press('penWant', { paper: (await c.ref('agreement')).id });
+    assert.match(toClients().at(-1)!.subject, /to sign on paper/);
+    await assert.rejects(record(c), /Add the scan or photos first/);
+    await record(c, { came: 'paper' });
+    assert.equal((await c.now()).deal!.payments.length, 1);
+    assert.match((await getPaper((await c.ref('agreement')).id))!.theirs!.how, /as the paper itself/);
+  });
+  test('a quotation can be signed on paper too, and its invoice follows', async () => {
+    const c = await client({ service: 'audit', currency: 'USD', plan: { ready: inDays(15) } }); await c.press('paperSend', {});
+    await c.ask('quotation', { do: 'pen' }); await send([pdf(4000)], asClient(c, 'quotation') as any);
+    assert.equal((await c.now()).deal!.agreedAt, undefined);
+    await record(c, {}, 'quotation');
+    const lead = await c.now(), q = (await getPaper((await c.ref('quotation')).id))!;
+    assert.deepEqual([lead.deal!.payments[0].amount, lead.deal!.papers![0].yes!.by], [499, 'paper']);
+    assert.equal(q.yes!.words, [PEN_YES, ...JSON.parse(q.text).note].join(' '));
+  });
+  test('it is recorded only when he has checked it, with the right name and a day that can be true', async () => {
+    const c = await atAgreement(); await c.ask('agreement', { do: 'pen' }); await send([pdf(4000)], asClient(c) as any);
+    for (const [b, why] of [[{ checked: false }, /check the signed copy first/], [{ name: 'Someone Else' }, /for Amina Bello to sign/], [{ on: inDays(1) }, /Check the day they signed/], [{ on: inDays(-3) }, /Check the day they signed/], [{ on: '' }, /Check the day/], [{ mine: inDays(2) }, /Check the day you signed/], [{ came: 'email' }, /how the signed copy reached you/]] as const) await assert.rejects(record(c, b), why);
+    assert.equal((await c.now()).deal!.signedAt, undefined);
+    // A client can't record it for themselves.
+    await assert.rejects(c.ask('agreement', { do: 'penRecord', name: 'Amina Bello', checked: true, came: 'scan', on: today }), /not something this page can do/);
+  });
+  test('they can still sign online after choosing paper, and only one of the two counts', async () => {
+    const c = await atAgreement(); await c.ask('agreement', { do: 'pen' }); await c.sign();
+    assert.equal((await c.ref('agreement')).signed!.pen, undefined);
+    await assert.rejects(record(c, { came: 'paper' }), /waits for a signature/);
+    await assert.rejects(c.ask('agreement', { do: 'pen' }), /can’t be answered any more/);
+    assert.equal((await c.now()).deal!.payments.length, 1);
+  });
+  test('only a whole PDF, JPG or PNG that is not too big is kept, and never without end', async () => {
+    const c = await atAgreement(); await c.ask('agreement', { do: 'pen' }); const step = asClient(c) as any;
+    await assert.rejects(send([Buffer.from('<html><script>alert(1)</script></html>'.repeat(9))], step), /isn’t a PDF, a JPG or a PNG/);
+    await assert.rejects(send([pdf(SCAN.piece * 2)], step, 1), /didn’t arrive/);
+    await assert.rejects(step('start', { files: [{ name: 'x', size: SCAN.most + 1 }] }), /too big/);
+    await assert.rejects(step('start', { files: [] }), /Choose the scan/);
+    const { set } = await step('start', { files: [{ name: 'x', size: 5000 }] });
+    for (const b of [{ set, file: 0, n: 1, data: 'AAAA' }, { set, file: 1, n: 0, data: 'AAAA' }, { set: 'other', file: 0, n: 0, data: 'AAAA' }, { set, file: 0, n: 0, data: 'AAAA' }]) await assert.rejects(step('piece', b));
+    assert.equal((await c.ref('agreement')).pen!.sent, undefined);
+    await send([pdf(4000)], step); await send([pdf(5000)], step);
+    assert.equal(pieces().length, 1, 'a better copy takes the old one’s place');
+    for (let i = 0; i < 3; i++) await send([pdf(4000)], step).catch(() => undefined);
+    await assert.rejects(send([pdf(4000)], step), /sent this a few times already/);
+  });
+  test('a scan opens for nobody but Ismail, stays off the client’s page, and goes with an unsigned card', async () => {
+    const c = await atAgreement(), other = await client({ name: 'Grace Mensah' }); await c.ask('agreement', { do: 'pen' }); await send([pdf(4000)], asClient(c) as any);
+    const paper = (await c.ref('agreement')).id;
+    assert.equal(JSON.stringify(await c.page('agreement')).includes('hash":"' + createHash('sha256').update(pdf(4000)).digest('hex')), false);
+    await assert.rejects(act('penSee', { id: other.id, paper }), /not on this card/);
+    await assert.rejects(act('penStart', { id: other.id, paper, files: [{ name: 'x', size: 500 }] }), /isn’t waiting/);
+    assert.equal(pieces().length, 1);
+    await act('remove', { id: c.id });
+    assert.equal(pieces().length, 0);
+  });
+  test('the biggest scan allowed fits the free plans: small requests, small records, one email under the limit', async () => {
+    const c = await atAgreement(), big = pdf(SCAN.most); await c.ask('agreement', { do: 'pen' });
+    let most = 0;
+    await send([big], ((s: string, b: object) => { most = Math.max(most, JSON.stringify(b).length); return asClient(c)(s as any, b); }) as any);
+    assert.ok(most < 699_000, 'the page’s own limit, far under the 4.5 MB the host allows');
+    assert.equal(pieces().length, scanPieces(SCAN.most));
+    assert.ok(pieces().every((k) => Buffer.from(world.docs.get(k)!.fields.data.bytesValue, 'base64').length <= SCAN.piece), 'each record is under half of the 1 MiB the database allows');
+    const paper = (await c.ref('agreement')).id, seen = await act('penSee', { id: c.id, paper, file: 0, n: 0 });
+    assert.ok(JSON.stringify(seen).length < 699_000);
+    world.sent.length = 0; await record(c, { mine: today });
+    const copy = toClients().find((m) => m.subject.startsWith('Your signed agreement')) as any;
+    assert.ok(Buffer.from(copy.attachments[1].content, 'base64').equals(big));
+    assert.ok(JSON.stringify(copy).length < 18_000_000, 'well under the 40 MB the email service takes, and what common mailboxes take');
+  });
+  test('a proposal has nothing to sign, a waiting agreement can’t be chosen yet, and the morning email names a copy to check', async () => {
+    const c = await client(); await c.press('paperSend', SIGN);
+    await assert.rejects(c.ask('proposal', { do: 'pen' }), /needs no signature/);
+    await assert.rejects(c.press('penWant', { paper: (await c.ref('agreement')).id }), /once they say yes/);
+    const key = (await c.ref('proposal')).key; assert.equal(await paperFile(c.id, key, true), null);
+    await c.yes(); await c.ask('agreement', { do: 'pen' }); await send([pdf(4000)], await asIsmail(c) as any);
+    const a = await c.ref('agreement'); assert.match((await paperFile(c.id, a.key, true))!.name, /^Paper copy/);
+    world.sent.length = 0; await dailyRun();
+    assert.match(notes().map((m) => m.text).join(), /a signed copy of SWO-A-\d{4}-001 has come back\. Check it and record it/);
+    await saveSettings({ papers: false });
+    await assert.rejects(c.ask('agreement', { do: 'scan', files: [{ name: 'x', size: 500 }] }), /paused right now/);
+  });
+});
+
+describe('a quotation in plain words, with every cost on it', () => {
+  test('the note says what a yes means, and it is the same on the page, in the email and in the record', async () => {
+    const P = { ready: 'Thursday 4 March 2027, 10 AM', siteBy: inDays(40), hosting: '60' };
+    for (const [service, late] of [['session-online', /less than 48 hours/], ['workshop-online', /less than 7 days/], ['audit', /first working call has happened, there’s no refund/]] as const) {
+      const c = await client({ name: `${service} Person`, service, currency: 'USD', plan: { ...P, ...(service === 'audit' && { ready: inDays(15) }) } }); await c.press('paperSend', {});
+      const note = (await c.page('quotation')).note as string[], total = { 'session-online': '$99.99', 'workshop-online': '$1,299.99', audit: '$499.00' }[service];
+      assert.match(note[0], /firm agreement/); assert.ok(note[1].includes(`You’ll owe ${total}`), note[1]); assert.match(note[2], late); assert.match(note[3], /If you’re not sure yet/);
+      assert.ok(toClients().at(-1)!.text.includes(`What your yes means: ${note.join(' ')}`));
+      await c.yes('quotation');
+      const p = (await getPaper((await c.ref('quotation')).id))!;
+      assert.equal(p.yes!.words, [YES_WORDS.quotation, ...note].join(' '));
+      assert.equal(p.hash, createHash('sha256').update(p.text).digest('hex')); assert.ok(p.text.includes(note[2]), 'the fingerprint covers the note');
+    }
+  });
+  test('every other cost is named, and one that is missing stops it from going', async () => {
+    const c = await client({ service: 'workshop-person', currency: 'USD', plan: { ready: 'Thursday 4 March 2027, 10 AM', siteBy: inDays(40), extraFor: 'Room for the day' } });
+    assert.deepEqual(draw(await c.now()).missing, ['what a web address and hosting cost a year', 'both the other cost and its amount']);
+    await c.press('paperPlan', { plan: { hosting: '60', extraCost: '150', buy: 'ChatGPT Plus, $20 a month for each person' } });
+    const words = flat(draw(await c.now()).made[0].blocks);
+    for (const x of ['What else you could pay', 'ChatGPT Plus, $20 a month for each person', 'About $60.00 a year', 'Our travel', 'Room for the day', '$150.00', '$1,949.99', 'Your own bank', 'No VAT is added']) assert.ok(words.includes(x), x);
+    await c.press('paperSend', {}); await c.yes('quotation');
+    assert.equal((await c.now()).deal!.payments[0].amount, 1949.99);
+    const s = await client({ name: 'Grace Mensah', service: 'session-online', plan: { ready: 'Friday, 2 PM' } });
+    assert.match(flat(draw(await s.now()).made[0].blocks), /None\. You don’t need to buy any for this work/);
   });
 });
