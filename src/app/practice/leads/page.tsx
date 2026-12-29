@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 /** The lead desk with made-up people, for looking at before anything is connected. Not on the live website. */
 const PracticePage = () => {
   if (!practice()) notFound();
-  return <main className="mx-auto min-h-screen max-w-7xl px-4 py-10 sm:px-6"><PracticeDesk why="Look around, open a card, and read the emails." /></main>;
+  return <main className="mx-auto min-h-screen max-w-7xl px-4 py-10 sm:px-6"><PracticeDesk sales why="Look around, open a card, and try the sales steps. A reload starts again." /></main>;
 };
 
 export default PracticePage;

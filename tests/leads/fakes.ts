@@ -1,4 +1,4 @@
-// Stand-ins for Google, Resend and Calendly, so the tests never touch a real service, person or key.
+// Stand-ins for Google, Resend, Calendly, Paystack and the rate service, so the tests never touch a real service, person or key.
 import { generateKeyPairSync } from 'node:crypto';
 import { createServer, type IncomingMessage } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -10,7 +10,9 @@ export async function fakes() {
   const sent: Sent[] = [];
   const contacts: Record<string, any> = {};
   const hooks: any[] = [];
-  const state = { refuseEmail: 0, clash: 0, calls: 0 };
+  const state = { refuseEmail: 0, clash: 0, calls: 0, rate: { rate: 1400, date: '' } as any, rateCalls: 0, noDollars: false, paystackDown: false };
+  /** What Paystack knows about each payment that was opened. */
+  const money = new Map<string, any>();
   let tick = 0;
   const stamp = () => new Date(1_700_000_000_000 + ++tick * 1000).toISOString();
   const read = async (req: IncomingMessage) => { let s = ''; for await (const c of req) s += c; return s; };
@@ -67,6 +69,23 @@ export async function fakes() {
     if (cancel) { const mail = sent.find((s) => s.id === cancel[1]); if (!mail) return json(404, {}); mail.cancelled = true; return json(200, { id: mail.id }); }
     if (path.startsWith('/resend/contacts/')) { contacts[path.split('/').pop()!] = JSON.parse(raw); return json(200, {}); }
 
+    // ---- Paystack ----
+    if (state.paystackDown && path.startsWith('/paystack/')) return json(503, {});
+    if (path === '/paystack/transaction/initialize') {
+      const ask = JSON.parse(raw);
+      if (state.noDollars && ask.currency === 'USD') return json(403, { status: false, message: 'Currency not supported by merchant' });
+      if (money.has(ask.reference)) return json(400, { status: false, message: 'Duplicate Transaction Reference' });
+      money.set(ask.reference, { ...ask, status: 'abandoned' });
+      return json(200, { status: true, data: { authorization_url: `https://checkout.paystack.com/${ask.reference}`, reference: ask.reference } });
+    }
+    if (path.startsWith('/paystack/transaction/verify/')) {
+      const m = money.get(path.split('/').pop()!);
+      return m ? json(200, { status: true, data: { status: m.status, reference: m.reference, amount: m.got ?? Number(m.amount), currency: m.currency, paid_at: new Date().toISOString() } }) : json(400, { status: false, message: 'Transaction reference not found' });
+    }
+
+    // ---- the rate ----
+    if (path === '/rate') { state.rateCalls++; return state.rate ? json(200, { base: 'USD', quote: 'NGN', ...state.rate }) : json(503, {}); }
+
     // ---- Calendly ----
     if (path === '/calendly/users/me') return json(200, { resource: { uri: 'u', current_organization: 'o' } });
     if (path === '/calendly/webhook_subscriptions' && req.method === 'GET') return json(200, { collection: hooks });
@@ -80,7 +99,7 @@ export async function fakes() {
   Object.assign(process.env, {
     FIREBASE_SERVICE_ACCOUNT: JSON.stringify({ project_id: 'made-up', client_email: 'robot@made-up', private_key: privateKey, token_uri: `${at}/token` }),
     CRON_SECRET: 'test-secret', RESEND_API_KEY: 'test', RESEND_CONTACTS_KEY: 'test-full', CALENDLY_TOKEN: 'test',
-    LEADS_FIRESTORE_URL: `${at}/v1`, LEADS_RESEND_URL: `${at}/resend`, LEADS_CALENDLY_URL: `${at}/calendly`,
+    LEADS_FIRESTORE_URL: `${at}/v1`, LEADS_RESEND_URL: `${at}/resend`, LEADS_CALENDLY_URL: `${at}/calendly`, LEADS_PAYSTACK_URL: `${at}/paystack`, LEADS_RATE_URL: `${at}/rate`, PAYSTACK_SECRET_KEY: 'sk_live_made-up',
   });
-  return { docs, sent, contacts, hooks, state, close: () => { server.close(); server.closeAllConnections(); }, clear: () => { docs.clear(); sent.length = 0; } };
+  return { docs, sent, contacts, hooks, state, money, close: () => { server.close(); server.closeAllConnections(); }, clear: () => { docs.clear(); sent.length = 0; money.clear(); } };
 }

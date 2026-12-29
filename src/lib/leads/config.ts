@@ -8,6 +8,7 @@ export const env = {
   resend: () => process.env.RESEND_API_KEY?.trim() ?? '',
   /** Holding back a reminder needs Resend's full-access key. The newsletter already uses one. */
   resendFull: () => process.env.RESEND_CONTACTS_KEY?.trim() || (process.env.RESEND_API_KEY?.trim() ?? ''),
+  paystack: () => process.env.PAYSTACK_SECRET_KEY?.trim() ?? '',
   calendly: () => process.env.CALENDLY_TOKEN?.trim() ?? '',
 };
 

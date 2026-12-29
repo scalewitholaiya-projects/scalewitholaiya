@@ -1,4 +1,4 @@
-# Leads (Module 4)
+# Leads (Module 4) and sales (Module 5)
 
 Lead cards, the score, follow-up emails and call reminders. Ismail works from `/admin-olaiya/leads`.
 
@@ -10,3 +10,19 @@ Lead cards, the score, follow-up emails and call reminders. Ismail works from `/
 - **Tests.** `npm run test:leads` uses stand-ins for Google, Resend and Calendly. No real person, key or service is touched.
 - **Changing a question's meaning?** Give the answer a new value, and raise `WORDING_VERSION` when any permission wording changes.
 - **Not built.** Replies are recorded by hand, because the site can't see the inbox. Nothing deletes old cards by itself: the Privacy Policy says 24 months, so the first ones are due at the end of 2028.
+
+## Sales (Module 5)
+
+The call sheet, stages 7 to 11, the eight doubts, the sales messages, payments and the monthly count. All on the same lead card.
+
+- **Two switches, both off.** `sales` shows the sales steps on the cards. `pay` opens the payment page, and needs `PAYSTACK_SECRET_KEY` in Vercel. Both are in Settings on the lead desk.
+- **Look at it first.** `/practice/leads` works on made-up sales, and `/practice/pay` shows the payment page. Add `?show=paid`, `dollars`, `checking`, `stopped`, `error` or `gone`.
+- **Nothing is sent by itself.** Ismail sends every sales message. The daily check only tells him what is due. Nobody in a sales stage gets a Module 4 email.
+- **Where things are.** Words and prices: `src/content/sales.ts`. Every step: `src/lib/leads/deal.ts`, with no secrets, so the practice page runs the same code. Payments and the rate: `src/lib/leads/pay.ts`.
+- **Won** happens by itself, when the agreement is signed (builds and Monthly Care) and money has arrived. Nobody can choose it.
+- **One currency for each client.** The price list is in dollars. A client in Nigeria gets one fixed price in naira, worked out from it on the day of the proposal, and never sees dollars. The same amount goes in the agreement and every invoice.
+- **The rate** is the Central Bank of Nigeria's official one, passed on by Frankfurter. Nobody types it. It must be from the last 7 days, and a move over 5% is pointed out on the card.
+- **Payments.** Each has a fixed amount, saved on the card. Something counts as paid only when Paystack's own record shows the same reference, amount and currency. That is checked when the client comes back, once a day for two weeks, and when Ismail presses Check with Paystack. If Paystack can't say, the page shows "We're checking" and no Pay button. There is no webhook to set up.
+- **More than one sale.** Payments, signatures and Won belong to one sale. "Start another sale" keeps the first one on the card.
+- **Test key.** With `sk_test_`, everything works, no money moves, and nothing counts as a sale.
+- **Not built.** AI doesn't write proposals: "Copy proposal words" fills in what the card knows, for the Word file. A one-press proposal can come after three real ones. Refunds are made in Paystack.

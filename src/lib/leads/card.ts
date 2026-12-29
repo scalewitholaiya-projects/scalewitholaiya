@@ -1,7 +1,7 @@
 // Small pieces of a lead card's life that need no secrets, so the admin page can use them too.
 import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { lagosDay, nextStep, score, service } from './score.ts';
-import { RESTING, STAGES, type Entry, type Lead, type Stage } from './types.ts';
+import { RESTING, SALES, STAGES, type Entry, type Lead, type Stage } from './types.ts';
 
 export const iso = (time = Date.now()) => new Date(time).toISOString();
 
@@ -18,7 +18,7 @@ export function move(lead: Lead, stage: Stage, now = iso()): void {
 export function refresh(lead: Lead, now = Date.now()): boolean {
   const { points, group } = score(lead, now);
   Object.assign(lead, { score: points, group, scoredAt: iso(now) });
-  const justHot = group === 'hot' && !lead.hotAt && lead.stage !== 'stop';
+  const justHot = group === 'hot' && !lead.hotAt && lead.stage !== 'stop' && !SALES.includes(lead.stage);
   if (justHot) lead.hotAt = iso(now);
   if (group === 'hot' && ['new', 'qualifying', 'nurturing', 'quiet'].includes(lead.stage)) move(lead, 'qualified', iso(now));
   const next = RESTING.includes(lead.stage) ? undefined : nextStep(lead, group, now);

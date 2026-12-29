@@ -3,7 +3,7 @@
 // or a booking stops the invitations, and nothing goes to anyone who didn't agree to that kind of email.
 import { DAY_1, DAY_10, DAY_3, DAY_5, DAY_7, DAY_7_ANSWERED, checkIn, day14, invite, oneQuestion, quiet, unfinished, type Mail } from '../../content/lead-emails.ts';
 import { DAY, score, track } from './score.ts';
-import { RESTING, TOOL_NAMES, type Lead, type Tool } from './types.ts';
+import { RESTING, SALES, TOOL_NAMES, type Lead, type Tool } from './types.ts';
 
 export interface Due { key: string; label: string; mail: Mail; marketing: boolean }
 
@@ -25,7 +25,7 @@ export function dueEmail(lead: Lead, now = Date.now()): Due | null {
   // Nobody in a resting list, nobody from the older list, and nobody who has written back or booked.
   if (!lead.email || lead.imported || RESTING.includes(lead.stage)) return null;
   // Moving a card to Nurturing by hand starts its emails again.
-  if (lead.repliedAt || (lead.call && lead.stage !== 'nurturing') || ['held', 'ready'].includes(lead.stage)) return null;
+  if (lead.repliedAt || (lead.call && lead.stage !== 'nurturing') || ['held', 'ready'].includes(lead.stage) || SALES.includes(lead.stage)) return null;
   if (now - lastSent(lead) < 2 * DAY - SLACK) return null; // Never two in two days.
 
   const { group } = score(lead, now);
