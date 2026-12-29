@@ -4,7 +4,7 @@ import { same } from '@/lib/leads/guard';
 import { dailyRun } from '@/lib/leads/run';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 /** Vercel calls this once a day (vercel.json) and signs it with CRON_SECRET. */
 export async function GET(request: Request) {

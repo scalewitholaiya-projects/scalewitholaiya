@@ -6,7 +6,7 @@ import { leadsOn } from '@/lib/leads/config';
 import { from } from '@/lib/leads/guard';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 /** Asks Firebase whose sign-in this is. Only the admin address gets any further. */
 async function admin(request: Request): Promise<string | undefined> {

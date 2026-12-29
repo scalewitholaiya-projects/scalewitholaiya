@@ -72,6 +72,7 @@ export function toValue(v: unknown): Value {
 const toFields = (o: object) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => [k, toValue(v)]));
 export function fromValue(v: Value): unknown {
   if ('stringValue' in v) return v.stringValue;
+  if ('bytesValue' in v) return v.bytesValue; // Base64, as it came. Kept this way, a file takes a quarter less room.
   if ('booleanValue' in v) return v.booleanValue;
   if ('integerValue' in v) return Number(v.integerValue);
   if ('doubleValue' in v) return v.doubleValue;
@@ -254,7 +255,7 @@ export const getPaper = async (id: string) => (await readPaper(id))?.paper ?? nu
 /** One piece of a signed copy that came back. Only this website's own server can read or write these. */
 const PIECES = 'crmFiles';
 export async function putPiece(name: string, data: string): Promise<void> {
-  const response = await call('PATCH', `/${PIECES}/${name}`, '', { fields: toFields({ data }) });
+  const response = await call('PATCH', `/${PIECES}/${name}`, '', { fields: { data: { bytesValue: data } } });
   if (!response.ok) throw new Error(`Papers: could not keep a file (${response.status})`);
 }
 export async function getPiece(name: string): Promise<string | null> {

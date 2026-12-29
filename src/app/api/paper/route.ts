@@ -4,7 +4,7 @@ import { brake, from } from '@/lib/leads/guard';
 import { clientPaper } from '@/lib/leads/paperwork';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 // A signed copy comes up in many small pieces, so those have a brake of their own.
 const tooMany = brake(60), tooManyPieces = brake(300);

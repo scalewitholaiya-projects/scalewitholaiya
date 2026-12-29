@@ -435,6 +435,20 @@ describe('signing on paper', () => {
     await act('remove', { id: c.id });
     assert.equal(pieces().length, 0);
   });
+  test('the biggest scan allowed fits the free plans: small requests, small records, one email under the limit', async () => {
+    const c = await atAgreement(), big = pdf(SCAN.most); await c.ask('agreement', { do: 'pen' });
+    let most = 0;
+    await send([big], ((s: string, b: object) => { most = Math.max(most, JSON.stringify(b).length); return asClient(c)(s as any, b); }) as any);
+    assert.ok(most < 699_000, 'the page’s own limit, far under the 4.5 MB the host allows');
+    assert.equal(pieces().length, scanPieces(SCAN.most));
+    assert.ok(pieces().every((k) => Buffer.from(world.docs.get(k)!.fields.data.bytesValue, 'base64').length <= SCAN.piece), 'each record is under half of the 1 MiB the database allows');
+    const paper = (await c.ref('agreement')).id, seen = await act('penSee', { id: c.id, paper, file: 0, n: 0 });
+    assert.ok(JSON.stringify(seen).length < 699_000);
+    world.sent.length = 0; await record(c, { mine: today });
+    const copy = toClients().find((m) => m.subject.startsWith('Your signed agreement')) as any;
+    assert.ok(Buffer.from(copy.attachments[1].content, 'base64').equals(big));
+    assert.ok(JSON.stringify(copy).length < 18_000_000, 'well under the 40 MB the email service takes, and what common mailboxes take');
+  });
   test('a proposal has nothing to sign, a waiting agreement can’t be chosen yet, and the morning email names a copy to check', async () => {
     const c = await client(); await c.press('paperSend', SIGN);
     await assert.rejects(c.ask('proposal', { do: 'pen' }), /needs no signature/);
