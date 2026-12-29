@@ -178,7 +178,7 @@ export function proposal(f: Facts, inside = false): Block[] {
     { t: 'table', cols: [4.6, 8.4, 3.8], head: true, right: 2, total: true, rows: [['What you pay', 'When', 'Amount'], ...f.parts.map((x) => [...x]), ['Total', '', f.left ?? f.total]] },
     p(paid),
     p(`**Your software.** You pay for it directly, in your own name. I expect about ${f.software} a month: ${f.tools}. Advertising, call minutes, message charges, and the web address and hosting for your free website are separate too.`),
-    p('**Tax.** No VAT is added to this price.'),
+    p('**Our whole price.** The total above is all you pay us for this work.'),
     ...(f.back ? [p(`**Will it pay for itself?** ${f.back} Software costs come on top. This is a sum from your own numbers. It isn’t a promise.`)] : []),
     h('How the work goes'),
     p(`**Start:** ${f.start}, once your first payment and the things I need have arrived. **Handover:** by ${f.handover}.${BUILD_TIME[k] ? ` I expect ${BUILD_TIME[k]}.` : ''}`),
@@ -233,7 +233,7 @@ export function agreement(f: Facts, first: { no: string; date: string; blocks: B
       ['Us', 'Scale with Olaiya Limited, registered in Nigeria (RC 8910856)\nLagos, Nigeria'],
       ['You', `${f.client.legal}${f.client.rc ? `, ${f.client.rc}` : ''}\n${f.client.address}`],
       ['The work', `${f.serviceName}, as set out in the proposal dated ${first.date} (Schedule 1)`],
-      ['Price', `${f.off ? `${f.total}, less ${f.off} already paid for the audit, so ${f.left}` : f.total}. No VAT is added`],
+      ['Price', `${f.off ? `${f.total}, less ${f.off} already paid for the audit, so ${f.left}` : f.total}. This is our whole price for the work`],
       ['Payments', f.parts.map(([, when, amount]) => `${amount} ${when.charAt(0).toLowerCase()}${when.slice(1)}`).join('\n')],
       ['Planned dates', `Start on ${f.start}. Handover by ${f.handover}`],
       ['Who decides for you', `${f.client.signer}, ${f.client.role}`],
@@ -258,7 +258,7 @@ export function agreement(f: Facts, first: { no: string; date: string; blocks: B
     C('The price is in naira, and is the amount in the main details. You pay it in the parts shown there.');
     C(`We worked out this naira price on ${f.priced}. It stays the same for this agreement.`);
   } else C('The price is in United States dollars, and is the amount in the main details. You pay it in the parts shown there.');
-  C('The main details say whether VAT is added. We won’t add a tax later that we didn’t tell you about, unless the law changes.');
+  C('The price in the main details is our whole price for the work. We won’t add a tax later that we didn’t tell you about, unless the law changes.');
   C('If the law makes you hold back tax from a payment, pay us the rest and send us the tax credit note or receipt within 30 days. We’ll count the amount you held back as paid.');
   C('If a payment is late, we may pause the work until it arrives. We don’t charge interest or a late fee.');
   C('You pay directly for your own software, adverts, call minutes and messages. We won’t sign you up for anything that costs money without your written yes.');
@@ -402,7 +402,7 @@ export function quotation(f: QuoteFacts): Block[] {
   if (f.care) return [
     top, { t: 'h2', text: 'The work' }, { t: 'p', text: `**Monthly Care: ${f.care.name}.** It adds Schedule 4 to our agreement of ${f.care.under}. Everything else in that agreement stays the same.` },
     { t: 'table', cols: [6.6, 10.2], head: true, rows: [['Included each month', 'Limit'], ...f.care.rows] },
-    { t: 'h2', text: 'What we agree' }, { t: 'table', cols: [4.4, 12.4], rows: [['Price', `${f.care.price} a month. No VAT is added`], ['First month', `Starts on ${f.care.start}`], ...careRows(f).slice(2)] },
+    { t: 'h2', text: 'What we agree' }, { t: 'table', cols: [4.4, 12.4], rows: [['Price', `${f.care.price} a month. This is our whole price`], ['First month', `Starts on ${f.care.start}`], ...careRows(f).slice(2)] },
     costs([['Your software', f.tools || 'You keep paying for the software your system uses, directly and in your own name, as you do now'], BANK, ['More than the limits above', 'Nothing starts and nothing is charged until we’ve sent you a price and you’ve said yes in writing']]),
     { t: 'box', title: 'To say yes', lines: [`Press “Yes, go ahead” on this page by **${f.holds}**. The invoice for the first month comes to you by email.`, ...YOU] },
   ];
@@ -413,7 +413,7 @@ export function quotation(f: QuoteFacts): Block[] {
     { t: 'table', cols: [12.4, 4.4], head: true, right: 1, total: true, rows: [['For', 'Price'], [f.serviceName, f.price], ...(f.travel ? [[f.travel.what, f.travel.amount]] : []), ...(f.extra ? [[f.extra.what, f.extra.amount]] : []), ['Total, paid before the work starts', f.total]] },
     ...(f.travel ? [{ t: 'p', text: '**Travel.** The travel cost above is all you pay for our travel. If anything about the trip changes the cost, we agree it with you in writing first.' } as Block] : []),
     { t: 'p', text: f.naira ? '**A fixed price.** This price is in naira, and it won’t change if you say yes by the date above.' : '**Paying.** This price is in United States dollars. You pay by bank transfer.' },
-    { t: 'p', text: '**Tax.** No VAT is added to this price.' },
+    { t: 'p', text: '**Our whole price.** The total above is all you pay us for this work.' },
     costs([['Software', f.tools || 'None. You don’t need to buy any for this work'],
       ...(s.site ? [['Web address and hosting, for the free website', `About ${f.hosting} a year. You pay the company that provides them, not us. If you already have both, there’s nothing new to pay`]] : []),
       ...(s.travel ? [...(f.travel ? [] : [['Our travel', 'Nothing. It’s included']]), ['A room, food or anything else for the day', f.extra ? 'We charge only what’s in the price above. Anything you arrange yourself is yours to pay' : 'We don’t charge for any. Anything you arrange yourself is yours to pay']] : []),

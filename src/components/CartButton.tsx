@@ -65,7 +65,7 @@ export default function CartButton() {
                                 <p>Subtotal</p>
                                 <p>${(totalPrice!/100).toFixed(2)}</p>
                             </div>
-                            <p className="text-sm text-muted-foreground mt-1">Shipping and taxes calculated at next step.</p>
+                            <p className="text-sm text-muted-foreground mt-1">Shipping calculated at next step.</p>
                             <Button asChild className="w-full mt-4">
                                 <Link href="/shop/checkout">Checkout</Link>
                             </Button>
