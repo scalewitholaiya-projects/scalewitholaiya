@@ -61,7 +61,23 @@ export interface Sheet {
 export type Money = 'NGN' | 'USD';
 /** One press of the Pay button. "odd": Paystack shows another amount. "again": the payment was already paid. */
 export interface PayTry { ref: string; at: string; odd?: boolean; again?: boolean }
+/** One line on an invoice: what it is, the price of one, and how many. */
+export interface BillLine { what: string; each: number; many: number }
+export interface BillTo { name: string; business?: string; address?: string; email: string }
+/** An invoice that has its number. What it says never changes after that: a mistake gets a new invoice and a new number. */
+export interface Bill {
+  no: string; date: string; to: BillTo; lines: BillLine[]; less?: { what: string; amount: number };
+  /** How much of the agreed price it asks for, so a line added by hand never changes what the next invoice asks for. */
+  ofPrice?: number;
+  /** What the agreement says about this payment, such as "before the work starts". */
+  why?: string;
+  /** How many times it was emailed, the last time it was handed over, and the last time the email service took it. */
+  tries: number; tried?: string; mailed?: string;
+  paused?: string; cancelled?: string; replaces?: string; replacedBy?: { no: string; key: string };
+  receipt?: { no: string; date: string; left?: number; next?: string; tries: number; tried?: string; mailed?: string };
+}
 export interface Payment {
+  bill?: Bill;
   id: string; key: string; what: string; amount: number; currency: Money;
   /** Which sale on this card it belongs to, and which part of the price it is. */
   sale: number; part?: number; service?: string;
@@ -72,16 +88,25 @@ export interface Payment {
 /** The naira price, worked out once from the dollar price at the official rate, and then fixed. */
 export interface NairaPrice { total: number; usd: number; rate: number; date: string; on: string; moved?: number }
 /** What belongs to one sale. A second sale on the same card starts these again. */
+export interface BillEdit { hold?: string; lines?: BillLine[]; less?: number; due?: string; replaces?: string }
 export interface OneSale {
   service?: string; price?: number; currency?: Money; naira?: NairaPrice; auditOff?: number;
-  sentAt?: string; agreedAt?: string; signedAt?: string; wonAt?: string; handedOver?: string;
+  sentAt?: string; agreedAt?: string; signedAt?: string; wonAt?: string; handedOver?: string; startOn?: string;
+  /** The agreement went to the client. */
+  paperAt?: string;
+  /** The later payments that are due now, by part, and when: a stage or the whole system passed their tests. */
+  reached?: Record<string, string>;
+  /** What Ismail changed on an invoice before it went, by part. "hold": it waits until he says so. */
+  edits?: Record<string, BillEdit>;
   lost?: { reason: string; at: string; words?: string };
 }
 export interface Deal extends OneSale {
   sheet: Sheet; sale: number; past: (OneSale & { sale: number })[];
   /** When the proposal was promised for, and how long its price holds. */
-  promised?: string; holdsUntil?: string; startOn?: string; followUps: number;
+  promised?: string; holdsUntil?: string; followUps: number;
   doubts: { key: string; at: string }[]; payments: Payment[];
+  /** Who invoices are for, where it differs from the card. */
+  billTo?: Partial<BillTo>;
   promises?: string; leftOut?: string; later?: { on: string; why?: string }; notFit?: string;
 }
 
@@ -152,3 +177,21 @@ export interface Settings {
   lastRunNote?: string;
 }
 export const DEFAULT_SETTINGS: Settings = { sending: 'off', questions: false, sales: false, pay: false, alertTo: 'info@scalewitholaiya.com' };
+
+/** Where clients send money, in one currency. Kept only in the private database, and typed in only by Ismail. */
+export interface Bank {
+  bank: string; name: string; number: string;
+  /** For dollars: the kind of account, the routing numbers, the SWIFT code and the bank's address. */
+  kind?: string; routing?: string; wire?: string; swift?: string; address?: string;
+}
+/** Invoices. Everything here starts off. */
+export interface Billing {
+  on: boolean; since?: string;
+  /** When the first invoice for a build goes: once the agreement is sent, or only once it is signed. */
+  start: 'sent' | 'signed';
+  /** Days a client has to pay. */
+  days: number;
+  address: string;
+  ngn?: Bank; usd?: Bank;
+}
+export const DEFAULT_BILLING: Billing = { on: false, start: 'sent', days: 7, address: 'Lagos, Nigeria' };

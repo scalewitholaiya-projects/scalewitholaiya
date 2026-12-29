@@ -7,7 +7,7 @@ import type { Lead, Settings } from './types.ts';
 const FROM = 'Ismail Olaiya <info@scalewitholaiya.com>';
 const API = () => process.env.LEADS_RESEND_URL ?? 'https://api.resend.com';
 
-const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** Only a normal-looking name goes in a greeting. Anyone can type anything into a form. */
 export const firstName = (name: string) => {
   const first = name.trim().split(/\s+/)[0] ?? '';
@@ -54,15 +54,20 @@ async function send(path: string, body: unknown, key: string, headers: Record<st
 
 /** Returns the email service's number for it, or null when nothing was sent. */
 export async function deliver(settings: Settings, o: { lead: Lead; mail: Mail; key: string; marketing: boolean; at?: Date }): Promise<string | null> {
-  if (settings.sending === 'off' || !env.resend() || !o.lead.email) return null;
-  const test = settings.sending === 'test';
-  const made = render(o.mail, o.lead, o.marketing);
+  return handOver(settings, { ...o, id: o.lead.id, to: o.lead.email, who: o.lead.name, made: render(o.mail, o.lead, o.marketing) });
+}
+
+export interface Made { subject: string; html: string; text: string; headers?: Record<string, string> }
+/** Hands over an email that is already laid out. Invoices and receipts come here directly. */
+export async function handOver(settings: Settings, o: { id: string; to: string; who: string; made: Made; key: string; at?: Date }): Promise<string | null> {
+  if (settings.sending === 'off' || !env.resend() || !o.to) return null;
+  const test = settings.sending === 'test', { made } = o;
   const response = await send('/emails', {
-    from: FROM, reply_to: settings.alertTo, to: [test ? settings.alertTo : o.lead.email], ...made,
-    subject: test ? `[Test, for ${o.lead.name}] ${made.subject}` : made.subject,
+    from: FROM, reply_to: settings.alertTo, to: [test ? settings.alertTo : o.to], ...made,
+    subject: test ? `[Test, for ${o.who}] ${made.subject}` : made.subject,
     ...(o.at && { scheduled_at: o.at.toISOString() }),
     tags: [{ name: 'kind', value: o.key.replace(/[^A-Za-z0-9_-]/g, '-') }],
-  }, env.resend(), { 'Idempotency-Key': `lead-${o.lead.id}-${o.key}-${test ? 'test' : 'on'}${o.at ? `-${o.at.getTime()}-${Date.now()}` : ''}`.slice(0, 256) });
+  }, env.resend(), { 'Idempotency-Key': `lead-${o.id}-${o.key}-${test ? 'test' : 'on'}${o.at ? `-${o.at.getTime()}-${Date.now()}` : ''}`.slice(0, 256) });
   if (!response.ok) { console.error(`Leads: email not accepted (${response.status})`); return null; }
   return (await response.json()).id ?? 'sent';
 }
@@ -75,10 +80,10 @@ export async function takeBack(id: string): Promise<boolean> {
 }
 
 /** Notes to Ismail himself: a hot lead, and the morning list. Off means off for these too. */
-export async function tellIsmail(settings: Settings, subject: string, lines: string[], key: string): Promise<boolean> {
+export async function tellIsmail(settings: Settings, subject: string, lines: string[], key: string, to: [string, string] = ['Open your leads', '/admin-olaiya/leads']): Promise<boolean> {
   if (settings.sending === 'off' || !env.resend()) return false;
-  const text = `${lines.join('\n')}\n\nOpen your leads: ${SITE}/admin-olaiya/leads\n`;
-  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#0F1B2D;max-width:600px">${lines.map((l) => (l ? `<div>${inline(l)}</div>` : '<div style="height:14px">&nbsp;</div>')).join('')}<p><a href="${SITE}/admin-olaiya/leads" style="color:#0E7C66;font-weight:bold">Open your leads</a></p></div>`;
+  const text = `${lines.join('\n')}\n\n${to[0]}: ${SITE}${to[1]}\n`;
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#0F1B2D;max-width:600px">${lines.map((l) => (l ? `<div>${inline(l)}</div>` : '<div style="height:14px">&nbsp;</div>')).join('')}<p><a href="${SITE}${to[1]}" style="color:#0E7C66;font-weight:bold">${to[0]}</a></p></div>`;
   const response = await send('/emails', { from: 'Your website <info@scalewitholaiya.com>', to: [settings.alertTo], subject, text: plain(text), html }, env.resend(), { 'Idempotency-Key': key.slice(0, 256) });
   if (!response.ok) console.error(`Leads: your note was not accepted (${response.status})`);
   return response.ok;

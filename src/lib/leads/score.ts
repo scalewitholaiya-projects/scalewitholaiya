@@ -111,6 +111,7 @@ function saleStep(lead: Lead, now: number): NextStep | undefined {
     return { what: n === 0 ? 'Ask if the proposal opened, and fix the 15-minute walk-through' : `Proposal follow-up ${n + 1} of ${PROPOSAL_DAYS.length}`, who, due: by(d?.sentAt, PROPOSAL_DAYS[n]) };
   }
   if (lead.stage === 'deciding') return { what: 'Answer their doubt, then ask what they’ve decided', who, due: workingDay(Date.parse(lead.stageAt), 0) };
+  if (lead.stage === 'agreed' && d?.paperAt && !d.signedAt) return { what: 'Check that the agreement has come back signed', who, due: workingDay(Date.parse(d.paperAt), 2) };
   if (lead.stage === 'agreed') return d?.signedAt ? { what: 'Check that the first payment has arrived', who, due: workingDay(Date.parse(d.signedAt), 1) } : { what: 'Send the agreement and the first invoice today', who, due: workingDay(Date.parse(lead.stageAt), 0) };
   // Won: the handover first, then only what is still owed.
   if (!d?.handedOver) return { what: 'Copy the note for delivery, and confirm the start date with them', who, due: workingDay(Date.parse(lead.stageAt), 0) };

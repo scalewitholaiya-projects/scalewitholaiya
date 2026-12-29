@@ -148,7 +148,7 @@ export async function viewPayment(id: string, key: string, now = Date.now()): Pr
   if (payment.status === 'paid') return { state: 'paid', shown, paid: payment.paid! };
   if (unsure) return { state: 'checking', shown };
   if (payment.status === 'cancelled') return { state: 'gone' };
-  return settings.pay ? { state: 'open', shown, test: testKey() } : { state: 'stopped' };
+  return settings.pay && !payment.bill?.paused ? { state: 'open', shown, test: testKey() } : { state: 'stopped' };
 }
 
 export const payLink = (id: string, key: string) => `${SITE}/pay/${id}/${key}`;

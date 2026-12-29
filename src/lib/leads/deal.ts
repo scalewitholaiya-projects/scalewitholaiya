@@ -3,7 +3,7 @@
 import { EIGHT, LOST, SERVICES, auditCredit, isBuild, saleMessages, type SaleWords } from '../../content/sales.ts';
 import { iso, log, move, refresh } from './card.ts';
 import { lagosDay, workingDay } from './score.ts';
-import { DEALS, SALES, type Deal, type Lead, type Money, type OneSale, type Payment, type Sheet } from './types.ts';
+import { DEALS, SALES, type BillLine, type Deal, type Lead, type Money, type OneSale, type Payment, type Sheet } from './types.ts';
 
 export class Refused extends Error {}
 type Body = Record<string, any>;
@@ -20,7 +20,7 @@ export const money = (amount: number, currency: Money) => (currency === 'NGN' ? 
 /** To the whole naira, the same as the invoice. */
 export const toNaira = (usd: number, rate: number) => Math.round((cents(usd) * rate) / 100);
 export const dateText = (day: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${day.slice(0, 10)}T12:00:00Z`));
-const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
+export const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
 
 /**
  * What the problem costs them, from their own four numbers. The buy rate is worked out only from the enquiries
@@ -68,7 +68,9 @@ export function auditValue(deal: Deal): number {
   return paid?.paid?.amount ?? (deal.currency === 'NGN' && deal.naira ? toNaira(auditCredit, deal.naira.rate) : auditCredit);
 }
 /** Real money that arrived and needs no second look. */
-const counts = (p: Payment) => p.status === 'paid' && !p.paid?.test && !p.paid?.check;
+export const counts = (p: Payment) => p.status === 'paid' && !p.paid?.test && !p.paid?.check;
+/** How much of the agreed price a payment asks for. A line added to an invoice by hand is on top of it. */
+export const ofPrice = (p: Payment) => p.bill?.ofPrice ?? p.amount;
 /** The next part to bill. The last part is always what is left, so a changed price can't be billed twice. */
 export function nextPart(deal: Deal): (PartDue & { part: number }) | undefined {
   const service = SERVICES[deal.service ?? ''];
@@ -79,7 +81,7 @@ export function nextPart(deal: Deal): (PartDue & { part: number }) | undefined {
   const i = parts.findIndex((_, n) => !billed.some((p) => p.part === n));
   if (i < 0) return undefined;
   const unit = deal.currency === 'NGN' ? 1 : 100;
-  const rest = (Math.round((priceOf(deal)! - (isBuild(deal.service) ? deal.auditOff ?? 0 : 0)) * unit) - billed.filter((p) => p.part !== undefined).reduce((n, p) => n + Math.round(p.amount * unit), 0)) / unit;
+  const rest = (Math.round((priceOf(deal)! - (isBuild(deal.service) ? deal.auditOff ?? 0 : 0)) * unit) - billed.filter((p) => p.part !== undefined).reduce((n, p) => n + Math.round(ofPrice(p) * unit), 0)) / unit;
   const amount = i === parts.length - 1 ? rest : Math.min(parts[i].amount, rest);
   return amount > 0 ? { what: parts[i].what, amount, part: i } : undefined;
 }
@@ -128,6 +130,29 @@ const needPrice = (deal: Deal) => {
   if (priceOf(deal) === undefined) throw new Refused('Press “Work out the naira price” first. A client in Nigeria gets one fixed price in naira.');
 };
 
+const saleOf = (deal: Deal, sale?: number): OneSale => {
+  const found = sale === undefined || sale === deal.sale ? deal : deal.past.find((p) => p.sale === sale);
+  if (!found) throw new Refused('That sale is not on this card.');
+  return found;
+};
+export const billed = (deal: Deal, id: unknown) => {
+  const p = deal.payments.find((x) => x.id === id);
+  if (!p?.bill) throw new Refused('That invoice is not on this card.');
+  return p as Payment & { bill: NonNullable<Payment['bill']> };
+};
+/** Up to five lines, each with words, a price and how many. Naira has no kobo here. */
+export function cleanLines(given: unknown, currency?: Money): BillLine[] {
+  const lines = (Array.isArray(given) ? given : []).filter((l) => l && (text(l.what) || l.each)).slice(0, 6).map((l) => {
+    const each = amount(l.each, 1e10), many = l.many === undefined || l.many === '' ? 1 : Number(l.many);
+    if (!text(l.what) || !each) throw new Refused('Every line needs words and a price.');
+    if (!Number.isInteger(many) || many < 1 || many > 999) throw new Refused('Write how many as a whole number.');
+    return { what: text(l.what, 300), each: currency === 'NGN' ? Math.round(each) : cents(each) / 100, many };
+  });
+  if (!lines.length) throw new Refused('An invoice needs at least one line.');
+  if (lines.length > 5) throw new Refused('An invoice holds five lines.');
+  return lines;
+}
+
 type Step = (lead: Lead, deal: Deal, b: Body, now: number) => void;
 export const DEAL_ACTIONS: Record<string, Step> = {
   sheet(_lead, deal, b) {
@@ -155,7 +180,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
       deal.price = price === undefined ? undefined : cents(price) / 100;
     }
     if ((b.currency === 'NGN' || b.currency === 'USD') && b.currency !== deal.currency) {
-      if (deal.agreedAt) throw new Refused('They agreed to a price already, so its currency can’t change.');
+      if (deal.agreedAt || deal.paperAt) throw new Refused('They agreed to a price already, so its currency can’t change.');
       deal.currency = b.currency; delete deal.auditOff; delete deal.naira;
     }
     if ('auditPaid' in b) { if (b.auditPaid) deal.auditOff = auditValue(deal); else delete deal.auditOff; }
@@ -167,7 +192,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   naira(lead, deal, b, now) {
     if (deal.currency !== 'NGN') throw new Refused('This is for a client in Nigeria.');
     if (!deal.price) throw new Refused('Choose the service and the price first.');
-    if (deal.agreedAt) throw new Refused('They agreed to a naira price already. It stays the same to the end.');
+    if (deal.agreedAt || deal.paperAt) throw new Refused('They agreed to a naira price already. It stays the same to the end.');
     if (!(b.rate > 0) || !isDay(b.date)) throw new Refused('There is no rate to use yet.');
     deal.naira = { total: toNaira(deal.price, b.rate), usd: deal.price, rate: b.rate, date: b.date, on: lagosDay(now), ...(b.moved && { moved: b.moved }) };
     if (deal.auditOff) deal.auditOff = auditValue(deal);
@@ -177,8 +202,8 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   newSale(lead, deal, _b, now) {
     if (!['won', 'lost', 'notfit'].includes(lead.stage)) throw new Refused('Finish this sale first: Won, Lost or Not a fit.');
     const old: OneSale & { sale: number } = { sale: deal.sale };
-    for (const key of ['service', 'price', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
-    for (const key of ['promised', 'holdsUntil', 'startOn', 'leftOut', 'promises', 'later', 'notFit'] as const) delete deal[key];
+    for (const key of ['service', 'price', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost', 'startOn', 'paperAt', 'reached', 'edits'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
+    for (const key of ['promised', 'holdsUntil', 'leftOut', 'promises', 'later', 'notFit'] as const) delete deal[key];
     deal.past.push(old); deal.sale++; deal.followUps = 0;
     enter(lead, 'ready', now);
     log(lead, 'change', 'Started another sale', iso(now));
@@ -225,6 +250,65 @@ export const DEAL_ACTIONS: Record<string, Step> = {
     log(lead, 'change', 'The agreement is signed', iso(now));
     winIfDone(lead, iso(now));
   },
+  /** The agreement went to the client. With invoices on, the first one goes out right after this. */
+  paperSent(lead, deal, b, now) {
+    if (b.undo) {
+      if (deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled')) throw new Refused('An invoice for this sale has gone out already. Cancel it first.');
+      delete deal.paperAt; log(lead, 'change', 'Took back “I sent the agreement”', iso(now)); return;
+    }
+    if (!needsPaper(deal)) throw new Refused('This service needs no agreement. Press “They said yes in writing” when they do.');
+    if (!deal.sentAt) throw new Refused('Press “I sent the proposal” first, so its price is kept.');
+    needPrice(deal);
+    deal.paperAt = iso(now);
+    log(lead, 'change', 'Sent the agreement', iso(now));
+  },
+  /** A later payment is due now, because that part of the work passed the client's tests. */
+  reached(lead, deal, b, now) {
+    const d = saleOf(deal, b.sale), parts = SERVICES[d.service ?? '']?.parts ?? [];
+    if (!Number.isInteger(b.part) || b.part < 1 || b.part >= parts.length) throw new Refused('That payment is not part of this sale.');
+    if (b.undo) {
+      if (deal.payments.some((p) => p.sale === (b.sale ?? deal.sale) && p.part === b.part && p.status !== 'cancelled')) throw new Refused('The invoice for that has gone out already. Cancel it first.');
+      delete d.reached?.[b.part]; log(lead, 'change', 'Took back “passed their tests”', iso(now)); return;
+    }
+    d.reached = { ...d.reached, [b.part]: iso(now) };
+    log(lead, 'change', b.part === parts.length - 1 ? 'The system passed their tests' : 'The first department passed its tests', iso(now));
+  },
+  /** Who the invoices are for, where that isn't simply the person on the card. An empty box goes back to the card. */
+  billTo(lead, deal, b, now) {
+    const to = { ...deal.billTo };
+    for (const [key, most] of [['name', 80], ['business', 120], ['address', 300], ['email', 254]] as const) if (key in b) { const v = text(b[key], most); if (v) to[key] = v; else delete to[key]; }
+    if (to.email && !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/.test(to.email)) throw new Refused('Please check the email address for invoices.');
+    if (to.email && to.email !== deal.billTo?.email) log(lead, 'change', `Invoices go to ${to.email}`, iso(now));
+    deal.billTo = to;
+  },
+  /** Changes a lined-up invoice, or holds it back, before it goes. */
+  invEdit(lead, deal, b, now) {
+    const d = saleOf(deal, b.sale), part = Number(b.part);
+    if (!Number.isInteger(part) || part < 0) throw new Refused('That invoice is not lined up.');
+    if (deal.payments.some((p) => p.sale === (b.sale ?? deal.sale) && p.part === part && p.status !== 'cancelled')) throw new Refused('That invoice has gone out already. Correct it from the invoice itself.');
+    const e = { ...d.edits?.[part] };
+    if ('hold' in b) { if (b.hold) e.hold = iso(now); else delete e.hold; log(lead, 'change', b.hold ? 'Held back a lined-up invoice' : 'Let a held invoice go again', iso(now)); }
+    if (b.reset) { delete e.lines; delete e.less; delete e.due; }
+    if ('lines' in b) { e.lines = cleanLines(b.lines, deal.currency); log(lead, 'change', 'Changed a lined-up invoice', iso(now)); }
+    if ('less' in b) e.less = amount(b.less, 1e10) ?? 0;
+    if ('due' in b) { if (b.due) e.due = day(b.due, 'when it is due'); else delete e.due; }
+    d.edits = { ...d.edits, [part]: e };
+  },
+  /** The client's page says "on hold" until he lets it go again. */
+  invPause(lead, deal, b, now) {
+    const p = billed(deal, b.pay);
+    if (p.status !== 'open') throw new Refused('Only an invoice that isn’t paid can be paused.');
+    if (b.on) p.bill.paused = iso(now); else delete p.bill.paused;
+    log(lead, 'change', `${b.on ? 'Paused' : 'Opened again'} invoice ${p.bill.no}`, iso(now));
+  },
+  /** The number stays used, so there is never a gap. The same part doesn't go out again until he says so. */
+  invCancel(lead, deal, b, now) {
+    const p = billed(deal, b.pay);
+    if (p.status !== 'open') throw new Refused('Only an invoice that isn’t paid can be cancelled.');
+    p.status = 'cancelled'; p.bill.cancelled = iso(now); delete p.bill.paused;
+    if (p.part !== undefined) { const d = saleOf(deal, p.sale); d.edits = { ...d.edits, [p.part]: { ...d.edits?.[p.part], hold: iso(now) } }; }
+    log(lead, 'change', `Cancelled invoice ${p.bill.no}`, iso(now));
+  },
   later(lead, deal, b, now) {
     const on = day(b.on, 'when to write to them');
     if (on <= lagosDay(now)) throw new Refused('Choose a day after today.');
@@ -269,6 +353,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   },
   payCancel(lead, deal, b, now) {
     const p = deal.payments.find((x) => x.id === b.pay);
+    if (p?.bill) throw new Refused('Cancel the invoice instead.');
     if (!p || (p.status !== 'open' && !(p.status === 'paid' && p.paid?.test))) throw new Refused('Only an open payment or a test can be cancelled.');
     p.status = 'cancelled';
     log(lead, 'change', `Cancelled the payment for ${p.what}`, iso(now));
@@ -294,7 +379,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
 };
 
 /** These stay possible after someone stops all messages, because a client can stop emails and still owe or pay. */
-const PAPERWORK = ['signed', 'handedOver', 'payNew', 'payCancel', 'payByHand', 'payFine'];
+const PAPERWORK = ['paperSent', 'reached', 'billTo', 'invEdit', 'invPause', 'invCancel', 'signed', 'handedOver', 'payNew', 'payCancel', 'payByHand', 'payFine'];
 /** Runs one of the steps above on a card. */
 export function dealStep(lead: Lead, action: string, b: Body, now = Date.now()): void {
   if (lead.stage === 'stop' && !PAPERWORK.includes(action)) throw new Refused('They asked you to stop. Move the card out of Do not contact first, if they contacted you.');
