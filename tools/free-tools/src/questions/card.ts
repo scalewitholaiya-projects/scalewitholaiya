@@ -2,9 +2,10 @@
 // Nothing is sent until the visitor presses the button, and "No, thank you" sends nothing at all.
 import { CONTACT } from '../contact.ts';
 import { visitor, type Tool } from '../details.ts';
+import { icon } from '../art.ts';
 import { announce, h } from '../dom.ts';
 import { BOOK_BUTTON, button, clearError, radioGroup, showErrors } from '../ui.ts';
-import { CONTACT_ASK, CONTACT_OPTIONS, HEADING, HOW_USED, INTRO, MAX_WHAT, PAGE_HEADING, PAGE_INTRO, QUESTIONS, WHATSAPP_ASK, type Answers } from './data.v1.ts';
+import { CONTACT_ASK, CONTACT_OPTIONS, HEADING, HOW_USED, INTRO, MAX_WHAT, NOTICE_VERSIONS, PAGE_HEADING, PAGE_INTRO, POINTS_NOTICE, QUESTIONS, WHATSAPP_ASK, type Answers } from './data.v1.ts';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 type State = 'closed' | 'open' | 'sending' | 'failed' | 'sent' | 'declined';
@@ -52,7 +53,7 @@ export function questionsCard(tool: Tool | null, sample = false): HTMLElement {
     })) return;
     if (extra.contact === 'no') return show('declined');
     show('sending', false);
-    const ok = await post({ kind: 'answers', tool: tool ?? undefined, name: who.name, email: who.email, answers, contact: extra.contact, phone: phone || undefined, whatsapp: Boolean(phone) && extra.whatsapp })
+    const ok = await post({ kind: 'answers', tool: tool ?? undefined, name: who.name, email: who.email, answers, notice: NOTICE_VERSIONS[0], contact: extra.contact, phone: phone || undefined, whatsapp: Boolean(phone) && extra.whatsapp })
       .then((r) => r.ok).catch(() => false);
     show(ok ? 'sent' : 'failed');
     announce(ok ? 'Your answers were sent to Ismail.' : 'Your answers were not sent. Please try again.');
@@ -63,6 +64,10 @@ export function questionsCard(tool: Tool | null, sample = false): HTMLElement {
     input.value = extra[key];
     return h('div', { class: 'field', id: `field-${id}` }, h('label', { for: id }, label), input, h('p', { class: 'error', id: `${id}-error` }));
   };
+
+  const policy = (text: string) => h('a', { href: '/privacy-policy', target: '_blank', rel: 'noopener' }, text);
+  const pointsNotice = () => h('div', { class: 'points-notice', role: 'note' }, icon('F1'),
+    h('p', {}, h('strong', {}, POINTS_NOTICE.title), ` ${POINTS_NOTICE.text} `, policy('Privacy Policy')));
 
   function form(): HTMLElement {
     const what = h('input', { type: 'text', id: 'ask-what', maxlength: MAX_WHAT, autocomplete: 'off', oninput: () => { answers.what = what.value; } });
@@ -81,7 +86,7 @@ export function questionsCard(tool: Tool | null, sample = false): HTMLElement {
       h('details', {}, h('summary', {}, 'Would WhatsApp suit you better?'),
         typed('ask-phone', 'Your WhatsApp number, with the country code', 'phone', { type: 'tel', autocomplete: 'tel', maxlength: 24, inputmode: 'tel' }),
         h('label', { class: 'option' }, whatsapp, h('span', {}, WHATSAPP_ASK))),
-      h('p', { class: 'quiet' }, `${HOW_USED} `, h('a', { href: '/privacy-policy', target: '_blank', rel: 'noopener' }, 'Privacy Policy')),
+      h('p', { class: 'quiet' }, `${HOW_USED} `, policy('Privacy Policy')),
       h('button', { type: 'submit', class: 'primary', disabled: state === 'sending' }, state === 'sending' ? 'Sending…' : 'Send my answers'));
   }
 
@@ -92,7 +97,7 @@ export function questionsCard(tool: Tool | null, sample = false): HTMLElement {
       state === 'closed' ? [title(HEADING), h('p', {}, INTRO), button('Answer the questions', () => show('open'), 'primary')]
       : state === 'sent' ? [title('Thank you. Ismail has your answers'), h('p', {}, 'He’ll read them himself and write to you. If you’d rather choose a time now, you can.'), book]
       : state === 'declined' ? [title('That’s fine. Nothing was sent'), h('p', {}, 'Your answers stayed on this page, and nobody will contact you about them.' + (tool ? ' Your result is still yours.' : '')), button('Change my mind', () => show('open'))]
-      : [title(tool ? HEADING : PAGE_HEADING), h('p', {}, tool ? INTRO : PAGE_INTRO), form()]) as Node[]));
+      : [title(tool ? HEADING : PAGE_HEADING), h('p', {}, tool ? INTRO : PAGE_INTRO), pointsNotice(), form()]) as Node[]));
   }
   return box;
 }

@@ -46,6 +46,8 @@ export interface Lead {
   answeredAt?: string;
   /** "talk": they asked to talk. "email": email only for now. */
   contact?: 'talk' | 'email';
+  /** The notice about points they saw before their latest answers. */
+  pointsNotice?: { at: string; version: string };
   tools: Partial<Record<Tool, { startedAt: string; finishedAt?: string }>>;
   source: { first: string; latest: string; campaign?: string };
   may: { tips?: Permission; contact?: Permission; whatsapp?: Permission };

@@ -1,8 +1,9 @@
 // Run with: npm run test:leads. Needs Node.js 22.18 or newer. Every person here is made up.
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { after, before, beforeEach, describe, test } from 'node:test';
-import { cleanAnswers, QUESTIONS } from '../../tools/free-tools/src/questions/data.v1.ts';
+import { cleanAnswers, NOTICE_VERSIONS, POINTS_NOTICE, QUESTIONS } from '../../tools/free-tools/src/questions/data.v1.ts';
 import * as emails from '../../src/content/lead-emails.ts';
 import * as messages from '../../src/content/lead-messages.ts';
 import { packages, startSmall } from '../../src/content/pricing.ts';
@@ -90,6 +91,27 @@ describe('what comes in', () => {
     assert.equal(readForm(null), null);
     assert.equal((readForm({ ...body, phone: 'call me' }) as any).given.whatsapp, false, 'no number, no WhatsApp permission');
     assert.equal(cleanPhone('+44 7700 900123'), '+447700900123');
+  });
+  test('each set of answers keeps the version of the notice about points', async () => {
+    const body = { kind: 'answers', name: 'Amina', email: 'amina@example.com', contact: 'talk', answers: amina };
+    const read = (notice?: unknown) => (readForm({ ...body, notice }) as any).given.notice;
+    assert.equal(read(NOTICE_VERSIONS[0]), NOTICE_VERSIONS[0]);
+    for (const wrong of [undefined, 'v99', 7, ['v1']]) assert.equal(read(wrong), undefined);
+    await run.answered({ ...given('Amina', amina), notice: NOTICE_VERSIONS[0] });
+    let lead = await card('Amina');
+    assert.equal(lead.pointsNotice?.version, NOTICE_VERSIONS[0]);
+    assert.ok(lead.history.some((e) => e.kind === 'answers' && e.text.includes(`shown (${NOTICE_VERSIONS[0]})`)));
+    // An older copy of the page has no notice. The card must not claim it was shown.
+    await run.answered(given('Amina', amina));
+    lead = await card('Amina');
+    assert.equal(lead.pointsNotice, undefined);
+    assert.ok(lead.history.some((e) => e.kind === 'answers' && e.text.endsWith('not shown')));
+  });
+  test('the notice about points says what the Privacy Policy says', async () => {
+    const words = `${POINTS_NOTICE.title} ${POINTS_NOTICE.text}`;
+    const policy = await readFile(new URL('../../src/app/privacy-policy/page.tsx', import.meta.url), 'utf8');
+    for (const same of ['who to help first and which service may fit', 'points never change a price or whether you get a reply']) assert.ok(words.includes(same) && policy.includes(same), same);
+    assert.match(words, /optional/);
   });
   test('only Calendly can report a booking', () => {
     const body = '{"a":1}', t = Math.floor(Date.now() / 1000);
