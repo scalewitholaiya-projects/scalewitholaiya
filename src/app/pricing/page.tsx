@@ -10,7 +10,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { GoogleIcon } from '@/components/ui/icons';
-import { carePlans, comparison, packages, pricingFaqs, startSmall } from '@/content/pricing';
+import { carePlans, comparison, packages, paying, pricingFaqs, startSmall } from '@/content/pricing';
 import { cn } from '@/lib/utils';
 
 
@@ -98,6 +98,11 @@ const PricingPage = () => {
                 </article>
               ))}
             </div>
+            <dl className="mx-auto mt-12 grid max-w-6xl gap-6 border-y border-border py-8 sm:grid-cols-3 lg:gap-10">
+              {paying.map((item) => (
+                <div key={item.title}><dt className="font-display text-2xl font-semibold lining-nums">{item.title}</dt><dd className="mt-2 text-muted-foreground">{item.text}</dd></div>
+              ))}
+            </dl>
             <p className="mx-auto mt-10 max-w-3xl text-center text-sm text-muted-foreground">
               We agree the scope and price in writing before any work starts. Advertising, software subscriptions, call minutes and messaging costs are separate, and we explain them up front.
             </p>

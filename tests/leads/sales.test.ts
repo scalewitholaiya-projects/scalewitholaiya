@@ -75,6 +75,9 @@ describe('the sums', () => {
     assert.deepEqual(split(inNaira('starter', 1397.37)).map((p) => p.amount), [2245574, 2245573]);
     assert.deepEqual(stageValues(inNaira('starter', 1400)), [899920, 1349880, 1349880, 899920]);
     assert.deepEqual(stageValues(inNaira('starter', 1397.37)), [898229, 1347344, 1347344, 898230]);
+    assert.deepEqual(stageValues(deal('starter', { auditOff: 499 })), [543, 814.5, 814.5, 543], 'the stages share the price that is left after the audit');
+    assert.deepEqual(stageValues(deal('accelerator', { auditOff: 499 })), [900, 1350, 1350, 900]);
+    assert.deepEqual(stageValues(inNaira('starter', 1400, { auditOff: 698600 })), [760200, 1140300, 1140300, 760200]);
     assert.deepEqual(split(inNaira('starter', 1400, { price: 4000 })), [], 'a naira price for another dollar price is never used');
   });
   test('the last part bills what is left, so a changed price can’t be billed twice', () => {
@@ -91,6 +94,7 @@ describe('the sums', () => {
   test('prices here and on the Services page agree', () => {
     const price = (p: string) => Number(p.replace(/[$,]/g, ''));
     assert.deepEqual(['starter', 'accelerator', 'transformation'].map((k) => SERVICES[k].price), packages.map((p) => price(p.price)));
+    assert.equal(price(startSmall[0].prices[0].price), SERVICES.audit.price);
     assert.deepEqual(['session-online', 'session-person'].map((k) => SERVICES[k].price), startSmall[1].prices.map((p) => price(p.price)));
     assert.deepEqual(['workshop-online', 'workshop-person'].map((k) => SERVICES[k].price), startSmall[2].prices.map((p) => price(p.price)));
   });

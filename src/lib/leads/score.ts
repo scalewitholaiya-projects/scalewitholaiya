@@ -1,7 +1,7 @@
 // The score, the group and the service to discuss. Fixed rules, no AI, so every number can be checked by hand.
 // To change a point, change it here. Wait for about 20 scored calls first, because fewer can mislead.
 import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
-import { PROPOSAL_DAYS } from '../../content/sales.ts';
+import { PROPOSAL_DAYS, auditCredit } from '../../content/sales.ts';
 import { DEALS, type Group, type Lead, type NextStep } from './types.ts';
 
 export const DAY = 86_400_000;
@@ -64,7 +64,7 @@ export function service(lead: Lead): string {
     if (team === '50+') return 'Transformation, from $10,000';
     return problem === 'enquiries' || problem === 'closing' ? 'Accelerator, from $4,999' : 'Starter, from $3,214';
   }
-  return help === 'unsure' ? 'AI Business Growth Audit, price agreed on the free call' : 'Not known yet';
+  return help === 'unsure' ? `AI Business Growth Audit, $${auditCredit}` : 'Not known yet';
 }
 
 /** Lagos is one hour ahead of UTC all year. */
