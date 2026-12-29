@@ -13,10 +13,14 @@ const nextConfig: NextConfig = {
   /* config options here */
   // Free tools: separate pages, built from tools/free-tools.
   async rewrites() {
-    return freeTools.flatMap((tool) => [
-      { source: `/${tool}`, destination: `/free-tools/${tool}.html` },
-      { source: `/${tool}/:path*`, destination: `/free-tools/${tool}.html` },
-    ]);
+    return [
+      // A private proposal for a client. Not in the menu or the sitemap.
+      { source: '/peritus', destination: '/peritus/index.html' },
+      ...freeTools.flatMap((tool) => [
+        { source: `/${tool}`, destination: `/free-tools/${tool}.html` },
+        { source: `/${tool}/:path*`, destination: `/free-tools/${tool}.html` },
+      ]),
+    ];
   },
   async headers() {
     return freeTools.flatMap((tool) => [
