@@ -7,7 +7,7 @@ import { collection, getDocs, deleteDoc, doc, query, orderBy } from 'firebase/fi
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import ProductEditor from '../ProductEditor';
-import { type Product } from '@/lib/products';
+import { retired, type Product } from '@/lib/products';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Plus, Edit, Trash2, ShoppingBag, Loader2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -27,7 +27,7 @@ const AdminProductsPage = () => {
     const q = query(productsRef, orderBy('createdAt', 'desc'));
     const querySnapshot = await getDocs(q);
     const productsData = querySnapshot.docs.map(doc => ({ ...doc.data(), slug: doc.id } as Product));
-    setProducts(productsData);
+    setProducts(productsData.filter(({ slug }) => !retired.includes(slug)));
     setLoading(false);
   };
 

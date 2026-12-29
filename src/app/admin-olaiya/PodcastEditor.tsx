@@ -128,14 +128,14 @@ const PodcastEditor = ({ podcast, onSave }: PodcastEditorProps) => {
 
       toast({
         title: 'Success',
-        description: `Keynote session "${data.title}" has been ${podcast ? 'updated' : 'created'}.`,
+        description: `Session "${data.title}" has been ${podcast ? 'updated' : 'created'}.`,
       });
       onSave();
     } catch (error) {
       console.error("Failed to save keynote session:", error);
       toast({
         title: 'Error',
-        description: 'Failed to save keynote session.',
+        description: 'Failed to save the session.',
         variant: 'destructive',
       });
     }
@@ -144,7 +144,7 @@ const PodcastEditor = ({ podcast, onSave }: PodcastEditorProps) => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-h-[70vh] overflow-y-auto p-1">
-        <FormField control={form.control} name="title" render={({ field }) => (<FormItem><FormLabel>Keynote Title</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+        <FormField control={form.control} name="title" render={({ field }) => (<FormItem><FormLabel>Session title</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
         <FormField control={form.control} name="slug" render={({ field }) => (<FormItem><FormLabel>Slug (optional)</FormLabel><FormControl><Input {...field} placeholder="auto-generated-from-title" /></FormControl><FormMessage /></FormItem>)} />
         <div className="grid grid-cols-2 gap-4">
             <FormField control={form.control} name="artist" render={({ field }) => (<FormItem><FormLabel>Speaker</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />

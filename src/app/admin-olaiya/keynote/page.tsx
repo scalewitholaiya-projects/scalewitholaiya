@@ -19,7 +19,7 @@ const keynoteSchema = z.object({
   title: z.string().min(1, 'Title is required'),
   subtitle: z.string().min(1, 'Subtitle is required'),
   description: z.string().min(1, 'Description is required'),
-  priceInfo: z.string().min(1, 'Pricing info is required'),
+  priceInfo: z.string().min(1, 'This line is required'),
 });
 
 type KeynoteFormValues = z.infer<typeof keynoteSchema>;
@@ -68,7 +68,7 @@ const AdminKeynotePage = () => {
 
       toast({
         title: 'Success',
-        description: 'Keynote page content has been updated.',
+        description: 'Your Speaking page has been updated.',
       });
     } catch (error) {
       console.error("Error updating keynote content:", error);
@@ -83,13 +83,13 @@ const AdminKeynotePage = () => {
   return (
     <div>
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold">Edit Keynote Page Content</h1>
+        <h1 className="text-3xl font-bold">Edit the Speaking Page</h1>
       </div>
       
       <Card>
           <CardHeader>
-              <CardTitle>Keynote Details</CardTitle>
-              <CardDescription>Update the text content for the Keynote sessions page.</CardDescription>
+              <CardTitle>Words on the page</CardTitle>
+              <CardDescription>These show on your Speaking page. Changes appear within about five minutes.</CardDescription>
           </CardHeader>
           <CardContent>
             {loading ? (
@@ -99,10 +99,10 @@ const AdminKeynotePage = () => {
             ) : (
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                        <FormField control={form.control} name="title" render={({ field }) => (<FormItem><FormLabel>Page Title</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                        <FormField control={form.control} name="subtitle" render={({ field }) => (<FormItem><FormLabel>Page Subtitle</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                        <FormField control={form.control} name="title" render={({ field }) => (<FormItem><FormLabel>Main heading</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                        <FormField control={form.control} name="subtitle" render={({ field }) => (<FormItem><FormLabel>Small line above the heading</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                         <FormField control={form.control} name="description" render={({ field }) => (<FormItem><FormLabel>Description</FormLabel><FormControl><Textarea {...field} rows={5} /></FormControl><FormMessage /></FormItem>)} />
-                        <FormField control={form.control} name="priceInfo" render={({ field }) => (<FormItem><FormLabel>Pricing Information</FormLabel><FormControl><Input {...field} placeholder="e.g., Free for all of 2024" /></FormControl><FormMessage /></FormItem>)} />
+                        <FormField control={form.control} name="priceInfo" render={({ field }) => (<FormItem><FormLabel>Line under “Plan your session”</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                         
                         <Button type="submit" disabled={form.formState.isSubmitting}>
                             {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

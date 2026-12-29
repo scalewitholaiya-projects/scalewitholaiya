@@ -1,12 +1,13 @@
 
 'use client';
 
+import { getAllProducts } from '@/lib/products';
 import { loadReviews } from '@/lib/reviews';
 import { useState, useEffect } from 'react';
 import { db } from '@/lib/firebase';
 import { collection, getCountFromServer, doc, getDoc } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { BookOpen, Mic, ShoppingBag, Star, Loader2, ListChecks, MousePointerClick, Calendar, Newspaper, GraduationCap, Wrench } from 'lucide-react';
+import { BookOpen, Mic, ShoppingBag, Star, Loader2, MousePointerClick, Calendar, Newspaper, Wrench } from 'lucide-react';
 
 type AnalyticsData = {
     [key: string]: number;
@@ -18,10 +19,8 @@ const AdminDashboard = () => {
     products: 0,
     podcasts: 0,
     testimonials: 0,
-    waitlist: 0,
     events: 0,
     newsletter: 0,
-    smeGrant: 0,
     freeTools: 0,
   });
   const [analytics, setAnalytics] = useState<AnalyticsData>({});
@@ -31,13 +30,11 @@ const AdminDashboard = () => {
     const fetchStats = async () => {
       try {
         const postCount = (await getCountFromServer(collection(db, 'blogPosts'))).data().count;
-        const productCount = (await getCountFromServer(collection(db, 'products'))).data().count;
+        const productCount = (await getAllProducts()).length;
         const podcastCount = (await getCountFromServer(collection(db, 'podcasts'))).data().count;
         const testimonialCount = (await loadReviews()).filter((r) => !r.hidden).length;
-        const waitlistCount = (await getCountFromServer(collection(db, 'waitlist'))).data().count;
         const eventCount = (await getCountFromServer(collection(db, 'events'))).data().count;
         const newsletterCount = (await getCountFromServer(collection(db, 'newsletterSubscriptions'))).data().count;
-        const smeGrantCount = (await getCountFromServer(collection(db, 'smeGrantBootcampRegistrations'))).data().count;
         const freeToolCount = (await getCountFromServer(collection(db, 'toolLeads'))).data().count;
         
         setStats({
@@ -45,10 +42,8 @@ const AdminDashboard = () => {
           products: productCount,
           podcasts: podcastCount,
           testimonials: testimonialCount,
-          waitlist: waitlistCount,
           events: eventCount,
           newsletter: newsletterCount,
-          smeGrant: smeGrantCount,
           freeTools: freeToolCount,
         });
 
@@ -71,19 +66,17 @@ const AdminDashboard = () => {
   const statCards = [
     { title: 'Blog Posts', icon: BookOpen, count: stats.posts, color: 'text-sky-500' },
     { title: 'Products', icon: ShoppingBag, count: stats.products, color: 'text-orange-500' },
-    { title: 'Keynote Sessions', icon: Mic, count: stats.podcasts, color: 'text-purple-500' },
+    { title: 'Past Sessions', icon: Mic, count: stats.podcasts, color: 'text-purple-500' },
     { title: 'Testimonials', icon: Star, count: stats.testimonials, color: 'text-yellow-500' },
     { title: 'Events', icon: Calendar, count: stats.events, color: 'text-red-500' },
-    { title: 'Waitlist', icon: ListChecks, count: stats.waitlist, color: 'text-green-500' },
     { title: 'Newsletter', icon: Newspaper, count: stats.newsletter, color: 'text-blue-500' },
-    { title: 'SME Grant', icon: GraduationCap, count: stats.smeGrant, color: 'text-indigo-500' },
     { title: 'Free Tools', icon: Wrench, count: stats.freeTools, color: 'text-teal-500' },
   ];
   
   const analyticsCards = [
     { title: 'Build Your Offer Clicks', icon: MousePointerClick, count: analytics.hero_build_offer || 0, color: 'text-amber-500' },
-    { title: 'Book Session Clicks', icon: MousePointerClick, count: analytics.hero_book_session || 0, color: 'text-pink-500' },
-    { title: 'Add to Cart Clicks', icon: MousePointerClick, count: analytics.add_to_cart || 0, color: 'text-blue-500' },
+    // Only products with a price have an Add to Cart button.
+    ...(stats.products > 0 ? [{ title: 'Add to Cart Clicks', icon: MousePointerClick, count: analytics.add_to_cart || 0, color: 'text-blue-500' }] : []),
     { title: 'Blog CTA Clicks', icon: MousePointerClick, count: analytics.blog_cta_book_session || 0, color: 'text-indigo-500' },
   ];
 
