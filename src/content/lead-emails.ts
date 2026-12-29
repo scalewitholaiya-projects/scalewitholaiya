@@ -20,7 +20,7 @@ export const PROBLEM: Record<Track, string> = { enquiries: 'getting enquiries', 
 // ---------- 2. Unfinished tool: once, a day after they started ----------
 
 export const unfinished = (tool: Tool, name: string): Mail => ({
-  subject: `Your ${name} is still open to you`,
+  subject: `Your ${name} ${tool === 'prompts' ? 'are' : 'is'} still open to you`,
   body: `You opened the ${name} but didn’t reach the end. That’s fine. Days get busy.
 
 If you still want your result, you can [start it again here](${LINKS[tool]}). The tool doesn’t keep your answers once the page closes, so you’ll begin from the first question.
@@ -41,7 +41,7 @@ const CHECK_IN: Record<Tool, string> = {
   diagnostic: 'Does the plan fit the time you have?',
 };
 export const checkIn = (tool: Tool, name: string): Mail => ({
-  subject: `How did the ${name} go?`,
+  subject: tool === 'prompts' ? `Did the ${name} help?` : `How did the ${name} go?`,
   body: `You used the ${name} this week. ${CHECK_IN[tool]}
 
 If anything was unclear, reply to this email and I’ll explain it. This is the only follow-up you’ll get about it.`,

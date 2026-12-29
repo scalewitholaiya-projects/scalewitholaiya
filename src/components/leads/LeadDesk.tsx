@@ -101,6 +101,7 @@ function Numbers({ leads }: { leads: LeadData[] }) {
   const now = Date.now();
   const open = leads.filter((l) => !RESTING.includes(l.stage));
   const days = (l: LeadData) => (now - Date.parse(l.stageAt)) / 86_400_000;
+  const stay = (average: number) => { const n = Math.round(average); return `${n < 1 ? 'less than a day' : n === 1 ? '1 day' : `${n} days`} on average`; };
   const share = (part: number, whole: number) => (whole ? `${part} of ${whole}` : 'No one yet');
   const hot = leads.filter((l) => l.hotAt);
   const inTime = hot.filter((l) => (l.answeredHotAt && Date.parse(l.answeredHotAt) - Date.parse(l.hotAt!) < 86_400_000) || l.call).length;
@@ -117,7 +118,7 @@ function Numbers({ leads }: { leads: LeadData[] }) {
     <div className="grid gap-6 lg:grid-cols-2">
       <Card className="lg:row-span-2"><CardContent className="pt-6"><h2 className="mb-4 text-lg font-semibold">Where everyone stands</h2>
         <ul className="space-y-3">{(Object.keys(STAGES) as Stage[]).map((s) => { const here = leads.filter((l) => l.stage === s); return (
-          <li key={s} className="text-sm"><div className="mb-1 flex justify-between gap-3"><span className="font-medium">{STAGES[s]}</span><span className="text-muted-foreground">{here.length}{here.length > 0 && `, ${Math.round(here.reduce((n, l) => n + days(l), 0) / here.length)} days on average`}</span></div><div className="h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-primary" style={{ width: `${(100 * here.length) / most}%` }} /></div></li>
+          <li key={s} className="text-sm"><div className="mb-1 flex justify-between gap-3"><span className="font-medium">{STAGES[s]}</span><span className="text-muted-foreground">{here.length}{here.length > 0 && ` (${stay(here.reduce((n, l) => n + days(l), 0) / here.length)})`}</span></div><div className="h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-primary" style={{ width: `${(100 * here.length) / most}%` }} /></div></li>
         ); })}</ul></CardContent></Card>
       <Card><CardContent className="pt-6"><h2 className="mb-1 text-lg font-semibold">Your weekly check</h2><p className="mb-4 text-sm text-muted-foreground">The aims are starting points from your Module 4 plan.</p>
         <ul className="divide-y text-sm">{measures.map(([name, now, aim]) => <li key={name} className="flex items-baseline justify-between gap-4 py-2.5"><span>{name}</span><span className="shrink-0 text-right"><span className="font-semibold">{now}</span><span className="block text-xs text-muted-foreground">Aim: {aim}</span></span></li>)}</ul></CardContent></Card>
@@ -174,7 +175,7 @@ export function LeadDesk({ ask, banner }: { ask: Act; banner?: string }) {
 
       {tab === 'today' && (today.length ? <div className="grid items-start gap-6 lg:grid-cols-2">{today.map((s) => (
         <Card key={s.title}><CardContent className="pt-6"><h2 className="mb-3 text-lg font-semibold">{s.title}</h2><ul className="divide-y">{s.items.map((i) => { const l = data.leads.find((x) => x.id === i.id)!; return (
-          <li key={i.id}><button onClick={() => setOpen(i.id)} className="-mx-2 block w-[calc(100%+1rem)] rounded-md px-2 py-3 text-left hover:bg-muted/60"><span className="flex items-center gap-2 font-medium">{l.name}<GroupTag {...score(l as Lead)} /></span><span className="mt-0.5 block text-sm">{i.text}</span><span className="block text-sm text-muted-foreground">{service(l as Lead) === 'Not known yet' ? 'Service not known yet' : `Service to discuss: ${service(l as Lead)}`}</span></button></li>
+          <li key={i.id}><button onClick={() => setOpen(i.id)} className="-mx-2 block w-[calc(100%+1rem)] rounded-md px-2 py-3 text-left hover:bg-muted/60"><span className="flex items-center gap-2 font-medium">{l.name}<GroupTag {...score(l as Lead)} /></span><span className="mt-0.5 block text-sm">{i.text}</span>{!i.text.includes(service(l as Lead)) && <span className="block text-sm text-muted-foreground">{service(l as Lead) === 'Not known yet' ? 'Service not known yet' : `Service to discuss: ${service(l as Lead)}`}</span>}</button></li>
         ); })}</ul></CardContent></Card>
       ))}</div> : <Card><CardContent className="py-16 text-center text-muted-foreground">No hot leads, calls or late steps today.</CardContent></Card>)}
       {tab === 'all' && <AllLeads leads={data.leads} act={act} onOpen={setOpen} />}

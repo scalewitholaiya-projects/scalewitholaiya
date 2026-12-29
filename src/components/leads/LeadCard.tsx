@@ -71,7 +71,7 @@ export function LeadCard({ card, others, act, onClose }: { card: Card; others: C
 
   return (
     <Sheet open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-2xl">
+      <SheetContent className="w-full overflow-y-auto outline-none sm:max-w-2xl" onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}>
         <SheetHeader className="pr-8 text-left">
           <SheetTitle className="flex flex-wrap items-center gap-3 text-2xl">{card.name}<GroupTag group={group} points={points} /></SheetTitle>
           <SheetDescription>{[card.business.name, STAGES[card.stage], card.email, card.phone].filter(Boolean).join(' · ')}</SheetDescription>

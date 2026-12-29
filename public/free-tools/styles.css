@@ -476,6 +476,7 @@ section.card .field input, section.card .field select { width: 100%; }
 
 /* The seven questions */
 .asks { padding-block: 0 2.6rem; }
+.asks.alone { padding-top: 2.6rem; }
 .asks-card { background: #e9f4f0; border: 1px solid #c4dfd6; border-radius: 22px; padding: 1.6rem 1.25rem; }
 .asks-card > :last-child { margin-bottom: 0; }
 .asks-card h2:focus { outline: none; }

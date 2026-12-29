@@ -5,8 +5,11 @@
 export interface Option { value: string; label: string }
 export interface Question { id: 'what' | 'team' | 'problem' | 'often' | 'timing' | 'decides' | 'help'; ask: string; options: Option[] }
 
-export const HEADING = 'Want Ismail to look at this with you?';
-export const INTRO = 'Seven short questions. Skip any you like. You keep your free result either way.';
+export const HEADING = 'Want a personal reply from Ismail?';
+export const INTRO = 'Tell him a little about your business. Seven short questions, and you can skip any you like. You keep your free result either way.';
+/** On the page that holds only the questions. */
+export const PAGE_HEADING = 'Seven short questions';
+export const PAGE_INTRO = 'Skip any you like. We only need your name, your email and the last answer.';
 
 export const QUESTIONS: Question[] = [
   { id: 'what', ask: 'What does your business do?', options: [] },

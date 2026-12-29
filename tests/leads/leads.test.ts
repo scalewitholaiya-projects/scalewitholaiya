@@ -208,7 +208,7 @@ describe('Grace: not known yet, and treated well', () => {
     await saveSettings({ sending: 'on' });
     await run.toolStarted({ name: 'Grace', email: 'grace@example.com', tool: 'prompts', tips: false });
     await run.toolFinished('grace@example.com', 'prompts');
-    assert.deepEqual(await days('Grace', 30), ['2: How did the Ready-Made Prompts go?']);
+    assert.deepEqual(await days('Grace', 30), ['2: Did the Ready-Made Prompts help?']);
   });
   test('an unfinished tool gets one reminder', async () => {
     await saveSettings({ sending: 'on' });

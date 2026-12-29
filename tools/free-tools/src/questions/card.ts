@@ -4,7 +4,7 @@ import { CONTACT } from '../contact.ts';
 import { visitor, type Tool } from '../details.ts';
 import { announce, h } from '../dom.ts';
 import { BOOK_BUTTON, button, clearError, radioGroup, showErrors } from '../ui.ts';
-import { CONTACT_ASK, CONTACT_OPTIONS, HEADING, HOW_USED, INTRO, MAX_WHAT, QUESTIONS, WHATSAPP_ASK, type Answers } from './data.v1.ts';
+import { CONTACT_ASK, CONTACT_OPTIONS, HEADING, HOW_USED, INTRO, MAX_WHAT, PAGE_HEADING, PAGE_INTRO, QUESTIONS, WHATSAPP_ASK, type Answers } from './data.v1.ts';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 type State = 'closed' | 'open' | 'sending' | 'failed' | 'sent' | 'declined';
@@ -28,7 +28,7 @@ async function finished(tool: Tool): Promise<void> {
 }
 
 export function questionsCard(tool: Tool | null, sample = false): HTMLElement {
-  const box = h('div', { class: 'wrap body asks no-print', hidden: true });
+  const box = h('div', { class: `wrap body asks${tool ? '' : ' alone'} no-print`, hidden: true });
   if (sample) return box;
   if (tool) void finished(tool);
   void website().then(({ on }) => { if (on) { box.hidden = false; draw(); } });
@@ -77,7 +77,7 @@ export function questionsCard(tool: Tool | null, sample = false): HTMLElement {
       QUESTIONS.map((q, i) => (q.options.length
         ? radioGroup(`ask-${q.id}`, [`${i + 1}. ${q.ask}`], q.options, answers[q.id], (v) => { answers[q.id] = v; })
         : h('div', { class: 'question card' }, h('label', { for: 'ask-what', class: 'ask' }, `${i + 1}. ${q.ask}`), h('p', { class: 'example' }, 'One short line is enough. Please leave out private details.'), what))),
-      radioGroup('ask-contact', [CONTACT_ASK, h('small', {}, ' (needed)')], CONTACT_OPTIONS, extra.contact || undefined, (v) => { extra.contact = v; }),
+      radioGroup('ask-contact', [h('span', {}, CONTACT_ASK, h('small', {}, ' (needed)'))], CONTACT_OPTIONS, extra.contact || undefined, (v) => { extra.contact = v; }),
       h('details', {}, h('summary', {}, 'Would WhatsApp suit you better?'),
         typed('ask-phone', 'Your WhatsApp number, with the country code', 'phone', { type: 'tel', autocomplete: 'tel', maxlength: 24, inputmode: 'tel' }),
         h('label', { class: 'option' }, whatsapp, h('span', {}, WHATSAPP_ASK))),
@@ -91,8 +91,8 @@ export function questionsCard(tool: Tool | null, sample = false): HTMLElement {
     box.replaceChildren(h('div', { class: 'asks-card' }, (
       state === 'closed' ? [title(HEADING), h('p', {}, INTRO), button('Answer the questions', () => show('open'), 'primary')]
       : state === 'sent' ? [title('Thank you. Ismail has your answers'), h('p', {}, 'He’ll read them himself and write to you. If you’d rather choose a time now, you can.'), book]
-      : state === 'declined' ? [title('That’s fine. Nothing was sent'), h('p', {}, 'Your answers stayed on this page, and nobody will contact you about them. Your result is still yours.'), button('Change my mind', () => show('open'))]
-      : [title(HEADING), h('p', {}, INTRO), form()]) as Node[]));
+      : state === 'declined' ? [title('That’s fine. Nothing was sent'), h('p', {}, 'Your answers stayed on this page, and nobody will contact you about them.' + (tool ? ' Your result is still yours.' : '')), button('Change my mind', () => show('open'))]
+      : [title(tool ? HEADING : PAGE_HEADING), h('p', {}, tool ? INTRO : PAGE_INTRO), form()]) as Node[]));
   }
   return box;
 }
