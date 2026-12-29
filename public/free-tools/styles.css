@@ -227,6 +227,7 @@ select { font: inherit; min-height: 2.9rem; padding: .3rem .8rem; border: 1.5px 
 .status { font-weight: 700; color: var(--emerald-dark); }
 .status.wait { color: var(--alert); }
 .card .link { margin-left: -.4rem; }
+.card .picked .link { margin-left: 0; padding-left: 0; }
 
 /* Prompts */
 .words { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--navy); }
@@ -315,7 +316,9 @@ input[type=datetime-local] { font: inherit; min-height: 2.9rem; padding: .3rem .
 .nudge:focus { outline: none; }
 .options + .quiet, .options + div > .field { margin-top: 1rem; }
 section.card > h3, section.card > .ladders + h3 { margin-top: 1.6rem; }
-section.card > label { display: block; font-weight: 700; color: var(--navy); margin-top: 1rem; }
+section.card > label:not(.option) { display: block; font-weight: 700; color: var(--navy); margin-top: 1rem; }
+section.card > label.option { font-weight: 600; margin-top: 1rem; }
+#quick-bar + .offer { margin-top: 1.2rem; }
 form > .fix { margin: -.4rem 0 1.4rem; padding-inline: 1.7rem; }
 .versus { gap: 1rem; }
 .versus > div { background: var(--sand-soft); border-radius: 14px; padding: 1rem; min-width: 0; overflow-wrap: anywhere; }

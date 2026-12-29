@@ -153,10 +153,10 @@ export function LeadDesk({ ask, banner }: { ask: Act; banner?: string }) {
       if (action === 'wrote') toast({ title: 'Saved. The next step is on the card.' });
       return result ?? true;
     } catch (e) {
-      toast({ title: e instanceof Error ? e.message : 'Something went wrong.', variant: 'destructive' });
+      toast({ title: e instanceof Error ? e.message : 'Something went wrong.', variant: banner ? 'default' : 'destructive' });
       return undefined;
     }
-  }, [ask, load, toast]);
+  }, [ask, banner, load, toast]);
 
   if (problem) return <div className="py-16 text-center"><p className="mb-4 text-muted-foreground">{problem}</p><Button variant="outline" onClick={() => void load()}>Try again</Button></div>;
   if (!data) return <Loader2 className="mx-auto my-24 h-8 w-8 animate-spin text-primary" aria-label="Loading" />;
