@@ -1,6 +1,6 @@
 import { NextResponse, after } from 'next/server';
 import { app } from '@/lib/firebase';
-import { leadsOn } from '@/lib/leads/config';
+import { leadsOn, practice } from '@/lib/leads/config';
 import { toolStarted } from '@/lib/leads/run';
 import { addToNewsletter } from '@/lib/newsletter';
 
@@ -31,6 +31,8 @@ export async function POST(request: Request) {
   if (!name || name.length > 80 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !TOOLS.includes(body?.tool)) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
+  // A preview lets the tools open, and saves nothing.
+  if (practice()) return NextResponse.json({ ok: true, practice: true });
 
   const shared = { email: { stringValue: email }, createdAt: { timestampValue: new Date().toISOString() }, read: { booleanValue: false } };
   const tips = body.tips === true;
