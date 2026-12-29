@@ -457,6 +457,12 @@ section.card .field input, section.card .field select { width: 100%; }
 .asks-card { background: #e9f4f0; border: 1px solid #c4dfd6; border-radius: 22px; padding: 1.6rem 1.25rem; }
 .asks-card > :last-child { margin-bottom: 0; }
 .asks-card h2:focus { outline: none; }
+/* The small note about points. Navy, so nobody misses it on the pale card. */
+.points-notice { display: flex; gap: .7rem; align-items: start; background: var(--navy); color: #d9e0e8; border-radius: 14px; padding: .85rem 1rem; margin: 0 0 1.4rem; font-size: .92rem; line-height: 1.5; }
+.points-notice .icon { color: var(--gold); width: 1.5rem; height: 1.5rem; }
+.points-notice p { margin: 0; }
+.points-notice :is(strong, a, a:hover) { color: var(--ivory); }
+.points-notice a:focus-visible { outline-color: var(--gold); }
 .asks-card details { margin-bottom: 1.4rem; }
 .asks-card details .field { margin-top: 1rem; }
 .asks-card input[type=tel] { font: inherit; width: 100%; min-height: 2.9rem; padding: .3rem .8rem; border: 1.5px solid #8d95a0; border-radius: 10px; background: #fff; color: var(--navy); }

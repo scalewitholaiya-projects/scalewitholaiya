@@ -168,6 +168,7 @@ export function LeadCard({ card, others, act, onClose }: { card: Card; others: C
               {(Object.keys(PERMISSIONS) as (keyof typeof PERMISSIONS)[]).map((k) => { const p = card.may[k]; return (
                 <li key={k}><span className="font-medium">{PERMISSIONS[k]}:</span> {!p ? 'not given' : p.stoppedAt ? `stopped on ${day(p.stoppedAt)}` : `yes, on ${day(p.at)}`}{p && <span className="block text-muted-foreground">{p.wording}</span>}</li>
               ); })}
+              {card.answeredAt && <li><span className="font-medium">Notice about points:</span> {card.pointsNotice ? `shown on ${day(card.pointsNotice.at)}` : 'not shown'}{card.pointsNotice && <span className="block text-muted-foreground">{card.pointsNotice.version}</span>}</li>}
             </ul>
             <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium">They gave you permission in a message or on a call</summary>
               <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={async (e) => { e.preventDefault(); if (await act('permission', { id, ...said })) setSaid({ ...said, words: '' }); }}>

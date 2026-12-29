@@ -46,6 +46,14 @@ export const WHATSAPP_ASK = 'Ismail may also message me on WhatsApp about this. 
 export const TIPS_ASK = 'Also email me practical AI tips. I can stop at any time.';
 export const HOW_USED = 'Ismail reads your answers himself. They help him decide who to help first and which kind of help fits. They never change a price or whether you get a reply.';
 
+/** The small note the lawyer asked for: shown above the questions, before anyone answers. It matches section 4 of the Privacy Policy. */
+export const POINTS_NOTICE = {
+  title: 'Sending your answers means they get points.',
+  text: 'They help Ismail decide who to help first and which service may fit. He reads every answer himself, and points never change a price or whether you get a reply. The questions are optional.',
+};
+/** Saved with each set of answers. Change the words above? Add a new version at the front, and keep the older ones. */
+export const NOTICE_VERSIONS = ['v1, 29 December 2026'];
+
 /** Saved with each permission, so we can always show what someone agreed to. Raise it when any wording above changes. */
 export const WORDING_VERSION = 'v1, 29 December 2026';
 

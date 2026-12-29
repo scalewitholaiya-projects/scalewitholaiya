@@ -127,7 +127,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
       lead.email ||= other.email; lead.phone ||= other.phone; lead.role ||= other.role; lead.language ||= other.language;
       lead.business = { ...other.business, ...lead.business };
       lead.answers = { ...other.answers, ...lead.answers };
-      lead.answeredAt ??= other.answeredAt; lead.contact ??= other.contact; lead.call ??= other.call;
+      lead.answeredAt ??= other.answeredAt; lead.contact ??= other.contact; lead.pointsNotice ??= other.pointsNotice; lead.call ??= other.call;
       lead.tools = { ...other.tools, ...lead.tools };
       lead.sent = { ...other.sent, ...lead.sent };
       // A stop on either card wins.

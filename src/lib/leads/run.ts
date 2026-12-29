@@ -45,7 +45,7 @@ export async function toolFinished(email: string, tool: Tool): Promise<void> {
 
 // ---------- the seven questions ----------
 
-export interface Given { name: string; email: string; from: string; answers: Answers; contact: 'talk' | 'email'; phone?: string; whatsapp: boolean }
+export interface Given { name: string; email: string; from: string; answers: Answers; contact: 'talk' | 'email'; /** The version of the notice about points that was above the questions. */ notice?: string; phone?: string; whatsapp: boolean }
 
 export async function answered(given: Given): Promise<void> {
   const now = iso();
@@ -58,6 +58,7 @@ export async function answered(given: Given): Promise<void> {
     card.answers = { ...card.answers, ...given.answers };
     card.answeredAt = now;
     card.contact = given.contact;
+    if (given.notice) card.pointsNotice = { at: now, version: given.notice }; else delete card.pointsNotice;
     card.source.latest = given.from;
     delete card.imported;
     // Someone who stopped everything stays stopped until Ismail has checked that it is really them.
@@ -66,7 +67,7 @@ export async function answered(given: Given): Promise<void> {
     if (given.phone && given.whatsapp && !back) card.may.whatsapp = { at: now, wording: `“${WHATSAPP_ASK}” (${WORDING_VERSION})` };
     delete card.repliedAt;
     delete card.next;
-    log(card, 'answers', summary(card), now);
+    log(card, 'answers', `${summary(card)}\nNotice about points: ${given.notice ? `shown (${given.notice})` : 'not shown'}`, now);
     if (['new', 'nurturing', 'quiet', 'closed'].includes(card.stage)) move(card, 'qualifying', now);
     card.lastActivityAt = now;
     hot = refresh(card);

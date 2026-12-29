@@ -1,5 +1,5 @@
 // Checks what the website's own forms and Calendly send in, before any of it reaches a card.
-import { cleanAnswers, type Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
+import { NOTICE_VERSIONS, cleanAnswers, type Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { cleanPhone, validEmail } from './guard.ts';
 import { TOOL_NAMES, isTool, type Tool } from './types.ts';
 import type { Booking, Given } from './run.ts';
@@ -17,7 +17,7 @@ export function readForm(body: unknown): Form {
   // Without a clear yes, nothing is kept. The form itself doesn't send a "no" at all.
   if (b.kind !== 'answers' || !name || (b.contact !== 'talk' && b.contact !== 'email')) return null;
   const phone = cleanPhone(b.phone);
-  return { kind: 'answers', given: { name, email, from: isTool(b.tool) ? TOOL_NAMES[b.tool] : 'Questions page', answers: cleanAnswers(b.answers), contact: b.contact, ...(phone && { phone }), whatsapp: Boolean(phone) && b.whatsapp === true } };
+  return { kind: 'answers', given: { name, email, from: isTool(b.tool) ? TOOL_NAMES[b.tool] : 'Questions page', answers: cleanAnswers(b.answers), contact: b.contact, ...(NOTICE_VERSIONS.includes(b.notice as string) && { notice: b.notice as string }), ...(phone && { phone }), whatsapp: Boolean(phone) && b.whatsapp === true } };
 }
 
 const PROBLEMS: [RegExp, string][] = [[/enquir|lead/i, 'enquiries'], [/repl/i, 'replies'], [/follow/i, 'followup'], [/clos|sales/i, 'closing'], [/time/i, 'time']];
