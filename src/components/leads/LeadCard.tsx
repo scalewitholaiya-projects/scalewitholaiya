@@ -9,12 +9,15 @@ import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
 import { DOUBTS, RESEARCH_NOTE, RESEARCH_PROMPT, followUps, personal } from '@/content/lead-messages';
+import { brandFollowUps } from '@/content/brand-messages';
+import { missing } from '@/content/brand-brief';
 import { whenText } from '@/lib/leads/card';
 import { handoverNote } from '@/lib/leads/handover';
-import { score, service, track } from '@/lib/leads/score';
+import { brandWaiting, score, service, track } from '@/lib/leads/score';
 import { GROUPS, SALES, STAGES, TOOL_NAMES, type Lead, type Tool } from '@/lib/leads/types';
 import { cn } from '@/lib/utils';
 import { QUESTIONS } from '../../../tools/free-tools/src/questions/data.v1';
+import { BrandAnswers } from './BrandBriefs';
 import { MessageBox } from './MessageBox';
 import { SalesPanel } from './SalesPanel';
 import { CopyButton, GroupTag, Part, Pick, day, dayTime, field, type Act, type Card } from './shared';
@@ -29,7 +32,10 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, onCl
   const { points, lines, group, byHand } = score(lead);
   const change = (c: Record<string, unknown>) => act('update', { id, change: c });
   const known = { first: card.name.split(/\s+/)[0], track: track(lead), often: card.answers.often, business: card.business.name };
-  const plan = followUps(known);
+  const brand = card.brands?.at(-1);
+  const plan = brand ? brandFollowUps({ first: known.first, brand: String(brand.answers.brand ?? ''), done: Boolean(brand.doneAt), missing: missing(brand.answers).map((q) => q.chase!) }) : followUps(known);
+  // Someone who registered a brand gets a personal message first, whatever their score.
+  const waiting = Boolean(brandWaiting(lead)) && (card.stage === 'won' || !['booked', 'held', 'ready', ...SALES].includes(card.stage));
   /** The sales steps show once there is a call to talk about, and only when their switch is on. */
   const selling = sales && (Boolean(card.call || card.deal) || ['held', 'ready', ...SALES].includes(card.stage));
   const [note, setNote] = useState('');
@@ -82,12 +88,14 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, onCl
             </Part>
           )}
 
+          {brand && <Part title={card.brands!.length > 1 ? 'Brands they want built' : 'The brand they want built'}><div className="space-y-3">{[...card.brands!].reverse().map((b, i) => <BrandAnswers key={b.id} brand={b} lead={card} open={i === 0} />)}</div></Part>}
+
           {selling && <SalesPanel card={card} act={act} payOn={payOn} />}
 
-          {card.stage !== 'stop' && !(selling && SALES.includes(card.stage)) && (
+          {card.stage !== 'stop' && (waiting || !(selling && SALES.includes(card.stage))) && (
             <Part title="Messages you can send">
               <div className="space-y-3">
-                {group === 'hot' && !['booked', 'held', 'ready', ...SALES].includes(card.stage) && <MessageBox key={`f${card.followUps}`} first lead={card} message={plan[Math.min(card.followUps, plan.length - 1)]} act={act} />}
+                {(waiting || (group === 'hot' && !['booked', 'held', 'ready', ...SALES].includes(card.stage))) && <MessageBox key={`f${card.followUps}${waiting}`} first lead={card} message={plan[waiting ? 0 : Math.min(card.followUps, plan.length - 1)]} act={act} />}
                 <details className="rounded-lg border p-4"><summary className="cursor-pointer text-sm font-semibold">All six follow-ups, and what to send after a call</summary>
                   <div className="mt-4 space-y-3">{[...plan, ...personal(known)].map((m) => <MessageBox key={m.name} lead={card} message={m} act={act} />)}</div>
                 </details>

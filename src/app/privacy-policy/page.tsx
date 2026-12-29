@@ -39,6 +39,7 @@ const PrivacyPolicyPage = () => (
         <li><strong>Free tools:</strong> your name, email address, which free tools you use{leads && ' and finish'} and whether you asked for tips. {emailed ? 'When you finish, your result is sent through our website so we can email you a copy. We do not save it in our own records.' : 'The answers you give inside a tool stay on your device. We do not receive them.'}</li>
         <li><strong>Website Check:</strong> the web address you type. Our website opens that page once to look at it. {leads && 'We keep the address and what the check found with your other details, so we can help you with it. '}We only look at what anyone can see on the page.</li>
         {leads && <li><strong>Questions about your business (optional):</strong> what your business does, its size, what you want help with, how often the problem happens, when you want it fixed, who decides, and the kind of help you prefer. We also keep how you said we may contact you and, if you give it, your WhatsApp number. If you choose “No, thank you”, nothing you answered is sent to us.</li>}
+        {leads && <li><strong>Build My Brand registration:</strong> your name, email address, WhatsApp number if you give it, and what you tell us about your brand: what you sell, your customers, the look you want, your files link, the contact details and prices to print, and who approves the design. We save your answers each time you move to the next step, even if you don’t finish.</li>}
         <li><strong>2x Revenue Roadmap registration (now closed):</strong> your name, email address, amount paid and payment reference. Paystack handled the payment. We did not receive or store your full card details.</li>
         <li><strong>Page to Purpose registration (form now closed, please message us on WhatsApp to join):</strong> your name, email address, phone or WhatsApp number, details about your business and goals, your reading habits, and your answers about faith and values.</li>
         <li><strong>SME Grant bootcamp registration (now closed):</strong> name, email address, phone or WhatsApp number, gender, location, business details, and answers about grants, loans and funding.</li>
@@ -54,6 +55,7 @@ const PrivacyPolicyPage = () => (
         The old Page to Purpose form asked about faith and values. The law treats this as sensitive information. We use those answers only
         to run that programme, and only with your consent. You can withdraw your consent at any time by contacting us.
       </p>
+      {leads && <p>Build My Brand doesn’t ask about your faith. If you mention it because it shapes your designs, we use it only for those designs, with your consent, and you can withdraw that at any time.</p>}
     </LegalSection>
 
     <LegalSection title="4. Why we use your details">
@@ -65,6 +67,7 @@ const PrivacyPolicyPage = () => (
         {leads && <>
           <li>To contact you about the answers you sent us. We do this only if you say yes, and you can take that yes back at any time.</li>
           <li>To decide who to help first and which service may fit. Fixed rules give your answers points. They look at your problem, timing, who decides, the help you want and what you do next. A person reads your answers and decides what happens. The points never change a price or whether you get a reply. This is our legitimate interest in answering people in a sensible order, and you can object to it.</li>
+          <li>To plan, price and design the brand you registered, and to contact you about it, because you asked us to. We give those answers points in the same way.</li>
           <li>To send reminders about a call you booked, because you asked for the call.</li>
           <li>To message you on WhatsApp about your answers, only if you tick the box for it or write to us there first.</li>
         </>}
@@ -99,7 +102,7 @@ const PrivacyPolicyPage = () => (
 
     <LegalSection title="6. Information kept in your browser">
       <p>
-        This website uses your browser’s storage to remember things such as your light or dark theme, the items in your cart, and your name and email address for the free tools. Services
+        This website uses your browser’s storage to remember things such as your light or dark theme, the items in your cart, {leads && 'your Build My Brand answers until you clear them, '}and your name and email address for the free tools. Services
         like Paystack, Stripe and Calendly may set their own cookies when you use them. You can clear these at any time in your browser settings.
       </p>
     </LegalSection>

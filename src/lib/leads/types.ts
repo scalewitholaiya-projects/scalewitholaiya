@@ -1,4 +1,5 @@
 // One card per person. Everything Module 4 knows about them is on it.
+import type { BrandAnswers } from '../../content/brand-brief.ts';
 import type { Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
 
 export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check';
@@ -38,6 +39,17 @@ export interface Call {
 export interface NextStep { what: string; who: string; due: string; own?: boolean }
 export interface Entry { at: string; kind: 'tool' | 'answers' | 'email' | 'message' | 'reply' | 'call' | 'note' | 'change' | 'stop'; text: string }
 export interface Checks { problem: boolean; number: boolean; decider: boolean; realistic: boolean }
+
+/** One brand someone wants built, from /build-my-brand. */
+export interface Brand {
+  id: string;
+  /** Held by the browser that registered it, so only that person can change these answers. */
+  key: string;
+  at: string; savedAt: string; doneAt?: string;
+  /** The version of the notices they saw. */
+  wording: string;
+  answers: BrandAnswers;
+}
 
 /** What was heard on the Growth Call. The four numbers are always theirs, never ours, and money is in their own currency. */
 export interface Sheet {
@@ -87,6 +99,8 @@ export interface Lead {
   contact?: 'talk' | 'email';
   /** The notice about points they saw before their latest answers. */
   pointsNotice?: { at: string; version: string };
+  /** Brands they asked us to build. */
+  brands?: Brand[];
   tools: Partial<Record<Tool, { startedAt: string; finishedAt?: string }>>;
   source: { first: string; latest: string; campaign?: string };
   may: { tips?: Permission; contact?: Permission; whatsapp?: Permission };

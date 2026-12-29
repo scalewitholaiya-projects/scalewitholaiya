@@ -1,0 +1,95 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowDown } from 'lucide-react';
+import { BriefForm } from '@/components/brand-brief/BriefForm';
+import Footer from '@/components/Footer';
+import Header from '@/components/Header';
+import NetField from '@/components/NetField';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
+
+const description = 'Register your brand and answer six short steps about your business. We use your answers to design your logo, colours, fonts and everything you print or post.';
+export const metadata: Metadata = {
+  title: 'Build My Brand | Scale with Olaiya',
+  description,
+  alternates: { canonical: 'https://www.scalewitholaiya.com/build-my-brand' },
+  openGraph: { title: 'Build My Brand', description, url: 'https://www.scalewitholaiya.com/build-my-brand', siteName: 'Scale with Olaiya', type: 'website' },
+};
+
+const steps = [
+  ['You tell us', 'Register your brand and answer what you can. You can stop and come back.'],
+  ['We agree the work', 'Ismail reads your answers. You agree what we’ll make and the price, in writing, before anything starts.'],
+  ['You choose a direction', 'We show you different logo ideas, each on real things like a phone screen and a business card. You pick one.'],
+  ['You get your files', 'We build the rest around your choice, sorted into folders and ready for screen and print.'],
+];
+const kit = [
+  ['Logo', 'Every version you need, for light, dark, tiny and huge.'], ['Brand guide', 'How to use your logo, colours, fonts and words.'],
+  ['Social media', 'Profile pictures, covers and post designs to reuse.'], ['Stationery', 'Business cards, letterhead, invoices and email signature.'],
+  ['Packaging', 'Labels, bags, boxes and tags, if you sell products.'], ['Signs and prints', 'Flyers, banners, menus and shop signs.'],
+];
+const faqs = [
+  ['What does it cost?', 'That depends on what you need made. We agree the list and the price with you in writing before any work starts. Answering these questions costs nothing.'],
+  ['I don’t know what I want it to look like. Is that a problem?', 'No. Tell us about your customers and how you’d like to be described, and leave the design questions empty. Choosing the look is our job.'],
+  ['I already have a logo. Can you work with it?', 'Yes. Choose “I have a brand and want a new look” or “I like my brand and need more made from it”, and tell us what should stay.'],
+  ['Will you check that my name is free to use?', 'We search the web for brands that could be confused with yours. That isn’t a company or trademark search, so please have one done before you print in large numbers.'],
+  ['Who can see my answers?', 'They’re stored privately, and only our administrator account can open them. We never sell them, and we don’t publish them.'],
+];
+
+const BuildMyBrandPage = () => (
+  <div className="flex min-h-screen flex-col">
+    <Header />
+    <main className="flex-grow pt-16">
+      <section className="dark relative overflow-hidden bg-[#0F1B2D] text-foreground">
+        <div className="hero-glow" aria-hidden="true" />
+        <NetField />
+        <div className="container relative mx-auto px-6 pb-14 pt-14 md:pb-16 md:pt-20">
+          <div className="mx-auto max-w-6xl">
+            <p className="font-medium text-primary">Build My Brand</p>
+            <h1 className="mt-3 max-w-3xl text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">Tell us about your business. <span className="text-primary">We’ll build the brand.</span></h1>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[#B9C4D0]">Six short steps cover what a designer needs to know, from how you spell your name to what goes on your business card. Most questions are optional.</p>
+            <Button asChild size="lg" className="mt-8"><a href="#questions">Register my brand<ArrowDown /></a></Button>
+          </div>
+        </div>
+      </section>
+
+      <section id="questions" className="ambient scroll-mt-16 py-10 sm:py-16">
+        <div className="container mx-auto px-4 sm:px-6"><div className="mx-auto max-w-6xl"><BriefForm /></div></div>
+      </section>
+
+      <section className="border-t border-border bg-secondary/30 py-16 sm:py-20">
+        <div className="container mx-auto px-6">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="text-3xl font-semibold sm:text-4xl">What happens after you send it</h2>
+            <ol className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {steps.map(([name, text], i) => <li key={name} className="border-t-2 border-primary pt-5"><h3 className="text-2xl font-semibold"><span className="mr-2 text-primary">{i + 1}</span>{name}</h3><p className="mt-2 leading-relaxed text-muted-foreground">{text}</p></li>)}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 sm:py-20">
+        <div className="container mx-auto px-6">
+          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[20rem_1fr] lg:gap-16">
+            <div><h2 className="text-3xl font-semibold sm:text-4xl">What a brand kit can hold</h2><p className="mt-4 leading-relaxed text-muted-foreground">A teacher and a food seller need different things. We agree on yours before we start.</p></div>
+            <dl className="grid gap-x-10 sm:grid-cols-2">{kit.map(([name, text]) => <div key={name} className="border-t border-border py-5"><dt className="font-display text-2xl font-semibold">{name}</dt><dd className="mt-1 leading-relaxed text-muted-foreground">{text}</dd></div>)}</dl>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-border bg-secondary/30 py-16 sm:py-20">
+        <div className="container mx-auto px-6">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="text-3xl font-semibold sm:text-4xl">Questions people ask first</h2>
+            <Accordion type="single" collapsible className="mt-6">
+              {faqs.map(([q, a]) => <AccordionItem key={q} value={q}><AccordionTrigger className="text-left text-base">{q}</AccordionTrigger><AccordionContent className="text-base leading-relaxed text-muted-foreground">{a}</AccordionContent></AccordionItem>)}
+            </Accordion>
+            <p className="mt-8 text-muted-foreground">Read how we handle your details in our <Link href="/privacy-policy" className="font-medium text-primary hover:underline">Privacy Policy</Link>.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <Footer />
+  </div>
+);
+
+export default BuildMyBrandPage;

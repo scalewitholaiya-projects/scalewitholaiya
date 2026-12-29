@@ -38,7 +38,7 @@ const otherLinks = [
 // These pages start with a dark picture, so the menu needs light text until the visitor scrolls.
 const darkTopPages = ['/', '/shop', '/keynote', '/events', '/websites'];
 // On these the picture starts below the menu, so the menu itself is navy until then.
-const navyMenuPages = ['/about', '/pricing', '/diary'];
+const navyMenuPages = ['/about', '/pricing', '/diary', '/build-my-brand'];
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);

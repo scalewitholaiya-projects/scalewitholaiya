@@ -12,11 +12,12 @@ import { lagosDay, score, service } from '@/lib/leads/score';
 import { monthOf } from '@/lib/leads/deal';
 import { GROUPS, RESTING, SALES, STAGES, type Lead, type Stage } from '@/lib/leads/types';
 import { labelOf, QUESTIONS } from '../../../tools/free-tools/src/questions/data.v1';
+import { BrandList } from './BrandBriefs';
 import { LeadCard } from './LeadCard';
 import { LeadEmails, LeadSettings } from './LeadSettings';
 import { GroupTag, Pick, day, type Act, type Card as LeadData, type Loaded } from './shared';
 
-const TABS = { today: 'Today', all: 'All leads', numbers: 'Numbers', emails: 'Emails', settings: 'Settings' } as const;
+const TABS = { today: 'Today', all: 'All leads', brands: 'Brands', numbers: 'Numbers', emails: 'Emails', settings: 'Settings' } as const;
 const options = (id: string): [string, string][] => QUESTIONS.find((q) => q.id === id)!.options.map((o) => [o.value, o.label]);
 
 function AddLead({ act }: { act: Act }) {
@@ -88,7 +89,7 @@ function AllLeads({ leads, act, sales, onOpen }: { leads: LeadData[]; act: Act; 
             <li key={lead.id}><button onClick={() => onOpen(lead.id)} className="grid w-full gap-x-4 gap-y-1 px-4 py-3.5 text-left hover:bg-muted/60 sm:px-6 md:grid-cols-[1.4fr_7rem_1fr_1.6fr] md:items-center">
               <span className="min-w-0"><span className="block truncate font-medium">{lead.name}</span><span className="block truncate text-sm text-muted-foreground">{lead.business.name || lead.answers.what || lead.email || lead.phone}</span></span>
               <span><GroupTag group={group} points={points} /></span>
-              <span className="text-sm"><span className="block">{STAGES[lead.stage]}</span><span className="block text-muted-foreground">{labelOf('problem', lead.answers.problem) || 'Problem not known yet'}</span></span>
+              <span className="text-sm"><span className="block">{STAGES[lead.stage]}</span><span className="block text-muted-foreground">{lead.brands?.length ? 'A brand' : labelOf('problem', lead.answers.problem) || 'Problem not known yet'}</span></span>
               <span className="text-sm">{lead.next && !lead.next.who.startsWith('Website') ? <><span className="block">{lead.next.what}</span><span className="block text-muted-foreground">by {day(lead.next.due)}</span></> : <span className="text-muted-foreground">{RESTING.includes(lead.stage) ? 'Nothing planned' : 'Nothing for you to do'}</span>}</span>
             </button></li>
           ))}</ul>
@@ -200,6 +201,7 @@ export function LeadDesk({ ask, banner }: { ask: Act; banner?: string }) {
         ); })}</ul></CardContent></Card>
       ))}</div> : <Card><CardContent className="py-16 text-center text-muted-foreground">No hot leads, calls or late steps today.</CardContent></Card>)}
       {tab === 'all' && <AllLeads leads={data.leads} act={act} sales={data.settings.sales} onOpen={setOpen} />}
+      {tab === 'brands' && <BrandList leads={data.leads} onOpen={setOpen} />}
       {tab === 'numbers' && <Numbers leads={data.leads} sales={data.settings.sales} />}
       {tab === 'emails' && <LeadEmails act={act} sending={data.settings.sending} />}
       {tab === 'settings' && <LeadSettings data={data} act={act} />}
