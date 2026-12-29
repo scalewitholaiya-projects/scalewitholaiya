@@ -182,7 +182,7 @@ function Payments({ card, act, deal, payOn }: { card: Card; act: Act; deal: Deal
           <label className="text-sm font-medium">Invoice number<Input className={field} value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} placeholder="SWO-2027-001" /></label>
           <label className="text-sm font-medium">Due<Input type="date" className={field} value={form.due} onChange={(e) => setForm({ ...form, due: e.target.value })} /></label>
         </div>
-        <div className="flex gap-2"><Button type="submit" size="sm" disabled={!form.what || !form.amount}>Make this payment</Button><Button type="button" size="sm" variant="outline" onClick={() => setForm(null)}>Not now</Button></div>
+        <div className="flex gap-2"><Button type="submit" size="sm" disabled={!form.what || !form.amount}>Create payment request</Button><Button type="button" size="sm" variant="outline" onClick={() => setForm(null)}>Not now</Button></div>
       </form>}
       <ul className="space-y-3">{deal.payments.map((p) => (
         <li key={p.id} className={cn('rounded-lg border p-4 text-sm', p.status === 'cancelled' && 'opacity-60')}>
