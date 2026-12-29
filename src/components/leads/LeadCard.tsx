@@ -1,60 +1,32 @@
 'use client';
 
 import { useState } from 'react';
-import { ExternalLink, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
-import { DOUBTS, RESEARCH_NOTE, RESEARCH_PROMPT, followUps, personal, type Message } from '@/content/lead-messages';
+import { DOUBTS, RESEARCH_NOTE, RESEARCH_PROMPT, followUps, personal } from '@/content/lead-messages';
 import { brandFollowUps } from '@/content/brand-messages';
 import { missing } from '@/content/brand-brief';
 import { whenText } from '@/lib/leads/card';
 import { handoverNote } from '@/lib/leads/handover';
 import { brandWaiting, score, service, track } from '@/lib/leads/score';
-import { GROUPS, STAGES, TOOL_NAMES, type Lead, type Permission, type Tool } from '@/lib/leads/types';
+import { GROUPS, SALES, STAGES, TOOL_NAMES, type Lead, type Tool } from '@/lib/leads/types';
 import { cn } from '@/lib/utils';
 import { QUESTIONS } from '../../../tools/free-tools/src/questions/data.v1';
 import { BrandAnswers } from './BrandBriefs';
+import { MessageBox } from './MessageBox';
+import { SalesPanel } from './SalesPanel';
 import { CopyButton, GroupTag, Part, Pick, day, dayTime, field, type Act, type Card } from './shared';
 
 const SHORT: Record<string, string> = { what: 'What the business does', team: 'Team', problem: 'Wants help with', often: 'How often it hurts', timing: 'When', decides: 'Who decides', help: 'Help wanted' };
 const CHECKS = { problem: 'The problem keeps coming back', number: 'There’s a number to measure it by', decider: 'We can reach the person who decides', realistic: 'The change is realistic for them' } as const;
 const PERMISSIONS = { contact: 'Follow-up about their answers', tips: 'Tips by email', whatsapp: 'WhatsApp messages' } as const;
-const active = (p?: Permission) => Boolean(p && !p.stoppedAt);
 
-function MessageBox({ lead, message, act, first }: { lead: Card; message: Message; act: Act; first?: boolean }) {
-  const byWhatsApp = Boolean(lead.phone) && active(lead.may.whatsapp);
-  const [by, setBy] = useState<'email' | 'whatsapp'>(lead.email ? 'email' : 'whatsapp');
-  const [words, setWords] = useState(message[by]);
-  const blanks = /\[[^\]]+\]/.test(words);
-  const choose = (next: 'email' | 'whatsapp') => { setBy(next); setWords(message[next]); };
-  const open = by === 'email'
-    ? `mailto:${lead.email}?subject=${encodeURIComponent(message.subject)}&body=${encodeURIComponent(words)}`
-    : `https://wa.me/${lead.phone?.replace(/\D/g, '')}?text=${encodeURIComponent(words)}`;
-  const can = by === 'email' ? Boolean(lead.email) : byWhatsApp;
-  return (
-    <div className={cn('rounded-lg border p-4', first && 'border-primary/50 bg-primary/5')}>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="mr-auto text-sm font-semibold">{message.name}</span>
-        {(['email', 'whatsapp'] as const).map((k) => <Button key={k} type="button" size="sm" variant={by === k ? 'default' : 'outline'} aria-pressed={by === k} onClick={() => choose(k)}>{k === 'email' ? 'Email' : 'WhatsApp'}</Button>)}
-      </div>
-      {by === 'email' && <p className="mb-2 text-sm text-muted-foreground">Subject: {message.subject}</p>}
-      <Textarea aria-label={`${message.name}, ${by}`} value={words} onChange={(e) => setWords(e.target.value)} rows={by === 'email' ? 10 : 5} className="bg-background" />
-      {!can && <p className="mt-2 text-sm text-muted-foreground">{by === 'email' ? 'There’s no email address on this card.' : lead.phone ? 'They haven’t agreed to WhatsApp messages from you. Email them, or wait until they message you first.' : 'There’s no WhatsApp number on this card.'}</p>}
-      {blanks && <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">Fill in the words in [brackets] before you send this.</p>}
-      <div className="mt-3 flex flex-wrap gap-2">
-        {can && !blanks && <Button asChild size="sm"><a href={open} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" />Open in {by === 'email' ? 'your email' : 'WhatsApp'}</a></Button>}
-        <CopyButton text={words} />
-        <Button size="sm" variant="outline" onClick={() => void act('wrote', { id: lead.id, by, text: words })}>I sent it</Button>
-      </div>
-    </div>
-  );
-}
-
-export function LeadCard({ card, others, act, onClose }: { card: Card; others: Card[]; act: Act; onClose: () => void }) {
+export function LeadCard({ card, others, act, sales = false, payOn = false, onClose }: { card: Card; others: Card[]; act: Act; sales?: boolean; payOn?: boolean; onClose: () => void }) {
   const lead = card as Lead;
   const id = card.id;
   const { points, lines, group, byHand } = score(lead);
@@ -63,7 +35,9 @@ export function LeadCard({ card, others, act, onClose }: { card: Card; others: C
   const brand = card.brands?.at(-1);
   const plan = brand ? brandFollowUps({ first: known.first, brand: String(brand.answers.brand ?? ''), done: Boolean(brand.doneAt), missing: missing(brand.answers).map((q) => q.chase!) }) : followUps(known);
   // Someone who registered a brand gets a personal message first, whatever their score.
-  const waiting = Boolean(brandWaiting(lead));
+  const waiting = Boolean(brandWaiting(lead)) && (card.stage === 'won' || !['booked', 'held', 'ready', ...SALES].includes(card.stage));
+  /** The sales steps show once there is a call to talk about, and only when their switch is on. */
+  const selling = sales && (Boolean(card.call || card.deal) || ['held', 'ready', ...SALES].includes(card.stage));
   const [note, setNote] = useState('');
   const [reply, setReply] = useState('');
   const [reason, setReason] = useState('');
@@ -116,16 +90,18 @@ export function LeadCard({ card, others, act, onClose }: { card: Card; others: C
 
           {brand && <Part title={card.brands!.length > 1 ? 'Brands they want built' : 'The brand they want built'}><div className="space-y-3">{[...card.brands!].reverse().map((b, i) => <BrandAnswers key={b.id} brand={b} lead={card} open={i === 0} />)}</div></Part>}
 
-          {card.stage !== 'stop' && (
+          {selling && <SalesPanel card={card} act={act} payOn={payOn} />}
+
+          {card.stage !== 'stop' && (waiting || !(selling && SALES.includes(card.stage))) && (
             <Part title="Messages you can send">
               <div className="space-y-3">
-                {(group === 'hot' || waiting) && !['booked', 'held', 'ready'].includes(card.stage) && <MessageBox key={`f${card.followUps}${waiting}`} first lead={card} message={plan[waiting ? 0 : Math.min(card.followUps, plan.length - 1)]} act={act} />}
+                {(waiting || (group === 'hot' && !['booked', 'held', 'ready', ...SALES].includes(card.stage))) && <MessageBox key={`f${card.followUps}${waiting}`} first lead={card} message={plan[waiting ? 0 : Math.min(card.followUps, plan.length - 1)]} act={act} />}
                 <details className="rounded-lg border p-4"><summary className="cursor-pointer text-sm font-semibold">All six follow-ups, and what to send after a call</summary>
                   <div className="mt-4 space-y-3">{[...plan, ...personal(known)].map((m) => <MessageBox key={m.name} lead={card} message={m} act={act} />)}</div>
                 </details>
-                <details className="rounded-lg border p-4"><summary className="cursor-pointer text-sm font-semibold">When they have a doubt</summary>
+                {!selling && <details className="rounded-lg border p-4"><summary className="cursor-pointer text-sm font-semibold">When they have a doubt</summary>
                   <div className="mt-4 space-y-4">{DOUBTS.map((d) => <div key={d.doubt}><p className="font-medium">“{d.doubt}”</p><p className="my-2 whitespace-pre-line text-sm text-muted-foreground">{d.answer}</p><CopyButton text={d.answer} /></div>)}</div>
-                </details>
+                </details>}
               </div>
             </Part>
           )}
@@ -189,7 +165,7 @@ export function LeadCard({ card, others, act, onClose }: { card: Card; others: C
 
           <Part title="Stage">
             <div className="flex flex-wrap items-end gap-2">
-              <Pick label="Move this card to" className="min-w-48" value={closing ? 'closed' : card.stage} onChange={(v) => (v === 'closed' ? setClosing(' ') : (setClosing(''), void change({ stage: v })))} options={Object.entries(STAGES)} />
+              <Pick label="Move this card to" className="min-w-48" value={closing ? 'closed' : card.stage} onChange={(v) => (v === 'closed' ? setClosing(' ') : (setClosing(''), void change({ stage: v })))} options={Object.entries(STAGES).filter(([s]) => s === card.stage || !(SALES as string[]).includes(s) || (sales && ['scoping', 'deciding'].includes(s)))} />
               {closing && <><label className="min-w-40 flex-1 text-sm font-medium">Why it’s closing<Input className="mt-1 font-normal" value={closing.trimStart()} onChange={(e) => setClosing(e.target.value || ' ')} placeholder="Not the right time" /></label>
                 <Button variant="outline" disabled={!closing.trim()} onClick={async () => { if (await change({ stage: 'closed', closedReason: closing })) setClosing(''); }}>Close the card</Button></>}
             </div>

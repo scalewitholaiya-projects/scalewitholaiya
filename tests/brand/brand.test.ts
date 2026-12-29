@@ -4,15 +4,16 @@ import { readFile } from 'node:fs/promises';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { BRAND_WORDING, POINTS_NOTICE, QUESTIONS, STEPS, asked, briefText, cleanBrand, missing, unmet } from '../../src/content/brand-brief.ts';
 import { brandFollowUps } from '../../src/content/brand-messages.ts';
-import { BRAND_SOURCE, MOST_BRANDS } from '../../src/lib/brand/card.ts';
+import { BRAND_SOURCE, MOST_BRANDS, putBrand } from '../../src/lib/brand/card.ts';
 import { readBrand } from '../../src/lib/brand/read.ts';
 import { saveBrand } from '../../src/lib/brand/run.ts';
 import { act } from '../../src/lib/leads/admin.ts';
-import { morningList } from '../../src/lib/leads/card.ts';
+import { iso, morningList } from '../../src/lib/leads/card.ts';
 import * as run from '../../src/lib/leads/run.ts';
 import { DAY, brandWaiting, score, service } from '../../src/lib/leads/score.ts';
 import { dueEmail } from '../../src/lib/leads/sequences.ts';
 import { allLeads, findByEmail, saveSettings } from '../../src/lib/leads/store.ts';
+import type { Stage } from '../../src/lib/leads/types.ts';
 import { fakes } from '../leads/fakes.ts';
 
 let world: Awaited<ReturnType<typeof fakes>>;
@@ -176,6 +177,16 @@ describe('from the page to the lead card', () => {
     await saveBrand(send(start, { email: 'two@example.com' })!);
     const joined = await act('join', { id: (await card()).id, other: (await card('two@example.com')).id }) as any;
     assert.equal(joined.brands.length, 5);
+  });
+  test('a sale in progress keeps its next step; a client or an old lead with a new brand comes back to the top', async () => {
+    await saveBrand(send(start)!);
+    const at = async (stage: Stage) => { const lead = await card(); Object.assign(lead, { stage, stageAt: iso() }); delete lead.next; return lead; };
+    const fresh = { id: 'b', key: 'k' };
+    for (const stage of ['lost', 'later', 'notfit'] as Stage[]) { const lead = await at(stage); putBrand(lead, send(full, { done: true })!, false, fresh); assert.equal(lead.stage, 'qualified', stage); assert.match(lead.next!.what, /brand answers/); }
+    const won = await at('won'); putBrand(won, send(full, { done: true })!, false, fresh);
+    assert.equal(won.stage, 'won'); assert.match(won.next!.what, /brand answers/);
+    const deciding = await at('deciding'); putBrand(deciding, send(full, { done: true })!, false, fresh);
+    assert.equal(deciding.stage, 'deciding'); assert.match(deciding.next!.what, /doubt/);
   });
   test('six messages for a finished and an unfinished brand', () => {
     for (const done of [true, false]) for (const first of ['Zainab', '']) {

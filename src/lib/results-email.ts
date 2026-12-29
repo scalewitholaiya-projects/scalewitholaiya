@@ -15,6 +15,7 @@ export const TOOLS: Record<string, { subject: string; intro: string }> = {
   calculator: { subject: 'Your Follow-Up Calculator result', intro: 'Here’s what better follow-up could be worth to you.' },
   checklist: { subject: 'Your Time Back plan', intro: 'Here’s the job to hand over first, and your plan for it.' },
   prompts: { subject: 'Your Ready-Made Prompts', intro: 'Here are the prompts you put together.' },
+  'website-check': { subject: 'Your Website Check result', intro: 'Here’s what we found on your website, and what to fix first.' },
   diagnostic: { subject: 'Your 30-Day Growth Plan', intro: 'Here’s your growth plan for the next 30 days.' },
 };
 

@@ -100,6 +100,7 @@ const Footer = () => {
                 <Link href="/#services" className="footer-link text-[#B9C4D0] hover:text-primary transition">Managed AI Services</Link>
                 <Link href="/#services" className="footer-link text-[#B9C4D0] hover:text-primary transition">AI Training &amp; Workshops</Link>
                 <Link href="/build-my-brand" className="footer-link text-[#B9C4D0] hover:text-primary transition">Build My Brand</Link>
+                <Link href="/websites" className="footer-link text-[#B9C4D0] hover:text-primary transition">Websites</Link>
                 <Link href="/events" className="footer-link text-[#B9C4D0] hover:text-primary transition">Events</Link>
               </nav>
             </div>

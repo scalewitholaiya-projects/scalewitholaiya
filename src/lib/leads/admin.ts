@@ -5,12 +5,14 @@ import { SITE, env } from './config.ts';
 import { deliver } from './email.ts';
 import { calendlyKey, cleanPhone, validEmail } from './guard.ts';
 import { iso, log, move, refresh } from './card.ts';
+import { DEAL_ACTIONS, Refused, dealStep, wroteBack, wroteTo } from './deal.ts';
+import { checkPayments, officialRate, paymentsReady, testKey } from './pay.ts';
 import { callMissed, dailyRun, holdReminders, stopAll, takeBackAllReminders } from './run.ts';
 import { samples } from './samples.ts';
 import { addLead, allLeads, blankLead, changeLead, deleteLead, findByEmail, findByPhone, getLead, getSettings, oldToolLeads, saveSettings } from './store.ts';
-import { GROUPS, STAGES, TOOL_NAMES, isTool, type Lead, type Permission, type Settings } from './types.ts';
+import { DEALS, GROUPS, SALES, STAGES, TOOL_NAMES, isTool, type Lead, type Permission, type Settings } from './types.ts';
 
-export class Refused extends Error {}
+export { Refused };
 type Body = Record<string, any>;
 const text = (v: unknown, most = 200) => (typeof v === 'string' ? v.trim().slice(0, most) : '');
 const need = (lead: Lead | null) => { if (!lead) throw new Refused('That card no longer exists.'); return lead; };
@@ -19,12 +21,17 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
   async load() {
     const [settings, leads] = await Promise.all([getSettings(), allLeads()]);
     // The stop key is only for email links, so the browser never needs it.
-    return { settings, leads: leads.map(({ stopKey: _, ...lead }) => lead), ready: { email: Boolean(env.resend()), takeBack: Boolean(process.env.RESEND_CONTACTS_KEY), calendly: Boolean(env.calendly()) } };
+    return { settings, leads: leads.map(({ stopKey: _, ...lead }) => lead), ready: { email: Boolean(env.resend()), takeBack: Boolean(process.env.RESEND_CONTACTS_KEY), calendly: Boolean(env.calendly()), pay: paymentsReady() ? (testKey() ? 'test' : 'live') : '' } };
   },
 
   /** Details, stage, next step, checks: whatever the form on the card changed. */
   async update(b) {
     const c: Body = b.change ?? {};
+    if (SALES.includes(c.stage)) {
+      if (!(await getSettings()).sales) throw new Refused('Turn on the sales steps in Settings first.');
+      if (c.stage === 'won') throw new Refused('A card moves to Won by itself, once the agreement is signed and the first payment has arrived.');
+      if (!['scoping', 'deciding'].includes(c.stage)) throw new Refused(`Use the buttons under Sale to move a card to ${STAGES[c.stage as 'later']}, so its date or reason is kept.`);
+    }
     if (c.stage === 'stop') { await stopAll(b.id, 'You moved them to Do not contact'); return need(await getLead(b.id)); }
     return need(await changeLead(b.id, (lead) => {
       for (const key of ['name', 'role', 'language'] as const) if (key in c) lead[key] = text(c[key], 80) || (key === 'name' ? lead.name : '');
@@ -63,25 +70,11 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
   },
   /** Ismail sent them a message himself. */
   async wrote(b) {
-    return need(await changeLead(b.id, (lead) => {
-      const now = iso();
-      log(lead, 'message', `You wrote by ${b.by === 'whatsapp' ? 'WhatsApp' : 'email'}${text(b.text) ? `: ${text(b.text, 2000)}` : ''}`, now);
-      if (lead.group === 'hot') { lead.answeredHotAt ??= now; lead.followUps++; }
-      delete lead.repliedAt;
-      delete lead.next;
-      refresh(lead);
-    }));
+    return need(await changeLead(b.id, (lead) => { wroteTo(lead, b); }));
   },
   /** They wrote back. Every automatic email to them stops here. */
   async replied(b) {
-    return need(await changeLead(b.id, (lead) => {
-      const now = iso();
-      lead.repliedAt = now; lead.lastActivityAt = now;
-      log(lead, 'reply', `They wrote back${text(b.text) ? `: ${text(b.text, 2000)}` : ''}`, now);
-      if (lead.may.contact === undefined && ['nurturing', 'quiet'].includes(lead.stage)) move(lead, 'qualifying', now);
-      delete lead.next;
-      refresh(lead);
-    }));
+    return need(await changeLead(b.id, (lead) => { wroteBack(lead, b); }));
   },
   async stopped(b) { if (!(await stopAll(b.id, 'They asked to stop, and you recorded it'))) throw new Refused('That card no longer exists.'); return need(await getLead(b.id)); },
   /** They said yes to WhatsApp or tips in a message or on a call. The words they used are kept. */
@@ -98,7 +91,8 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
       if (!lead.call) throw new Refused('There is no call on this card.');
       lead.call.status = 'held'; lead.lastActivityAt = iso();
       log(lead, 'call', 'The Growth Call took place');
-      move(lead, 'held'); delete lead.next; refresh(lead);
+      if (!DEALS.includes(lead.stage)) move(lead, 'held');
+      delete lead.next; refresh(lead);
     }));
   },
   async missed(b) { const sent = await callMissed(b.id); return { lead: need(await getLead(b.id)), sent }; },
@@ -123,6 +117,9 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
   async join(b) {
     const other = need(await getLead(b.other));
     if (b.id === b.other) throw new Refused('Choose a different card to join.');
+    // Payment links belong to one card, so that card has to be the one that stays.
+    if (other.deal?.payments.length) throw new Refused(`${other.name}’s other card has payments on it. Open that card, and join this one into it.`);
+    if (other.deal?.sentAt && (await getLead(b.id))?.deal?.sentAt) throw new Refused('Both cards have a sale on them. Copy what you need into a note first, then finish one of them as Not a fit.');
     const joined = need(await changeLead(b.id, (lead) => {
       lead.email ||= other.email; lead.phone ||= other.phone; lead.role ||= other.role; lead.language ||= other.language;
       lead.business = { ...other.business, ...lead.business };
@@ -130,6 +127,11 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
       lead.answeredAt ??= other.answeredAt; lead.contact ??= other.contact; lead.pointsNotice ??= other.pointsNotice; lead.call ??= other.call;
       if (other.brands?.length) lead.brands = [...(lead.brands ?? []), ...other.brands];
       lead.tools = { ...other.tools, ...lead.tools };
+      if (other.deal) {
+        // The card whose sale has gone further keeps it. The call notes and doubts from both stay.
+        const mine = lead.deal, main = mine && (mine.sentAt || mine.payments.length || !other.deal.sentAt) ? mine : other.deal;
+        lead.deal = { ...main, sheet: { ...other.deal.sheet, ...mine?.sheet }, doubts: [...other.deal.doubts, ...(mine?.doubts ?? [])].sort((x, y) => x.at.localeCompare(y.at)) };
+      }
       lead.sent = { ...other.sent, ...lead.sent };
       // A stop on either card wins.
       for (const kind of ['tips', 'contact', 'whatsapp'] as const) {
@@ -154,7 +156,10 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     if (['off', 'test', 'on'].includes(b.sending)) change.sending = b.sending;
     if (typeof b.questions === 'boolean') change.questions = b.questions;
     if ('alertTo' in b) { if (!validEmail(text(b.alertTo, 254))) throw new Refused('Please check the email address.'); change.alertTo = text(b.alertTo, 254); }
+    if (typeof b.sales === 'boolean') change.sales = b.sales;
+    if (typeof b.pay === 'boolean') change.pay = b.pay;
     const before = await getSettings();
+    if (b.pay === true && !paymentsReady()) throw new Refused('Add PAYSTACK_SECRET_KEY in Vercel and redeploy first.');
     if (change.sending && change.sending !== 'off' && !env.resend()) throw new Refused('Emails are not connected yet, so sending can’t be turned on.');
     // Save "off" first, so nothing new can leave while the waiting reminders are taken back.
     const settings = Object.keys(change).length ? await saveSettings(change) : before;
@@ -166,6 +171,28 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     return { settings, failed };
   },
   async run() { return dailyRun(); },
+
+  // ---------- Module 5 ----------
+  ...Object.fromEntries(Object.keys(DEAL_ACTIONS).map((name) => [name, async (b: Body) => {
+    if (!(await getSettings()).sales) throw new Refused('Turn on the sales steps in Settings first.');
+    return need(await changeLead(b.id, (lead) => { dealStep(lead, name, b); }));
+  }])),
+  /** Asks Paystack now, for when a client says they have paid. */
+  async payCheck(b) {
+    if (!paymentsReady()) throw new Refused('Paystack is not connected yet.');
+    need(await getLead(b.id));
+    const { lead, unsure } = await checkPayments(b.id, await getSettings());
+    if (unsure) throw new Refused('Paystack hasn’t given a clear answer yet. Look at the payment there, or try again in a few minutes.');
+    return need(lead);
+  },
+  /** One fixed naira price, from the Central Bank's official rate. The rate in the request is never used. */
+  async naira(b) {
+    if (!(await getSettings()).sales) throw new Refused('Turn on the sales steps in Settings first.');
+    need(await getLead(b.id));
+    const rate = await officialRate(await getSettings());
+    if (!rate) throw new Refused('The rate service didn’t give a rate from the last 7 days. Try again later, or use the Naira prices sheet in your invoice file.');
+    return need(await changeLead(b.id, (lead) => { dealStep(lead, 'naira', { rate: rate.value, date: rate.date, moved: rate.moved }); }));
+  },
 
   /** Sends one of the emails to Ismail, so he can read it in his own inbox. */
   async sample(b) {

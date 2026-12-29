@@ -1,0 +1,447 @@
+// Everything that happens to a sale, from the Growth Call to the first payment. No secrets and no internet here,
+// so the practice page runs exactly the same steps as the real one.
+import { EIGHT, LOST, SERVICES, auditCredit, isBuild, saleMessages, type SaleWords } from '../../content/sales.ts';
+import { iso, log, move, refresh } from './card.ts';
+import { lagosDay, workingDay } from './score.ts';
+import { DEALS, SALES, type Deal, type Lead, type Money, type OneSale, type Payment, type Sheet } from './types.ts';
+
+export class Refused extends Error {}
+type Body = Record<string, any>;
+const text = (v: unknown, most = 200) => (typeof v === 'string' ? v.trim().slice(0, most) : '');
+
+export const dealOf = (lead: Lead): Deal => (lead.deal ??= { sheet: {}, sale: 1, past: [], followUps: 0, doubts: [], payments: [] });
+
+// ---------- sums and words ----------
+
+const cents = (usd: number) => Math.round(usd * 100);
+export const dollars = (usd: number) => `$${new Intl.NumberFormat('en-US', { minimumFractionDigits: Number.isInteger(usd) ? 0 : 2, maximumFractionDigits: 2 }).format(usd)}`;
+export const nairaText = (amount: number) => `₦${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(amount)}`;
+export const money = (amount: number, currency: Money) => (currency === 'NGN' ? nairaText(amount) : dollars(amount));
+/** To the whole naira, the same as the invoice. */
+export const toNaira = (usd: number, rate: number) => Math.round((cents(usd) * rate) / 100);
+export const dateText = (day: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${day.slice(0, 10)}T12:00:00Z`));
+const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
+
+/**
+ * What the problem costs them, from their own four numbers. The buy rate is worked out only from the enquiries
+ * that did get a second message, because those are the ones their team really handled.
+ */
+export interface Value { rate: number; jobs: number; month: number; careful: number; months?: number; carefulMonths?: number; worthIt?: boolean }
+export function valueCheck(sheet: Sheet, price?: number): Value | null {
+  const { enquiries, bought, worth, missed } = sheet;
+  if (!enquiries || !bought || !worth || !missed || missed >= enquiries) return null;
+  const rate = Math.min(1, bought / (enquiries - missed));
+  const month = missed * rate * worth;
+  const careful = month / 2;
+  if (!price) return { rate, jobs: missed * rate, month, careful };
+  return { rate, jobs: missed * rate, month, careful, months: price / month, carefulMonths: price / careful, worthIt: price / careful <= 12 };
+}
+
+/** The price this client was given, in the one currency they see. In naira it is only there once it has been worked out for this price. */
+export function priceOf(deal: Pick<Deal, 'price' | 'currency' | 'naira'>): number | undefined {
+  if (deal.currency !== 'NGN') return deal.price;
+  return deal.naira && deal.naira.usd === deal.price ? deal.naira.total : undefined;
+}
+const currencyOf = (deal: Pick<Deal, 'currency'>): Money => deal.currency ?? 'USD';
+export const priceText = (deal: Pick<Deal, 'price' | 'currency' | 'naira'>) => { const p = priceOf(deal); return p === undefined ? undefined : money(p, currencyOf(deal)); };
+
+export interface PartDue { what: string; amount: number }
+/** How the price is paid, in the client's currency. The parts always add up. The audit comes off the first one, and only on a build. */
+export function split(deal: Pick<Deal, 'service' | 'price' | 'currency' | 'naira' | 'auditOff'>): PartDue[] {
+  const service = SERVICES[deal.service ?? ''];
+  const price = priceOf(deal);
+  if (!service || !price) return [];
+  const unit = deal.currency === 'NGN' ? 1 : 100;
+  const all = Math.round(price * unit);
+  const names = service.parts.length === 2 ? ['First half', 'Second half'] : service.parts.length === 3 ? ['First part', 'Second part', 'Last part'] : [''];
+  let left = all;
+  return service.parts.map((share, i) => {
+    const part = i === service.parts.length - 1 ? left : Math.round((all * share) / 100);
+    left -= part;
+    const off = i === 0 && isBuild(deal.service) ? Math.round((deal.auditOff ?? 0) * unit) : 0;
+    return { what: `${names[i] ? `${names[i]} of ${service.name}` : `${service.name}${service.monthly ? ', one month' : ''}`}${off ? ', less the audit already paid' : ''}`, amount: (part - off) / unit };
+  });
+}
+/** What an audit takes off: what they really paid for it, or its price today. */
+export function auditValue(deal: Deal): number {
+  const paid = deal.payments.find((p) => p.service === 'audit' && counts(p) && p.currency === currencyOf(deal));
+  return paid?.paid?.amount ?? (deal.currency === 'NGN' && deal.naira ? toNaira(auditCredit, deal.naira.rate) : auditCredit);
+}
+/** Real money that arrived and needs no second look. */
+const counts = (p: Payment) => p.status === 'paid' && !p.paid?.test && !p.paid?.check;
+/** The next part to bill. The last part is always what is left, so a changed price can't be billed twice. */
+export function nextPart(deal: Deal): (PartDue & { part: number }) | undefined {
+  const service = SERVICES[deal.service ?? ''];
+  const parts = split(deal);
+  if (!service || !parts.length) return undefined;
+  const billed = deal.payments.filter((p) => p.sale === deal.sale && p.status !== 'cancelled' && !p.paid?.test);
+  if (service.monthly) return { what: `${service.name}, month ${billed.length + 1}`, amount: priceOf(deal)!, part: billed.length };
+  const i = parts.findIndex((_, n) => !billed.some((p) => p.part === n));
+  if (i < 0) return undefined;
+  const unit = deal.currency === 'NGN' ? 1 : 100;
+  const rest = (Math.round((priceOf(deal)! - (isBuild(deal.service) ? deal.auditOff ?? 0 : 0)) * unit) - billed.filter((p) => p.part !== undefined).reduce((n, p) => n + Math.round(p.amount * unit), 0)) / unit;
+  const amount = i === parts.length - 1 ? rest : Math.min(parts[i].amount, rest);
+  return amount > 0 ? { what: parts[i].what, amount, part: i } : undefined;
+}
+
+export const needsPaper = (deal?: Deal) => SERVICES[deal?.service ?? '']?.paper ?? true;
+export const paidFirst = (deal?: Deal) => Boolean(deal?.payments.some((p) => p.sale === deal.sale && counts(p)));
+/** A yes by itself is never a sale. It takes a signature, where one is needed, and money received. */
+export function winIfDone(lead: Lead, now = iso()): boolean {
+  const deal = lead.deal;
+  if (!deal || lead.stage === 'won' || lead.stage === 'stop' || !paidFirst(deal) || (needsPaper(deal) && !deal.signedAt)) return false;
+  deal.wonAt ??= now;
+  move(lead, 'won', now);
+  delete lead.next;
+  return true;
+}
+
+export function markPaid(lead: Lead, payId: string, paid: NonNullable<Payment['paid']>, now = iso()): void {
+  const payment = lead.deal?.payments.find((p) => p.id === payId);
+  if (!payment) return;
+  payment.status = 'paid';
+  payment.paid = paid;
+  log(lead, 'change', `${paid.test ? 'Test payment, no money moved' : 'Payment received'}: ${money(paid.amount, payment.currency)} for ${payment.what}${paid.check ? '. You had cancelled this payment, so look at it before it counts' : ''}`, now);
+  lead.lastActivityAt = now;
+  winIfDone(lead, now);
+}
+
+// ---------- what Ismail can press ----------
+
+const day = (v: unknown, what: string) => { if (!isDay(v)) throw new Refused(`Please choose a date for ${what}.`); return v; };
+const amount = (v: unknown, most: number): number | undefined => {
+  if (v === '' || v === null || v === undefined) return undefined;
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0 || n > most) throw new Refused('Please check that number.');
+  return n;
+};
+const enter = (lead: Lead, stage: Lead['stage'], now: number) => {
+  // A sale that is moving again is no longer lost, or waiting, or not a fit.
+  if (DEALS.includes(stage) && lead.deal) { delete lead.deal.lost; delete lead.deal.later; delete lead.deal.notFit; }
+  move(lead, stage, iso(now)); lead.lastActivityAt = iso(now); delete lead.next;
+};
+const endOf = (d: string) => `${d}T17:00:00.000Z`;
+
+/** Before a price goes to anyone, it must be in their own currency. */
+const needPrice = (deal: Deal) => {
+  if (!deal.currency) throw new Refused('Choose where the client is first, because it decides the currency.');
+  if (priceOf(deal) === undefined) throw new Refused('Press “Work out the naira price” first. A client in Nigeria gets one fixed price in naira.');
+};
+
+type Step = (lead: Lead, deal: Deal, b: Body, now: number) => void;
+export const DEAL_ACTIONS: Record<string, Step> = {
+  sheet(_lead, deal, b) {
+    const s: Body = b.sheet ?? {};
+    for (const key of ['goal', 'ten', 'words', 'fix', 'fit', 'limit'] as const) if (key in s) deal.sheet[key] = text(s[key], 1500) || undefined;
+    for (const [key, most] of [['enquiries', 1e6], ['bought', 1e6], ['missed', 1e6], ['worth', 1e8], ['software', 1e6]] as const) if (key in s) deal.sheet[key] = amount(s[key], most);
+    if ('guess' in s) deal.sheet.guess = Boolean(s.guess);
+  },
+  deal(_lead, deal, b) {
+    if ('service' in b) {
+      if (b.service && !Object.hasOwn(SERVICES, b.service)) throw new Refused('Please choose a service from the list.');
+      if (b.service !== deal.service) {
+        // Money and signatures belong to what they bought, so another service is another sale.
+        if (deal.signedAt || deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled')) throw new Refused('This sale already has a payment or a signature. Press “Start another sale” for a different service.');
+        deal.service = b.service || undefined; deal.price = SERVICES[b.service]?.price;
+        delete deal.leftOut; delete deal.auditOff; delete deal.naira;
+      }
+    }
+    if ('price' in b) {
+      const price = amount(b.price, 1e6);
+      const service = SERVICES[deal.service ?? ''];
+      // The rule from the plan: never lower the price without taking something out.
+      if (service && price !== undefined && price < service.price && !text(b.why)) throw new Refused(`${service.name} is ${service.from ? 'from ' : ''}${dollars(service.price)}. For a lower price, write what you took out.`);
+      if (service && price !== undefined && price < service.price) deal.leftOut = text(b.why, 500); else delete deal.leftOut;
+      deal.price = price === undefined ? undefined : cents(price) / 100;
+    }
+    if ((b.currency === 'NGN' || b.currency === 'USD') && b.currency !== deal.currency) {
+      if (deal.agreedAt) throw new Refused('They agreed to a price already, so its currency can’t change.');
+      deal.currency = b.currency; delete deal.auditOff; delete deal.naira;
+    }
+    if ('auditPaid' in b) { if (b.auditPaid) deal.auditOff = auditValue(deal); else delete deal.auditOff; }
+    if ('auditOff' in b) deal.auditOff = amount(b.auditOff, 1e8) || undefined;
+    for (const key of ['holdsUntil', 'startOn'] as const) if (key in b) deal[key] = b[key] ? day(b[key], 'that') : undefined;
+    for (const key of ['promises', 'leftOut'] as const) if (key in b) deal[key] = text(b[key], 1500) || undefined;
+  },
+  /** Fixes the naira price. The rate always comes from the website, never from what someone typed. */
+  naira(lead, deal, b, now) {
+    if (deal.currency !== 'NGN') throw new Refused('This is for a client in Nigeria.');
+    if (!deal.price) throw new Refused('Choose the service and the price first.');
+    if (deal.agreedAt) throw new Refused('They agreed to a naira price already. It stays the same to the end.');
+    if (!(b.rate > 0) || !isDay(b.date)) throw new Refused('There is no rate to use yet.');
+    deal.naira = { total: toNaira(deal.price, b.rate), usd: deal.price, rate: b.rate, date: b.date, on: lagosDay(now), ...(b.moved && { moved: b.moved }) };
+    if (deal.auditOff) deal.auditOff = auditValue(deal);
+    log(lead, 'change', `Worked out the naira price: ${nairaText(toNaira(deal.price, b.rate))}, at ${nairaText(b.rate)} to $1`, iso(now));
+  },
+  /** Another sale to the same person. The first one stays on the card, with its payments. */
+  newSale(lead, deal, _b, now) {
+    if (!['won', 'lost', 'notfit'].includes(lead.stage)) throw new Refused('Finish this sale first: Won, Lost or Not a fit.');
+    const old: OneSale & { sale: number } = { sale: deal.sale };
+    for (const key of ['service', 'price', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
+    for (const key of ['promised', 'holdsUntil', 'startOn', 'leftOut', 'promises', 'later', 'notFit'] as const) delete deal[key];
+    deal.past.push(old); deal.sale++; deal.followUps = 0;
+    enter(lead, 'ready', now);
+    log(lead, 'change', 'Started another sale', iso(now));
+  },
+  scoping(lead, deal, b, now) {
+    deal.promised = b.by ? endOf(day(b.by, 'the proposal')) : workingDay(now, 2);
+    enter(lead, 'scoping', now);
+  },
+  proposalSent(lead, deal, b, now) {
+    if (!deal.service || !deal.price) throw new Refused('Choose the service and the price first.');
+    needPrice(deal);
+    if (b.holdsUntil) deal.holdsUntil = day(b.holdsUntil, 'how long the price holds');
+    if (!deal.holdsUntil || deal.holdsUntil <= lagosDay(now)) throw new Refused('Choose a date the price really holds until.');
+    if (b.startOn) deal.startOn = day(b.startOn, 'the start');
+    deal.sentAt = iso(now); deal.followUps = 0;
+    delete lead.repliedAt;
+    enter(lead, 'proposal', now);
+    log(lead, 'change', `Sent the proposal: ${SERVICES[deal.service].name}, ${priceText(deal)}. The price holds until ${dateText(deal.holdsUntil)}`, iso(now));
+  },
+  doubt(lead, deal, b, now) {
+    const doubt = EIGHT.find((d) => d.key === b.key);
+    if (!doubt) throw new Refused('That doubt is not on the list.');
+    if (b.undo) {
+      const last = deal.doubts.map((d) => d.key).lastIndexOf(doubt.key);
+      if (last >= 0) { deal.doubts.splice(last, 1); log(lead, 'change', `Took back the doubt “${doubt.doubt}”`, iso(now)); }
+      return;
+    }
+    deal.doubts.push({ key: doubt.key, at: iso(now) });
+    log(lead, 'reply', `They said: “${doubt.doubt}”`, iso(now));
+    if (lead.stage === 'proposal') enter(lead, 'deciding', now);
+  },
+  deciding(lead, _deal, _b, now) { enter(lead, 'deciding', now); },
+  agreed(lead, deal, _b, now) {
+    if (!deal.service || !deal.price) throw new Refused('Choose the service and the price first.');
+    needPrice(deal);
+    deal.agreedAt = iso(now);
+    delete lead.repliedAt;
+    enter(lead, 'agreed', now);
+    winIfDone(lead, iso(now));
+  },
+  signed(lead, deal, b, now) {
+    if (b.undo) { delete deal.signedAt; log(lead, 'change', 'Took back “signed”', iso(now)); return; }
+    deal.signedAt = iso(now);
+    log(lead, 'change', 'The agreement is signed', iso(now));
+    winIfDone(lead, iso(now));
+  },
+  later(lead, deal, b, now) {
+    const on = day(b.on, 'when to write to them');
+    if (on <= lagosDay(now)) throw new Refused('Choose a day after today.');
+    deal.later = { on, ...(text(b.why, 300) && { why: text(b.why, 300) }) };
+    delete lead.repliedAt;
+    enter(lead, 'later', now);
+  },
+  lost(lead, deal, b, now) {
+    if (!Object.hasOwn(LOST, b.reason ?? '')) throw new Refused('Please choose one reason.');
+    deal.lost = { reason: b.reason, at: iso(now), ...(text(b.words, 500) && { words: text(b.words, 500) }) };
+    enter(lead, 'lost', now);
+    log(lead, 'change', `Lost. Reason: ${LOST[b.reason]}${deal.lost.words ? `. “${deal.lost.words}”` : ''}`, iso(now));
+  },
+  notfit(lead, deal, b, now) {
+    if (!text(b.why)) throw new Refused('Please write what they should fix first.');
+    deal.notFit = text(b.why, 500);
+    enter(lead, 'notfit', now);
+    log(lead, 'change', `Not a fit. First thing to fix: ${deal.notFit}`, iso(now));
+  },
+  handedOver(lead, deal, _b, now) {
+    if (lead.stage !== 'won') throw new Refused('This is for a sale that is won.');
+    deal.handedOver = iso(now);
+    log(lead, 'change', 'Handed over to delivery', iso(now));
+    delete lead.next;
+  },
+
+  // ---------- payments ----------
+  payNew(lead, deal, b, now) {
+    const what = text(b.what, 120), currency = deal.currency;
+    if (!currency) throw new Refused('Choose where the client is first, because it decides the currency.');
+    let due = amount(b.amount, currency === 'NGN' ? 1e10 : 1e6);
+    if (!what || !due || due < (currency === 'NGN' ? 100 : 1)) throw new Refused('A payment needs words and an amount.');
+    due = currency === 'NGN' ? Math.round(due) : cents(due) / 100;
+    if (deal.payments.some((p) => p.status === 'open' && p.what === what)) throw new Refused('There is already an open payment for that.');
+    const part = Number.isInteger(b.part) && b.part >= 0 ? b.part as number : undefined;
+    if (part !== undefined && deal.payments.some((p) => p.sale === deal.sale && p.part === part && p.status !== 'cancelled' && !p.paid?.test)) throw new Refused('There is already a payment for that part.');
+    deal.payments.push({
+      id: crypto.randomUUID(), key: crypto.randomUUID().replace(/-/g, ''), what, amount: due, currency, sale: deal.sale, ...(part !== undefined && { part }), ...(deal.service && { service: deal.service }),
+      ...(text(b.number, 40) && { number: text(b.number, 40) }), ...(b.due && { due: day(b.due, 'when it is due') }), createdAt: iso(now), status: 'open', tries: [],
+    });
+    log(lead, 'change', `Made a payment for ${money(due, currency)}: ${what}`, iso(now));
+  },
+  payCancel(lead, deal, b, now) {
+    const p = deal.payments.find((x) => x.id === b.pay);
+    if (!p || (p.status !== 'open' && !(p.status === 'paid' && p.paid?.test))) throw new Refused('Only an open payment or a test can be cancelled.');
+    p.status = 'cancelled';
+    log(lead, 'change', `Cancelled the payment for ${p.what}`, iso(now));
+  },
+  /** He looked at money that came after he cancelled, and it counts. */
+  payFine(lead, deal, b, now) {
+    const p = deal.payments.find((x) => x.id === b.pay);
+    if (!p?.paid?.check) throw new Refused('There is nothing to check on that payment.');
+    delete p.paid.check;
+    log(lead, 'change', `You checked the payment for ${p.what}, and it counts`, iso(now));
+    winIfDone(lead, iso(now));
+  },
+  /** Money that came by bank transfer, or through a link made by hand in Paystack. */
+  payByHand(lead, deal, b, now) {
+    const p = deal.payments.find((x) => x.id === b.pay);
+    if (!p || p.status !== 'open') throw new Refused('Only an open payment can be marked as paid.');
+    const got = amount(b.amount, 1e10), on = day(b.on, 'when it arrived');
+    if (!got) throw new Refused('Write the amount that arrived.');
+    if (on > lagosDay(now)) throw new Refused('That day has not come yet.');
+    if (cents(got) < cents(p.amount)) throw new Refused(`${money(p.amount, p.currency)} was due. Ask for the rest before you mark it as paid.`);
+    markPaid(lead, p.id, { at: endOf(on), ref: text(b.ref, 80) || 'Transfer', amount: got, how: 'transfer' }, iso(now));
+  },
+};
+
+/** These stay possible after someone stops all messages, because a client can stop emails and still owe or pay. */
+const PAPERWORK = ['signed', 'handedOver', 'payNew', 'payCancel', 'payByHand', 'payFine'];
+/** Runs one of the steps above on a card. */
+export function dealStep(lead: Lead, action: string, b: Body, now = Date.now()): void {
+  if (lead.stage === 'stop' && !PAPERWORK.includes(action)) throw new Refused('They asked you to stop. Move the card out of Do not contact first, if they contacted you.');
+  DEAL_ACTIONS[action](lead, dealOf(lead), b, now);
+  refresh(lead, now);
+}
+
+/** Ismail wrote to them himself. A follow-up counts, and the next one is planned from the day the proposal went out. */
+export function wroteTo(lead: Lead, b: Body, now = Date.now()): void {
+  log(lead, 'message', `You wrote by ${b.by === 'whatsapp' ? 'WhatsApp' : 'email'}${text(b.text) ? `: ${text(b.text, 2000)}` : ''}`, iso(now));
+  if (SALES.includes(lead.stage)) { if (lead.stage === 'proposal' && b.followUp) dealOf(lead).followUps++; }
+  else if (lead.group === 'hot') { lead.answeredHotAt ??= iso(now); lead.followUps++; }
+  delete lead.repliedAt;
+  delete lead.next;
+  refresh(lead, now);
+}
+/** They wrote back. Every automatic email stops, and so do the messages after a proposal. */
+export function wroteBack(lead: Lead, b: Body, now = Date.now()): void {
+  lead.repliedAt = iso(now); lead.lastActivityAt = iso(now);
+  log(lead, 'reply', `They wrote back${text(b.text) ? `: ${text(b.text, 2000)}` : ''}`, iso(now));
+  if (lead.may.contact === undefined && ['nurturing', 'quiet'].includes(lead.stage)) move(lead, 'qualifying', iso(now));
+  if (lead.stage === 'proposal' || lead.stage === 'later') { move(lead, 'deciding', iso(now)); if (lead.deal) delete lead.deal.later; }
+  delete lead.next;
+  refresh(lead, now);
+}
+
+// ---------- words that fill themselves in ----------
+
+export function saleWords(lead: Lead, more: Partial<SaleWords> = {}): SaleWords {
+  const d = lead.deal;
+  const last = d?.doubts.at(-1);
+  return {
+    first: lead.name.split(/\s+/)[0], ...(d?.startOn && { start: dateText(d.startOn) }), ...(d?.holdsUntil && { holds: dateText(d.holdsUntil) }),
+    ...(last && { doubt: EIGHT.find((x) => x.key === last.key)?.about }), ...(d?.service && { service: SERVICES[d.service].name }), ...(d && priceText(d) && { price: priceText(d) }), ...more,
+  };
+}
+export const messagesFor = (lead: Lead, more?: Partial<SaleWords>) => saleMessages(saleWords(lead, more));
+
+const months = (n: number) => (n < 1 ? 'less than a month' : `about ${Math.round(n)} ${Math.round(n) === 1 ? 'month' : 'months'}`);
+export const valueWords = (v: Value, currency: Money = 'USD'): string[] => [
+  `What slips away: about ${money(Math.round(v.month), currency)} a month`,
+  `The careful version, if only half comes back: ${money(Math.round(v.careful), currency)} a month`,
+  ...(v.months && v.carefulMonths ? [`To earn the price back: ${months(v.months)}, or ${months(v.carefulMonths)} on the careful version. Software costs come on top`] : []),
+];
+
+/** What each finished stage is worth, for the table in the proposal, once any audit has come off. The last one takes what is left. */
+const SHARES = [20, 30, 30, 20];
+export function stageValues(deal: Deal): number[] {
+  const price = priceOf(deal);
+  if (!price || !isBuild(deal.service)) return [];
+  const unit = deal.currency === 'NGN' ? 1 : 100, all = Math.round((price - (deal.auditOff ?? 0)) * unit);
+  const first = SHARES.slice(0, -1).map((s) => Math.round((all * s) / 100));
+  return [...first, all - first.reduce((a, b) => a + b, 0)].map((n) => n / unit);
+}
+const stages = (d: Deal) => { const v = stageValues(d); return v.length ? `Each finished stage: ${v.map((n, i) => `${i + 1}. ${money(n, currencyOf(d))}`).join(', ')}\n` : ''; };
+
+/** Words and sums to paste into the Word proposal. Nothing here is written by AI. */
+export function proposalNotes(lead: Lead): string {
+  const d = lead.deal ?? dealOf(structuredClone(lead));
+  const s = d.sheet;
+  const service = SERVICES[d.service ?? ''];
+  const cur = currencyOf(d);
+  const v = valueCheck(s, priceOf(d));
+  const parts = split(d);
+  const less = isBuild(d.service) && priceOf(d) !== undefined ? d.auditOff : undefined;
+  const n = (x: number | undefined, or: string) => (x === undefined ? `[${or}]` : new Intl.NumberFormat('en-US').format(x));
+  return `FOR THE PROPOSAL: ${lead.name}${lead.business.name ? `, ${lead.business.name}` : ''}
+Word file to use: ${service && d.currency ? `${service.template}, in ${cur === 'NGN' ? 'naira' : 'dollars'}` : '[choose the service, and where the client is, first]'}
+
+What you told me
+${s.words ?? '[the problem, in their words]'}
+You get about ${n(s.enquiries, 'number')} enquiries a month. About ${n(s.missed, 'number')} never hear from you a second time.${v ? ` By your numbers, that’s around ${money(Math.round(v.month), cur)} a month.` : ' By your numbers, that’s around [amount] a month.'}${s.guess ? ' These numbers are a careful guess, and we’ll check them in the first week.' : ''}
+
+What I suggest
+${service?.name ?? '[service]'}. ${s.fit ?? '[why it fits, from what they said]'}
+
+What it won’t do
+${s.limit ?? '[one honest limit]'}
+
+Price
+${priceText(d) ?? '[price]'}${d.leftOut ? `. Left out: ${d.leftOut}` : ''}
+${less ? `Audit already paid, taken off: ${money(less, cur)}. The price left: ${money(cents(priceOf(d)! - less) / 100, cur)}
+` : ''}${parts.map((p) => `${p.what}: ${money(p.amount, cur)}`).join('\n') || '[how it is paid]'}
+Software, paid by them: ${s.software === undefined ? '[amount]' : money(s.software, cur)} a month
+${cur === 'NGN' && d.naira ? `Worked out on: ${dateText(d.naira.on)}\n` : ''}${stages(d)}
+Dates
+The price holds until: ${d.holdsUntil ? dateText(d.holdsUntil) : '[a real date]'}
+Start: ${d.startOn ? dateText(d.startOn) : '[date]'}
+
+For you, not for the proposal
+${v ? valueWords(v, cur).join('\n') : 'The value check needs all four numbers.'}
+${v?.worthIt === false ? 'The careful version takes longer than 12 months. Suggest something smaller, and say why.\n' : ''}Doubts so far: ${[...new Set(d.doubts.map((x) => EIGHT.find((e) => e.key === x.key)?.doubt))].join('. ') || 'none recorded'}
+Promises you made: ${d.promises ?? 'none recorded'}`;
+}
+
+/** The note that goes with a new client from Module 5 to Module 6. */
+export function clientNote(lead: Lead): string {
+  const d = lead.deal ?? dealOf(structuredClone(lead));
+  const s = d.sheet;
+  const service = SERVICES[d.service ?? ''];
+  const paid = d.payments.filter((p) => p.status !== 'cancelled' && p.sale === d.sale).map((p) => `- ${p.what}: ${money(p.amount, p.currency)}, ${counts(p) ? `paid ${dateText(lagosDay(p.paid!.at))}` : `not paid yet${p.due ? `, due ${dateText(p.due)}` : ''}`}`);
+  return `NEW CLIENT: ${lead.name}${lead.business.name ? `, ${lead.business.name}` : ''}
+
+What they bought: ${service?.name ?? '[service]'}, ${priceText(d) ?? '[price]'}
+Left out: ${d.leftOut ?? 'nothing beyond the scope limits'}
+Start date: ${d.startOn ? dateText(d.startOn) : '[date]'}
+
+What you promised
+${d.promises ?? '[every promise from calls and messages, with dates]'}
+
+The number to beat
+${s.missed ? `About ${s.missed} of ${s.enquiries ?? '[number]'} enquiries a month got no second message before the work started${s.guess ? '. This is a guess, so measure it in the first week' : ''}.` : '[their figure before the work starts]'}
+
+People
+Contact: ${lead.name}${lead.role ? `, ${lead.role}` : ''}. ${[lead.email, lead.phone].filter(Boolean).join(', ')}
+Who decides: [name]
+Who will look after the system: [name]
+
+What you need from them
+[accounts, approved answers, prices, opening hours]
+
+Doubts they had
+${[...new Set(d.doubts.map((x) => EIGHT.find((e) => e.key === x.key)?.doubt))].map((x) => `- ${x}`).join('\n') || '- None recorded'}
+
+Papers
+Agreement signed: ${d.signedAt ? dateText(lagosDay(d.signedAt)) : needsPaper(d) ? 'NOT YET' : 'not needed for this service'}
+${paid.join('\n') || '- No payments recorded'}
+May I name them or show the work? [yes or no]`;
+}
+
+// ---------- the monthly count ----------
+
+export interface Month { held: number; proposals: number; won: number; lost: number; doubts: [string, number][]; reasons: [string, number][] }
+const count = (keys: string[]) => [...keys.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
+/** Counts what happened in one month, Lagos time, such as "2027-01". */
+export function monthOf(leads: Pick<Lead, 'history' | 'deal'>[], month: string): Month {
+  const during = (at?: string) => Boolean(at) && lagosDay(at!).startsWith(month);
+  const deals = leads.map((l) => l.deal).filter((d): d is Deal => Boolean(d));
+  // Earlier sales on the same card count in the month they happened too.
+  const sales: OneSale[] = deals.flatMap((d) => [d, ...d.past]);
+  const lost = sales.filter((d) => during(d.lost?.at));
+  return {
+    held: leads.reduce((n, l) => n + l.history.filter((h) => h.kind === 'call' && h.text === 'The Growth Call took place' && during(h.at)).length, 0),
+    proposals: sales.filter((d) => during(d.sentAt)).length,
+    won: sales.filter((d) => during(d.wonAt)).length,
+    lost: lost.length,
+    doubts: count(deals.flatMap((d) => d.doubts.filter((x) => during(x.at)).map((x) => EIGHT.find((e) => e.key === x.key)?.doubt ?? x.key))).slice(0, 3),
+    reasons: count(lost.map((d) => LOST[d.lost!.reason])),
+  };
+}

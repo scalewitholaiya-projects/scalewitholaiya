@@ -43,7 +43,7 @@ export function putBrand(card: Lead, given: GivenBrand, isNew: boolean, fresh: R
   if (finished) { const n = missing(a).length; log(card, 'answers', `Finished the brand questions for ${a.brand}. ${n ? `${n} ${n === 1 ? 'detail is' : 'details are'} missing for print` : 'Nothing is missing for print'}`, now); }
   else if (given.done && !first) log(card, 'answers', `Changed their brand answers for ${a.brand}`, now);
   if (first || finished) { delete card.repliedAt; if (!card.next?.own) delete card.next; }
-  if (['new', 'nurturing', 'quiet', 'closed'].includes(card.stage)) move(card, 'qualifying', now);
+  if (['new', 'nurturing', 'quiet', 'closed', 'later', 'lost', 'notfit'].includes(card.stage)) move(card, 'qualifying', now);
   card.lastActivityAt = now;
   refresh(card, Date.parse(now));
   return { ref: { id: brand.id, key: brand.key }, first, finished, back };

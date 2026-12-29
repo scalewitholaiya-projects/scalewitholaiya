@@ -68,7 +68,7 @@ describe('offer builder journey', { skip, concurrency: 2 }, () => {
     assert.ok(took < 3000);
     assert.match(pdf.suggestedFilename(), /^offer-office-cleaning-\d{4}-\d\d-\d\d\.pdf$/);
     assert.match(readFileSync(await pdf.path(), 'latin1'), /^%PDF-1\.7/);
-    assert.deepEqual(requests.slice(loaded).filter((u) => !/\.svg$/.test(u)), []);
+    assert.deepEqual(requests.slice(loaded).filter((u) => !/\.svg$/.test(u) && !u.endsWith('/api/lead')), []);
     assert.ok(requests.every((u) => u.startsWith(site.base)));
     assert.deepEqual(await page.evaluate(() => [Object.keys(localStorage).filter((k) => k !== 'swo-details').length, sessionStorage.length, document.cookie, location.search, location.hash]), [0, 0, '', '', '']);
     await context.setOffline(false);

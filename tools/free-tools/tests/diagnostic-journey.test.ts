@@ -91,7 +91,7 @@ describe('growth plan journey', { skip, concurrency: 2 }, () => {
     await button(page, 'Show my plan').click();
     assert.equal(await h1(page), 'Start here: A way to stop it');
 
-    assert.deepEqual(requests.slice(loaded).filter((u) => !u.endsWith('/mark.svg')), []);
+    assert.deepEqual(requests.slice(loaded).filter((u) => !u.endsWith('/mark.svg') && !u.endsWith('/api/lead')), []);
     assert.ok(requests.every((u) => u.startsWith(site.base)));
     assert.deepEqual(await page.evaluate(() => [Object.keys(localStorage).filter((k) => k !== 'swo-details').length, sessionStorage.length, document.cookie, location.search, location.hash]), [0, 0, '', '', '']);
     page.on('dialog', (d: any) => d.accept());

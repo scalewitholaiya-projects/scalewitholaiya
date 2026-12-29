@@ -9,7 +9,7 @@ import { GROUPS } from '@/lib/leads/types';
 
 /** A card as the browser sees it. The key for its stop link stays on the server. */
 export type Card = Omit<Lead, 'stopKey'>;
-export type Loaded = { settings: Settings; leads: Card[]; ready: { email: boolean; takeBack: boolean; calendly: boolean } };
+export type Loaded = { settings: Settings; leads: Card[]; ready: { email: boolean; takeBack: boolean; calendly: boolean; pay: '' | 'test' | 'live' } };
 /** Asks the website to do something. Returns undefined after showing what went wrong. */
 export type Act = (action: string, body?: Record<string, unknown>) => Promise<any>;
 

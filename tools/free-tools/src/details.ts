@@ -4,7 +4,7 @@ import { announce, h } from './dom.ts';
 import { emailCheck, emailIsOn } from './email-on.ts';
 import { band, body, heading } from './ui.ts';
 
-export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic';
+export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check';
 /** mail: they were told their result would be emailed. */
 interface Details { name: string; email: string; tips: boolean; sent: Tool[]; mail?: boolean }
 
@@ -66,7 +66,8 @@ export function detailsScreen(tool: Tool, done: () => void): Node[] {
     promised = emailIsOn();
     promise.textContent = promised
       ? 'When you finish, we’ll email you a copy of your result. It passes through our email service to reach you. '
-      : 'Your answers stay on this page and are not sent to us. ';
+      : tool === 'website-check' ? '' : 'Your answers stay on this page and are not sent to us. ';
+    if (tool === 'website-check') promise.textContent += 'For this check, our website opens the page you typed, once. We also keep its address and what we found, so Ismail can help you with it. ';
   };
   explain();
   void emailCheck.then(explain);
@@ -89,7 +90,7 @@ export function detailsScreen(tool: Tool, done: () => void): Node[] {
 
   return [
     band(h('p', { class: 'eyebrow' }, 'Before you start'), heading('First, tell us who you are'),
-      h('p', { class: 'intro' }, 'It’s free. Fill this in once and you can use all six tools on this device.')),
+      h('p', { class: 'intro' }, 'It’s free. Fill this in once and you can use all seven tools on this device.')),
     body(h('form', { novalidate: true, class: 'card details', onsubmit: submit },
       h('div', { class: 'pair' }, name.row, email.row),
       h('label', { class: 'option' }, tips, h('span', {}, 'Also email me practical AI tips. I can stop at any time.')),

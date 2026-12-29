@@ -504,7 +504,7 @@ animation: fadeInUp 0.8s ease-out forwards;
   @media (prefers-reduced-motion: reduce) { .hero-3d-words > *, .hero-3d-caption, .play-flow, .play-drop, .play-hint, .play-in, .play-dots span { animation: none; } .play-3d-panel, .play-key > div { transition: none; } .play-3d-panel { transform: none; } .play-flow:nth-child(n) { left: 20%; } .play-flow:nth-child(2) { left: 45%; } .play-flow:nth-child(3) { left: 80%; } }
 
   /* The turning ring of tools on Free Resources */
-  .tools-3d { --w: 13.5rem; --h: 17.5rem; --r: 12rem; }
+  .tools-3d { --w: 13.5rem; --h: 17.5rem; --r: 14.25rem; }
   .tools-3d-stage { position: relative; height: calc(var(--h) + 5rem); perspective: 1100px; perspective-origin: 50% 35%; }
   .tools-3d-ring { position: absolute; left: 50%; top: 1.25rem; width: 0; height: var(--h); transform-style: preserve-3d; transition: transform 1.1s cubic-bezier(0.3, 0.8, 0.3, 1); }
   .tools-3d-card { position: absolute; left: calc(var(--w) / -2); top: 0; display: flex; flex-direction: column; width: var(--w); height: var(--h); padding: 1.25rem; border-radius: 1.25rem; border: 1px solid #2C4059; background: #1B2C43; color: #FAF8F3; backface-visibility: hidden; cursor: pointer; transition: background-color 0.8s, color 0.8s, box-shadow 0.8s; }
@@ -521,7 +521,7 @@ animation: fadeInUp 0.8s ease-out forwards;
   .tools-3d-floor span:nth-child(2) { animation-delay: -3.8s; background: #7FD8BE; }
   .tools-3d-floor span:nth-child(3) { animation-delay: -7.6s; background: #FAF8F3; }
   .tools-main-button { box-shadow: 0 0 0 0 rgba(201, 162, 39, 0.5); animation: tools-glow 2.8s ease-out infinite; }
-  @media (min-width: 640px) { .tools-3d { --w: 16rem; --h: 20rem; --r: 15.5rem; } .tools-3d-before { font-size: 1rem; } .tools-3d-arrow { margin: 0.75rem 0; } .tools-3d-after { font-size: 1.375rem; } }
+  @media (min-width: 640px) { .tools-3d { --w: 16rem; --h: 20rem; --r: 17.5rem; } .tools-3d-before { font-size: 1rem; } .tools-3d-arrow { margin: 0.75rem 0; } .tools-3d-after { font-size: 1.375rem; } }
   @keyframes tools-bob { 50% { transform: translateY(-5px) rotate(-4deg); } }
   @keyframes tools-glow { 70%, 100% { box-shadow: 0 0 0 18px rgba(201, 162, 39, 0); } }
   @keyframes tools-orbit { 0%, 100% { transform: translate(15rem, 0) scale(1); } 12.5% { transform: translate(10.6rem, 2.2rem) scale(1.3); } 25% { transform: translate(0, 3.2rem) scale(1.5); } 37.5% { transform: translate(-10.6rem, 2.2rem) scale(1.3); } 50% { transform: translate(-15rem, 0) scale(1); } 62.5% { transform: translate(-10.6rem, -2.2rem) scale(0.7); } 75% { transform: translate(0, -3.2rem) scale(0.5); } 87.5% { transform: translate(10.6rem, -2.2rem) scale(0.7); } }

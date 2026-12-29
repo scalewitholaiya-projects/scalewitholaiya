@@ -85,13 +85,8 @@ const AboutPage = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="mt-12 grid grid-cols-2 gap-4">
-                    <div className="relative aspect-square overflow-hidden rounded-2xl ring-1 ring-border">
-                      <Image src="/images/about-smile.jpg" alt="Ismail Olaiya smiling during a meeting" fill className="object-cover object-top" sizes="(max-width: 1024px) 50vw, 25vw" />
-                    </div>
-                    <div className="relative aspect-square overflow-hidden rounded-2xl ring-1 ring-border">
-                      <Image src="/images/about-office.jpg" alt="The meeting room, with a round table and four chairs" fill className="object-cover" sizes="(max-width: 1024px) 50vw, 25vw" />
-                    </div>
+                  <div className="relative mt-12 aspect-[3/2] overflow-hidden rounded-2xl ring-1 ring-border">
+                    <Image src="/images/about-office.jpg" alt="The meeting room, with a round table and four chairs" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
                   </div>
                   <p className="mt-3 text-center text-sm text-muted-foreground">Where we sit down and plan the work.</p>
                 </div>

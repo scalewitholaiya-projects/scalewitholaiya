@@ -1,7 +1,8 @@
 // The score, the group and the service to discuss. Fixed rules, no AI, so every number can be checked by hand.
 // To change a point, change it here. Wait for about 20 scored calls first, because fewer can mislead.
 import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
-import type { Group, Lead, NextStep } from './types.ts';
+import { PROPOSAL_DAYS, auditCredit } from '../../content/sales.ts';
+import { DEALS, type Group, type Lead, type NextStep } from './types.ts';
 
 export const DAY = 86_400_000;
 export const POINTS = {
@@ -68,7 +69,7 @@ export function service(lead: Lead): string {
     if (team === '50+') return 'Transformation, from $10,000';
     return problem === 'enquiries' || problem === 'closing' ? 'Accelerator, from $4,999' : 'Starter, from $3,214';
   }
-  return help === 'unsure' ? 'AI Business Growth Audit, price agreed on the free call' : 'Not known yet';
+  return help === 'unsure' ? `AI Business Growth Audit, $${auditCredit}` : 'Not known yet';
 }
 
 /** Lagos is one hour ahead of UTC all year. */
@@ -97,6 +98,26 @@ export function brandWaiting(lead: Lead): 'finished' | 'started' | undefined {
   return newest.doneAt ? 'finished' : 'started';
 }
 
+/** The next step in a sale, from the promise of a proposal to the handover. */
+function saleStep(lead: Lead, now: number): NextStep | undefined {
+  const who = 'Ismail', d = lead.deal;
+  const by = (from: string | undefined, days: number) => workingDay((from ? Date.parse(from) : now) + days * DAY, 0);
+  if (lead.stage === 'scoping') return { what: 'Send the proposal you promised', who, due: d?.promised ?? workingDay(Date.parse(lead.stageAt), 2) };
+  if (lead.stage === 'later') return { what: 'Write to them today, as you agreed', who, due: d?.later ? `${d.later.on}T08:00:00.000Z` : workingDay(now, 5) };
+  if (lead.repliedAt) return { what: 'Read their reply and answer it the same working day', who, due: workingDay(Date.parse(lead.repliedAt), 0) };
+  if (lead.stage === 'proposal') {
+    const n = d?.followUps ?? 0;
+    if (n >= PROPOSAL_DAYS.length) return { what: 'No answer after five messages. Move the card to Lost, with the reason “No reply”', who, due: workingDay(now, 1) };
+    return { what: n === 0 ? 'Ask if the proposal opened, and fix the 15-minute walk-through' : `Proposal follow-up ${n + 1} of ${PROPOSAL_DAYS.length}`, who, due: by(d?.sentAt, PROPOSAL_DAYS[n]) };
+  }
+  if (lead.stage === 'deciding') return { what: 'Answer their doubt, then ask what they’ve decided', who, due: workingDay(Date.parse(lead.stageAt), 0) };
+  if (lead.stage === 'agreed') return d?.signedAt ? { what: 'Check that the first payment has arrived', who, due: workingDay(Date.parse(d.signedAt), 1) } : { what: 'Send the agreement and the first invoice today', who, due: workingDay(Date.parse(lead.stageAt), 0) };
+  // Won: the handover first, then only what is still owed.
+  if (!d?.handedOver) return { what: 'Copy the note for delivery, and confirm the start date with them', who, due: workingDay(Date.parse(lead.stageAt), 0) };
+  const owed = d.payments.filter((p) => p.status === 'open' && p.due).sort((a, b) => a.due!.localeCompare(b.due!))[0];
+  return owed && { what: `${owed.what}: check that it arrived`, who, due: `${owed.due}T17:00:00.000Z` };
+}
+
 /** The next step a card gets by itself. Ismail can change it at any time. */
 export function nextStep(lead: Lead, group: Group, now = Date.now()): NextStep | undefined {
   const who = 'Ismail';
@@ -104,7 +125,9 @@ export function nextStep(lead: Lead, group: Group, now = Date.now()): NextStep |
   if (lead.stage === 'held') return { what: 'Write your call notes and tick the four checks', who, due: workingDay(now, 0) };
   if (lead.stage === 'ready') return { what: 'Copy the handover note and prepare the proposal', who, due: workingDay(now, 2) };
   const brand = lead.repliedAt ? undefined : brandWaiting(lead);
-  if (brand === 'finished') return { what: 'Read their brand answers and reply', who, due: workingDay(now, 0) };
+  // A client who sends a new brand is news. Any other sale in progress keeps its own next step.
+  if (brand === 'finished' && (lead.stage === 'won' || !DEALS.includes(lead.stage))) return { what: 'Read their brand answers and reply', who, due: workingDay(now, 0) };
+  if (DEALS.includes(lead.stage) || lead.stage === 'later') return saleStep(lead, now);
   if (brand === 'started') return { what: 'They registered a brand but haven’t finished. Offer to help', who, due: workingDay(now, 1) };
   if (group === 'hot') {
     const step = lead.followUps;
@@ -123,5 +146,5 @@ export type Track = 'enquiries' | 'replies' | 'followup' | 'closing' | 'time';
 export function track(lead: Lead): Track {
   if (lead.answers.problem) return lead.answers.problem as Track;
   const last = Object.entries(lead.tools).sort((a, b) => b[1].startedAt.localeCompare(a[1].startedAt))[0]?.[0];
-  return ({ offer: 'enquiries', diagnostic: 'enquiries', prompts: 'replies', calculator: 'followup', assessment: 'followup', checklist: 'time' } as Record<string, Track>)[last ?? ''] ?? 'followup';
+  return ({ offer: 'enquiries', 'website-check': 'enquiries', diagnostic: 'enquiries', prompts: 'replies', calculator: 'followup', assessment: 'followup', checklist: 'time' } as Record<string, Track>)[last ?? ''] ?? 'followup';
 }

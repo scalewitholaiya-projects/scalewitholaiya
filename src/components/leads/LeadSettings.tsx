@@ -5,6 +5,7 @@ import { Check, CircleDashed } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { dateText, nairaText } from '@/lib/leads/deal';
 import { samples } from '@/lib/leads/samples';
 import { cn } from '@/lib/utils';
 import { dayTime, type Act, type Loaded } from './shared';
@@ -14,6 +15,34 @@ const SENDING = {
   test: ['Test', 'Every email comes to you, marked “Test”. Nobody else gets one.'],
   on: ['On', 'Real people get the emails they agreed to.'],
 } as const;
+
+/** Module 5: the sales steps, and the page where clients pay. Both start off. */
+function SalesSettings({ data, act }: { data: Loaded; act: Act }) {
+  const { settings, ready } = data;
+  const [sure, setSure] = useState(false);
+  const { rate } = settings;
+  return (
+    <Card className="lg:col-span-2"><CardContent className="grid gap-8 pt-6 lg:grid-cols-2">
+      <div>
+        <h2 className="mb-1 text-lg font-semibold">Sales steps</h2>
+        <p className="mb-3 text-sm text-muted-foreground">Adds the call sheet, the sales stages, the eight doubts and the sales messages to your lead cards. Nothing is sent by itself: you send every message.</p>
+        <Button variant={settings.sales ? 'outline' : 'default'} onClick={() => void act('settings', { sales: !settings.sales })}>{settings.sales ? 'Turn the sales steps off' : 'Turn the sales steps on'}</Button>
+        <span className="ml-3 text-sm">{settings.sales ? 'They are on.' : 'They are off.'}</span>
+      </div>
+      <div>
+        <h2 className="mb-1 text-lg font-semibold">Payment page</h2>
+        <p className="mb-3 text-sm text-muted-foreground">Clients open your link and pay the fixed amount on their invoice through Paystack: naira in Nigeria, dollars abroad.</p>
+        <p className="text-sm">{ready.pay === '' ? 'Paystack isn’t connected. Add PAYSTACK_SECRET_KEY in Vercel, then redeploy.' : ready.pay === 'test' ? 'Paystack is connected with a test key, so no real money can move.' : 'Paystack is connected with your live key, so payments are real.'}</p>
+        {rate && <p className="mt-2 text-sm">Last official rate used for a naira price: {nairaText(rate.value)} to $1, from {dateText(rate.date)}.</p>}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {ready.pay !== '' && (settings.pay ? <Button size="sm" variant="outline" onClick={() => void act('settings', { pay: false })}>Pause the payment page</Button> : <Button size="sm" onClick={() => (ready.pay === 'live' ? setSure(true) : void act('settings', { pay: true }))}>Turn the payment page on</Button>)}
+        </div>
+        {sure && !settings.pay && <div className="mt-3 rounded-lg border border-amber-500/60 p-4 text-sm"><p>Clients with a link will be able to pay real money. Have you tested it with the test key first?</p><div className="mt-3 flex gap-2"><Button size="sm" onClick={() => { setSure(false); void act('settings', { pay: true }); }}>Yes, turn it on</Button><Button size="sm" variant="outline" onClick={() => setSure(false)}>Not yet</Button></div></div>}
+        <p className="mt-3 text-sm">{settings.pay && ready.pay ? 'The page is on.' : 'The page is off.'}</p>
+      </div>
+    </CardContent></Card>
+  );
+}
 
 export function LeadSettings({ data, act }: { data: Loaded; act: Act }) {
   const { settings, ready } = data;
@@ -65,6 +94,8 @@ export function LeadSettings({ data, act }: { data: Loaded; act: Act }) {
           <p className="mt-2 text-sm text-muted-foreground">People you bring over get a card and never an automatic email.</p>
         </div>
       </CardContent></Card>
+
+      <SalesSettings data={data} act={act} />
     </div>
   );
 }

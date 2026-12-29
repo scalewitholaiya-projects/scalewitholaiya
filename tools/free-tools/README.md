@@ -1,6 +1,6 @@
 # Free tools
 
-Six free tools on the website. They run in the visitor's browser. Answers given inside a tool stay there.
+Seven free tools on the website. They run in the visitor's browser. Answers given inside a tool stay there, except in the website check.
 
 - Offer builder: scalewitholaiya.com/offer
 - Business check: scalewitholaiya.com/assessment
@@ -8,6 +8,7 @@ Six free tools on the website. They run in the visitor's browser. Answers given 
 - Time back checklist: scalewitholaiya.com/checklist
 - Ready-made prompts: scalewitholaiya.com/prompts
 - 30-day growth plan: scalewitholaiya.com/diagnostic
+- Website check: scalewitholaiya.com/website-check. The website opens the page a visitor types (`src/lib/website-check` in the main folder, tests: `npm run test:website-check`). The address and what was found go on their lead card.
 
 How to work on them:
 

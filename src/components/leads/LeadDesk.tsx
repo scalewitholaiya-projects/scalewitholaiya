@@ -8,8 +8,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { morningList } from '@/lib/leads/card';
-import { score, service } from '@/lib/leads/score';
-import { GROUPS, RESTING, STAGES, type Lead, type Stage } from '@/lib/leads/types';
+import { lagosDay, score, service } from '@/lib/leads/score';
+import { monthOf } from '@/lib/leads/deal';
+import { GROUPS, RESTING, SALES, STAGES, type Lead, type Stage } from '@/lib/leads/types';
 import { labelOf, QUESTIONS } from '../../../tools/free-tools/src/questions/data.v1';
 import { BrandList } from './BrandBriefs';
 import { LeadCard } from './LeadCard';
@@ -48,7 +49,7 @@ function AddLead({ act }: { act: Act }) {
 /** Quoted, and kept from running as a formula when opened in Excel or Sheets. */
 const cell = (v: string) => `"${(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
 
-function AllLeads({ leads, act, onOpen }: { leads: LeadData[]; act: Act; onOpen: (id: string) => void }) {
+function AllLeads({ leads, act, sales, onOpen }: { leads: LeadData[]; act: Act; sales: boolean; onOpen: (id: string) => void }) {
   const [search, setSearch] = useState('');
   const [f, setF] = useState({ group: '', stage: '', problem: '', team: '', source: '', sector: '' });
   const set = (key: keyof typeof f) => (v: string) => setF({ ...f, [key]: v });
@@ -76,7 +77,7 @@ function AllLeads({ leads, act, onOpen }: { leads: LeadData[]; act: Act; onOpen:
       </div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
         <Pick label="Group" value={f.group} onChange={set('group')} options={[['', 'All'], ...Object.entries(GROUPS)]} />
-        <Pick label="Stage" value={f.stage} onChange={set('stage')} options={[['', 'All but Do not contact'], ...Object.entries(STAGES)]} />
+        <Pick label="Stage" value={f.stage} onChange={set('stage')} options={[['', 'All but Do not contact'], ...Object.entries(STAGES).filter(([s]) => sales || !(SALES as string[]).includes(s) || leads.some((l) => l.stage === s))]} />
         <Pick label="Problem" value={f.problem} onChange={set('problem')} options={[['', 'All'], ...options('problem')]} />
         <Pick label="Team" value={f.team} onChange={set('team')} options={[['', 'All'], ...options('team')]} />
         <Pick label="Source" value={f.source} onChange={set('source')} options={[['', 'All'], ...values((l) => l.source.first)]} />
@@ -98,15 +99,34 @@ function AllLeads({ leads, act, onOpen }: { leads: LeadData[]; act: Act; onOpen:
   );
 }
 
-function Numbers({ leads }: { leads: LeadData[] }) {
+/** One month of sales, so he can see why people buy and why they don't. */
+function SalesNumbers({ leads }: { leads: LeadData[] }) {
+  const thisMonth = lagosDay(Date.now()).slice(0, 7);
+  const months = Array.from({ length: 12 }, (_, i) => { const d = new Date(`${thisMonth}-15T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() - i); return d.toISOString().slice(0, 7); });
+  const [month, setMonth] = useState(thisMonth);
+  const m = monthOf(leads as Lead[], month);
+  const name = (v: string) => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${v}-15T12:00:00Z`));
+  const big: [string, number, string][] = [['Calls held', m.held, ''], ['Proposals sent', m.proposals, ''], ['Sales won', m.won, 'Signed and paid'], ['Sales lost', m.lost, '']];
+  const list = (title: string, rows: [string, number][], none: string) => <div><h3 className="mb-2 font-semibold">{title}</h3>{rows.length ? <ul className="space-y-1.5 text-sm">{rows.map(([k, n]) => <li key={k} className="flex justify-between gap-4"><span>{k}</span><span className="font-medium">{n}</span></li>)}</ul> : <p className="text-sm text-muted-foreground">{none}</p>}</div>;
+  return (
+    <Card className="lg:col-span-2"><CardContent className="pt-6">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-lg font-semibold">Sales, month by month</h2><p className="text-sm text-muted-foreground">Don’t change your prices or your words on fewer than about 20 calls.</p></div><Pick label="Month" value={month} onChange={setMonth} options={months.map((v) => [v, name(v)])} /></div>
+      <dl className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">{big.map(([k, n, more]) => <div key={k} className="rounded-lg bg-muted/60 p-4"><dt className="text-sm text-muted-foreground">{k}</dt><dd className="text-3xl font-semibold tabular-nums">{n}</dd>{more && <dd className="text-xs text-muted-foreground">{more}</dd>}</div>)}</dl>
+      <div className="grid gap-6 sm:grid-cols-2">{list('The doubts you heard most', m.doubts, 'None recorded this month.')}{list('Why sales were lost', m.reasons, 'None lost this month.')}</div>
+    </CardContent></Card>
+  );
+}
+
+function Numbers({ leads, sales }: { leads: LeadData[]; sales: boolean }) {
   const now = Date.now();
-  const open = leads.filter((l) => !RESTING.includes(l.stage));
+  const open = leads.filter((l) => !RESTING.includes(l.stage) && l.stage !== 'won');
+  const shown = (Object.keys(STAGES) as Stage[]).filter((s) => sales || !SALES.includes(s) || leads.some((l) => l.stage === s));
   const days = (l: LeadData) => (now - Date.parse(l.stageAt)) / 86_400_000;
   const stay = (average: number) => { const n = Math.round(average); return `${n < 1 ? 'less than a day' : n === 1 ? '1 day' : `${n} days`} on average`; };
   const share = (part: number, whole: number) => (whole ? `${part} of ${whole}` : 'No one yet');
   const hot = leads.filter((l) => l.hotAt);
   const inTime = hot.filter((l) => (l.answeredHotAt && Date.parse(l.answeredHotAt) - Date.parse(l.hotAt!) < 86_400_000) || l.call).length;
-  const reached = leads.filter((l) => l.hotAt || ['qualified', 'booked', 'held', 'ready'].includes(l.stage));
+  const reached = leads.filter((l) => l.hotAt || ['qualified', 'booked', 'held', 'ready', ...SALES.filter((s) => s !== 'notfit')].includes(l.stage));
   const measures: [string, string, string][] = [
     ['Hot leads answered within a day, or booked', share(inTime, hot.length), 'All'],
     ['Open leads with a next step and a date', share(open.filter((l) => l.next).length, open.length), 'All'],
@@ -117,8 +137,9 @@ function Numbers({ leads }: { leads: LeadData[] }) {
   const most = Math.max(1, ...Object.keys(STAGES).map((s) => leads.filter((l) => l.stage === s).length));
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      {sales && <SalesNumbers leads={leads} />}
       <Card className="lg:row-span-2"><CardContent className="pt-6"><h2 className="mb-4 text-lg font-semibold">Where everyone stands</h2>
-        <ul className="space-y-3">{(Object.keys(STAGES) as Stage[]).map((s) => { const here = leads.filter((l) => l.stage === s); return (
+        <ul className="space-y-3">{shown.map((s) => { const here = leads.filter((l) => l.stage === s); return (
           <li key={s} className="text-sm"><div className="mb-1 flex justify-between gap-3"><span className="font-medium">{STAGES[s]}</span><span className="text-muted-foreground">{here.length}{here.length > 0 && ` (${stay(here.reduce((n, l) => n + days(l), 0) / here.length)})`}</span></div><div className="h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-primary" style={{ width: `${(100 * here.length) / most}%` }} /></div></li>
         ); })}</ul></CardContent></Card>
       <Card><CardContent className="pt-6"><h2 className="mb-1 text-lg font-semibold">Your weekly check</h2><p className="mb-4 text-sm text-muted-foreground">The aims are starting points from your Module 4 plan.</p>
@@ -179,12 +200,12 @@ export function LeadDesk({ ask, banner }: { ask: Act; banner?: string }) {
           <li key={i.id}><button onClick={() => setOpen(i.id)} className="-mx-2 block w-[calc(100%+1rem)] rounded-md px-2 py-3 text-left hover:bg-muted/60"><span className="flex items-center gap-2 font-medium">{l.name}<GroupTag {...score(l as Lead)} /></span><span className="mt-0.5 block text-sm">{i.text}</span>{!i.text.includes(service(l as Lead)) && <span className="block text-sm text-muted-foreground">{service(l as Lead) === 'Not known yet' ? 'Service not known yet' : `Service to discuss: ${service(l as Lead)}`}</span>}</button></li>
         ); })}</ul></CardContent></Card>
       ))}</div> : <Card><CardContent className="py-16 text-center text-muted-foreground">No hot leads, calls or late steps today.</CardContent></Card>)}
-      {tab === 'all' && <AllLeads leads={data.leads} act={act} onOpen={setOpen} />}
+      {tab === 'all' && <AllLeads leads={data.leads} act={act} sales={data.settings.sales} onOpen={setOpen} />}
       {tab === 'brands' && <BrandList leads={data.leads} onOpen={setOpen} />}
-      {tab === 'numbers' && <Numbers leads={data.leads} />}
+      {tab === 'numbers' && <Numbers leads={data.leads} sales={data.settings.sales} />}
       {tab === 'emails' && <LeadEmails act={act} sending={data.settings.sending} />}
       {tab === 'settings' && <LeadSettings data={data} act={act} />}
-      {card && <LeadCard key={card.id} card={card} others={data.leads.filter((l) => l.id !== card.id)} act={act} onClose={() => setOpen(null)} />}
+      {card && <LeadCard key={card.id} card={card} others={data.leads.filter((l) => l.id !== card.id)} act={act} sales={data.settings.sales} payOn={data.settings.pay && Boolean(data.ready.pay)} onClose={() => setOpen(null)} />}
     </div>
   );
 }

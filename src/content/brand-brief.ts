@@ -39,7 +39,7 @@ export const STEPS: Step[] = [
   {
     id: 'start', name: 'Register', title: 'Register your brand', intro: 'This step saves your place. You can finish the rest now or later.',
     questions: [
-      { id: 'brand', ask: 'Your brand’s name', short: 'Name as it should appear', hint: 'Spell it exactly as it should appear, capitals and spaces included.', kind: 'text', most: 80, need: 'Please type your brand’s name.' },
+      { id: 'brand', ask: 'Your brand’s name', short: 'Name as it should appear', hint: 'Spell it exactly as it should appear, capitals and spaces included.', kind: 'text', wide: true, most: 80, need: 'Please type your brand’s name.' },
       { id: 'does', ask: 'In one sentence, what do you do, and for whom?', short: 'What they do', kind: 'text', most: 300, need: 'Please tell us what you do.', example: 'We bake celebration cakes for families in Ibadan.', wide: true },
       { id: 'stage', ask: 'Where is your brand today?', short: 'Brand today', kind: 'one', need: 'Please choose the one that fits best.', wide: true, options: [
         { value: 'new', label: 'I’m starting from nothing' }, { value: 'trading', label: 'I’m trading, with no proper logo yet' },

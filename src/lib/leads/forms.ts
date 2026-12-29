@@ -2,17 +2,25 @@
 import { NOTICE_VERSIONS, cleanAnswers, type Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { cleanPhone, validEmail } from './guard.ts';
 import { TOOL_NAMES, isTool, type Tool } from './types.ts';
-import type { Booking, Given } from './run.ts';
+import type { Booking, Found, Given } from './run.ts';
+import { CHECKS, type CheckId } from '../website-check/read.ts';
+import { readAddress } from '../website-check/open.ts';
 
 const text = (v: unknown, most: number) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, most) : '');
 
-export type Form = { kind: 'finished'; email: string; tool: Tool } | { kind: 'answers'; given: Given } | null;
+export type Form = { kind: 'finished'; email: string; tool: Tool; found?: Found } | { kind: 'answers'; given: Given } | null;
+
+/** Only a real-looking address and our own list of checks get through. */
+function readFound(b: Record<string, unknown>): { found: Found } | undefined {
+  const website = readAddress(text(b.website, 253))?.hostname;
+  return website ? { found: { website, missing: CHECKS.filter((id: CheckId) => Array.isArray(b.missing) && b.missing.includes(id)) } } : undefined;
+}
 
 export function readForm(body: unknown): Form {
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
   const email = text(b.email, 255).toLowerCase();
   if (!validEmail(email)) return null;
-  if (b.kind === 'finished') return isTool(b.tool) ? { kind: 'finished', email, tool: b.tool } : null;
+  if (b.kind === 'finished') return isTool(b.tool) ? { kind: 'finished', email, tool: b.tool, ...(b.tool === 'website-check' && readFound(b)) } : null;
   const name = text(b.name, 80);
   // Without a clear yes, nothing is kept. The form itself doesn't send a "no" at all.
   if (b.kind !== 'answers' || !name || (b.contact !== 'talk' && b.contact !== 'email')) return null;

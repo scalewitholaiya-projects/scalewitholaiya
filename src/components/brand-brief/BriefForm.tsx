@@ -156,7 +156,7 @@ export function BriefForm() {
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="q-phone" className="block font-medium">Your WhatsApp number<span className="font-normal text-muted-foreground"> (optional)</span></label>
-                  <input id="q-phone" type="tel" autoComplete="tel" value={who.phone} maxLength={24} aria-invalid={Boolean(wrong.phone)} aria-describedby={wrong.phone && 'q-phone-wrong'} onChange={(e) => setWho({ phone: e.target.value, ...(!e.target.value.trim() && { whatsapp: false }) })} className={cn(box, 'mt-2 h-12 sm:max-w-xs')} />
+                  <input id="q-phone" type="tel" autoComplete="tel" value={who.phone} maxLength={24} aria-invalid={Boolean(wrong.phone)} aria-describedby={wrong.phone && 'q-phone-wrong'} onChange={(e) => setWho({ phone: e.target.value, ...(!e.target.value.trim() && { whatsapp: false }) })} className={cn(box, 'mt-2 h-12')} />
                   <Wrong id="q-phone-wrong">{wrong.phone}</Wrong>
                   {who.phone.trim() && <label className="mt-3 flex cursor-pointer items-start gap-3 text-sm leading-relaxed"><input type="checkbox" checked={who.whatsapp} onChange={(e) => setWho({ whatsapp: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0 accent-[hsl(var(--primary))]" />{WHATSAPP_ASK}</label>}
                 </div>
