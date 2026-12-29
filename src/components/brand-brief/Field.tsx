@@ -19,7 +19,7 @@ export function Field({ q, value, onChange, problem }: { q: Question; value?: An
   if (q.kind === 'text' || q.kind === 'area') {
     const shared = { id, name: q.id, value: (value as string) ?? '', placeholder: q.example, 'aria-invalid': Boolean(problem), 'aria-describedby': told, required: Boolean(q.need), maxLength: q.most ?? MOST_LETTERS };
     return (
-      <div className={cn(q.kind === 'area' || q.wide ? 'sm:col-span-2' : '')}>
+      <div className={cn(!q.half && 'sm:col-span-2')}>
         <label htmlFor={id} className="block font-medium">{title}</label>
         <Hint id={`${id}-hint`}>{q.hint}</Hint>
         {q.kind === 'text'
@@ -53,7 +53,7 @@ export function Field({ q, value, onChange, problem }: { q: Question; value?: An
             <label key={o.value} className={cn('relative inline-flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-card',
               on ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-background hover:border-primary', off && 'cursor-not-allowed opacity-45')}>
               <input type={many ? 'checkbox' : 'radio'} name={q.id} value={o.value} checked={on} disabled={off} onChange={() => choose(o.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
-              {o.colour ? <span className="grid h-5 w-5 place-items-center rounded-full border border-black/20" style={{ backgroundColor: o.colour }}>{on && <Check className="h-3.5 w-3.5" style={{ color: ['yellow', 'gold', 'cream', 'white', 'grey', 'pink'].includes(o.value) ? '#0F1B2D' : '#fff' }} aria-hidden="true" />}</span>
+              {o.colour ? <span className="grid h-5 w-5 place-items-center rounded-full border border-black/20 dark:border-white/40" style={{ backgroundColor: o.colour }}>{on && <Check className="h-3.5 w-3.5" style={{ color: ['yellow', 'gold', 'cream', 'white', 'grey', 'pink'].includes(o.value) ? '#0F1B2D' : '#fff' }} aria-hidden="true" />}</span>
                 : on && <Check className="h-4 w-4" aria-hidden="true" />}
               {o.label}
             </label>

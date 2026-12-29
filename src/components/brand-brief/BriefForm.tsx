@@ -160,7 +160,7 @@ export function BriefForm() {
                   <Wrong id="q-phone-wrong">{wrong.phone}</Wrong>
                   {who.phone.trim() && <label className="mt-3 flex cursor-pointer items-start gap-3 text-sm leading-relaxed"><input type="checkbox" checked={who.whatsapp} onChange={(e) => setWho({ whatsapp: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0 accent-[hsl(var(--primary))]" />{WHATSAPP_ASK}</label>}
                 </div>
-                <div className="absolute -left-[9999px]" aria-hidden="true"><label>Fax<input tabIndex={-1} autoComplete="off" value={who.fax} onChange={(e) => setWho({ fax: e.target.value })} /></label></div>
+                <div className="absolute -left-[9999px]" aria-hidden="true"><label>Leave this empty<input name="leave-empty" tabIndex={-1} autoComplete="off" value={who.fax} onChange={(e) => setWho({ fax: e.target.value })} /></label></div>
               </>}
               {current.questions.filter((q) => asked(q, answers)).map((q) => <Field key={q.id} q={q} value={answers[q.id]} problem={wrong[q.id]} onChange={(v) => answer(q.id, v)} />)}
             </div>
