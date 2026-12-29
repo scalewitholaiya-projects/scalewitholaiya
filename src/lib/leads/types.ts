@@ -93,10 +93,14 @@ export interface PaperClient { legal?: string; rc?: string; address?: string; si
 export interface PaperPlan {
   told?: string; fit?: string; tools?: string; access?: string; keeper?: string; holders?: string; handover?: string;
   departments?: string; assistants?: string; systems?: string; app?: string; when?: string[];
-  care?: string; carePrice?: number; work?: string; ready?: string; not?: string; siteBy?: string; travelFor?: string; travelCost?: number;
+  care?: string; carePrice?: number; work?: string; ready?: string; not?: string; siteBy?: string; travelFor?: string; travelCost?: number; extraFor?: string; extraCost?: number; hosting?: number; buy?: string;
 }
 /** One signature or yes, and everything that shows who gave it. "hash" is the fingerprint of the exact words they saw. */
-export interface Signature { name: string; role?: string; email: string; at: string; how: string; words: string; hash: string; ip?: string; agent?: string; ticks?: Record<string, boolean> }
+export interface Signature { name: string; role?: string; email: string; at: string; how: string; words: string; hash: string; ip?: string; agent?: string; ticks?: Record<string, boolean>;
+  /** Signed by hand: the day written on the paper, and the scan that is kept with it. */
+  pen?: { on: string; files?: ScanFile[] } }
+/** One page or file of a signed paper. "hash" is its SHA-256 fingerprint. */
+export interface ScanFile { name: string; type: string; size: number; hash: string }
 export type PaperKind = 'proposal' | 'quotation' | 'agreement';
 /** A paper on a card. The words themselves are kept apart, and never change after it is made. */
 export interface PaperRef {
@@ -106,7 +110,9 @@ export interface PaperRef {
   /** An agreement that is ready and waits for their yes to the proposal. */
   waits?: boolean;
   tries: number; tried?: string; mailed?: string; opened?: string;
-  yes?: { name: string; at: string; by?: 'you' }; signed?: { name: string; at: string; ticks: Record<string, boolean>; copies?: { tried: string; mailed?: string } };
+  /** They would rather sign by hand. "sent": a signed copy has come back and waits for Ismail to check it. */
+  pen?: { at: string; by: 'them' | 'you'; tried?: string; mailed?: string; sent?: string };
+  yes?: { name: string; at: string; by?: 'you' | 'paper' }; signed?: { name: string; at: string; ticks: Record<string, boolean>; /** The day they wrote on the paper copy. */ pen?: string; copies?: { tried: string; mailed?: string } };
   stopped?: string; replacedBy?: string;
 }
 export interface Paper {
@@ -115,6 +121,8 @@ export interface Paper {
   text: string; hash: string; madeAt: string;
   ours?: Signature; yes?: Signature; theirs?: Signature;
   code?: { hash: string; until: string; wrong: number; at: string[] };
+  /** The signed copy that came back, one still on its way up, and how many were tried. The files are kept apart, in pieces. */
+  scan?: { id: string; at: string; by: 'them' | 'you'; files: ScanFile[] }; adding?: { id: string; files: Omit<ScanFile, 'hash'>[] }; scans?: number;
 }
 /** What belongs to one sale. A second sale on the same card starts these again. */
 export interface BillEdit { hold?: string; lines?: BillLine[]; less?: number; due?: string; replaces?: string }

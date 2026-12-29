@@ -133,7 +133,7 @@ function Sale({ card, act, deal, billing, papersOn }: { card: Card; act: Act; de
         {!over && s !== 'agreed' && ready && step('agreed', asked ? 'They said yes by message' : 'They said yes in writing', early || asked)}
         {!over && ready && needsPaper(deal) && deal.sentAt && !deal.paperAt && !deal.signedAt && !online.length && step('paperSent', 'I sent the agreement', !deal.agreedAt)}
         {!over && deal.paperAt && !deal.signedAt && !online.length && !deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled') && press('paperSent', 'I didn’t send it after all', { undo: true }, true)}
-        {!over && needsPaper(deal) && deal.agreedAt && !deal.signedAt && step('signed', online.length ? 'They signed another way' : 'The agreement is signed', !deal.paperAt || Boolean(online.length))}
+        {!over && needsPaper(deal) && deal.agreedAt && !deal.signedAt && !online.length && step('signed', 'The agreement is signed', !deal.paperAt)}
         {!over && deal.signedAt && !online.some((r) => r.signed) && press('signed', 'Not signed after all', { undo: true }, true)}
         {['won', 'lost', 'notfit'].includes(s) && press('newSale', 'Start another sale', undefined, true)}
         {s === 'won' && !deal.handedOver && press('handedOver', 'Handed over to delivery')}

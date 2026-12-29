@@ -251,6 +251,23 @@ async function readPaper(id: string): Promise<{ paper: Paper; version: string } 
 }
 export const getPaper = async (id: string) => (await readPaper(id))?.paper ?? null;
 
+/** One piece of a signed copy that came back. Only this website's own server can read or write these. */
+const PIECES = 'crmFiles';
+export async function putPiece(name: string, data: string): Promise<void> {
+  const response = await call('PATCH', `/${PIECES}/${name}`, '', { fields: toFields({ data }) });
+  if (!response.ok) throw new Error(`Papers: could not keep a file (${response.status})`);
+}
+export async function getPiece(name: string): Promise<string | null> {
+  const response = await call('GET', `/${PIECES}/${name}`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Papers: could not read a file (${response.status})`);
+  return String(fromFields((await response.json() as Doc).fields ?? {}).data ?? '');
+}
+export async function dropPiece(name: string): Promise<void> {
+  const response = await call('DELETE', `/${PIECES}/${name}`);
+  if (!response.ok && response.status !== 404) throw new Error(`Papers: could not delete a file (${response.status})`);
+}
+
 /** Deletes the card and everything on it, with any papers nobody signed. There is no way back. */
 export async function deleteLead(id: string, papers: string[] = []): Promise<void> {
   for (const paper of papers) { const gone = await call('DELETE', `/${PAPERS}/${paper}`); if (!gone.ok) throw new Error(`Papers: could not delete one (${gone.status})`); }

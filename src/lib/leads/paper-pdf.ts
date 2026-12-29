@@ -3,9 +3,10 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import PDFDocument from 'pdfkit';
 import { LOGO } from '../../../tools/free-tools/src/brand.ts';
-import { SIGNER, type Block } from '../../content/papers.ts';
+import { PEN_YES, SIGNER, type Block } from '../../content/papers.ts';
 import { dateText } from './deal.ts';
 import { COMPANY } from './invoice.ts';
+import { noteOf } from './papers.ts';
 import { lagosDay } from './score.ts';
 import type { Paper, Signature } from './types.ts';
 
@@ -17,7 +18,8 @@ const load = () => (fonts ??= Promise.all(FONTS.map((f) => readFile(path.join(pr
 export const stamp = (at: string) => `${dateText(lagosDay(at))}, ${new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'Africa/Lagos' }).format(new Date(at))}, Lagos time`;
 const LEFT = 54, RIGHT = 541, WIDE = RIGHT - LEFT, BOTTOM = 772;
 
-export async function paperPdf(paper: Paper): Promise<Buffer> {
+/** "pen": the copy to print and sign by hand. The words are the same, with empty boxes to tick and lines to write on. */
+export async function paperPdf(paper: Paper, pen = false): Promise<Buffer> {
   const [regular, bold, serif, italic] = await load();
   const signedAt = paper.theirs?.at ?? paper.madeAt;
   const doc = new PDFDocument({ size: 'A4', margins: { top: 66, bottom: 70, left: LEFT, right: 54 }, bufferPages: true, font: null as unknown as string, lang: 'en', info: { Title: `${paper.title} ${paper.no}`, Author: COMPANY.name, CreationDate: new Date(signedAt) } });
@@ -53,16 +55,24 @@ export async function paperPdf(paper: Paper): Promise<Buffer> {
     room(firstTwo);
     b.rows.forEach(row); doc.y += 11;
   };
-  const signature = (who: string, name: string, role: string, s?: Signature) => (x: number, y: number, w: number) => {
+  const signature = (who: string, name: string, role: string, s?: Signature, ours = false) => (x: number, y: number, w: number) => {
     let at = words(who, x, y, w, { bold: true }) + 5;
+    if (s?.pen && !ours) {
+      // Their handwriting is on the paper copy, so this one only says where to look.
+      at = words(`${name}, ${role}`, x, at + 6, w, { size: 9 });
+      return words(`Signed by hand on the paper copy, dated ${dateText(s.pen.on)}. The record is on the last page`, x, at + 1, w - 18, { size: 8.2, color: GREY });
+    }
     if (s) { doc.font('i').fontSize(25).fillColor(EMERALD).text(s.name, x, at, { width: w, lineBreak: false, features: ['kern'] }); at += 34; } else at += 34;
     doc.lineWidth(0.8).strokeColor(NAVY).moveTo(x, at).lineTo(x + w - 18, at).stroke(); at += 6;
     at = words(`${name}, ${role}`, x, at, w, { size: 9 });
-    return words(s ? `Signed electronically on ${stamp(s.at)}` : 'Not signed yet', x, at + 1, w, { size: 8.2, color: GREY });
+    at = words(s ? `Signed electronically on ${stamp(s.at)}${s.pen ? `, and by hand on ${dateText(s.pen.on)}` : ''}` : pen ? 'Signature' : 'Not signed yet', x, at + 1, w - 18, { size: 8.2, color: GREY });
+    return pen ? line(ours ? 'Signed by hand as well, if you ask us to' : 'Date', x, at, w) : at;
   };
+  /** An empty line to write on, with what goes there under it. */
+  const line = (what: string, x: number, y: number, w: number) => { doc.lineWidth(0.8).strokeColor(NAVY).moveTo(x, y + 32).lineTo(x + w - 18, y + 32).stroke(); return words(what, x, y + 38, w, { size: 8.2, color: GREY }); };
   const signs = () => {
-    room(130); const y = doc.y + 4, half = WIDE / 2;
-    const a = signature('For Scale with Olaiya Limited', paper.ours?.name ?? SIGNER.name, paper.ours?.role ?? SIGNER.role, paper.ours)(LEFT, y, half);
+    room(pen ? 190 : 130); const y = doc.y + 4, half = WIDE / 2;
+    const a = signature('For Scale with Olaiya Limited', paper.ours?.name ?? SIGNER.name, paper.ours?.role ?? SIGNER.role, paper.ours, true)(LEFT, y, half);
     const b = signature(`For ${paper.to.legal}`, paper.theirs?.name ?? paper.to.name, paper.theirs?.role ?? paper.to.role, paper.theirs)(LEFT + half, y, half);
     doc.x = LEFT; doc.y = Math.max(a, b) + 14;
   };
@@ -95,19 +105,34 @@ export async function paperPdf(paper: Paper): Promise<Buffer> {
   words(dateText(paper.date), 380, 152, RIGHT - 380, { size: 10.4, align: 'right', color: GREY });
   doc.y = 178;
   for (const b of JSON.parse(paper.text).blocks as Block[]) draw(b);
+  const note = noteOf(paper);
+  if (note.length) draw({ t: 'box', title: pen ? 'What your signature means' : 'What your yes means', lines: note });
+  if (pen) {
+    if (paper.kind === 'quotation') {
+      room(210); draw({ t: 'h2', text: 'Your yes, on paper' }); draw({ t: 'p', text: PEN_YES });
+      const y = doc.y, half = WIDE / 2, at = line('Signature', LEFT, y, half); line('Full name', LEFT + half, y, half); line('Date', LEFT, at + 6, half); line('Your role, if you sign for a business', LEFT + half, at + 6, half); doc.x = LEFT;
+    }
+    doc.addPage();
+    draw({ t: 'h1', text: 'How to sign on paper' });
+    draw({ t: 'p', text: `This page isn’t part of the ${paper.kind}. It only helps you sign it.` });
+    draw({ t: 'ol', items: ['Read it all first. If something isn’t clear or isn’t right, ask before you sign.', ...(paper.kind === 'agreement' ? ['Tick the boxes you choose. An empty box means no.', `Sign and write the date under Signatures, on the side for ${paper.to.legal}.`] : ['Sign, and write your name and the date under “Your yes, on paper”.']), 'Please don’t cross out or add any words by hand. If something should change, we’ll send you a new one.',
+      'Send every page back. You can add a scan or photos on your private page, reply to our email with them, or give us the paper itself.', `We check it and record it, and you get ${paper.kind === 'agreement' ? 'a copy for your files and then your first invoice' : 'your invoice by email'}.`] });
+    draw({ t: 'p', text: `**Who signs:** ${paper.to.name}${paper.to.role ? `, ${paper.to.role}` : ''}. If someone else should sign, tell us first.` });
+    draw({ t: 'p', text: `**Which words these are:** ${paper.no}, with the fingerprint (SHA-256) ${paper.hash}. The page online has the same one.` });
+  }
 
   // ---------- the record ----------
   if (paper.yes || paper.theirs) {
     doc.addPage();
     draw({ t: 'h1', text: paper.theirs ? 'Signature record' : 'Record of the yes', page: false });
     draw({ t: 'p', text: `This page is made by the website when ${paper.theirs ? 'the agreement is signed' : 'someone says yes'}. It isn’t part of the words above, and it shows who ${paper.theirs ? 'signed' : 'said yes'}, when and how.` });
-    const rows = (s: Signature): string[][] => [['Name and role', `${s.name}${s.role ? `, ${s.role}` : ''}`], ['Email', s.email], ['When', `${stamp(s.at)}\n${s.at} (UTC)`], ['How', s.how], ['What they agreed to', s.words], ...(s.ip ? [['Internet address', s.ip]] : []), ...(s.agent ? [['Browser', s.agent]] : [])];
+    const rows = (s: Signature, ours = false): string[][] => [['Name and role', `${s.name}${s.role ? `, ${s.role}` : ''}`], ['Email', s.email], ...(s.pen && !ours ? [['Signed by hand', dateText(s.pen.on)], ['Recorded', `${stamp(s.at)}\n${s.at} (UTC)`]] : [['When', `${stamp(s.at)}\n${s.at} (UTC)`], ...(s.pen ? [['By hand as well', dateText(s.pen.on)]] : [])]), ['How', s.how], ['What they agreed to', s.words], ...(s.ip ? [['Internet address', s.ip]] : []), ...(s.agent ? [['Browser', s.agent]] : []), ...(s.pen?.files ? [['The signed copy we keep', s.pen.files.map((f, i) => `File ${i + 1}, ${Math.max(1, Math.round(f.size / 1024)).toLocaleString('en-US')} KB. Fingerprint: ${f.hash}`).join('\n')]] : [])];
     if (paper.theirs) { draw({ t: 'h3', text: `For ${paper.to.legal}` }); table({ t: 'table', cols: [4, 12.8], rows: rows(paper.theirs) }); }
     if (paper.yes) { draw({ t: 'h3', text: `The yes, for ${paper.to.legal}` }); table({ t: 'table', cols: [4, 12.8], rows: rows(paper.yes) }); }
-    if (paper.ours) { draw({ t: 'h3', text: 'For Scale with Olaiya Limited' }); table({ t: 'table', cols: [4, 12.8], rows: rows({ ...paper.ours, ip: undefined, agent: undefined }) }); }
+    if (paper.ours) { draw({ t: 'h3', text: 'For Scale with Olaiya Limited' }); table({ t: 'table', cols: [4, 12.8], rows: rows({ ...paper.ours, ip: undefined, agent: undefined }, true) }); }
     draw({ t: 'h3', text: 'The words' });
     draw({ t: 'p', text: `Fingerprint of the exact words (SHA-256): ${paper.hash}` });
-    draw({ t: 'p', text: `If one letter of this paper changed, its fingerprint would be different.${paper.theirs ? ' Both signatures carry this same one.' : ''}` });
+    draw({ t: 'p', text: `If one letter of this paper changed, its fingerprint would be different.${!paper.theirs ? '' : paper.theirs.pen ? ' The paper copy they signed shows this same one.' : ' Both signatures carry this same one.'}` });
   }
 
   // ---------- on every page ----------

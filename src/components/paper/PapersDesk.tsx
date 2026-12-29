@@ -31,7 +31,7 @@ export function PapersDesk({ ask, banner }: { ask: Act; banner?: string }) {
   const make = leads.filter((l) => l.deal?.service && !['won', 'lost', 'notfit', 'stop', 'agreed', 'later'].includes(l.stage) && !l.deal.sentAt && !refsOf(l.deal).some((r) => !r.stopped));
   const list: PaperRow[] = { open: waiting, make: [], signed, all: rows, settings: [] }[tab];
   const card = data.leads.find((l) => l.id === open) as LeadData | undefined;
-  const says = (r: PaperRow) => (r.ref.signed ? `Signed ${dateText(lagosDay(r.ref.signed.at))}` : r.ref.yes ? `Said yes ${dateText(lagosDay(r.ref.yes.at))}` : r.state === 'open' || r.state === 'late' ? `${r.ref.opened ? 'Opened' : 'Not opened yet'}. Until ${dateText(r.ref.until!)}` : r.state === 'replaced' ? `By ${r.ref.replacedBy}` : `Made ${dateText(r.ref.date)}`);
+  const says = (r: PaperRow) => (r.ref.signed ? `Signed ${dateText(r.ref.signed.pen ?? lagosDay(r.ref.signed.at))}${r.ref.signed.pen ? ', on paper' : ''}` : r.ref.yes ? `Said yes ${dateText(lagosDay(r.ref.yes.at))}` : (r.state === 'open' || r.state === 'late') && r.ref.pen?.sent ? `It came on ${dateText(lagosDay(r.ref.pen.sent))}` : r.state === 'open' || r.state === 'late' ? `${r.ref.opened ? 'Opened' : 'Not opened yet'}. Until ${dateText(r.ref.until!)}` : r.state === 'replaced' ? `By ${r.ref.replacedBy}` : `Made ${dateText(r.ref.date)}`);
   const button = 'group grid w-full gap-x-4 gap-y-1.5 px-4 py-4 text-left hover:bg-muted/60 sm:px-6 md:grid-cols-[9rem_1.5fr_1.4fr_8rem_1.25rem] md:items-center';
   return (
     <div>
@@ -51,7 +51,7 @@ export function PapersDesk({ ask, banner }: { ask: Act; banner?: string }) {
             : <ul className="divide-y">{list.map((r) => <li key={r.ref.id}><button onClick={() => setOpen(r.lead.id)} className={button}>
               <span className="text-sm font-medium tabular-nums text-muted-foreground">{r.ref.no}</span>
               <span className="min-w-0"><span className="block truncate font-medium">{r.lead.business.name || r.lead.name}</span><span className="block truncate text-sm text-muted-foreground">{NAMES[r.ref.kind]}, {SERVICES[r.sale.service ?? '']?.name}</span></span>
-              <span className="flex flex-wrap items-center gap-2 text-sm md:block"><PaperChip state={r.state} /><span className="mt-1 block text-muted-foreground">{says(r)}</span></span>
+              <span className="flex flex-wrap items-center gap-2 text-sm md:block"><PaperChip state={r.state} pen={r.ref.pen} /><span className="mt-1 block text-muted-foreground">{says(r)}</span></span>
               <span className="font-semibold tabular-nums md:text-right">{priceText(r.sale)}</span>
               <ArrowRight className="hidden h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 md:block" aria-hidden />
             </button></li>)}</ul>}
@@ -68,7 +68,7 @@ export function PapersDesk({ ask, banner }: { ask: Act; banner?: string }) {
 const WAY: [string, string][] = [
   ['You sign and send', 'Fill in the client’s details once, read both papers, type your name and press. The proposal goes to their email.'],
   ['They say yes', 'They press “Yes, go ahead” on their private page. The agreement you signed goes to them by itself.'],
-  ['They sign', 'They read it, type their name, tick the box and type a code from their own email.'],
+  ['They sign', 'Online, with their name and a code from their own email. Or on paper, and then you check the signed copy and record it.'],
   ['The rest follows', 'You both get the signed copy as a PDF, and their first invoice goes by itself.'],
 ];
 function PaperSettings({ data, act, practice }: { data: Loaded; act: Act; practice: boolean }) {

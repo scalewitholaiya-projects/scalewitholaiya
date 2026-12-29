@@ -37,12 +37,13 @@ function Table({ b }: { b: Extract<Block, { t: 'table' }> }) {
   );
 }
 
-const Signed = ({ who, name, role, s }: { who: string; name: string; role: string; s?: Signature }) => (
+const Signed = ({ who, name, role, s, byHand = false }: { who: string; name: string; role: string; s?: Signature; byHand?: boolean }) => (
   <div>
     <p className={label}>{who}</p>
-    <p className={cn('mt-3 flex h-14 items-end border-b border-[#0F1B2D] pb-1.5 font-display text-4xl font-medium italic leading-none', s ? 'text-[#0E7C66]' : 'text-transparent')}>{s?.name ?? '.'}</p>
+    {/* Handwriting is on the paper copy, so the page never draws a typed name in its place. */}
+    <p className={cn('mt-3 flex h-14 items-end border-b border-[#0F1B2D] pb-1.5 font-display text-4xl font-medium italic leading-none', s && !byHand ? 'text-[#0E7C66]' : 'text-transparent')} aria-hidden={!s || byHand}>{s && !byHand ? s.name : '.'}</p>
     <p className="mt-2 text-[15px] font-medium">{name}, {role}</p>
-    <p className="text-[13px] text-[#5B6B7C]">{s ? `Signed electronically on ${when(s.at)}` : 'Not signed yet'}</p>
+    <p className="text-[13px] text-[#5B6B7C]">{!s ? 'Not signed yet' : byHand ? `Signed by hand on the paper copy, dated ${dateText(s.pen!.on)}` : `Signed electronically on ${when(s.at)}${s.pen ? `, and by hand on ${dateText(s.pen.on)}` : ''}`}</p>
   </div>
 );
 
@@ -60,7 +61,7 @@ export function Blocks({ view, ticks, onTick }: { view: Shown; ticks: Ticks; onT
       case 'table': return <Table key={i} b={b} />;
       case 'box': return <section key={i} className="mt-9 rounded-2xl border-l-[3px] border-[#C9A227] bg-[#FAF8F3] p-5 sm:p-7"><h3 className="font-display text-2xl font-semibold">{b.title}</h3>{b.lines.map((l, n) => <p key={n} className={cn('mt-3 leading-relaxed', n === b.lines.length - 1 && 'text-sm text-[#5B6B7C]')}>{rich(l)}</p>)}</section>;
       case 'ticks': return <div key={i} className="mt-3 space-y-1 sm:pl-11">{b.items.map((x) => <TickBox key={x.key} on={Boolean(ticks[x.key])} onChange={onTick && ((on) => onTick(x.key, on))}>{x.text}</TickBox>)}</div>;
-      case 'sign': return <div key={i} id="signatures" className="mt-6 grid scroll-mt-8 gap-8 sm:grid-cols-2"><Signed who="For Scale with Olaiya Limited" name={SIGNER.name} role={SIGNER.role} s={view.ours} /><Signed who={`For ${view.to.legal}`} name={view.to.name} role={view.to.role} s={view.theirs} /></div>;
+      case 'sign': return <div key={i} id="signatures" className="mt-6 grid scroll-mt-8 gap-8 sm:grid-cols-2"><Signed who="For Scale with Olaiya Limited" name={SIGNER.name} role={SIGNER.role} s={view.ours} /><Signed who={`For ${view.to.legal}`} name={view.to.name} role={view.to.role} s={view.theirs} byHand={Boolean(view.theirs?.pen)} /></div>;
     }
   })}</>;
 }
@@ -83,7 +84,7 @@ function markOf(v: Shown): { text: string; tone: 'good' | 'wait' | 'off' } | und
     case 'draft': return { text: 'A preview. It gets its number when it goes.', tone: 'wait' };
     case 'signed': return { text: `Signed by both of us on ${dateText(lagosDay(v.theirs!.at))}. Thank you.`, tone: 'good' };
     case 'agreed': return { text: `You said yes on ${dateText(lagosDay(v.yes!.at))}. Thank you.`, tone: 'good' };
-    case 'open': return { text: agree ? `Ismail has signed. It’s ready for your signature until ${until}.` : `This price holds until ${until}.`, tone: 'wait' };
+    case 'open': if (v.pen?.sent) return { text: 'We have your signed copy, and Ismail is checking it.', tone: 'wait' }; return { text: agree ? `Ismail has signed. It’s ready for your signature until ${until}.` : `This price holds until ${until}.`, tone: 'wait' };
     case 'late': return { text: `The last day was ${until}. Message Ismail, and he’ll send you a new one.`, tone: 'off' };
     case 'replaced': return { text: 'There’s a newer version of this. Please use the new one.', tone: 'off' };
     case 'stopped': return { text: `This ${v.kind} is closed, so it can’t be ${agree ? 'signed' : 'answered'} any more.`, tone: 'off' };

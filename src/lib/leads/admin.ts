@@ -4,6 +4,7 @@ import { cleanAnswers } from '../../../tools/free-tools/src/questions/data.v1.ts
 import { maskBilling } from './invoice.ts';
 import { INVOICE_ACTIONS, sendDue, sendReceipts, tellCancelled } from './billing.ts';
 import { byHand, refsOf } from './papers.ts';
+import { dropScans } from './scans.ts';
 import { PAPER_ACTIONS, mailPapers } from './paperwork.ts';
 import { SITE, env } from './config.ts';
 import { deliver } from './email.ts';
@@ -163,6 +164,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     const lead = need(await getLead(b.id)), papers = [lead.deal, ...(lead.deal?.past ?? [])].flatMap((s) => refsOf(s));
     if (lead.deal?.payments.some((p) => p.bill)) throw new Refused('This client has invoices, and you need to keep those. Move the card to Closed or Do not contact instead.');
     if (papers.some((p) => p.signed || (p.yes && p.kind === 'quotation'))) throw new Refused('This client agreed to something in writing, and you need to keep that. Move the card to Closed or Do not contact instead.');
+    for (const p of papers) if (p.pen) await dropScans(p.id);
     await deleteLead(b.id, papers.map((p) => p.id)); return { gone: b.id };
   },
 
