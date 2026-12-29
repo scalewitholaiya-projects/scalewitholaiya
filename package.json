@@ -40,6 +40,7 @@
     "next": "15.3.8",
     "next-themes": "^0.3.0",
     "nextjs-toploader": "^1.6.12",
+    "pdfkit": "^0.21.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-firebase-hooks": "^5.1.1",
@@ -52,6 +53,7 @@
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@types/pdfkit": "^0.17.7",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "@types/three": "^0.188.0",

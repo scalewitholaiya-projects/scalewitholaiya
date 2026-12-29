@@ -26,7 +26,7 @@ const SHORT: Record<string, string> = { what: 'What the business does', team: 'T
 const CHECKS = { problem: 'The problem keeps coming back', number: 'There’s a number to measure it by', decider: 'We can reach the person who decides', realistic: 'The change is realistic for them' } as const;
 const PERMISSIONS = { contact: 'Follow-up about their answers', tips: 'Tips by email', whatsapp: 'WhatsApp messages' } as const;
 
-export function LeadCard({ card, others, act, sales = false, payOn = false, billing, onClose }: { card: Card; others: Card[]; act: Act; sales?: boolean; payOn?: boolean; billing?: Billing; onClose: () => void }) {
+export function LeadCard({ card, others, act, sales = false, payOn = false, papersOn = false, billing, onClose }: { card: Card; others: Card[]; act: Act; sales?: boolean; payOn?: boolean; papersOn?: boolean; billing?: Billing; onClose: () => void }) {
   const lead = card as Lead;
   const id = card.id;
   const { points, lines, group, byHand } = score(lead);
@@ -90,7 +90,7 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, bill
 
           {brand && <Part title={card.brands!.length > 1 ? 'Brands they want built' : 'The brand they want built'}><div className="space-y-3">{[...card.brands!].reverse().map((b, i) => <BrandAnswers key={b.id} brand={b} lead={card} open={i === 0} />)}</div></Part>}
 
-          {selling && <SalesPanel card={card} act={act} payOn={payOn} billing={billing} />}
+          {selling && <SalesPanel card={card} act={act} payOn={payOn} papersOn={papersOn} billing={billing} />}
 
           {card.stage !== 'stop' && (waiting || !(selling && SALES.includes(card.stage))) && (
             <Part title="Messages you can send">

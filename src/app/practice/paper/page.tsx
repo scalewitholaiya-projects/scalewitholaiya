@@ -1,0 +1,30 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { PaperPage } from '@/components/paper/PaperPage';
+import { practice } from '@/lib/leads/config';
+import { DEAL_ACTIONS } from '@/lib/leads/deal';
+import { previewPaper, type PaperView } from '@/lib/leads/papers';
+import { samplePapers } from '@/lib/leads/paperwork';
+import { paperView } from '@/lib/leads/papers';
+
+export const metadata: Metadata = { title: 'Practice: a client’s papers', robots: { index: false, follow: false } };
+export const dynamic = 'force-dynamic';
+
+/** A client's page with made-up details. Not on the live website. Add ?show=agreement, quotation, late, closed or gone. */
+export default async function PracticePaper({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+  if (!practice()) notFound();
+  const { show = '' } = await searchParams;
+  const page = (view: PaperView, sample?: PaperView) => <PaperPage view={view} sample={sample} card="sample" paper="" practice />;
+  if (show === 'gone' || show === 'error') return page({ state: show });
+  const { lead, papers, refs } = samplePapers();
+  delete refs[1].waits; refs[1].until = refs[0].until;
+  if (show === 'late') refs[0].until = '2026-12-01';
+  if (show === 'closed') refs[0].stopped = new Date().toISOString();
+  if (show === 'quotation') {
+    lead.deal!.papers = []; delete lead.deal!.sentAt; lead.stage = 'ready';
+    DEAL_ACTIONS.deal(lead, lead.deal!, { service: 'workshop-online', currency: 'USD' }, Date.now());
+    lead.deal!.plan = { ready: 'Thursday 4 March 2027, 10 AM to 1 PM, Lagos time', siteBy: '2027-03-18' };
+    return page({ ...(previewPaper(lead, 'quotation').view as object), state: 'open' } as PaperView);
+  }
+  return show === 'agreement' ? page(paperView(lead, refs[1], papers[1])) : page(paperView(lead, refs[0], papers[0]), paperView(lead, refs[1], papers[1]));
+}

@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { InvoiceDesk } from '@/components/invoice/InvoiceDesk';
+import { PapersDesk } from '@/components/paper/PapersDesk';
 import { LeadDesk } from './LeadDesk';
 import type { Act } from './shared';
 import { PRACTICE } from '@/components/brand-brief/BriefForm';
@@ -10,6 +11,8 @@ import { DEAL_ACTIONS, dealStep, wroteBack, wroteTo } from '@/lib/leads/deal';
 import { maskBilling } from '@/lib/leads/invoice';
 import { PRACTICE_RATE, practiceLeads } from '@/lib/leads/practice';
 import { PRACTICE_BILLING, PRACTICE_STEPS, practiceClients, practiceDue, practiceSee, takeFrom, type Counters } from '@/lib/leads/practice-invoices';
+import { PRACTICE_PAPER_STEPS, practicePaperClients, practiceClientsAnswer, practicePaperSee } from '@/lib/leads/practice-papers';
+import { byHand } from '@/lib/leads/papers';
 import { DEFAULT_BILLING, DEFAULT_SETTINGS, SALES, type Billing, type Lead } from '@/lib/leads/types';
 
 /** What this browser typed on a practice copy of /build-my-brand, as the card it would have made. */
@@ -34,19 +37,22 @@ const blank = (name: string, business: string, days: number) => {
 function practiceAsk(sales: boolean, bills = false, everyone = true): Act {
   let leads: Omit<Lead, 'stopKey'>[] | undefined;
   let billing: Billing = bills ? PRACTICE_BILLING() : DEFAULT_BILLING;
+  let papers = true;
   const numbers: Counters = {}, take = takeFrom(numbers);
   return async (action, body = {}) => {
-    leads ??= [...(bills ? practiceClients(blank, billing, take) : []), ...(everyone ? [...mine(), ...practiceLeads()].filter((l) => sales || !SALES.includes(l.stage)) : [])];
-    const settings = { ...DEFAULT_SETTINGS, sales, ...(bills && { sending: 'on' as const }) };
+    leads ??= [...(bills ? [...practicePaperClients(blank, billing, take), ...practiceClients(blank, billing, take)] : []), ...(everyone ? [...mine(), ...practiceLeads()].filter((l) => sales || !SALES.includes(l.stage)) : [])];
+    const settings = { ...DEFAULT_SETTINGS, sales, ...(bills && { sending: 'on' as const, papers }) };
+    if (bills && action === 'settings' && typeof body.papers === 'boolean') { papers = body.papers; return { settings: { ...settings, papers } }; }
     if (action === 'load') return { settings, billing: maskBilling(billing), numbers, leads, ready: { email: bills, takeBack: false, calendly: false, pay: '' } };
     const found = leads.find((l) => l.id === body.id) as Lead | undefined;
+    if (bills && action === 'paperSee' && found) return practicePaperSee(found, body);
     if (bills && action === 'invSee') return practiceSee(found, body, billing);
     if (bills && action === 'billing') { const { on, start } = body as Partial<Billing>; billing = { ...billing, ...(on !== undefined && { on }), ...(start && { start }) }; return { billing: maskBilling(billing) }; }
     const steps: Record<string, (lead: Lead) => void> = { ...Object.fromEntries(Object.keys(DEAL_ACTIONS).map((name) => [name, (lead: Lead) => dealStep(lead, name, name === 'naira' ? PRACTICE_RATE() : body)])), wrote: (lead) => wroteTo(lead, body), replied: (lead) => wroteBack(lead, body) };
-    const press = bills ? PRACTICE_STEPS[action] : undefined;
+    const press = bills ? PRACTICE_STEPS[action] ?? PRACTICE_PAPER_STEPS[action] : undefined;
     if (!sales || !found || !(press || Object.hasOwn(steps, action))) throw new Error('This is a practice page, so nothing is saved or sent.');
     const lead = structuredClone(found) as Lead;
-    const said = press ? [press(lead, body, billing, take)] : (steps[action](lead), bills && !body.undo ? practiceDue(lead, billing, take) : []);
+    const said = press ? [press(lead, body, billing, take)].filter(Boolean) : (steps[action](lead), bills && !body.undo ? (byHand(lead, action), [...practiceClientsAnswer(lead), ...practiceDue(lead, billing, take)]) : []);
     leads = leads.map((l) => (l.id === lead.id ? lead : l));
     return said.length ? { lead, said: `${said.join(' ')} Nothing really left this page.` } : lead;
   };
@@ -60,4 +66,9 @@ export function PracticeDesk({ why, sales = false }: { why: string; sales?: bool
 export function PracticeInvoices() {
   const ask = useMemo(() => practiceAsk(true, true, false), []);
   return <InvoiceDesk ask={ask} banner="Practice page. Every client, bank and number here is made up, and nothing is saved or sent. A reload starts again." />;
+}
+
+export function PracticePapers() {
+  const ask = useMemo(() => practiceAsk(true, true, false), []);
+  return <PapersDesk ask={ask} banner="Practice page. Every client and number here is made up, and nothing is saved or sent. A reload starts again." />;
 }

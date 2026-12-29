@@ -45,6 +45,10 @@ export function priceOf(deal: Pick<Deal, 'price' | 'currency' | 'naira'>): numbe
 const currencyOf = (deal: Pick<Deal, 'currency'>): Money => deal.currency ?? 'USD';
 export const priceText = (deal: Pick<Deal, 'price' | 'currency' | 'naira'>) => { const p = priceOf(deal); return p === undefined ? undefined : money(p, currencyOf(deal)); };
 
+/** Papers that went out online for this sale and are still open or signed. While they are, what they say can't change on the card. */
+export const live = (deal: OneSale) => (deal.papers ?? []).some((p) => !p.stopped);
+const GONE = 'The papers for this sale have gone out with those details. Take them back first, then change it and send new ones.';
+
 export interface PartDue { what: string; amount: number }
 /** How the price is paid, in the client's currency. The parts always add up. The audit comes off the first one, and only on a build. */
 export function split(deal: Pick<Deal, 'service' | 'price' | 'currency' | 'naira' | 'auditOff'>): PartDue[] {
@@ -162,6 +166,8 @@ export const DEAL_ACTIONS: Record<string, Step> = {
     if ('guess' in s) deal.sheet.guess = Boolean(s.guess);
   },
   deal(_lead, deal, b) {
+    const same = (k: 'service' | 'price' | 'currency') => !(k in b) || String(b[k] ?? '') === String(deal[k] ?? '');
+    if (live(deal) && (!same('service') || !same('price') || !same('currency') || 'auditPaid' in b || 'auditOff' in b || (('holdsUntil' in b || 'startOn' in b) && !deal.signedAt))) throw new Refused(GONE);
     if ('service' in b) {
       if (b.service && !Object.hasOwn(SERVICES, b.service)) throw new Refused('Please choose a service from the list.');
       if (b.service !== deal.service) {
@@ -193,6 +199,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
     if (deal.currency !== 'NGN') throw new Refused('This is for a client in Nigeria.');
     if (!deal.price) throw new Refused('Choose the service and the price first.');
     if (deal.agreedAt || deal.paperAt) throw new Refused('They agreed to a naira price already. It stays the same to the end.');
+    if (live(deal)) throw new Refused(GONE);
     if (!(b.rate > 0) || !isDay(b.date)) throw new Refused('There is no rate to use yet.');
     deal.naira = { total: toNaira(deal.price, b.rate), usd: deal.price, rate: b.rate, date: b.date, on: lagosDay(now), ...(b.moved && { moved: b.moved }) };
     if (deal.auditOff) deal.auditOff = auditValue(deal);
@@ -202,8 +209,10 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   newSale(lead, deal, _b, now) {
     if (!['won', 'lost', 'notfit'].includes(lead.stage)) throw new Refused('Finish this sale first: Won, Lost or Not a fit.');
     const old: OneSale & { sale: number } = { sale: deal.sale };
-    for (const key of ['service', 'price', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost', 'startOn', 'paperAt', 'reached', 'edits'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
+    for (const key of ['service', 'price', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost', 'startOn', 'paperAt', 'reached', 'edits', 'plan', 'papers'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
     for (const key of ['promised', 'holdsUntil', 'leftOut', 'promises', 'later', 'notFit'] as const) delete deal[key];
+    // An offer from the sale that ended can't be answered any more.
+    for (const p of old.papers ?? []) if (!p.yes && !p.signed) p.stopped ??= iso(now);
     deal.past.push(old); deal.sale++; deal.followUps = 0;
     enter(lead, 'ready', now);
     log(lead, 'change', 'Started another sale', iso(now));
@@ -245,6 +254,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
     winIfDone(lead, iso(now));
   },
   signed(lead, deal, b, now) {
+    if (b.undo && (deal.papers ?? []).some((p) => p.signed)) throw new Refused('They signed this online, and that record stays.');
     if (b.undo) { delete deal.signedAt; log(lead, 'change', 'Took back “signed”', iso(now)); return; }
     deal.signedAt = iso(now);
     log(lead, 'change', 'The agreement is signed', iso(now));
@@ -252,6 +262,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   },
   /** The agreement went to the client. With invoices on, the first one goes out right after this. */
   paperSent(lead, deal, b, now) {
+    if (b.undo && live(deal)) throw new Refused('This one went out online. Take the papers back instead.');
     if (b.undo) {
       if (deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled')) throw new Refused('An invoice for this sale has gone out already. Cancel it first.');
       delete deal.paperAt; log(lead, 'change', 'Took back “I sent the agreement”', iso(now)); return;
@@ -480,6 +491,7 @@ export function clientNote(lead: Lead): string {
   const d = lead.deal ?? dealOf(structuredClone(lead));
   const s = d.sheet;
   const service = SERVICES[d.service ?? ''];
+  const signed = (d.papers ?? []).find((p) => p.signed);
   const paid = d.payments.filter((p) => p.status !== 'cancelled' && p.sale === d.sale).map((p) => `- ${p.what}: ${money(p.amount, p.currency)}, ${counts(p) ? `paid ${dateText(lagosDay(p.paid!.at))}` : `not paid yet${p.due ? `, due ${dateText(p.due)}` : ''}`}`);
   return `NEW CLIENT: ${lead.name}${lead.business.name ? `, ${lead.business.name}` : ''}
 
@@ -495,8 +507,8 @@ ${s.missed ? `About ${s.missed} of ${s.enquiries ?? '[number]'} enquiries a mont
 
 People
 Contact: ${lead.name}${lead.role ? `, ${lead.role}` : ''}. ${[lead.email, lead.phone].filter(Boolean).join(', ')}
-Who decides: [name]
-Who will look after the system: [name]
+Who decides: ${signed ? signed.signed!.name : '[name]'}
+Who will look after the system: ${d.plan?.keeper ?? '[name]'}
 
 What you need from them
 [accounts, approved answers, prices, opening hours]
@@ -505,9 +517,9 @@ Doubts they had
 ${[...new Set(d.doubts.map((x) => EIGHT.find((e) => e.key === x.key)?.doubt))].map((x) => `- ${x}`).join('\n') || '- None recorded'}
 
 Papers
-Agreement signed: ${d.signedAt ? dateText(lagosDay(d.signedAt)) : needsPaper(d) ? 'NOT YET' : 'not needed for this service'}
+Agreement signed: ${d.signedAt ? `${dateText(lagosDay(d.signedAt))}${signed ? `, online, ${signed.no}` : ''}` : needsPaper(d) ? 'NOT YET' : 'not needed for this service'}
 ${paid.join('\n') || '- No payments recorded'}
-May I name them or show the work? [yes or no]`;
+May I name them or show the work? ${signed ? `${['name', 'pictures', 'results'].map((k, i) => `${['Name them', 'Show pictures', 'Share results'][i]}: ${signed.signed!.ticks[k] ? 'yes' : 'no'}`).join('. ')}. From their signed agreement` : '[yes or no]'}`;
 }
 
 // ---------- the monthly count ----------

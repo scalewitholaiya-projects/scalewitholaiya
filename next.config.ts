@@ -18,6 +18,9 @@ const ramadanHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Makes the PDF of a signed agreement. It reads its fonts from disk, so they travel with the pages that need them.
+  serverExternalPackages: ['pdfkit'],
+  outputFileTracingIncludes: { '/api/**': ['./src/lib/leads/fonts/*.ttf'], '/papers/**': ['./src/lib/leads/fonts/*.ttf'] },
   /* config options here */
   // Free tools: separate pages, built from tools/free-tools.
   async rewrites() {

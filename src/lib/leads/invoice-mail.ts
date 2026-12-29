@@ -10,9 +10,9 @@ export const invoiceLink = (card: string, key: string) => `${SITE}/invoice/${car
 export const receiptLink = (card: string, key: string) => `${invoiceLink(card, key)}/receipt`;
 
 const FONT = 'Inter,Arial,Helvetica,sans-serif', SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
-interface Parts { subject: string; name: string; title: string; first: string; figure?: [string, string]; rows: [string, string][]; button: [string, string]; after: string[] }
+export interface Parts { subject: string; name: string; title: string; first: string; figure?: [string, string]; rows: [string, string][]; button: [string, string]; after: string[] }
 
-function lay(p: Parts): Made {
+export function lay(p: Parts): Made {
   const hello = firstName(p.name) ? `Hi ${firstName(p.name)},` : 'Hi,';
   const para = (t: string, extra = '') => `<p style="margin:0 0 16px;font:400 16px/1.6 ${FONT};color:#0F1B2D;${extra}">${escape(t)}</p>`;
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escape(p.subject)}</title></head>
@@ -22,7 +22,7 @@ function lay(p: Parts): Made {
 <tr><td style="background:#0F1B2D;padding:28px 32px;border-bottom:3px solid #C9A227"><img src="${SITE}/email/scale-with-olaiya.png" width="190" alt="Scale with Olaiya" style="display:block;border:0;width:190px;height:auto;color:#FAF8F3;font:600 22px ${SERIF}"></td></tr>
 <tr><td style="padding:34px 32px 8px"><h1 style="margin:0 0 18px;font:600 32px/1.15 ${SERIF};color:#0F1B2D">${escape(p.title)}</h1>${para(hello)}${para(p.first)}</td></tr>
 <tr><td style="padding:0 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF8F3;border:1px solid #E4DFD2;border-radius:12px">
-${p.figure ? `<tr><td colspan="2" style="padding:20px 22px 6px"><div style="font:500 13px ${FONT};color:#5B6B7C">${escape(p.figure[0])}</div><div style="font:600 36px/1.2 ${SERIF};color:#0E7C66">${escape(p.figure[1])}</div></td></tr>` : ''}
+${p.figure ? `<tr><td colspan="2" style="padding:20px 22px 6px"><div style="font:500 13px ${FONT};color:#5B6B7C">${escape(p.figure[0])}</div><div style="font:600 36px/1.2 ${SERIF};font-variant-numeric:lining-nums;color:#0E7C66">${escape(p.figure[1])}</div></td></tr>` : ''}
 ${p.rows.map(([k, v]) => `<tr><td valign="top" style="padding:9px 12px 9px 22px;border-top:1px solid #E4DFD2;font:400 14px/1.5 ${FONT};color:#5B6B7C;white-space:nowrap">${escape(k)}</td><td align="right" style="padding:9px 22px 9px 12px;border-top:1px solid #E4DFD2;font:500 14px/1.5 ${FONT};color:#0F1B2D">${escape(v)}</td></tr>`).join('')}
 </table></td></tr>
 <tr><td style="padding:26px 32px 10px"><a href="${p.button[1]}" style="display:inline-block;background:#0E7C66;color:#FAF8F3;text-decoration:none;border-radius:999px;padding:14px 28px;font:600 16px ${FONT}">${escape(p.button[0])}</a></td></tr>
