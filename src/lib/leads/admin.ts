@@ -1,6 +1,8 @@
 // What Ismail can do from his admin. Every request is checked against his own sign-in first (see the route).
 import { randomUUID } from 'node:crypto';
 import { cleanAnswers } from '../../../tools/free-tools/src/questions/data.v1.ts';
+import { maskBilling } from './invoice.ts';
+import { INVOICE_ACTIONS, sendDue, sendReceipts, tellCancelled } from './billing.ts';
 import { SITE, env } from './config.ts';
 import { deliver } from './email.ts';
 import { calendlyKey, cleanPhone, validEmail } from './guard.ts';
@@ -9,7 +11,7 @@ import { DEAL_ACTIONS, Refused, dealStep, wroteBack, wroteTo } from './deal.ts';
 import { checkPayments, officialRate, paymentsReady, testKey } from './pay.ts';
 import { callMissed, dailyRun, holdReminders, stopAll, takeBackAllReminders } from './run.ts';
 import { samples } from './samples.ts';
-import { addLead, allLeads, blankLead, changeLead, deleteLead, findByEmail, findByPhone, getLead, getSettings, oldToolLeads, saveSettings } from './store.ts';
+import { addLead, allLeads, blankLead, changeLead, deleteLead, findByEmail, findByPhone, getBilling, getLead, getNumbers, getSettings, oldToolLeads, saveSettings } from './store.ts';
 import { DEALS, GROUPS, SALES, STAGES, TOOL_NAMES, isTool, type Lead, type Permission, type Settings } from './types.ts';
 
 export { Refused };
@@ -17,11 +19,15 @@ type Body = Record<string, any>;
 const text = (v: unknown, most = 200) => (typeof v === 'string' ? v.trim().slice(0, most) : '');
 const need = (lead: Lead | null) => { if (!lead) throw new Refused('That card no longer exists.'); return lead; };
 
+/** Steps an invoice may be waiting for, and steps that bring money in. */
+const SENDS = ['paperSent', 'signed', 'agreed', 'reached', 'invEdit'];
+const RECEIPTS = ['payByHand', 'payFine'];
+
 const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
   async load() {
-    const [settings, leads] = await Promise.all([getSettings(), allLeads()]);
+    const [settings, leads, billing, numbers] = await Promise.all([getSettings(), allLeads(), getBilling(), getNumbers()]);
     // The stop key is only for email links, so the browser never needs it.
-    return { settings, leads: leads.map(({ stopKey: _, ...lead }) => lead), ready: { email: Boolean(env.resend()), takeBack: Boolean(process.env.RESEND_CONTACTS_KEY), calendly: Boolean(env.calendly()), pay: paymentsReady() ? (testKey() ? 'test' : 'live') : '' } };
+    return { settings, billing: maskBilling(billing), numbers, leads: leads.map(({ stopKey: _, ...lead }) => lead), ready: { email: Boolean(env.resend()), takeBack: Boolean(process.env.RESEND_CONTACTS_KEY), calendly: Boolean(env.calendly()), pay: paymentsReady() ? (testKey() ? 'test' : 'live') : '' } };
   },
 
   /** Details, stage, next step, checks: whatever the form on the card changed. */
@@ -149,7 +155,11 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     await deleteLead(other.id);
     return joined;
   },
-  async remove(b) { need(await getLead(b.id)); await deleteLead(b.id); return { gone: b.id }; },
+  async remove(b) {
+    // The law asks a company to keep its invoices, and a missing one would leave a gap in the numbers.
+    if (need(await getLead(b.id)).deal?.payments.some((p) => p.bill)) throw new Refused('This client has invoices, and you need to keep those. Move the card to Closed or Do not contact instead.');
+    await deleteLead(b.id); return { gone: b.id };
+  },
 
   async settings(b) {
     const change: Partial<Settings> = {};
@@ -175,8 +185,12 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
   // ---------- Module 5 ----------
   ...Object.fromEntries(Object.keys(DEAL_ACTIONS).map((name) => [name, async (b: Body) => {
     if (!(await getSettings()).sales) throw new Refused('Turn on the sales steps in Settings first.');
-    return need(await changeLead(b.id, (lead) => { dealStep(lead, name, b); }));
+    const lead = need(await changeLead(b.id, (card) => { dealStep(card, name, b); }));
+    // Some steps are what an invoice or a receipt was waiting for. With invoices off, these answer nothing.
+    const said = SENDS.includes(name) && !b.undo ? await sendDue(b.id, Date.now(), true) : RECEIPTS.includes(name) ? await sendReceipts(b.id) : name === 'invCancel' && b.tell ? await tellCancelled(lead, b.pay) : [];
+    return said.length ? { lead: need(await getLead(b.id)), said: said.join(' ') } : lead;
   }])),
+  ...INVOICE_ACTIONS,
   /** Asks Paystack now, for when a client says they have paid. */
   async payCheck(b) {
     if (!paymentsReady()) throw new Refused('Paystack is not connected yet.');

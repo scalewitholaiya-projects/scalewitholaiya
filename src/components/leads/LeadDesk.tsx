@@ -1,12 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Download, Loader2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { useToast } from '@/hooks/use-toast';
 import { morningList } from '@/lib/leads/card';
 import { lagosDay, score, service } from '@/lib/leads/score';
 import { monthOf } from '@/lib/leads/deal';
@@ -15,7 +14,8 @@ import { labelOf, QUESTIONS } from '../../../tools/free-tools/src/questions/data
 import { BrandList } from './BrandBriefs';
 import { LeadCard } from './LeadCard';
 import { LeadEmails, LeadSettings } from './LeadSettings';
-import { GroupTag, Pick, day, type Act, type Card as LeadData, type Loaded } from './shared';
+import { GroupTag, Pick, day, type Act, type Card as LeadData } from './shared';
+import { useDesk } from './useDesk';
 
 const TABS = { today: 'Today', all: 'All leads', brands: 'Brands', numbers: 'Numbers', emails: 'Emails', settings: 'Settings' } as const;
 const options = (id: string): [string, string][] => QUESTIONS.find((q) => q.id === id)!.options.map((o) => [o.value, o.label]);
@@ -151,34 +151,9 @@ function Numbers({ leads, sales }: { leads: LeadData[]; sales: boolean }) {
 
 /** The whole lead desk. "ask" talks to the website, or explains that this is only practice. */
 export function LeadDesk({ ask, banner }: { ask: Act; banner?: string }) {
-  const [data, setData] = useState<Loaded | null>(null);
-  const [problem, setProblem] = useState('');
+  const { data, problem, load, act } = useDesk(ask, banner);
   const [tab, setTab] = useState<keyof typeof TABS>('today');
   const [open, setOpen] = useState<string | null>(null);
-  const { toast } = useToast();
-
-  const load = useCallback(async () => {
-    try { setData(await ask('load')); setProblem(''); } catch (e) { setProblem(e instanceof Error ? e.message : 'Something went wrong.'); }
-  }, [ask]);
-  useEffect(() => { void load(); }, [load]);
-
-  const act: Act = useCallback(async (action, body) => {
-    try {
-      const result = await ask(action, body);
-      const lead: LeadData | undefined = result?.lead ?? (result?.history ? result : undefined);
-      if (action === 'settings') {
-        setData((d) => d && { ...d, settings: result.settings });
-        if (result.failed) toast({ title: `${result.failed} waiting ${result.failed === 1 ? 'reminder' : 'reminders'} could not be stopped. Check Resend.`, variant: 'destructive' });
-      } else if (lead && action !== 'join' && action !== 'add') setData((d) => d && { ...d, leads: d.leads.map((l) => (l.id === lead.id ? lead : l)) });
-      else await load();
-      if (action === 'missed') toast({ title: result.sent ? 'Marked as missed. The message has gone.' : 'Marked as missed. No message went out, so you can send one yourself.' });
-      if (action === 'wrote') toast({ title: 'Saved. The next step is on the card.' });
-      return result ?? true;
-    } catch (e) {
-      toast({ title: e instanceof Error ? e.message : 'Something went wrong.', variant: banner ? 'default' : 'destructive' });
-      return undefined;
-    }
-  }, [ask, banner, load, toast]);
 
   if (problem) return <div className="py-16 text-center"><p className="mb-4 text-muted-foreground">{problem}</p><Button variant="outline" onClick={() => void load()}>Try again</Button></div>;
   if (!data) return <Loader2 className="mx-auto my-24 h-8 w-8 animate-spin text-primary" aria-label="Loading" />;
@@ -205,7 +180,7 @@ export function LeadDesk({ ask, banner }: { ask: Act; banner?: string }) {
       {tab === 'numbers' && <Numbers leads={data.leads} sales={data.settings.sales} />}
       {tab === 'emails' && <LeadEmails act={act} sending={data.settings.sending} />}
       {tab === 'settings' && <LeadSettings data={data} act={act} />}
-      {card && <LeadCard key={card.id} card={card} others={data.leads.filter((l) => l.id !== card.id)} act={act} sales={data.settings.sales} payOn={data.settings.pay && Boolean(data.ready.pay)} onClose={() => setOpen(null)} />}
+      {card && <LeadCard key={card.id} card={card} others={data.leads.filter((l) => l.id !== card.id)} act={act} sales={data.settings.sales} payOn={data.settings.pay && Boolean(data.ready.pay)} billing={data.billing} onClose={() => setOpen(null)} />}
     </div>
   );
 }

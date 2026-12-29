@@ -37,6 +37,19 @@ export async function fakes() {
         const hit = [...docs.keys()].find((k) => k.startsWith(`/${f.from[0].collectionId}/`) && docs.get(k)!.fields[f.where.fieldFilter.field.fieldPath]?.stringValue === f.where.fieldFilter.value.stringValue);
         return json(200, hit ? [{ document: out(hit) }] : [{ readTime: stamp() }]);
       }
+      if (rest === ':commit') {
+        // Firebase saves every one of these or none of them.
+        const writes = JSON.parse(raw).writes as any[];
+        const at = (w: any) => w.update.name.slice(base.length - 4);
+        if (state.clash > 0) { state.clash--; for (const w of writes) if (docs.has(at(w))) docs.get(at(w))!.updateTime = stamp(); }
+        for (const w of writes) {
+          const now = docs.get(at(w)), want = w.currentDocument ?? {};
+          if (want.exists === false && now) return json(409, { error: { status: 'ALREADY_EXISTS' } });
+          if (want.updateTime && now?.updateTime !== want.updateTime) return json(400, { error: { status: 'FAILED_PRECONDITION' } });
+        }
+        for (const w of writes) docs.set(at(w), { fields: w.update.fields, updateTime: stamp() });
+        return json(200, { writeResults: writes.map(() => ({})) });
+      }
       const parts = rest.split('/').filter(Boolean);
       if (req.method === 'GET' && parts.length === 1) return json(200, { documents: [...docs.keys()].filter((k) => k.startsWith(`/${parts[0]}/`)).map(out) });
       if (req.method === 'GET') return docs.has(rest) ? json(200, out(rest)) : json(404, { error: { status: 'NOT_FOUND' } });
@@ -50,7 +63,9 @@ export async function fakes() {
         if (want && now!.updateTime !== want) return json(400, { error: { status: 'FAILED_PRECONDITION' } });
         const fields = JSON.parse(raw).fields ?? {};
         const mask = url.searchParams.getAll('updateMask.fieldPaths');
-        docs.set(rest, { fields: mask.length ? { ...now?.fields, ...fields } : fields, updateTime: stamp() });
+        const merged = { ...now?.fields, ...fields };
+        for (const k of mask) if (!(k in fields)) delete merged[k];
+        docs.set(rest, { fields: mask.length ? merged : fields, updateTime: stamp() });
         return json(200, out(rest));
       }
     }

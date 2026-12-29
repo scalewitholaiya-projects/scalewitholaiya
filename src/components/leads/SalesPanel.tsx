@@ -8,9 +8,11 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { EIGHT, LOST, PROPOSAL_DAYS, SERVICES, isBuild, proposalFollowUps } from '@/content/sales';
 import { clientNote, dateText, dollars, messagesFor, money, nairaText, needsPaper, nextPart, paidFirst, priceOf, proposalNotes, saleWords, split, valueCheck, valueWords } from '@/lib/leads/deal';
+import { lineUp } from '@/lib/leads/invoice';
 import { lagosDay } from '@/lib/leads/score';
-import { STAGES, type Deal, type Lead, type Payment, type Sheet } from '@/lib/leads/types';
+import { STAGES, type Billing, type Deal, type Lead, type Payment, type Sheet } from '@/lib/leads/types';
 import { cn } from '@/lib/utils';
+import { InvoicePanel, StepButton } from '@/components/invoice/InvoicePanel';
 import { MessageBox } from './MessageBox';
 import { CopyButton, Part, Pick, day, type Act, type Card } from './shared';
 
@@ -90,7 +92,7 @@ function StopHere({ card, act }: { card: Card; act: Act }) {
   );
 }
 
-function Sale({ card, act, deal }: { card: Card; act: Act; deal: Deal }) {
+function Sale({ card, act, deal, billing }: { card: Card; act: Act; deal: Deal; billing?: Billing }) {
   const lead = card as Lead;
   const id = card.id;
   const service = SERVICES[deal.service ?? ''];
@@ -100,11 +102,13 @@ function Sale({ card, act, deal }: { card: Card; act: Act; deal: Deal }) {
   const change = (c: Record<string, unknown>) => act('deal', { id, ...c });
   const setPrice = (price: string) => { if (service && price && Number(price) < service.price) setLess({ price, why: '' }); else { setLess(null); void change({ price }); } };
   const press = (action: string, label: string, body?: Record<string, unknown>, outline?: boolean) => <Button key={action} size="sm" variant={outline ? 'outline' : 'default'} onClick={() => void act(action, { id, ...body })}>{label}</Button>;
+  const first = billing ? lineUp(lead, billing).find((l) => l.sale === deal.sale && l.part === 0) : undefined;
+  const step = (name: string, text: string, outline?: boolean) => <StepButton key={name} card={card} act={act} billing={billing} step={name} item={first} text={text} outline={outline} />;
   const s = card.stage;
   const over = ['won', 'lost', 'notfit'].includes(s);
   const early = !over && !['proposal', 'deciding', 'agreed'].includes(s);
   const ready = Boolean(deal.service && deal.currency && priceOf(deal) !== undefined);
-  const steps: [string, boolean][] = [['Proposal sent', Boolean(deal.sentAt)], ['They said yes', Boolean(deal.agreedAt)], ...(needsPaper(deal) ? [['Agreement signed', Boolean(deal.signedAt)] as [string, boolean]] : []), ['First payment', paidFirst(deal)]];
+  const steps: [string, boolean][] = [['Proposal sent', Boolean(deal.sentAt)], ['They said yes', Boolean(deal.agreedAt)], ...(needsPaper(deal) ? [['Agreement sent', Boolean(deal.paperAt)] as [string, boolean], ['Agreement signed', Boolean(deal.signedAt)] as [string, boolean]] : []), ['First payment', paidFirst(deal)]];
   return (
     <Part title={`Sale: ${STAGES[s]}`} action={s === 'won' ? <CopyButton text={clientNote(lead)} label="Copy note for delivery" /> : <CopyButton text={proposalNotes(lead)} label="Copy proposal words" />}>
       <ul className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">{steps.map(([name, done]) => <li key={name} className={cn('flex items-center gap-1.5', !done && 'text-muted-foreground')}><Check className={cn('h-4 w-4', done ? 'text-primary' : 'opacity-25')} aria-hidden />{name}<span className="sr-only">{done ? ', done' : ', not yet'}</span></li>)}</ul>
@@ -133,8 +137,10 @@ function Sale({ card, act, deal }: { card: Card; act: Act; deal: Deal }) {
       <div className="mt-4 flex flex-wrap items-end gap-2">
         {early && s !== 'scoping' && <><label className="text-sm font-medium">I promised a proposal by<Input type="date" className="mt-1 h-9 font-normal" value={by} onChange={(e) => setBy(e.target.value)} /></label>{press('scoping', 'Move to Scoping', { by }, true)}</>}
         {early && ready && press('proposalSent', 'I sent the proposal')}
-        {!over && s !== 'agreed' && ready && press('agreed', 'They said yes in writing', undefined, early)}
-        {!over && needsPaper(deal) && deal.agreedAt && !deal.signedAt && press('signed', 'The agreement is signed')}
+        {!over && s !== 'agreed' && ready && step('agreed', 'They said yes in writing', early)}
+        {!over && ready && needsPaper(deal) && deal.sentAt && !deal.paperAt && !deal.signedAt && step('paperSent', 'I sent the agreement', !deal.agreedAt)}
+        {!over && deal.paperAt && !deal.signedAt && !deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled') && press('paperSent', 'I didn’t send it after all', { undo: true }, true)}
+        {!over && needsPaper(deal) && deal.agreedAt && !deal.signedAt && step('signed', 'The agreement is signed', !deal.paperAt)}
         {!over && deal.signedAt && press('signed', 'Not signed after all', { undo: true }, true)}
         {['won', 'lost', 'notfit'].includes(s) && press('newSale', 'Start another sale', undefined, true)}
         {s === 'won' && !deal.handedOver && press('handedOver', 'Handed over to delivery')}
@@ -163,8 +169,10 @@ function Doubts({ card, act, deal }: { card: Card; act: Act; deal: Deal }) {
   );
 }
 
-function Payments({ card, act, deal, payOn }: { card: Card; act: Act; deal: Deal; payOn: boolean }) {
+/** Payments made before invoices were switched on, or while they are off. */
+function Payments({ card, act, deal, payOn, old }: { card: Card; act: Act; deal: Deal; payOn: boolean; old?: boolean }) {
   const id = card.id;
+  const list = deal.payments.filter((p) => !old || !p.bill);
   const [form, setForm] = useState<{ what: string; amount: string; part?: number; due: string; number: string } | null>(null);
   const [hand, setHand] = useState<{ pay: string; amount: string; on: string; ref: string } | null>(null);
   const next = nextPart(deal);
@@ -173,7 +181,7 @@ function Payments({ card, act, deal, payOn }: { card: Card; act: Act; deal: Deal
   const start = () => setForm({ what: next?.what ?? '', amount: num(next?.amount), part: next?.part, due: '', number: '' });
   const field = 'mt-1 font-normal';
   return (
-    <Part title="Payments" action={!form && deal.currency && <Button size="sm" variant="outline" onClick={start}>New payment</Button>}>
+    <Part title={old ? 'Payments from before' : 'Payments'} action={!old && !form && deal.currency && <Button size="sm" variant="outline" onClick={start}>New payment</Button>}>
       {!deal.payments.length && !form && <p className="text-sm text-muted-foreground">{deal.currency ? 'None yet. Make one when they say yes, with the same amount and number as your Excel invoice.' : 'Choose where the client is first, because it decides the currency.'}</p>}
       {form && <form className="mb-4 space-y-3 rounded-lg border p-4" onSubmit={async (e) => { e.preventDefault(); if (await act('payNew', { id, ...form })) setForm(null); }}>
         <label className="block text-sm font-medium">What it’s for<Input className={field} value={form.what} onChange={(e) => setForm({ ...form, what: e.target.value })} placeholder="First half of AI Growth Starter" /></label>
@@ -184,7 +192,7 @@ function Payments({ card, act, deal, payOn }: { card: Card; act: Act; deal: Deal
         </div>
         <div className="flex gap-2"><Button type="submit" size="sm" disabled={!form.what || !form.amount}>Create payment request</Button><Button type="button" size="sm" variant="outline" onClick={() => setForm(null)}>Not now</Button></div>
       </form>}
-      <ul className="space-y-3">{deal.payments.map((p) => (
+      <ul className="space-y-3">{list.map((p) => (
         <li key={p.id} className={cn('rounded-lg border p-4 text-sm', p.status === 'cancelled' && 'opacity-60')}>
           <div className="flex justify-between gap-4"><span className="font-medium">{p.what}</span><span className="font-semibold tabular-nums">{money(p.amount, p.currency)}</span></div>
           <p className="mt-1 text-muted-foreground">{p.status === 'cancelled' ? 'Cancelled' : p.status === 'paid' ? `${p.paid!.test ? 'Test only, no money moved. ' : p.paid!.check ? 'You had cancelled this, and then money came. ' : ''}Paid on ${day(p.paid!.at)}${p.paid!.amount !== p.amount ? `, ${money(p.paid!.amount, p.currency)}` : ''}. ${p.paid!.how === 'transfer' ? 'By transfer' : 'By Paystack'}, ${p.paid!.ref}` : `Not paid yet${p.due ? `. Due ${dateText(p.due)}` : ''}${p.tries.length ? '. They opened Paystack' : ''}`}{p.number ? `. Invoice ${p.number}` : ''}</p>
@@ -212,15 +220,15 @@ function Payments({ card, act, deal, payOn }: { card: Card; act: Act; deal: Deal
   );
 }
 
-function SaleMessages({ card, act, deal, payOn }: { card: Card; act: Act; deal: Deal; payOn: boolean }) {
+function SaleMessages({ card, act, deal, payOn, billing }: { card: Card; act: Act; deal: Deal; payOn: boolean; billing?: Billing }) {
   const lead = card as Lead;
   const today = lagosDay(Date.now());
   const owed = deal.payments.find((p) => p.status === 'open');
-  const m = messagesFor(lead, { ...(owed && { amount: money(owed.amount, owed.currency), ...(owed.due && { due: dateText(owed.due) }), ...(payOn && { link: `https://www.scalewitholaiya.com/pay/${card.id}/${owed.key}` }) }) });
+  const m = messagesFor(lead, { ...(billing?.on && { sends: true }), ...(owed?.bill && { invoice: `https://www.scalewitholaiya.com/invoice/${card.id}/${owed.key}` }), ...(owed && { amount: money(owed.amount, owed.currency), ...(owed.due && { due: dateText(owed.due) }), ...(payOn && { link: `https://www.scalewitholaiya.com/pay/${card.id}/${owed.key}` }) }) });
   const after = proposalFollowUps(saleWords(lead));
   const late = Boolean(owed?.due && owed.due < today);
   const s = card.stage;
-  const first = s === 'proposal' ? after[deal.followUps] : s === 'agreed' ? (owed ? m.payment : m.agreed) : s === 'won' ? (late ? m.late : owed && deal.handedOver ? m.payment : m.won) : s === 'lost' ? m.lost : s === 'later' ? m.later : s === 'scoping' ? m.proposal : null;
+  const first = s === 'proposal' ? after[deal.followUps] : s === 'agreed' ? (owed?.bill ? null : owed ? m.payment : m.agreed) : s === 'won' ? (late ? m.late : owed && !owed.bill && deal.handedOver ? m.payment : m.won) : s === 'lost' ? m.lost : s === 'later' ? m.later : s === 'scoping' ? m.proposal : null;
   const rest = [m.proposal, m.quotation, m.partner, ...after, m.agreed, m.payment, m.won, m.late, m.lost, m.later].filter((x) => x.name !== first?.name);
   const box = (x: typeof rest[number], top = false) => <MessageBox key={`${x.name}-${deal.sale}-${deal.followUps}`} first={top} lead={card} message={x} act={act} followUp={s === 'proposal' && after.includes(x)} />;
   return (
@@ -234,21 +242,26 @@ function SaleMessages({ card, act, deal, payOn }: { card: Card; act: Act; deal: 
   );
 }
 
-export function SalesPanel({ card, act: send, payOn }: { card: Card; act: Act; payOn: boolean }) {
+export function SalesPanel({ card, act: send, payOn, billing }: { card: Card; act: Act; payOn: boolean; billing?: Billing }) {
   const deal = card.deal ?? empty;
   // One at a time, so a box he just left is saved before the button he pressed next.
   const line = useRef<Promise<unknown>>(Promise.resolve());
   const act: Act = useCallback((action, body) => { const mine = line.current.then(() => send(action, body)); line.current = mine.catch(() => undefined); return mine; }, [send]);
   const props = { card, act, deal };
   const calling = !['proposal', 'deciding', 'agreed', 'won', 'later', 'lost', 'notfit'].includes(card.stage);
-  if (card.stage === 'stop') return deal.payments.length ? <Payments {...props} payOn={payOn} /> : null;
+  const before = deal.payments.some((p) => !p.bill), bills = deal.payments.some((p) => p.bill);
+  // With invoices on, they take the place of the payments he makes by hand. One that has gone always shows.
+  const money = billing && (billing.on || bills)
+    ? <><Part title="Invoices"><InvoicePanel card={card} act={act} billing={billing} payOn={payOn} blocked={billing.on ? undefined : 'Invoices are switched off, so nothing new goes out. The ones below still open.'} /></Part>{before && <Payments {...props} payOn={payOn} old />}</>
+    : <Payments {...props} payOn={payOn} />;
+  if (card.stage === 'stop') return deal.payments.length ? money : null;
   return (
     <>
       {calling && <CallSheet {...props} />}
-      <Sale {...props} />
+      <Sale {...props} billing={billing} />
       {!['won', 'lost', 'notfit'].includes(card.stage) && <Doubts {...props} />}
-      {card.stage !== 'booked' && <SaleMessages {...props} payOn={payOn} />}
-      <Payments {...props} payOn={payOn} />
+      {card.stage !== 'booked' && <SaleMessages {...props} payOn={payOn} billing={billing} />}
+      {money}
       {!calling && <CallSheet {...props} />}
     </>
   );

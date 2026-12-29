@@ -2,13 +2,16 @@
 // collections have no rule that lets a visitor or a browser in, so only this code reaches them.
 import { createHash, createSign, randomUUID } from 'node:crypto';
 import { env } from './config.ts';
-import { DEFAULT_SETTINGS, type Lead, type Settings } from './types.ts';
+import { DEFAULT_BILLING, DEFAULT_SETTINGS, type Billing, type Lead, type Settings } from './types.ts';
 
 type Value = Record<string, unknown>;
 interface Doc { name: string; fields?: Record<string, Value>; updateTime: string }
 
 const LEADS = 'crmLeads';
 const SETTINGS = 'crmSettings/main';
+/** Bank details live here and nowhere else. Kept apart, so nothing that reads the other settings carries them along. */
+const BILLING = 'crmSettings/billing';
+const NUMBERS = 'crmSettings/numbers';
 
 // ---------- signing in as the website ----------
 
@@ -116,11 +119,12 @@ export const findByEmail = (email: string) => find('email', email.trim().toLower
 export const findByPhone = (phone: string) => find('phone', phone);
 
 const LONGEST = 300;
+const cardFields = ({ id: _, ...rest }: Lead) => toFields({ ...rest, history: rest.history.slice(-LONGEST) });
 /** Saves only if nobody else changed the card since it was read. */
 async function write(lead: Lead, version: string | null): Promise<boolean> {
-  const { id, ...rest } = lead;
+  const { id } = lead;
   const guard = version ? `currentDocument.updateTime=${encodeURIComponent(version)}` : 'currentDocument.exists=false';
-  const response = await call('PATCH', `/${LEADS}/${id}`, `?${guard}`, { fields: toFields({ ...rest, history: rest.history.slice(-LONGEST) }) });
+  const response = await call('PATCH', `/${LEADS}/${id}`, `?${guard}`, { fields: cardFields(lead) });
   if (response.ok) return true;
   const text = await response.text();
   if (response.status === 409 || response.status === 404 || /FAILED_PRECONDITION|ALREADY_EXISTS/.test(text)) return false;
@@ -141,6 +145,58 @@ export async function changeLead(id: string, change: (lead: Lead) => void | fals
     await new Promise((r) => setTimeout(r, 40 * 2 ** attempt * Math.random()));
   }
   throw new Error('Leads: a card kept changing while it was being saved');
+}
+
+// ---------- invoice and receipt numbers ----------
+
+/** The last number used, by kind and year, such as "invoice2027". */
+export type Numbers = Record<string, number>;
+async function readNumbers(): Promise<{ numbers: Numbers; version: string | null }> {
+  const response = await call('GET', `/${NUMBERS}`);
+  if (response.status === 404) return { numbers: {}, version: null };
+  if (!response.ok) throw new Error(`Invoices: could not read the numbers (${response.status})`);
+  const doc = await response.json() as Doc;
+  return { numbers: fromFields(doc.fields ?? {}) as Numbers, version: doc.updateTime };
+}
+export const getNumbers = async () => (await readNumbers()).numbers;
+
+/**
+ * Changes a card and takes the next invoice or receipt number in one save. Either both are kept or neither is,
+ * so a number is never skipped, and two invoices at the same moment can't get the same one.
+ */
+export async function numberLead(id: string, change: (lead: Lead, take: (kind: 'invoice' | 'receipt', year: string) => number) => void | false): Promise<Lead | null> {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const [found, { numbers, version }] = await Promise.all([read(id), readNumbers()]);
+    if (!found) return null;
+    let took = false;
+    const take = (kind: string, year: string) => { took = true; numbers[kind + year] = (numbers[kind + year] ?? 0) + 1; return numbers[kind + year]; };
+    if (change(found.lead, take) === false) return found.lead;
+    found.lead.updatedAt = new Date().toISOString();
+    if (await commit([
+      { path: `${LEADS}/${id}`, fields: cardFields(found.lead), was: { updateTime: found.version } },
+      ...(took ? [{ path: NUMBERS, fields: toFields(numbers), was: version ? { updateTime: version } : { exists: false } }] : []),
+    ])) return found.lead;
+    await new Promise((r) => setTimeout(r, 40 * 2 ** attempt * Math.random()));
+  }
+  throw new Error('Invoices: a card kept changing while its invoice was being saved');
+}
+/** Saves all of these together, or none of them if any changed since it was read. */
+async function commit(writes: { path: string; fields: Record<string, Value>; was: Value }[]): Promise<boolean> {
+  const response = await call('POST', ':commit', '', { writes: writes.map((w) => ({ update: { name: `${root()}/${w.path}`, fields: w.fields }, currentDocument: w.was })) });
+  if (response.ok) return true;
+  const text = await response.text();
+  if (response.status === 409 || response.status === 404 || /FAILED_PRECONDITION|ALREADY_EXISTS|ABORTED/.test(text)) return false;
+  throw new Error(`Invoices: could not save (${response.status})`);
+}
+/** Carries on after numbers he already used somewhere else. It only ever goes up. */
+export async function raiseNumber(key: string, last: number): Promise<Numbers> {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const { numbers, version } = await readNumbers();
+    if ((numbers[key] ?? 0) >= last) return numbers;
+    numbers[key] = last;
+    if (await commit([{ path: NUMBERS, fields: toFields(numbers), was: version ? { updateTime: version } : { exists: false } }])) return numbers;
+  }
+  throw new Error('Invoices: the numbers kept changing');
 }
 
 export function blankLead(who: { name: string; email?: string; phone?: string }, source: string, now = new Date().toISOString()): Lead {
@@ -195,6 +251,20 @@ export async function saveSettings(change: Partial<Settings>): Promise<Settings>
   const response = await call('PATCH', `/${SETTINGS}`, `?${mask}`, { fields: toFields(change) });
   if (!response.ok) throw new Error(`Leads: could not save the settings (${response.status})`);
   return getSettings();
+}
+
+export async function getBilling(): Promise<Billing> {
+  const response = await call('GET', `/${BILLING}`);
+  if (response.status === 404) return { ...DEFAULT_BILLING };
+  if (!response.ok) throw new Error(`Invoices: could not read the settings (${response.status})`);
+  return { ...DEFAULT_BILLING, ...fromFields((await response.json() as Doc).fields ?? {}) } as Billing;
+}
+/** Naming a setting with no value takes it away. */
+export async function saveBilling(change: Partial<Billing>): Promise<Billing> {
+  const mask = Object.keys(change).map((k) => `updateMask.fieldPaths=${k}`).join('&');
+  const response = await call('PATCH', `/${BILLING}`, `?${mask}`, { fields: toFields(change) });
+  if (!response.ok) throw new Error(`Invoices: could not save the settings (${response.status})`);
+  return getBilling();
 }
 
 /** The older list of names from the free tools, read once when Ismail brings them over. */
