@@ -3,6 +3,7 @@
 import { EIGHT, LOST, SERVICES, auditCredit, isBuild, saleMessages, type SaleWords } from '../../content/sales.ts';
 import { iso, log, move, refresh } from './card.ts';
 import { lagosDay, workingDay } from './score.ts';
+import { notPassed } from './work-plan.ts';
 import { DEALS, SALES, type BillLine, type Deal, type Lead, type Money, type OneSale, type Payment, type Sheet } from './types.ts';
 
 export class Refused extends Error {}
@@ -209,7 +210,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   newSale(lead, deal, _b, now) {
     if (!['won', 'lost', 'notfit'].includes(lead.stage)) throw new Refused('Finish this sale first: Won, Lost or Not a fit.');
     const old: OneSale & { sale: number } = { sale: deal.sale };
-    for (const key of ['service', 'price', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost', 'startOn', 'paperAt', 'reached', 'edits', 'plan', 'papers'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
+    for (const key of ['service', 'price', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost', 'startOn', 'paperAt', 'reached', 'edits', 'plan', 'papers', 'work'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
     for (const key of ['promised', 'holdsUntil', 'leftOut', 'promises', 'later', 'notFit'] as const) delete deal[key];
     // An offer from the sale that ended can't be answered any more.
     for (const p of old.papers ?? []) if (!p.yes && !p.signed) p.stopped ??= iso(now);
@@ -255,6 +256,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   },
   signed(lead, deal, b, now) {
     if (b.undo && (deal.papers ?? []).some((p) => p.signed)) throw new Refused('Their signature is on record, and that record stays.');
+    if (b.undo && deal.work) throw new Refused('Their project has started from that signature, so it stays.');
     if (b.undo) { delete deal.signedAt; log(lead, 'change', 'Took back “signed”', iso(now)); return; }
     deal.signedAt = iso(now);
     log(lead, 'change', 'The agreement is signed', iso(now));
@@ -281,6 +283,9 @@ export const DEAL_ACTIONS: Record<string, Step> = {
       if (deal.payments.some((p) => p.sale === (b.sale ?? deal.sale) && p.part === b.part && p.status !== 'cancelled')) throw new Refused('The invoice for that has gone out already. Cancel it first.');
       delete d.reached?.[b.part]; log(lead, 'change', 'Took back “passed their tests”', iso(now)); return;
     }
+    // With a project open, its test list decides. An invoice never goes out on a test that hasn’t passed.
+    const left = d.work && isBuild(d.service) && notPassed(d.work, d.service as 'starter', b.part);
+    if (left) throw new Refused(left);
     d.reached = { ...d.reached, [b.part]: iso(now) };
     log(lead, 'change', b.part === parts.length - 1 ? 'The system passed their tests' : 'The first department passed its tests', iso(now));
   },

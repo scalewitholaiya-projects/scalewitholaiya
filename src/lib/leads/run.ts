@@ -7,6 +7,7 @@ import { deliver, takeBack, tellIsmail, leaveNewsletter } from './email.ts';
 import { iso, log, morningList, move, refresh, summary, whenText } from './card.ts';
 import { DAY, lagosDay, service, track } from './score.ts';
 import { checkPayments, paymentsReady, unsettled } from './pay.ts';
+import { projectLooks } from './work-plan.ts';
 import { dueEmail } from './sequences.ts';
 import type { CheckId } from '../website-check/read.ts';
 import { allLeads, changeLead, findByEmail, getLead, getSettings, saveSettings, upsertLead } from './store.ts';
@@ -321,6 +322,7 @@ export async function dailyRun(now = Date.now()): Promise<Report> {
   const morning = morningList(list, now);
   if (bills.look.length) morning.push({ title: 'Invoices to look at', items: bills.look.map((l) => { const [name, ...rest] = l.split(': '); return { id: '', name, text: rest.join(': ') || 'look at your invoices' }; }) });
   if (papers.look.length) morning.push({ title: 'Proposals and agreements to look at', items: papers.look.map((l) => { const [name, ...rest] = l.split(': '); return { id: '', name, text: rest.join(': ') }; }) });
+  if (settings.sales) { const items = projectLooks(await Promise.all(list.map(async (l) => (l.deal?.signedAt || l.deal?.past.length ? await getLead(l.id) ?? l : l))), now); if (items.length) morning.push({ title: 'Projects to look at', items }); }
   if (morning.length) await tellIsmail(settings, `Your leads for ${new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Lagos' }).format(now)}`, morning.flatMap((s) => [`**${s.title}**`, ...s.items.map((i) => `${i.name}: ${i.text}`), '']), `morning-${lagosDay(now)}`);
   report.note = settings.sending === 'off' ? 'Sending is off, so nothing was sent.' : `${report.sent.length} ${report.sent.length === 1 ? 'email' : 'emails'} sent${settings.sending === 'test' ? ' to you as a test' : ''}.`;
   if (bills.sent) report.note += ` ${bills.sent} ${bills.sent === 1 ? 'invoice' : 'invoices'} sent.`;

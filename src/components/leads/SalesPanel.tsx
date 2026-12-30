@@ -10,6 +10,7 @@ import { clientNote, dateText, dollars, messagesFor, money, nairaText, needsPape
 import { lineUp } from '@/lib/leads/invoice';
 import { paperState, refsOf } from '@/lib/leads/papers';
 import { lagosDay } from '@/lib/leads/score';
+import { PHASES, nextOf, phaseOf, projectsOf, toStart } from '@/lib/leads/work-plan';
 import { STAGES, type Billing, type Deal, type Lead, type Payment, type Sheet } from '@/lib/leads/types';
 import { cn } from '@/lib/utils';
 import { InvoicePanel, StepButton } from '@/components/invoice/InvoicePanel';
@@ -136,7 +137,7 @@ function Sale({ card, act, deal, billing, papersOn }: { card: Card; act: Act; de
         {!over && needsPaper(deal) && deal.agreedAt && !deal.signedAt && !online.length && step('signed', 'The agreement is signed', !deal.paperAt)}
         {!over && deal.signedAt && !online.some((r) => r.signed) && press('signed', 'Not signed after all', { undo: true }, true)}
         {['won', 'lost', 'notfit'].includes(s) && press('newSale', 'Start another sale', undefined, true)}
-        {s === 'won' && !deal.handedOver && press('handedOver', 'Handed over to delivery')}
+        {s === 'won' && !deal.handedOver && !isBuild(deal.service) && press('handedOver', 'Handed over to delivery')}
       </div>
       {s === 'agreed' && <p className="mt-2 text-sm text-muted-foreground">This card moves to Won by itself{needsPaper(deal) ? ', once the agreement is signed and the first payment has arrived' : ' when the payment arrives'}.</p>}
       {!['won', 'lost', 'notfit'].includes(s) && <StopHere card={card} act={act} />}
@@ -235,6 +236,18 @@ function SaleMessages({ card, act, deal, payOn, billing, papersOn }: { card: Car
   );
 }
 
+/** Where the build stands. The project itself has its own page. */
+function ProjectLink({ card, act }: { card: Card; act: Act }) {
+  const lead = card as Lead, all = projectsOf(lead), waiting = toStart(lead);
+  if (!all.length && !waiting.length) return null;
+  return (
+    <Part title="Project">
+      <ul className="space-y-3 text-sm">{all.map((p) => { const next = nextOf(p); return <li key={p.sale.sale} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/60 p-4"><span><span className="font-medium">{SERVICES[p.service].name}: {PHASES[phaseOf(p)].toLowerCase()}</span><span className="block text-muted-foreground">{next ? `Next: ${next.name.split(':')[0]}${next.planned ? `, ${dateText(next.planned)}` : ''}` : 'Every step is done'}</span></span><Button asChild size="sm" variant="outline"><a href={`/admin-olaiya/projects?open=${card.id}`}>Open the project</a></Button></li>; })}
+        {waiting.map((w) => <li key={w.sale} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/60 p-4"><span>{SERVICES[w.service!].name} is signed. Its project fills itself in from the papers.</span><Button size="sm" onClick={() => void act('workStart', { id: card.id, sale: w.sale })}>Start the project</Button></li>)}</ul>
+    </Part>
+  );
+}
+
 export function SalesPanel({ card, act: send, payOn, billing, papersOn }: { card: Card; act: Act; payOn: boolean; billing?: Billing; papersOn?: boolean }) {
   const deal = card.deal ?? empty;
   // One at a time, so a box he just left is saved before the button he pressed next.
@@ -254,6 +267,7 @@ export function SalesPanel({ card, act: send, payOn, billing, papersOn }: { card
     <>
       {calling && <CallSheet {...props} />}
       <Sale {...props} billing={billing} papersOn={papersOn} />
+      <ProjectLink card={card} act={act} />
       {papers}
       {!['won', 'lost', 'notfit'].includes(card.stage) && <Doubts {...props} />}
       {card.stage !== 'booked' && <SaleMessages {...props} payOn={payOn} billing={billing} papersOn={papersOn} />}

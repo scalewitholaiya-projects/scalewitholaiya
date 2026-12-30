@@ -1,5 +1,6 @@
 // One card per person. Everything Module 4 knows about them is on it.
 import type { BrandAnswers } from '../../content/brand-brief.ts';
+import type { Round, StepKey } from '../../content/project.ts';
 import type { Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
 
 export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check';
@@ -124,6 +125,28 @@ export interface Paper {
   /** The signed copy that came back, one still on its way up, and how many were tried. The files are kept apart, in pieces. */
   scan?: { id: string; at: string; by: 'them' | 'you'; files: ScanFile[] }; adding?: { id: string; files: Omit<ScanFile, 'hash'>[] }; scans?: number;
 }
+/** One step of a build: the date typed over the planned one, the day it was finished, and the day the client was told in writing. */
+export interface WorkDate { plan?: string; done?: string; told?: string }
+export interface WorkAccount { id: string; account: string; owner?: string; role?: string; two?: 'yes' | 'no'; given?: string; removed?: string }
+/** One question the client's assistant may answer. It says only what is approved here. */
+export interface WorkAnswer { id: string; topic: string; ask: string; answer?: string; state: 'waiting' | 'approved' | 'change'; by?: string; on?: string }
+export interface WorkChange { id: string; on: string; what: string; round: Round; price?: number; yes?: string; done?: string }
+/** One line of the test list in the signed agreement. "dept": which department it belongs to, for a Transformation. */
+export interface WorkTest { id: string; dept: number; text: string; ours?: string; result?: 'pass' | 'fail'; on?: string; note?: string; again?: 'pass' | 'fail'; againOn?: string; skip?: boolean }
+export interface WorkFix { id: string; on: string; what: string; part?: 'yes' | 'no'; dept?: number; began?: string; fixed?: string }
+/** The build itself, from the signed agreement to thirty days after handover. Module 6. */
+export interface Work {
+  madeAt: string; start: string;
+  /** Working days we waited for the client. Every planned date after the start moves by them. */
+  waited: number;
+  decides?: string; keeper?: string; alerts?: string; holidays: string[];
+  /** A Transformation has up to three departments, each with its own tests and its own day it went live. */
+  departments: string[]; live: string[];
+  dates: Partial<Record<StepKey, WorkDate>>;
+  access: WorkAccount[]; answers: WorkAnswer[]; changes: WorkChange[]; tests: WorkTest[]; fixes: WorkFix[];
+  /** The number to beat, before and after. */
+  number: { what: string; before?: number; beforeOn?: string; now?: number; nowOn?: string };
+}
 /** What belongs to one sale. A second sale on the same card starts these again. */
 export interface BillEdit { hold?: string; lines?: BillLine[]; less?: number; due?: string; replaces?: string }
 export interface OneSale {
@@ -135,7 +158,7 @@ export interface OneSale {
   reached?: Record<string, string>;
   /** What Ismail changed on an invoice before it went, by part. "hold": it waits until he says so. */
   edits?: Record<string, BillEdit>;
-  plan?: PaperPlan; papers?: PaperRef[];
+  plan?: PaperPlan; papers?: PaperRef[]; work?: Work;
   lost?: { reason: string; at: string; words?: string };
 }
 export interface Deal extends OneSale {
