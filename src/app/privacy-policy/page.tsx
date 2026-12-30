@@ -40,7 +40,7 @@ const PrivacyPolicyPage = () => (
         <li><strong>Website Check:</strong> the web address you type. Our website opens that page once to look at it. {leads && 'We keep the address and what the check found with your other details, so we can help you with it. '}We only look at what anyone can see on the page.</li>
         {leads && <li><strong>Questions about your business (optional):</strong> what your business does, its size, what you want help with, how often the problem happens, when you want it fixed, who decides, and the kind of help you prefer. We also keep how you said we may contact you and, if you give it, your WhatsApp number. If you choose “No, thank you”, nothing you answered is sent to us.</li>}
         {leads && <li><strong>Build My Brand registration:</strong> your name, email address, WhatsApp number if you give it, and what you tell us about your brand: what you sell, your customers, the look you want, your files link, the contact details and prices to print, and who approves the design. We save your answers each time you move to the next step, even if you don’t finish.</li>}
-        <li><strong>2x Revenue Roadmap registration (now closed):</strong> your name, email address, amount paid and payment reference. Paystack handled the payment. We did not receive or store your full card details.</li>
+        <li><strong>2x Revenue Roadmap registration (now closed):</strong> your name, email address, amount paid and payment reference.</li>
         <li><strong>Page to Purpose registration (form now closed, please message us on WhatsApp to join):</strong> your name, email address, phone or WhatsApp number, details about your business and goals, your reading habits, and your answers about faith and values.</li>
         <li><strong>SME Grant bootcamp registration (now closed):</strong> name, email address, phone or WhatsApp number, gender, location, business details, and answers about grants, loans and funding.</li>
         <li><strong>Calls and messages:</strong> what you share when you book a call, email us, send a WhatsApp message or work with us.</li>
@@ -83,7 +83,6 @@ const PrivacyPolicyPage = () => (
       <ul className={legalList}>
         <li><strong>Google Firebase</strong> stores the details sent through our forms.</li>
         <li><strong>Vercel</strong> hosts this website and may record technical details such as your IP address.</li>
-        <li><strong>Paystack</strong> handled payments for some of our past programmes. We do not currently take payments through Paystack.</li>
         <li><strong>Stripe</strong> provides code that our shopping cart loads in your browser. We do not currently take payments through Stripe.</li>
         <li><strong>Calendly</strong> handles call bookings.{leads && ' It tells our website when you book, move or cancel a call, so we can remind you.'}</li>
         <li><strong>Google Fonts and Spline</strong> supply some fonts and visual effects, and may see your IP address when those load.</li>
