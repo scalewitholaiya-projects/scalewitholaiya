@@ -71,7 +71,7 @@ export function LeadSettings({ data, act }: { data: Loaded; act: Act }) {
       <Card><CardContent className="space-y-6 pt-6">
         <div>
           <h2 className="mb-1 text-lg font-semibold">The seven questions</h2>
-          <p className="mb-3 text-sm text-muted-foreground">They show after a free result. Turn them on after your lawyer has approved the new Privacy Policy wording and you can see it on the website.</p>
+          <p className="mb-3 text-sm text-muted-foreground">They show after a free result. Your lawyer has approved the Privacy Policy words that go with them, and those words are on the website.</p>
           <Button variant={settings.questions ? 'outline' : 'default'} onClick={() => void act('settings', { questions: !settings.questions })}>{settings.questions ? 'Turn the questions off' : 'Turn the questions on'}</Button>
           <span className="ml-3 text-sm">{settings.questions ? 'They are on.' : 'They are off.'}</span>
         </div>

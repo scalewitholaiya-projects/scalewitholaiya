@@ -46,7 +46,7 @@ const AboutPage = () => {
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3 anim d-4">
                   <Button size="lg" asChild>
-                      <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Session</a>
+                      <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
                   </Button>
                   <Button size="lg" variant="outline" asChild className="bg-transparent text-white border-white hover:bg-white hover:text-black">
                       <Link href="#about-full">Learn More</Link>
