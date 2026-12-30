@@ -23,9 +23,9 @@ const build = (days: number[], two: string, three: string, after = AFTER): Step[
 ];
 /** A Transformation has no usual days: each date is agreed with the client and typed in. */
 export const STEPS: Record<Build, Step[]> = {
-  starter: build([4, 8, 10, 11, 15, 16], 'set-up, with the free website', 'assistant and follow-up'),
-  smaller: build([4, 8, 10, 11, 15, 16], 'set-up, with the free website', 'follow-up', NO_AI),
-  accelerator: build([5, 15, 24, 25, 29, 30], 'enquiries, with the free website', 'assistants and follow-up'),
+  starter: build([4, 8, 10, 11, 15, 16], 'set-up', 'assistant and follow-up'),
+  smaller: build([4, 8, 10, 11, 15, 16], 'set-up', 'follow-up', NO_AI),
+  accelerator: build([5, 15, 24, 25, 29, 30], 'enquiries', 'assistants and follow-up'),
   // No assistant, so there are no chats to read.
   'site-crm': build([5, 20, 34, 35, 39, 40], 'the website', 'the CRM').filter((s) => s.key !== 'chats').map((s) => (s.key === 'one' ? { ...s, name: 'Stage 1: plan' } : s)),
   transformation: [

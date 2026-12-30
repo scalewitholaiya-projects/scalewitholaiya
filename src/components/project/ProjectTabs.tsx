@@ -53,7 +53,7 @@ export function Dates({ p, go }: TabProps) {
             <span className="min-w-0"><On>Finished on</On><When label={`Finished on, ${s.name}`} value={s.done} press="Finished today" save={(v) => go('workDate', { step: s.key, done: v })} /></span>
             <span className={cn('text-sm', (!s.tell || !s.done) && 'hidden lg:block')}><On>You told them in writing on</On>{!s.tell ? <span className="text-muted-foreground">Not needed</span> : !s.done ? <span className="text-muted-foreground">Once it’s finished</span> : <When label={`Told in writing on, ${s.name}`} value={s.told} press="Told them today" save={(v) => go('workDate', { step: s.key, told: v })} />}</span>
           </li>); })}</ul>
-        <p className="mt-3 text-sm text-muted-foreground">{service === 'transformation' ? 'You agree every date with the client, so you type each one.' : 'The plan skips weekends, the holidays below and every day you waited for the client.'} A stage counts as finished only once you’ve told them in writing, because a client who stops early pays for the finished stages.</p>
+        <p className="mt-3 text-sm text-muted-foreground">{service === 'transformation' ? 'You agree every date with the client, so you type each one.' : 'The plan skips weekends, the holidays below and every day you waited for the client.'} A stage counts as finished only once you’ve told them in writing, because a client who stops early pays for the finished stages.{service !== 'site-crm' && ' The free website is a gift, so no stage, test or invoice waits for it.'}</p>
       </section>
 
       <section className="grid grid-cols-1 gap-8 lg:grid-cols-2">

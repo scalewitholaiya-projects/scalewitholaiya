@@ -60,7 +60,7 @@ export const websites: Website[] = [
   },
 ];
 
-export const freeWebsiteAnswer = 'Yes. Any package or workshop above $1,000 comes with a free one-page website, one for each business. It’s the same as our Landing Page, and if your package includes an enquiry form, the form can go on it. We agree what goes on it with you in writing before we start. Your web address, hosting and later changes are separate. Monthly care plans and the websites we sell don’t come with one.';
+export const freeWebsiteAnswer = 'Yes. Any package or workshop above $1,000 comes with a free one-page website, one for each business. It’s a gift, so it adds nothing to the price, and it doesn’t change any refund. It’s the same kind of page as our Landing Page, and if your package includes an enquiry form, the form can go on it. We agree what goes on it with you in writing before we start. Your web address, hosting and later changes are separate. Monthly care plans and the websites we sell don’t come with one.';
 
 export const steps = [
   { title: 'Tell us about your business', text: 'Send a WhatsApp message or book a free 20-minute call.' },

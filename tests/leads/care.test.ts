@@ -281,7 +281,7 @@ describe('the Starter without an assistant', () => {
     const c = await client('Dayo', 'smaller', 'USD', { startOn: inDays(20) }), made = draw(await c.now()).made, proposal = wordsOf(made[0].blocks), agreement = wordsOf(made[1].blocks);
     assert.doesNotMatch(proposal, /your assistant|the assistant answers|AI assistant may answer/i); assert.match(proposal, /It has no AI assistant/); assert.match(agreement, /has no AI assistant. If we agree in writing to add one later/);
     assert.doesNotMatch(agreement, /AI assistant may answer them|AI service that writes replies/);
-    assert.equal(TESTS.smaller.length, 8); assert.match(proposal, /all 8 of these/); assert.equal(SCOPE.smaller.some(([a]) => /assistant/i.test(a)), false);
+    assert.equal(TESTS.smaller.length, 7); assert.match(proposal, /all 7 of these/); assert.equal(SCOPE.smaller.some(([a]) => /assistant/i.test(a)), false);
   });
   test('its stages add up to the price', async () => {
     const c = await client('Dayo', 'smaller'); assert.deepEqual(stageValues((await c.now()).deal!), [612.5, 857.5, 490, 490]);
@@ -289,7 +289,7 @@ describe('the Starter without an assistant', () => {
   });
   test('its project has no answers to approve and no AI account', async () => {
     const c = await client('Dayo', 'smaller'); await c.press('proposalSent', { holdsUntil: inDays(9) }); await c.press('agreed'); await c.press('paperSent'); await c.press('signed'); await c.press('workStart');
-    const work = (await c.now()).deal!.work!; assert.equal(work.answers.length, 0); assert.equal(work.access.some((a) => /Claude/.test(a.account)), false); assert.equal(work.tests.length, 8);
+    const work = (await c.now()).deal!.work!; assert.equal(work.answers.length, 0); assert.equal(work.access.some((a) => /Claude/.test(a.account)), false); assert.equal(work.tests.length, 7);
   });
 });
 

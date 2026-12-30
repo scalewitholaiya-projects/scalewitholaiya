@@ -27,12 +27,13 @@ const SITE_ROWS: Rows = [
   ['Changing it yourself', 'One simple page, behind your own sign-in, to change your articles, products and reviews'],
   ['Being found on Google', 'A clear title and description on every page, and a list of your pages for Google. We don’t promise a place in its results'],
 ];
+/** The scholar's answer, Dec 30: the free website is a gift, not part of the sale. So it has no price, no stage or payment waits for it, and no refund counts it. */
 /** What a build includes, and where it stops. {departments}, {assistants}, {systems} and {app} come from the card. */
 export const SCOPE: Record<Build, Rows> = {
   starter: [
     ['AI business audit', 'One business, one location'],
     ['One place to manage every lead', 'One lead list, up to 3 people using it'],
-    ['A free website', WEB],
+    ['A free website, our gift', WEB],
     ['A page or form for enquiries', 'One. It sits on your free website, or on a website you already have, and sends each enquiry to your lead list'],
     ['AI assistant', 'One, on one channel, up to 30 approved questions'],
     ['Automatic follow-up', 'One series of up to 5 messages'],
@@ -44,7 +45,7 @@ export const SCOPE: Record<Build, Rows> = {
   smaller: [
     ['AI business audit', 'One business, one location'],
     ['One place to manage every lead', 'One lead list, up to 3 people using it'],
-    ['A free website', WEB],
+    ['A free website, our gift', WEB],
     ['A page or form for enquiries', 'One. It sits on your free website, or on a website you already have, and sends each enquiry to your lead list'],
     ['Automatic follow-up', 'One series of up to 5 messages'],
     ['Booking, and an alert for new enquiries', 'One calendar, one person to alert'],
@@ -56,7 +57,7 @@ export const SCOPE: Record<Build, Rows> = {
     ['AI business audit', 'One business, one location'],
     ['Help to sharpen your offer', 'One main offer, one working session, one round of changes'],
     ['One place to manage every lead', 'One lead list, up to 5 people using it'],
-    ['A free website', WEB],
+    ['A free website, our gift', WEB],
     ['Ways to enquire', 'Up to 3, such as WhatsApp, Instagram and the form on your website. The form on your free website counts as one of the 3'],
     ['Free resource that attracts enquiries', 'One, up to 8 pages or one simple tool'],
     ['A system for creating content with AI', 'Templates and prompts for 2 channels, and a first 30-day plan. Your team posts'],
@@ -73,7 +74,7 @@ export const SCOPE: Record<Build, Rows> = {
   ],
   transformation: [
     ['Everything in Accelerator', 'With the same limits, unless this table says otherwise'],
-    ['A free website', 'The same one-page website as in Accelerator. One for the whole business, not one for each department'],
+    ['A free website, our gift', 'The same one-page website as in Accelerator. One for the whole business, not one for each department'],
     ['Departments', 'Up to 3: {departments}'],
     ['AI assistants', 'Up to 4, each with one job: {assistants}'],
     ['Automation for whole departments', 'Up to 3 processes in each department, written down before we build'],
@@ -104,25 +105,25 @@ export const SCOPE: Record<Build, Rows> = {
 export const STAGES_OF: Record<Build, [string, string, string, number][]> = {
   starter: [
     ['1. Audit and plan', 'We look at your enquiries together and agree what gets built', 'Days 1 to 4', 20],
-    ['2. Set-up', 'Your lead list, enquiry form, calendar and free website are ready to see', 'Week 1 to 2', 30],
+    ['2. Set-up', 'Your lead list, enquiry form and calendar are ready to see', 'Week 1 to 2', 30],
     ['3. Assistant and follow-up', 'Your assistant answers approved questions, and follow-up runs', 'Week 2', 30],
     ['4. Tests, training and handover', 'Your tests pass, your team is trained, and you hold the keys', 'Week 3', 20],
   ],
   smaller: [
     ['1. Audit and plan', 'We look at your enquiries together and agree what gets built', 'Days 1 to 4', 25],
-    ['2. Set-up', 'Your lead list, enquiry form, calendar and free website are ready to see', 'Week 1 to 2', 35],
+    ['2. Set-up', 'Your lead list, enquiry form and calendar are ready to see', 'Week 1 to 2', 35],
     ['3. Follow-up', 'Your follow-up messages run, and stop when someone replies', 'Week 2', 20],
     ['4. Tests, training and handover', 'Your tests pass, your team is trained, and you hold the keys', 'Week 3', 20],
   ],
   accelerator: [
     ['1. Audit, plan and offer', 'We look at your enquiries together, sharpen your offer and agree what gets built', 'Week 1', 20],
-    ['2. Enquiries', 'Lead list, forms, channels, free resource, content system and free website are ready to see', 'Weeks 2 to 3', 30],
+    ['2. Enquiries', 'Lead list, forms, channels, free resource and content system are ready to see', 'Weeks 2 to 3', 30],
     ['3. Assistants and follow-up', 'Text and voice assistants, objection answers, follow-up and past enquiries are ready', 'Weeks 3 to 5', 30],
     ['4. Tests, training and handover', 'Dashboard done, tests passed, team trained, and you hold the keys', 'Weeks 5 to 6', 20],
   ],
   transformation: [
     ['1. Audit and plan', 'We map each department and agree every process in writing', '', 20],
-    ['2. First department', 'Built, tested by you and in use. Your free website is ready to see too', '', 30],
+    ['2. First department', 'Built, tested by you and in use', '', 30],
     ['3. Other departments', 'Built, tested by you and in use', '', 30],
     ['4. Reports, training and handover', 'Managers’ report done, staff trained, and you hold the keys', '', 20],
   ],
@@ -158,13 +159,13 @@ const MORE_TESTS = [
   'The assistant gives the approved answer to each of the agreed doubts, up to 8.',
   'The second follow-up series starts for the right people, and stops when they reply.',
 ];
-const WEB_TEST = 'Your free website opens on a phone, and its WhatsApp button and contact details work.';
+// The free website is a gift, so it has no test here: a test holds back the last payment, and a gift never does.
 export const TESTS: Record<Build, string[]> = {
-  starter: [...FIRST_TESTS, WEB_TEST],
+  starter: FIRST_TESTS,
   // Tests 2 to 5 are about the assistant, which this one doesn't have.
-  smaller: [FIRST_TESTS[0], 'When a new enquiry arrives, your team gets an alert.', ...FIRST_TESTS.slice(5), WEB_TEST],
-  accelerator: [...FIRST_TESTS, ...MORE_TESTS, 'Both training sessions are done, and each person has done their own task once.', WEB_TEST],
-  transformation: [...FIRST_TESTS, ...MORE_TESTS, 'Every training group has had its session, and each person has done their own task once.', WEB_TEST],
+  smaller: [FIRST_TESTS[0], 'When a new enquiry arrives, your team gets an alert.', ...FIRST_TESTS.slice(5)],
+  accelerator: [...FIRST_TESTS, ...MORE_TESTS, 'Both training sessions are done, and each person has done their own task once.'],
+  transformation: [...FIRST_TESTS, ...MORE_TESTS, 'Every training group has had its session, and each person has done their own task once.'],
   'site-crm': [
     'Every page opens on a phone and on a computer, and every button works.',
     'You change an article and a review yourself, without our help.',
@@ -246,7 +247,7 @@ export function proposal(f: Facts, inside = false): Block[] {
     h('What you get, and the limits', big), p('The limits keep the price fair for both of us. If you need more, I’ll give you a price first, and nothing extra starts without your written yes.'),
     { t: 'table', cols: [6.6, 10.2], head: true, rows: [['Included', 'Limit'], ...SCOPE[k].map(([a, b]) => [a, fill(b, f)])] },
     ...(f.out ? [p(`**Left out, to bring the price down:** ${f.out}. This comes before the table above.`)] : []),
-    p(site ? '**About your website and CRM.** They live in accounts in your own name: the web address, the hosting, the database and the email service. If you have a free one-page website from us, this one takes its place. If your web address isn’t ready, we show your website on a temporary one.' : '**About the free website.** It’s one website for each business, and it’s free, so it doesn’t change the price or what a stage costs. The form for enquiries goes on it, or on a website you already have. It isn’t a second website. We agree what goes on the free website in writing before we build it, and if your web address isn’t ready, we show it on a temporary one.'),
+    p(site ? '**About your website and CRM.** They live in accounts in your own name: the web address, the hosting, the database and the email service. If you have a free one-page website from us, this one takes its place. If your web address isn’t ready, we show your website on a temporary one.' : '**About the free website.** It’s a gift from us, one for each business, and not part of what you’re paying for. It has no price, so it doesn’t change the total or what a stage costs, and none of your payments depend on it. If you’re ever due a refund, the website doesn’t change the amount. The form for enquiries goes on it, or on a website you already have. It isn’t a second website. We agree what goes on the free website in writing before we build it, and if your web address isn’t ready, we show it on a temporary one. We plan to show it to you during stage 2. It’s finished when it opens on your phone, and its WhatsApp button and contact details work.'),
     h('Price and payment'),
     ...(f.offer ? [{ t: 'table', cols: [12.4, 4.4], head: true, right: 1, total: true, rows: [['Your client price', 'Amount'], ...offerRows(f.serviceName, f.offer), ['Your price', f.total]] } as Block] : []),
     { t: 'table', cols: [4.6, 8.4, 3.8], head: true, right: 2, total: true, rows: [['What you pay', 'When', 'Amount'], ...f.parts.map((x) => [...x]), ['Total', '', f.left ?? f.total]] },
@@ -264,8 +265,8 @@ export function proposal(f: Facts, inside = false): Block[] {
     p(big ? 'Each department has its own test list, which we write together before we build. It covers every part listed above for that department. This is the starting list.'
       : site ? `You try each part yourself, on a phone and on a computer, and we help. The website and CRM pass when all ${tests.length} of these are true.`
       : k === 'accelerator' ? `You send at least fifteen test enquiries yourself, and we check the rest together. The system passes when all ${tests.length} of these are true.`
-        : plain ? `You send at least five test enquiries yourself, and open your free website on your phone. The system passes when all ${tests.length} of these are true.`
-        : `You send ten test enquiries yourself, and open your free website on your phone. The system passes when all ${tests.length} of these are true.`),
+        : plain ? `You send at least five test enquiries yourself. The system passes when all ${tests.length} of these are true.`
+        : `You send ten test enquiries yourself. The system passes when all ${tests.length} of these are true.`),
     { t: 'ol', items: tests },
     h('My commitment'), p(`If an agreed part fails its test during the build, or in the 7 days after ${big ? 'a department goes live' : 'handover'}, I’ll fix it at no extra cost. I don’t promise a sales figure, because your sales also depend on your offer, your market and your team.`),
     h('What I need from you'),
@@ -527,7 +528,7 @@ export function quotation(f: QuoteFacts): Block[] {
       ...(s.site || s.own ? [[`Web address and hosting${s.own ? '' : ', for the free website'}`, `About ${f.hosting} a year. You pay the company that provides them, not us. If you already have both, there’s nothing new to pay`]] : []),
       ...(s.travel ? [...(f.travel ? [] : [['Our travel', 'Nothing. It’s included']]), ['A room, food or anything else for the day', f.extra ? 'We charge only what’s in the price above. Anything you arrange yourself is yours to pay' : 'We don’t charge for any. Anything you arrange yourself is yours to pay']] : []),
       BANK, ['Anything else', 'Nothing. If you ask for more, we send you a price first, and it starts only when you’ve said yes in writing']]),
-    ...(s.site ? [{ t: 'p', text: `**Free website.** This workshop comes with a free website: one page that says what you do and who it’s for, with a WhatsApp button, your contact details, a place for reviews and one round of changes. It adds nothing to the price, and you pay for the web address and hosting. We start it after the workshop, and it’s ready by ${f.siteBy}. It’s finished when it opens on your phone, and its WhatsApp button and contact details work. It’s one for each business, so if you also buy a package, it’s the same website and not a second one.` } as Block] : []),
+    ...(s.site ? [{ t: 'p', text: `**Free website.** This workshop comes with a free website, as a gift from us: one page that says what you do and who it’s for, with a WhatsApp button, your contact details, a place for reviews and one round of changes. It has no price, so it adds nothing to the total. If you’re ever due a refund, the website doesn’t change the amount. You pay for the web address and hosting. We start it after the workshop, and it’s ready by ${f.siteBy}. It’s finished when it opens on your phone, and its WhatsApp button and contact details work. It’s one for each business, so if you also buy a package, it’s the same website and not a second one.` } as Block] : []),
     { t: 'p', text: `**Ready by:** ${f.service === 'audit' ? `Report by ${f.ready}, within 10 working days of our first working call` : s.own ? `${f.ready}, if we have your logo, pictures and facts when we start` : s.job ? `${f.ready}, if we have what we need from you when we start` : f.ready}.` }, ...(done ? [{ t: 'p', text: `**How we’ll know it’s finished:** ${done}` } as Block] : []), ...(f.service === 'site-full' ? [{ t: 'p', text: '**If you have a free one-page website from us,** this one takes its place.' } as Block] : []), { t: 'p', text: `**Not included:** ${f.not}.` },
     { t: 'h2', text: 'If things change' }, s.cancel.length > 1 ? { t: 'ul', items: s.cancel } : { t: 'p', text: s.cancel[0] },
     { t: 'box', title: 'To say yes', lines: [`Press “Yes, go ahead” on this page by **${f.holds}**, and the ${f.parts ? 'first ' : ''}invoice with the bank details comes to you by email. Our Terms of Service, at scalewitholaiya.com/terms, apply to anything this page doesn’t cover.`, ...YOU] },
