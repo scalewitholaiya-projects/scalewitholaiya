@@ -192,7 +192,7 @@ const WONT: Record<Build, string> = {
   transformation: 'It won’t replace the people who make decisions, and it won’t fix a process nobody follows. We agree each process with you before we build it.',
   'site-crm': 'It won’t bring you visitors by itself, and it doesn’t include money for adverts. It has no AI assistant, no online card payments and no customer accounts.',
 };
-export const BUILD_TIME: Record<Build, string> = { starter: '2 to 3 weeks', smaller: '2 to 3 weeks', accelerator: '4 to 6 weeks', transformation: '', 'site-crm': '6 to 8 weeks' };
+export const BUILD_TIME: Record<Build, string> = { starter: '3 weeks', smaller: '3 weeks', accelerator: '6 weeks', transformation: '', 'site-crm': '6 to 8 weeks' };
 
 /** Monthly Care plans, with the lines that go into the agreement. "low" and "high" are the price range in dollars a month. */
 export type CareKey = 'light' | 'essential' | 'growth' | 'managed';
