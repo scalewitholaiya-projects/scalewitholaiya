@@ -8,9 +8,10 @@ import { cn } from '@/lib/utils';
 
 // Small working samples of each free tool. Every business and number in them is made up.
 
-type Auto = { index: number; pick: (i: number) => void };
+/** "large": in the big card at the top of the free tools page. */
+type Auto = { index: number; pick: (i: number) => void; large?: boolean };
 
-const Choices = ({ label, items, index, pick }: Auto & { label: string; items: string[] }) => (
+const Choices = ({ label, items, index, pick }: Omit<Auto, 'large'> & { label: string; items: string[] }) => (
   <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
     {items.map((item, i) => (
       <button key={item} type="button" aria-pressed={index === i} onClick={() => pick(i)} className={cn('rounded-full px-3 py-1.5 text-xs font-medium transition-colors', index === i ? 'bg-[#C9A227] text-[#0F1B2D]' : 'bg-white/10 text-[#FAF8F3] hover:bg-white/20')}>{item}</button>
@@ -31,8 +32,18 @@ const offers = [
   { who: 'Tutor', before: 'Maths lessons available.', promise: 'Know what to study before your maths exam.', details: ['For students in their final year', 'Two online lessons a week', 'A study plan after lesson one'], reply: 'When can we start?' },
 ];
 
-const OfferPreview = ({ index, pick }: Auto) => {
+const OfferPreview = ({ index, pick, large }: Auto) => {
   const o = offers[index];
+  if (!large) return (
+    <Panel>
+      <p className="mb-3 text-sm font-medium">What does this business sell?</p>
+      <Choices label="Pick a business" items={offers.map((x) => x.who)} index={index} pick={pick} />
+      <div key={index} className="tp-play mt-4 rounded-xl bg-[#FAF8F3] p-4 text-[#0F1B2D]">
+        <p className="tp-1 text-xs text-[#0F1B2D]/70 line-through decoration-[#C9A227]">{o.before}</p>
+        <p className="tp-3 mt-2 font-display text-xl font-semibold leading-tight">{o.promise}</p>
+      </div>
+    </Panel>
+  );
   return (
     <Panel large>
       <Choices label="Pick a business" items={offers.map((x) => x.who)} index={index} pick={pick} />
@@ -57,8 +68,8 @@ const answers = [
   { label: 'Sometimes', score: 50, title: 'Nearly there', text: 'Write the steps down so nobody is missed.' },
   { label: 'Every time', score: 95, title: 'This part is strong', text: 'Leave it alone and check the next one.' },
 ];
-const CheckPreview = ({ index, pick }: Auto) => (
-  <Panel>
+const CheckPreview = ({ index, pick, large }: Auto) => (
+  <Panel large={large}>
     <p className="mb-3 text-sm font-medium">Someone asks for your price. Does anyone follow up?</p>
     <Choices label="Pick an answer" items={answers.map((a) => a.label)} index={index} pick={pick} />
     <div className="mt-4 rounded-xl bg-[#FAF8F3] p-4 text-[#0F1B2D]">
@@ -69,10 +80,10 @@ const CheckPreview = ({ index, pick }: Auto) => (
 );
 
 const VALUE = 50;
-const CalculatorPreview = ({ index, pick }: Auto) => {
+const CalculatorPreview = ({ index, pick, large }: Auto) => {
   const extra = index + 1;
   return (
-    <Panel>
+    <Panel large={large}>
       <label className="block text-sm font-medium">If you followed up, how many more would buy?
         <input type="range" min={1} max={8} value={extra} onChange={(e) => pick(Number(e.target.value) - 1)} aria-valuetext={`${extra} more people`} className="mt-3 w-full accent-[#C9A227]" />
       </label>
@@ -95,10 +106,10 @@ const jobs = [
   { label: 'Weekly report', now: 90, then: 30, back: '1 hour' },
 ];
 const time = (m: number) => (m < 60 ? `${m} min` : m === 90 ? '1½ hours' : `${m / 60} ${m === 60 ? 'hour' : 'hours'}`);
-const ChecklistPreview = ({ index, pick }: Auto) => {
+const ChecklistPreview = ({ index, pick, large }: Auto) => {
   const job = jobs[index];
   return (
-    <Panel>
+    <Panel large={large}>
       <p className="mb-3 text-sm font-medium">Which job eats your week?</p>
       <Choices label="Pick a job" items={jobs.map((j) => j.label)} index={index} pick={pick} />
       <div className="mt-4 space-y-2 text-xs">
@@ -116,8 +127,8 @@ const prompts: { label: string; words: [text: string, yours?: boolean][] }[] = [
   { label: 'Follow up', words: [['Hi '], ['David', true], [', you asked about '], ['a birthday cake', true], [' last week. Do you have any questions before you decide?']] },
   { label: 'Say thank you', words: [['Hi '], ['Chioma', true], [', thank you for choosing us for '], ['your event', true], ['. Is there anything we could do better next time?']] },
 ];
-const PromptsPreview = ({ index, pick }: Auto) => (
-  <Panel>
+const PromptsPreview = ({ index, pick, large }: Auto) => (
+  <Panel large={large}>
     <p className="mb-3 text-sm font-medium">What do you need to write?</p>
     <Choices label="Pick a message" items={prompts.map((p) => p.label)} index={index} pick={pick} />
     <div key={index} className="tp-play mt-4 min-h-[7.25rem] rounded-xl rounded-bl-sm bg-[#FAF8F3] p-4 text-sm leading-relaxed text-[#0F1B2D]">
@@ -132,8 +143,8 @@ const plan = [
   { label: 'Day 7', title: 'Check your number', text: 'How many people got a reply the same day?' },
   { label: 'Day 30', title: 'Decide what’s next', text: 'Keep it, change it, or start the next step.' },
 ];
-const PlanPreview = ({ index, pick }: Auto) => (
-  <Panel>
+const PlanPreview = ({ index, pick, large }: Auto) => (
+  <Panel large={large}>
     <p className="text-sm font-medium">One plan. One step at a time.</p>
     <div className="relative mt-5" role="group" aria-label="Pick a day">
       <div className="absolute left-[16.66%] right-[16.66%] top-3.5 h-1 rounded-full bg-white/15"><div className="h-full rounded-full bg-[#C9A227] transition-all duration-700" style={{ width: `${index * 50}%` }} /></div>
@@ -154,8 +165,8 @@ const pages = [
   { label: 'Caterer', text: 'We couldn’t find a WhatsApp link', found: 7, fix: 'Add a WhatsApp button' },
   { label: 'School', text: 'We couldn’t find any reviews', found: 8, fix: 'Show what real parents say' },
 ];
-const WebsitePreview = ({ index, pick }: Auto) => (
-  <Panel>
+const WebsitePreview = ({ index, pick, large }: Auto) => (
+  <Panel large={large}>
     <p className="mb-3 text-sm font-medium">Whose website shall we look at?</p>
     <Choices label="Pick a website" items={pages.map((p) => p.label)} index={index} pick={pick} />
     <div key={index} className="tp-play mt-4 rounded-xl bg-[#FAF8F3] p-4 text-[#0F1B2D]">
@@ -177,10 +188,10 @@ const previews: Record<ToolId, { View: (props: Auto) => ReactNode; count: number
   diagnostic: { View: PlanPreview, count: 3, ms: 3600 },
 };
 
-const ToolPreview = ({ tool }: { tool: ToolId }) => {
+const ToolPreview = ({ tool, large }: { tool: ToolId; large?: boolean }) => {
   const { View, count, ms } = previews[tool];
   const { ref, step, choose } = useAutoStep<HTMLDivElement>(ms);
-  return <div ref={ref} className="h-full"><View index={step % count} pick={choose} /></div>;
+  return <div ref={ref} className="h-full"><View index={step % count} pick={choose} large={large} /></div>;
 };
 
 export default ToolPreview;

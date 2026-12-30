@@ -14,7 +14,7 @@ export interface Read { about: About; end: End; records: number }
 /** What each list is, in words for the page. A list that isn't named here is copied all the same. */
 export const LISTS: Record<string, string> = {
   crmLeads: 'Lead cards, with every sale, invoice, payment, project and care record', crmPapers: 'Proposals, quotations and agreements, with their signatures',
-  crmFiles: 'Scans of papers signed by hand', crmSettings: 'Your settings, invoice numbers and bank details', crmBusiness: 'Your hours, costs, views, links and ways of working',
+  crmFiles: 'Scans of papers signed by hand', crmSettings: 'Your settings, invoice numbers and bank details', crmBusiness: 'Your hours, costs, views, links, content list, filming yeses and ways of working',
   newsletterSubscriptions: 'Newsletter list', toolLeads: 'Free tools list', blogPosts: 'Blog posts', products: 'Products', podcasts: 'Past sessions', testimonials: 'Reviews', events: 'Events',
   analytics: 'Button counts', contactSubmissions: 'Old contact messages', waitlist: 'Old waitlist', smeGrantBootcampRegistrations: 'Old SME Grant sign-ups', pageToPurposeRegistrations: 'Old Page to Purpose sign-ups', revenueRoadmapRegistrations: 'Old 2x Revenue Roadmap sign-ups',
 };

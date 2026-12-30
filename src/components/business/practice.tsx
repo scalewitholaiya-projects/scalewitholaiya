@@ -9,6 +9,7 @@ import { PRACTICE_BILLING, takeFrom } from '@/lib/leads/practice-invoices';
 import type { Lead } from '@/lib/leads/types';
 import { toFields } from '@/lib/leads/values';
 import { CheckDesk } from './CheckDesk';
+import { ContentDesk } from './ContentDesk';
 import { CopyDesk, type Fetch } from './CopyDesk';
 import { HoursDesk } from './HoursDesk';
 import { LinksDesk } from './LinksDesk';
@@ -43,7 +44,7 @@ export function practiceBusinessAsk(): { ask: Act; fetch: Fetch } {
   };
 }
 const SAYS = 'Practice page. Every person, hour and amount here is made up, and nothing is saved or sent. A reload starts again.';
-export function PracticeBusiness({ page }: { page: 'numbers' | 'hours' | 'links' | 'copy' | 'ways' | 'check' | 'prospects' }) {
+export function PracticeBusiness({ page }: { page: 'numbers' | 'hours' | 'links' | 'copy' | 'ways' | 'check' | 'content' | 'prospects' }) {
   const { ask, fetch } = useMemo(practiceBusinessAsk, []);
-  return page === 'numbers' ? <NumbersDesk ask={ask} banner={SAYS} /> : page === 'hours' ? <HoursDesk ask={ask} banner={SAYS} /> : page === 'links' ? <LinksDesk ask={ask} banner={SAYS} /> : page === 'ways' ? <WaysDesk ask={ask} banner={SAYS} /> : page === 'check' ? <CheckDesk ask={ask} banner={SAYS} /> : page === 'prospects' ? <ProspectsDesk ask={ask} banner={SAYS} /> : <CopyDesk ask={ask} fetch={fetch} banner={`${SAYS} The file you get holds only made-up records.`} />;
+  return page === 'numbers' ? <NumbersDesk ask={ask} banner={SAYS} /> : page === 'hours' ? <HoursDesk ask={ask} banner={SAYS} /> : page === 'links' ? <LinksDesk ask={ask} banner={SAYS} /> : page === 'ways' ? <WaysDesk ask={ask} banner={SAYS} /> : page === 'content' ? <ContentDesk ask={ask} banner={SAYS} /> : page === 'prospects' ? <ProspectsDesk ask={ask} banner={SAYS} /> : page === 'check' ? <CheckDesk ask={ask} banner={SAYS} /> : <CopyDesk ask={ask} fetch={fetch} banner={`${SAYS} The file you get holds only made-up records.`} />;
 }

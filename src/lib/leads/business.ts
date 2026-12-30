@@ -12,6 +12,7 @@ import { Refused, counts, isDay, monthOf as salesIn, money, priceOf, saleName } 
 import { incomeOf } from './income.ts';
 import { DAY, lagosDay } from './score.ts';
 import { TOOL_NAMES, type Lead, type Money, type OneSale, type Payment, type Tool } from './types.ts';
+import { CONTENT_ACTIONS, contentOf, toTakeDown, type Content } from './content-plan.ts';
 import { PROSPECT_ACTIONS, dueProspects, prospectsOf, type Prospects } from './prospects.ts';
 import { WAY_ACTIONS, reviewWeek, waysOf, type Ways } from './ways.ts';
 import { nameOf, planOfWork, projectsOf } from './work-plan.ts';
@@ -31,6 +32,8 @@ export interface Records {
   copy?: { at: string; records: number };
   /** How each job is done, the Friday reviews, the decisions and the checks. */
   ways: Ways;
+  /** Thirteen weeks of posts, and who said yes to being filmed. */
+  content: Content;
   /** Businesses he has found but not spoken to yet. */
   prospects: Prospects;
 }
@@ -40,7 +43,7 @@ export function recordsOf(docs: Docs): Records {
   const of = (start: string) => Object.entries(docs).filter(([name]) => name.startsWith(start));
   return {
     hours: of('hours-').flatMap(([, d]) => (d.list ?? []) as Hour[]).sort((a, b) => b.on.localeCompare(a.on)), costs: docs.costs?.list ?? [], jobs: docs.jobs ?? {},
-    views: docs.views ?? {}, taps: Object.fromEntries(of('taps-').map(([name, d]) => [name.slice(5), d])), ...(docs.copy?.at && { copy: docs.copy as Records['copy'] }), ways: waysOf(docs), prospects: prospectsOf(docs.prospects),
+    views: docs.views ?? {}, taps: Object.fromEntries(of('taps-').map(([name, d]) => [name.slice(5), d])), ...(docs.copy?.at && { copy: docs.copy as Records['copy'] }), ways: waysOf(docs), prospects: prospectsOf(docs.prospects), content: contentOf(docs),
   };
 }
 
@@ -104,6 +107,7 @@ export const BUSINESS_ACTIONS: Record<string, (b: Body, now: number) => Step> = 
   },
   copyMade(b, now) { const records = Math.round(number(b.records, 1e9, 'That isn’t a copy.')); return { doc: 'copy', change: (d) => { d.at = new Date(now).toISOString(); d.records = records; } }; },
   ...WAY_ACTIONS,
+  ...CONTENT_ACTIONS,
   ...PROSPECT_ACTIONS,
 };
 export function businessStep(action: string, b: Body, now = Date.now()): Step {
@@ -312,6 +316,7 @@ export function numbersOf(leads: Lead[], r: Records, o: { month?: string; now?: 
   if (room.jobs.length && !r.hours.some((h) => h.on >= add(today, -4))) need('No hours are recorded for the last few days. Your prices and dates depend on them.', 'hours', 'Add hours');
   // Once he has done one review, a missed one shows from Friday until it's done or the next Friday comes.
   if (Object.keys(r.ways.reviews).length && !r.ways.reviews[reviewWeek(r.ways, now)]?.at && (day === 5 || day === 6 || day === 0 || reviewWeek(r.ways, now) === lastWeek)) need(day === 5 ? 'It’s Friday. Do your review, or the 20-minute one.' : 'Friday’s review isn’t done yet. The short one takes 20 minutes.', 'ways?tab=friday', 'Open the review');
+  for (const f of toTakeDown(r.content.filmed)) need(f.by < today ? `Take ${f.name}’s interview down today. You promised it by ${shortDay(f.by)}.` : `${f.name} asked you to take their interview down. Do it by ${shortDay(f.by)}.`, 'content?tab=interviews', 'Open interviews');
   const meet = dueProspects(r.prospects.list, now).length;
   if (meet) need(`${count(meet, 'business is', 'businesses are')} due for a visit, an introduction or a look today.`, 'prospects', 'Open prospects');
   for (const d of r.ways.decisions) if (d.again && d.again <= today && !d.over) need(`You said you’d look at this again: ${d.chose}`, 'ways?tab=decisions', 'Open decisions');

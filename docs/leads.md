@@ -98,6 +98,16 @@ Two more pages: `/admin-olaiya/ways` (jobs, Friday review, decisions) and `/admi
 - **The second check** is plain rules in `src/lib/leads/second-check.ts`. It runs in his browser, sends nothing, uses no AI, and keeps only the name of what was checked. A red finding blocks "ready". The seven questions always stay with a person.
 - Tests: `tests/leads/ways.test.ts`. The daily run is also tested as if today were a Friday.
 
+## The content list (Module 2)
+
+One page, `/admin-olaiya/content`, with no switch. `/practice/content` runs the same code on made-up records. Nothing here posts or sends: he posts in each app himself and marks it.
+
+- **The plan** is in `src/content/calendar.ts`: thirteen weeks from Monday 4 January 2027, the words for each free tool, and one script each. What he changes in the admin wins, and is kept in `crmBusiness/content`. An emptied box goes back to the plan's own words.
+- **The week's tool** also stands first on `/shop`, by the day in Lagos (`src/lib/this-week.ts`). Weeks 9, 11, 12 and 13 have no tool of their own until he chooses one. Without one, the Offer Builder is first, as before.
+- **Interviews:** `crmBusiness/filmed` keeps a name, a business, the day they signed and what they agreed to show. The signed form itself stays with him. An interview can be marked as posted only after they signed and saw the finished video. If someone wants theirs taken down, the Numbers page shows the last day of the week he promised.
+- **Short addresses:** `/plan` opens the 30-Day Growth Plan and `/check` opens the Business Check (`next.config.ts`).
+- Tests: `tests/leads/content.test.ts`.
+
 ## Module 3: prospects, first messages and what each tool brings
 
 - **Prospects** (`/admin-olaiya/prospects`, practice at `/practice/prospects`) holds businesses he has found but not spoken to. They live in one record, `crmBusiness/prospects`, and never in `crmLeads`. The rules are in `src/lib/leads/prospects.ts` and the words in `src/content/prospects.ts`. Nothing on the page contacts anyone.
