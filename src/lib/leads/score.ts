@@ -1,7 +1,8 @@
 // The score, the group and the service to discuss. Fixed rules, no AI, so every number can be checked by hand.
 // To change a point, change it here. Wait for about 20 scored calls first, because fewer can mislead.
 import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
-import { PROPOSAL_DAYS, auditCredit } from '../../content/sales.ts';
+import { PROPOSAL_DAYS, auditCredit, isBuild } from '../../content/sales.ts';
+import { workNext } from './work-plan.ts';
 import { DEALS, type Group, type Lead, type NextStep } from './types.ts';
 
 export const DAY = 86_400_000;
@@ -113,10 +114,12 @@ function saleStep(lead: Lead, now: number): NextStep | undefined {
   if (lead.stage === 'deciding') return { what: 'Answer their doubt, then ask what they’ve decided', who, due: workingDay(Date.parse(lead.stageAt), 0) };
   if (lead.stage === 'agreed' && d?.paperAt && !d.signedAt) return { what: 'Check that the agreement has come back signed', who, due: workingDay(Date.parse(d.paperAt), 2) };
   if (lead.stage === 'agreed') return d?.signedAt ? { what: 'Check that the first payment has arrived', who, due: workingDay(Date.parse(d.signedAt), 1) } : { what: 'Send the agreement and the first invoice today', who, due: workingDay(Date.parse(lead.stageAt), 0) };
-  // Won: the handover first, then only what is still owed.
-  if (!d?.handedOver) return { what: 'Copy the note for delivery, and confirm the start date with them', who, due: workingDay(Date.parse(lead.stageAt), 0) };
+  // Won: the project first, then its next date or what is still owed, whichever comes sooner.
+  if (!d?.handedOver) return { what: isBuild(d?.service) ? 'Start their project, and confirm the start date with them' : 'Copy the note for delivery, and confirm the start date with them', who, due: workingDay(Date.parse(lead.stageAt), 0) };
   const owed = d.payments.filter((p) => p.status === 'open' && p.due).sort((a, b) => a.due!.localeCompare(b.due!))[0];
-  return owed && { what: `${owed.what}: check that it arrived`, who, due: `${owed.due}T17:00:00.000Z` };
+  const money = owed && { what: `${owed.what}: check that it arrived`, who, due: `${owed.due}T17:00:00.000Z` };
+  const work = workNext(lead), build = work && { what: work.what, who, due: work.due };
+  return money && build ? (money.due <= build.due ? money : build) : money ?? build;
 }
 
 /** The next step a card gets by itself. Ismail can change it at any time. */

@@ -32,3 +32,16 @@ The call sheet, stages 7 to 11, the eight doubts, the sales messages, payments a
 - **More than one sale.** Payments, signatures and Won belong to one sale. "Start another sale" keeps the first one on the card.
 - **Test key.** With `sk_test_`, everything works, no money moves, and nothing counts as a sale.
 - **Not built.** AI doesn't write proposals: "Copy proposal words" fills in what the card knows, for the Word file. A one-press proposal can come after three real ones. Refunds are made in Paystack.
+
+## Projects (Module 6)
+
+One page for each signed build, from the signature to thirty days after handover: dates, access, approved answers, changes, tests and fixes. Ismail works from `/admin-olaiya/projects`.
+
+- **Look at it first.** `/practice/projects` runs on made-up clients.
+- **It follows a signature.** A project can only start on a sale with `signedAt`, for Starter, Accelerator or Transformation. It fills itself in from the papers: start date, who decides, the number to beat, and the tests word for word (`TESTS` in `src/content/papers.ts`).
+- **The tests send the invoice.** "Passed their tests" is the same `reached` step the invoices use. Once a sale has a project, that step refuses until every test on its list has passed, whichever page it is pressed on. For a Transformation, the first department has its own payment.
+- **It sends nothing else.** No client gets an email from this page. The morning email to Ismail names what waits for him.
+- **Dates.** Counted in working days from the start, without weekends, the days off on the page and the days he waited for the client. Fixed Nigerian holidays and Easter are filled in. Eid is typed. After handover, everything counts from the day it really happened.
+- **A stage counts as finished** only with a date in "told them in writing", because refunds go by finished stage.
+- **Data.** `work` on the sale, inside the lead card in `crmLeads`. No new collection. A card with a project can't be deleted. Text that looks like a password or a key is refused.
+- **Where things are.** Words and usual days: `src/content/project.ts`. Dates and what waits: `src/lib/leads/work-plan.ts`. Steps: `src/lib/leads/work.ts`. Tests: `tests/leads/projects.test.ts`.
