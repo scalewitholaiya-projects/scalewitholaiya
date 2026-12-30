@@ -18,6 +18,9 @@ const ramadanHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Sends each page's title and its "keep out of search engines" mark at the top of the page, for every visitor.
+  // Without this, newer versions of Next.js send them later on the private client pages.
+  htmlLimitedBots: /.*/,
   // Makes the PDF of a signed agreement. It reads its fonts from disk, so they travel with the pages that need them.
   serverExternalPackages: ['pdfkit'],
   outputFileTracingIncludes: { '/api/**': ['./src/lib/leads/fonts/*.ttf'], '/papers/**': ['./src/lib/leads/fonts/*.ttf'] },

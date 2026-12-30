@@ -37,7 +37,7 @@
     "framer-motion": "^11.5.7",
     "ical.js": "^2.2.1",
     "lucide-react": "^0.475.0",
-    "next": "15.3.8",
+    "next": "15.5.31",
     "next-themes": "^0.3.0",
     "nextjs-toploader": "^1.6.12",
     "pdfkit": "^0.21.0",
@@ -58,8 +58,16 @@
     "@types/react-dom": "^18",
     "@types/three": "^0.188.0",
     "esbuild": "0.25.9",
-    "postcss": "^8",
+    "postcss": "^8.5.35",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss"
+    },
+    "use-shopping-cart": {
+      "uuid": "^11.1.1"
+    }
   }
 }
