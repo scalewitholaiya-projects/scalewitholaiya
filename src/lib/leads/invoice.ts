@@ -1,8 +1,8 @@
 // Invoices and receipts: what goes next, when, and what it says. No secrets and no internet here, so the
 // practice page and the pictures of an invoice use exactly the same steps as the real ones.
-import { SERVICES, isBuild } from '../../content/sales.ts';
+import { SERVICES, canThree, isBuild } from '../../content/sales.ts';
 import { iso, log } from './card.ts';
-import { Refused, billed, counts, dateText, money, needsPaper, ofPrice, priceOf, split } from './deal.ts';
+import { Refused, billed, careAmount, counts, dateText, money, needsPaper, ofPrice, priceOf, split } from './deal.ts';
 import { DAY, lagosDay } from './score.ts';
 import type { Bank, Bill, BillLine, BillTo, Billing, Deal, Lead, Money, OneSale, PaperKind, Payment } from './types.ts';
 
@@ -15,6 +15,11 @@ export function plusMonths(d: string, n: number): string {
   const [y, m, on] = d.split('-').map(Number);
   const last = new Date(Date.UTC(y, m + n, 0)).getUTCDate();
   return new Date(Date.UTC(y, m - 1 + n, Math.min(on, last), 12)).toISOString().slice(0, 10);
+}
+/** The first day of one month of care. After a pause, a month can start again on a new day. */
+export function careFrom(d: Pick<OneSale, 'startOn' | 'care'>, k: number): string | undefined {
+  const s = (d.care?.shifts ?? []).filter((x) => x.k <= k).at(-1);
+  return s ? plusMonths(s.from, k - s.k) : d.startOn && plusMonths(d.startOn, k);
 }
 const unitOf = (c: Money) => (c === 'NGN' ? 1 : 100);
 /** Sums in whole naira or whole cents, so nothing drifts. */
@@ -42,6 +47,8 @@ export interface Lined {
   step?: 'paperSent' | 'signed' | 'agreed' | 'reached';
   /** They said yes, or the agreement went out, so this is a real client. */
   begun: boolean;
+  /** For Monthly Care: the first day of the month it pays for. */
+  from?: string;
 }
 
 const BEFORE = 7;
@@ -88,12 +95,17 @@ function ofSale(deal: Deal, d: OneSale & { sale: number }, billing: Pick<Billing
   if (service.monthly) {
     let k = 0;
     while (has(k)) k++;
-    const from = d.startOn && plusMonths(d.startOn, k), to = d.startOn && plusDays(plusMonths(d.startOn, k + 1), -1);
+    const from = careFrom(d, k), next = careFrom(d, k + 1), to = next && plusDays(next, -1), each = careAmount(d, k)!;
+    // They asked to stop, so nothing is billed for a month after their last day.
+    if (d.care?.stop && (!from || from > d.care.stop.last)) return [];
     const words = from && to ? `${service.name}, ${dateText(from)} to ${dateText(to)}` : `${service.name}, month ${k + 1}`;
-    if (k === 0) return [make(0, words, price, 0, 'before the month begins', first, from)];
-    if (!from) return [make(k, words, price, 0, 'before the month begins', { when: 'when you add the day the first month started' })];
+    const month = (t: { when: string; ready?: string; step?: Lined['step'] }): Lined[] => [{ ...make(k, words, each, 0, 'before the month begins', t, from), ...(from && { from }) }];
+    if (k === 0) return month(first);
+    if (!from) return month({ when: 'when you add the day the first month started' });
+    // A month that isn't paid holds back the next one, so a client who has gone quiet never collects bills.
+    if (sent.some((p) => p.part !== undefined && p.part < k && p.status === 'open')) return month({ when: 'once the month before is paid' });
     const goes = plusDays(from, -BEFORE);
-    return [make(k, words, price, 0, 'before the month begins', { when: `on ${dateText(goes)}, a week before the month begins`, ...(goes <= today && { ready: `${goes}T06:00:00.000Z` }) }, from)];
+    return month({ when: `on ${dateText(goes)}, a week before the month begins`, ...(goes <= today && { ready: `${goes}T06:00:00.000Z` }) });
   }
 
   const parts = split(d);
@@ -106,9 +118,9 @@ function ofSale(deal: Deal, d: OneSale & { sale: number }, billing: Pick<Billing
     left -= share;
     if (share <= 0) return;
     const last = i === parts.length - 1;
-    const site = d.service === 'site-full';
-    const t = i === 0 ? first : { when: site ? 'when they’ve checked their website' : last ? 'when the system passes their tests' : 'when the first department passes its tests', ready: d.reached?.[i], step: 'reached' as const };
-    const why = i === 0 ? 'before the work starts' : site ? 'when you’ve checked your website, before we hand it over' : last ? 'when it passes your tests, before final handover' : 'when the first department passes your tests';
+    const site = d.service === 'site-full', stage = d.three && canThree(d.service) && i === 1;
+    const t = i === 0 ? first : { when: site ? 'when they’ve checked their website' : last ? 'when the system passes their tests' : stage ? 'when stage 2 is finished and you’ve told them' : 'when the first department passes its tests', ready: d.reached?.[i], step: 'reached' as const };
+    const why = i === 0 ? 'before the work starts' : site ? 'when you’ve checked your website, before we hand it over' : last ? 'when it passes your tests, before final handover' : stage ? 'when stage 2 is finished' : 'when the first department passes your tests';
     list.push(make(i, p.what.replace(', less the audit already paid', ''), share / u, i === 0 ? off : 0, why, t, i === 0 ? d.startOn : undefined));
   });
   return list;
@@ -137,13 +149,13 @@ export const receiptNo = (year: string, n: number) => `SWO-R-${year}-${String(n)
 export type Take = (kind: 'invoice' | 'receipt' | PaperKind, year: string) => number;
 
 /** Turns a lined-up invoice into a real one. From here on, what it says never changes. */
-export function issue(lead: Lead, item: Pick<Lined, 'what' | 'currency' | 'lines' | 'less' | 'amount' | 'due' | 'why'> & { sale: number; part?: number; ofPrice?: number }, take: Take, now = Date.now(), replaces?: Payment): Payment {
+export function issue(lead: Lead, item: Pick<Lined, 'what' | 'currency' | 'lines' | 'less' | 'amount' | 'due' | 'why'> & { sale: number; part?: number; ofPrice?: number; from?: string }, take: Take, now = Date.now(), replaces?: Payment): Payment {
   const deal = lead.deal!, date = day(now);
   if (item.part !== undefined && deal.payments.some((p) => p.sale === item.sale && p.part === item.part && p.status !== 'cancelled' && !p.paid?.test)) throw new Refused('There’s already an invoice for that.');
   const no = invoiceNo(date.slice(0, 4), take('invoice', date.slice(0, 4)));
   const sale = item.sale === deal.sale ? deal : deal.past.find((p) => p.sale === item.sale);
   const bill: Bill = { no, date, to: billTo(lead), lines: item.lines, ...(item.less && { less: item.less }), ...(item.ofPrice !== undefined && { ofPrice: item.ofPrice }), ...(item.why && { why: item.why }), tries: 1, tried: iso(now), ...(replaces?.bill && { replaces: replaces.bill.no }) };
-  const payment: Payment = { id: crypto.randomUUID(), key: crypto.randomUUID().replace(/-/g, ''), what: item.what, amount: item.amount, currency: item.currency, sale: item.sale, ...(item.part !== undefined && { part: item.part }), ...(sale?.service && { service: sale.service }), number: no, due: item.due, createdAt: iso(now), status: 'open', tries: [], bill };
+  const payment: Payment = { id: crypto.randomUUID(), key: crypto.randomUUID().replace(/-/g, ''), what: item.what, amount: item.amount, currency: item.currency, sale: item.sale, ...(item.part !== undefined && { part: item.part }), ...(sale?.service && { service: sale.service }), number: no, ...(item.from && { from: item.from }), due: item.due, createdAt: iso(now), status: 'open', tries: [], bill };
   deal.payments.push(payment);
   if (replaces?.bill) replaces.bill.replacedBy = { no, key: payment.key };
   if (item.part !== undefined && sale?.edits) delete sale.edits[item.part];
@@ -181,7 +193,7 @@ export function swap(lead: Lead, payId: unknown, change: { lines: BillLine[]; le
   if (change.due < day(now)) throw new Refused('Choose a due date that hasn’t passed.');
   old.status = 'cancelled'; old.bill.cancelled = iso(now); delete old.bill.paused;
   log(lead, 'change', `Cancelled invoice ${old.bill.no}, to correct it`, iso(now));
-  return issue(lead, { sale: old.sale, part: old.part, what: old.what, currency: old.currency, lines: change.lines, ...(change.less && { less: { what: old.bill.less?.what ?? 'Already paid', amount: change.less } }), amount: total, ofPrice: old.bill.ofPrice, why: old.bill.why ?? '', due: change.due }, take, now, old);
+  return issue(lead, { sale: old.sale, part: old.part, what: old.what, currency: old.currency, lines: change.lines, ...(change.less && { less: { what: old.bill.less?.what ?? 'Already paid', amount: change.less } }), amount: total, ofPrice: old.bill.ofPrice, why: old.bill.why ?? '', due: change.due, ...(old.from && { from: old.from }) }, take, now, old);
 }
 
 // ---------- what the client sees ----------

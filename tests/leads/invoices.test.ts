@@ -218,6 +218,7 @@ describe('the next one', () => {
   test('Monthly Care goes a week before each month', async () => {
     const c = await client('Ola', 'care', 'USD', { startOn: inDays(-20) }); await c.press('paperSent');
     assert.equal((await c.bills()).length, 1);
+    await paidIn(c, 0);
     const start = inDays(-20), next = Date.parse(`${plusMonths(start, 1)}T06:00:00Z`) - 7 * DAY;
     await dailyRun(next - DAY); assert.equal((await c.bills()).length, 1);
     await dailyRun(next + 3_600_000); assert.equal((await c.bills()).length, 2);

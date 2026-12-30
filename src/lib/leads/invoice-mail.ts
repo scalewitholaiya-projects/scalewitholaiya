@@ -42,7 +42,7 @@ export function invoiceMail(card: string, p: Payment, again = false): Made {
     subject: `${again ? 'Your invoice again: ' : 'Invoice '}${b.no} from Scale with Olaiya, ${total}`, name: b.to.name, title: 'Your invoice',
     first: b.replaces ? `Here’s a corrected invoice. It replaces ${b.replaces}, so please don’t pay the old one.` : `Here’s your invoice for ${forWhat(p.what)}. You pay by bank transfer, and the bank details are on the invoice.`,
     figure: ['To pay', total], rows: [['Pay by', due], ['Invoice', b.no], ['For', p.what]], button: ['Open your invoice', invoiceLink(card, p.key)],
-    after: [`Please use ${b.no} as the payment reference. You can save the invoice as a PDF from its page.`, SAFE],
+    after: [...(p.from ? [`This pays for the month that begins on ${dateText(p.from)}. If you’d like to stop Monthly Care, reply to this email before then, and there’s nothing to pay.`] : []), `Please use ${b.no} as the payment reference. You can save the invoice as a PDF from its page.`, SAFE],
   });
 }
 export function receiptMail(card: string, p: Payment): Made {

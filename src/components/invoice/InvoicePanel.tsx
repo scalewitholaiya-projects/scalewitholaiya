@@ -74,7 +74,7 @@ function LinesForm({ start, currency, withLess, save, words, onSave, onClose, ch
   );
 }
 
-const Sure = ({ children, yes, onYes, onNo, more }: { children: ReactNode; yes: string; onYes: () => Promise<unknown>; onNo: () => void; more?: ReactNode }) => {
+export const Sure = ({ children, yes, onYes, onNo, more }: { children: ReactNode; yes: string; onYes: () => Promise<unknown>; onNo: () => void; more?: ReactNode }) => {
   const [busy, setBusy] = useState(false);
   return <div className="mt-3 w-full rounded-lg border border-amber-500/60 p-4 text-sm"><div>{children}</div><div className="mt-3 flex flex-wrap gap-2"><Button size="sm" disabled={busy} onClick={async () => { setBusy(true); if (await onYes()) onNo(); setBusy(false); }}>{yes}</Button>{more}<Button size="sm" variant="ghost" disabled={busy} onClick={onNo}>Not yet</Button></div></div>;
 };
@@ -110,7 +110,7 @@ function LinedRow({ card, act, billing, item, first, blocked }: { card: Card; ac
         <span className="text-base font-semibold tabular-nums">{money(item.amount, item.currency)}</span></div>
       {!item.hold && stop && item.begun && <p className="mt-2 font-medium text-amber-700 dark:text-amber-400">{stop}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
-        {step && <StepButton card={card} act={act} billing={billing} step="reached" item={item} body={{ part: item.part, sale: item.sale }} text={item.when.replace(/^when /, '').replace('they’ve checked', 'They’ve checked').replace(/^the (.)/, (_, c) => `The ${c}`).replace('the system passes', 'The system passed').replace('The system passes', 'The system passed').replace('passes its', 'passed its')} />}
+        {step && <StepButton card={card} act={act} billing={billing} step="reached" item={item} body={{ part: item.part, sale: item.sale }} text={item.when.replace(/^when /, '').replace('they’ve checked', 'They’ve checked').replace(/^(the|stage) /, (w) => w.charAt(0).toUpperCase() + w.slice(1)).replace('the system passes', 'The system passed').replace('The system passes', 'The system passed').replace('passes its', 'passed its')} />}
         <Button size="sm" variant="outline" onClick={() => setOpen('see')}><Eye className="mr-1.5 h-4 w-4" />See it</Button>
         <Button size="sm" variant="outline" onClick={() => setOpen(open === 'edit' ? '' : 'edit')}>Change it</Button>
         <Button size="sm" variant="outline" onClick={() => void act('invEdit', { ...at, hold: !item.hold })}>{item.hold ? (item.ready ? 'Let it go now' : 'Let it go by itself') : 'Hold it back'}</Button>

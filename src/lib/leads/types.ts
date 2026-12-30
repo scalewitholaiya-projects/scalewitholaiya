@@ -1,5 +1,6 @@
 // One card per person. Everything Module 4 knows about them is on it.
 import type { BrandAnswers } from '../../content/brand-brief.ts';
+import type { CareKind, CloseKey, Colour, SignKey, WhyKey } from '../../content/care.ts';
 import type { Round, StepKey } from '../../content/project.ts';
 import type { Bought } from '../../content/websites.ts';
 import type { Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
@@ -73,6 +74,8 @@ export interface Bill {
   ofPrice?: number;
   /** What the agreement says about this payment, such as "before the work starts". */
   why?: string;
+  /** For Monthly Care: the first day of the month it pays for. */
+  from?: string;
   /** How many times it was emailed, the last time it was handed over, and the last time the email service took it. */
   tries: number; tried?: string; mailed?: string;
   paused?: string; cancelled?: string; replaces?: string; replacedBy?: { no: string; key: string };
@@ -83,6 +86,8 @@ export interface Payment {
   id: string; key: string; what: string; amount: number; currency: Money;
   /** Which sale on this card it belongs to, and which part of the price it is. */
   sale: number; part?: number; service?: string;
+  /** For Monthly Care: the first day of the month it pays for. */
+  from?: string;
   number?: string; due?: string; createdAt: string; status: 'open' | 'paid' | 'cancelled'; tries: PayTry[];
   /** "check": the money came after Ismail cancelled it, so he looks before it counts. */
   paid?: { at: string; ref: string; amount: number; how: 'paystack' | 'transfer'; test?: boolean; check?: boolean };
@@ -148,6 +153,28 @@ export interface Work {
   /** The number to beat, before and after. */
   number: { what: string; before?: number; beforeOn?: string; now?: number; nowOn?: string };
 }
+/** One thing done for a client on Monthly Care. "n": answers changed, or minutes of help. "ok": whether a check passed. */
+export interface CareEntry { id: string; on: string; kind: CareKind; what: string; n?: number; ok?: boolean; began?: string; fixed?: string }
+/** What goes in the report for one month, beside what the entries already say. "k": which month, from 0. */
+export interface CareMonth { k: number; came?: number; booked?: number; waiting?: number; number?: number; suggest?: string; words?: string; sent?: string }
+/** Monthly Care, Module 7. It lives on its own sale, which the invoices follow. */
+export interface Care {
+  log: CareEntry[]; months: CareMonth[];
+  signs: Partial<Record<SignKey, { is: Colour; on: string }>>;
+  /** Each three-month look back. "worth": they said it is still worth what they pay. */
+  looks: { on: string; worth: boolean; score?: number; note?: string }[];
+  /** A new price in the client's own currency, from month "k". "told": the day they were told, at least 30 days before. */
+  prices: { k: number; amount: number; told: string }[];
+  /** The day the price was last looked at and left alone. */
+  priceLook?: string;
+  /** Month "k" starts on a new day, after a pause. */
+  shifts: { k: number; from: string }[];
+  /** They asked to stop. "last" is the last day of care. */
+  stop?: { asked: string; last: string; why?: WhyKey; words?: string };
+  /** Money for a month that won't happen, until it has gone back. */
+  back?: { pay: string; amount: number; on?: string }[];
+  closing: Partial<Record<CloseKey, string>>; ended?: string;
+}
 /** What belongs to one sale. A second sale on the same card starts these again. */
 export interface BillEdit { hold?: string; lines?: BillLine[]; less?: number; due?: string; replaces?: string }
 /** The client price of a website: how much comes off, in hundredths and in dollars, and what they bought that brings it. */
@@ -163,7 +190,9 @@ export interface OneSale {
   reached?: Record<string, string>;
   /** What Ismail changed on an invoice before it went, by part. "hold": it waits until he says so. */
   edits?: Record<string, BillEdit>;
-  plan?: PaperPlan; papers?: PaperRef[]; work?: Work;
+  plan?: PaperPlan; papers?: PaperRef[]; work?: Work; care?: Care;
+  /** The same price in three parts instead of two halves. Only for a Starter, and nothing is added for it. */
+  three?: boolean;
   lost?: { reason: string; at: string; words?: string };
 }
 export interface Deal extends OneSale {

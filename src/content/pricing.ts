@@ -64,7 +64,7 @@ export const packages: Package[] = [
 
 /** How a package is paid for, shown under the three package cards. */
 export const paying = [
-  { title: 'Half now, half later', text: 'For Starter and Accelerator, you pay half before we start and half when it passes your tests.' },
+  { title: 'Half now, half later', text: 'For Starter and Accelerator, you pay half before we start and half when it passes your tests. You can also pay for Starter in three parts, and we add nothing for it.' },
   { title: 'A fixed price in naira', text: 'If your business is in Nigeria, you get one naira price, and it doesn’t change once you’ve agreed to it.' },
   { title: '7 days of free fixes', text: 'If anything we agreed stops working in the 7 days after handover, we fix it at no extra cost.' },
 ];
@@ -72,6 +72,12 @@ export const paying = [
 export const auditBack = `The $${AUDIT_PRICE} comes off any package you buy within 60 days of your report`;
 
 export const carePlans = [
+  {
+    name: 'Light Care',
+    price: '$100',
+    summary: 'A light monthly check for a Starter system.',
+    includes: ['One full check a month', 'Fixes when something stops working', 'Up to 3 answers changed a month'],
+  },
   {
     name: 'Essential Care',
     price: '$300 to $500',
@@ -184,7 +190,7 @@ export const pricingFaqs = [
   },
   {
     question: 'I’m not ready for a full system. Can I start smaller?',
-    answer: `Yes. You can begin with an audit, a one-to-one strategy session or a team workshop. If you start with the audit and buy a package within 60 days of your report, we take the $${AUDIT_PRICE} off its price. The tools under Free Resources are also there for you to use today, at no cost.`,
+    answer: `Yes. You can begin with an audit, a one-to-one strategy session or a team workshop. You can also have Starter without the AI assistant, from $2,450, and add the assistant later at a price we agree first. If you start with the audit and buy a package within 60 days of your report, we take the $${AUDIT_PRICE} off its price. The tools under Free Resources are also there for you to use today, at no cost.`,
   },
   {
     question: 'How long does it take to set up?',
@@ -208,7 +214,7 @@ export const pricingFaqs = [
   },
   {
     question: 'How do I pay?',
-    answer: 'You pay by bank transfer. For Starter and Accelerator, you pay half before the work starts and half when it passes your tests, before the final handover. Transformation is paid in parts that we agree with you in writing. The bank details are on the invoice we send you once we’ve agreed what you need.',
+    answer: 'You pay by bank transfer. For Starter and Accelerator, you pay half before the work starts and half when it passes your tests, before the final handover. If three parts are easier for Starter, you pay 40% before the work starts, 30% when stage 2 is finished and 30% when it passes your tests. The total stays the same. Transformation is paid in parts that we agree with you in writing. The bank details are on the invoice we send you once we’ve agreed what you need.',
   },
   {
     question: 'Can I pay in naira?',

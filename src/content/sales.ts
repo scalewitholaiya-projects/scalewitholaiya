@@ -15,19 +15,25 @@ export const SERVICES: Record<string, Service> = {
   'workshop-person': { name: 'AI Workshop for Teams, in person', price: 1799.99, paper: false, parts: [100], template: 'Quotation, any small job' },
   audit: { name: 'AI Business Growth Audit', price: AUDIT, paper: false, parts: [100], template: 'Quotation, audit' },
   starter: { name: 'AI Growth Starter', price: 3214, paper: true, parts: [50, 50], from: true, template: 'Proposal, Starter' },
+  smaller: { name: 'AI Growth Starter without the AI assistant', price: 2450, paper: true, parts: [50, 50], from: true, template: 'Proposal, Starter' },
   accelerator: { name: 'AI Growth Accelerator', price: 4999, paper: true, parts: [50, 50], from: true, template: 'Proposal, Accelerator' },
   transformation: { name: 'AI Business Transformation', price: 10000, paper: true, parts: [40, 30, 30], from: true, template: 'Proposal, Transformation' },
   // The client discounts are in websites.ts. A card works out by itself which one a client gets.
   'site-page': { name: 'Landing Page', price: SITE_PRICES['site-page'], paper: false, parts: [100] },
   'site-full': { name: 'Full Website', price: SITE_PRICES['site-full'], paper: false, parts: [50, 50] },
   'site-crm': { name: 'Website with CRM', price: SITE_PRICES['site-crm'], paper: true, parts: [50, 50] },
-  care: { name: 'Monthly Care', price: 300, paper: true, parts: [100], from: true, monthly: true, template: 'Quotation, any small job' },
+  care: { name: 'Monthly Care', price: 100, paper: true, parts: [100], from: true, monthly: true, template: 'Quotation, any small job' },
 };
-export const isPackage = (service?: string): service is 'starter' | 'accelerator' | 'transformation' => service === 'starter' || service === 'accelerator' || service === 'transformation';
+/** A Starter, with or without the AI assistant. */
+export const isStarter = (service?: string) => service === 'starter' || service === 'smaller';
+/** How the price is split. A Starter can be paid in three parts instead of two halves, for the same total. */
+export const THREE = [40, 30, 30], canThree = (service?: string) => service === 'starter';
+export const partsOf = (d: { service?: string; three?: boolean }): number[] => (d.three && canThree(d.service) ? THREE : SERVICES[d.service ?? '']?.parts ?? []);
+export const isPackage = (service?: string): service is 'starter' | 'smaller' | 'accelerator' | 'transformation' => isStarter(service) || service === 'accelerator' || service === 'transformation';
 /** Work with a proposal, a signed agreement, stages, tests and a project. The Website with CRM is one, but it isn't a package. */
 export const isBuild = (service?: string) => isPackage(service) || service === 'site-crm';
 /** What a sale counts as for the client price of a website. */
-export const boughtAs = (service?: string): Bought | undefined => (isPackage(service) ? service : service?.startsWith('workshop-') ? 'workshop' : undefined);
+export const boughtAs = (service?: string): Bought | undefined => (isStarter(service) ? 'starter' : isPackage(service) ? (service as Bought) : service?.startsWith('workshop-') ? 'workshop' : undefined);
 /** What the copy we give clients doesn't have yet. Empty a list once it does, and the note on the card goes away. */
 const PAGES = ['more than one page', 'the page where they change articles, products and reviews'];
 export const TO_BUILD: Record<string, string[]> = { 'site-full': PAGES, 'site-crm': [...PAGES, 'proposals and agreements', 'online signing', 'invoices and receipts'] };

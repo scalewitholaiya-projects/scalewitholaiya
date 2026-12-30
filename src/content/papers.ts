@@ -1,6 +1,6 @@
 // The words of every proposal, quotation and agreement. The lead card fills in the client's own details.
 // Changing a word here changes only papers made after that. One that has gone keeps the words it went with.
-import { isBuild } from './sales.ts';
+import { isBuild, isStarter } from './sales.ts';
 
 /** One piece of a paper. The page and the PDF both draw from these. **Two stars** make words bold. */
 export type Block =
@@ -14,7 +14,7 @@ export type Block =
   | { t: 'ticks'; items: { key: string; text: string }[] }
   | { t: 'sign' };
 
-export type Build = 'starter' | 'accelerator' | 'transformation' | 'site-crm';
+export type Build = 'starter' | 'smaller' | 'accelerator' | 'transformation' | 'site-crm';
 type Rows = [string, string][];
 
 const WEB = 'One page that says what you do and who it’s for, with a WhatsApp button, your contact details and a place for reviews. One round of changes. You pay for the web address and hosting';
@@ -37,6 +37,17 @@ export const SCOPE: Record<Build, Rows> = {
     ['AI assistant', 'One, on one channel, up to 30 approved questions'],
     ['Automatic follow-up', 'One series of up to 5 messages'],
     ['Booking, and handover to a person', 'One calendar, one person to alert'],
+    ['Team training', 'One session, up to 10 people'],
+    ['Changes before launch', 'Two rounds, and one for the free website'],
+    ['Fixes after launch', 'Free for 7 days after handover, on anything in this table'],
+  ],
+  smaller: [
+    ['AI business audit', 'One business, one location'],
+    ['One place to manage every lead', 'One lead list, up to 3 people using it'],
+    ['A free website', WEB],
+    ['A page or form for enquiries', 'One. It sits on your free website, or on a website you already have, and sends each enquiry to your lead list'],
+    ['Automatic follow-up', 'One series of up to 5 messages'],
+    ['Booking, and an alert for new enquiries', 'One calendar, one person to alert'],
     ['Team training', 'One session, up to 10 people'],
     ['Changes before launch', 'Two rounds, and one for the free website'],
     ['Fixes after launch', 'Free for 7 days after handover, on anything in this table'],
@@ -97,6 +108,12 @@ export const STAGES_OF: Record<Build, [string, string, string, number][]> = {
     ['3. Assistant and follow-up', 'Your assistant answers approved questions, and follow-up runs', 'Week 2', 30],
     ['4. Tests, training and handover', 'Your tests pass, your team is trained, and you hold the keys', 'Week 3', 20],
   ],
+  smaller: [
+    ['1. Audit and plan', 'We look at your enquiries together and agree what gets built', 'Days 1 to 4', 25],
+    ['2. Set-up', 'Your lead list, enquiry form, calendar and free website are ready to see', 'Week 1 to 2', 35],
+    ['3. Follow-up', 'Your follow-up messages run, and stop when someone replies', 'Week 2', 20],
+    ['4. Tests, training and handover', 'Your tests pass, your team is trained, and you hold the keys', 'Week 3', 20],
+  ],
   accelerator: [
     ['1. Audit, plan and offer', 'We look at your enquiries together, sharpen your offer and agree what gets built', 'Week 1', 20],
     ['2. Enquiries', 'Lead list, forms, channels, free resource, content system and free website are ready to see', 'Weeks 2 to 3', 30],
@@ -144,6 +161,8 @@ const MORE_TESTS = [
 const WEB_TEST = 'Your free website opens on a phone, and its WhatsApp button and contact details work.';
 export const TESTS: Record<Build, string[]> = {
   starter: [...FIRST_TESTS, WEB_TEST],
+  // Tests 2 to 5 are about the assistant, which this one doesn't have.
+  smaller: [FIRST_TESTS[0], 'When a new enquiry arrives, your team gets an alert.', ...FIRST_TESTS.slice(5), WEB_TEST],
   accelerator: [...FIRST_TESTS, ...MORE_TESTS, 'Both training sessions are done, and each person has done their own task once.', WEB_TEST],
   transformation: [...FIRST_TESTS, ...MORE_TESTS, 'Every training group has had its session, and each person has done their own task once.', WEB_TEST],
   'site-crm': [
@@ -160,30 +179,40 @@ export const TESTS: Record<Build, string[]> = {
 
 const LEAD: Record<Build, string> = {
   starter: 'It gives you one place for every enquiry, quick first answers, and follow-up that doesn’t depend on who is free.',
+  smaller: 'It gives you one place for every enquiry, an alert when one arrives, and follow-up that doesn’t depend on who is free.',
   accelerator: 'It brings in enquiries from more than one place, answers and follows them up, and shows you what works.',
   transformation: 'It puts AI to work across {departments}, one department at a time, with each one tested before the next begins.',
   'site-crm': 'It gives your business a complete website, and one private place to follow every enquiry from the first message to a paid invoice.',
 };
 const WONT: Record<Build, string> = {
   starter: 'It won’t bring you new enquiries. It helps you answer the ones you already get.',
+  smaller: 'It has no AI assistant, so a person in your team answers each question. If you want one later, I’ll give you a price first. It also won’t bring you new enquiries. It helps you answer the ones you already get.',
   accelerator: 'It won’t make people buy an offer they don’t want, and it doesn’t include money for adverts. The voice assistant works on your website. It doesn’t ring phone numbers.',
   transformation: 'It won’t replace the people who make decisions, and it won’t fix a process nobody follows. We agree each process with you before we build it.',
   'site-crm': 'It won’t bring you visitors by itself, and it doesn’t include money for adverts. It has no AI assistant, no online card payments and no customer accounts.',
 };
-export const BUILD_TIME: Record<Build, string> = { starter: '2 to 3 weeks', accelerator: '4 to 6 weeks', transformation: '', 'site-crm': '6 to 8 weeks' };
+export const BUILD_TIME: Record<Build, string> = { starter: '2 to 3 weeks', smaller: '2 to 3 weeks', accelerator: '4 to 6 weeks', transformation: '', 'site-crm': '6 to 8 weeks' };
 
 /** Monthly Care plans, with the lines that go into the agreement. "low" and "high" are the price range in dollars a month. */
+export type CareKey = 'light' | 'essential' | 'growth' | 'managed';
 export const CARE: Record<string, { name: string; low: number; high?: number; rows: Rows }> = {
+  light: { name: 'Light Care', low: 100, high: 100, rows: [['A full check of your system', 'Once a month'], ['Fixes when something stops working', 'We start within 2 working days'], ['Updates to what your system says', 'Up to 3 answers or messages a month'], ['Help by message', 'Up to 30 minutes a month']] },
   essential: { name: 'Essential Care', low: 300, high: 500, rows: [['Checks on your system', 'Once a week'], ['Fixes when something stops working', 'We start within 1 working day'], ['Updates to what your AI knows', 'Up to 10 answers a month'], ['Help by message', 'Up to 2 hours a month']] },
   growth: { name: 'Growth Care', low: 750, high: 1500, rows: [['Everything in Essential Care', 'Up to 20 answers a month'], ['Improvements to your AI assistant', 'Up to 2 a month, agreed with you'], ['Your lead records kept in order', 'One tidy-up a month'], ['A plain report', 'One a month, and a 30-minute call']] },
   managed: { name: 'Fully Managed AI', low: 2000, rows: [['Everything in Growth Care', 'For up to 3 assistants or automations'], ['New improvements', 'Up to 4 a month, agreed with you'], ['Planning', 'One 60-minute call a month']] },
 };
+
+/** Light Care fits a system with one assistant or none, so it is only for a Starter. */
+export const careFits = (plan: string | undefined, service: string | undefined) => plan !== 'light' || isStarter(service);
+export const careRange = (plan: string) => { const { low, high } = CARE[plan], usd = (n: number) => `$${n.toLocaleString('en-US')}`; return high === low ? usd(low) : high ? `between ${usd(low)} and ${usd(high)}` : `from ${usd(low)}`; };
 
 /** Everything a paper says about one client. Dates and amounts are already in words. */
 export interface Facts {
   no: string; date: string; service: string; serviceName: string; naira: boolean;
   client: { legal: string; rc?: string; address: string; signer: string; role: string; email: string };
   total: string; parts: [string, string, string][]; stages: string[]; off?: string; left?: string; out?: string; offer?: OfferWords;
+  /** Paid in three parts instead of two halves. */
+  three?: boolean;
   priced: string; holds: string; start: string; handover: string;
   told: string; numbers: [string, string][]; guess?: boolean; fit?: string; back?: string;
   software: string; tools: string; access: string; keeper: string; holders: string;
@@ -207,7 +236,7 @@ export function proposal(f: Facts, inside = false): Block[] {
   const paid = f.naira
     ? `**A fixed price.** This price is in naira. I worked it out on ${f.priced}, and it won’t change: the agreement and every invoice use the same amount, as long as you say yes by the date at the end. You pay by bank transfer, and the bank details are on your invoice.`
     : '**Paying.** This price is in United States dollars. You pay by bank transfer, and the bank details are on your invoice.';
-  const tests = TESTS[k];
+  const tests = TESTS[k], plain = k === 'smaller';
   return [
     h('What you told me'), p(f.told),
     ...(f.numbers.length ? [{ t: 'table', cols: [1, 1], head: true, rows: [['The numbers you gave me', ''], ...f.numbers] } as Block] : []),
@@ -222,6 +251,7 @@ export function proposal(f: Facts, inside = false): Block[] {
     ...(f.offer ? [{ t: 'table', cols: [12.4, 4.4], head: true, right: 1, total: true, rows: [['Your client price', 'Amount'], ...offerRows(f.serviceName, f.offer), ['Your price', f.total]] } as Block] : []),
     { t: 'table', cols: [4.6, 8.4, 3.8], head: true, right: 2, total: true, rows: [['What you pay', 'When', 'Amount'], ...f.parts.map((x) => [...x]), ['Total', '', f.left ?? f.total]] },
     p(paid),
+    ...(f.three ? [p('**Paying in parts.** It’s the same total as paying in two halves. We add nothing for paying in parts.')] : []),
     p(`**Your software.** You pay for it directly, in your own name. I expect about ${f.software} a month: ${f.tools}. Advertising, call minutes, message charges, and the web address and hosting for your ${site ? '' : 'free '}website are separate too.`),
     p('**Our whole price.** The total above is all you pay us for this work.'),
     ...(f.back ? [p(`**Will it pay for itself?** ${f.back} Software costs come on top. This is a sum from your own numbers. It isn’t a promise.`)] : []),
@@ -234,11 +264,12 @@ export function proposal(f: Facts, inside = false): Block[] {
     p(big ? 'Each department has its own test list, which we write together before we build. It covers every part listed above for that department. This is the starting list.'
       : site ? `You try each part yourself, on a phone and on a computer, and we help. The website and CRM pass when all ${tests.length} of these are true.`
       : k === 'accelerator' ? `You send at least fifteen test enquiries yourself, and we check the rest together. The system passes when all ${tests.length} of these are true.`
+        : plain ? `You send at least five test enquiries yourself, and open your free website on your phone. The system passes when all ${tests.length} of these are true.`
         : `You send ten test enquiries yourself, and open your free website on your phone. The system passes when all ${tests.length} of these are true.`),
     { t: 'ol', items: tests },
     h('My commitment'), p(`If an agreed part fails its test during the build, or in the 7 days after ${big ? 'a department goes live' : 'handover'}, I’ll fix it at no extra cost. I don’t promise a sales figure, because your sales also depend on your offer, your market and your team.`),
     h('What I need from you'),
-    { t: 'ul', items: [...(site ? ['Your logo, your pictures, your web address if you have one, and the facts for each page', 'Your price list, and the words of your own agreement', 'Your bank details, which you type in yourself. Please don’t send them to us'] : ['Your price list, and your most common questions with the answers you want given', 'For the free website: your logo, your pictures, and your web address if you have one']), `Access to your ${f.access}. I never need your passwords`, `One person who will look after the system: ${f.keeper}`, 'Answers to my questions within 3 working days, so the dates hold'] },
+    { t: 'ul', items: [...(site ? ['Your logo, your pictures, your web address if you have one, and the facts for each page', 'Your price list, and the words of your own agreement', 'Your bank details, which you type in yourself. Please don’t send them to us'] : [plain ? 'Your services and prices, and what you’d like your follow-up messages to say' : 'Your price list, and your most common questions with the answers you want given', 'For the free website: your logo, your pictures, and your web address if you have one']), `Access to your ${f.access}. I never need your passwords`, `One person who will look after the system: ${f.keeper}`, 'Answers to my questions within 3 working days, so the dates hold'] },
     ...(inside ? [] : [{ t: 'box', title: 'To say yes', lines: [
       `Press “Yes, go ahead” on this page by **${f.holds}**. Your agreement then comes to you by email, to read and sign online or on paper, whichever you prefer. Your first invoice follows once you’ve signed.`,
       `I’m keeping this price and the ${f.start} start for you until then. This proposal becomes part of the agreement once we both sign it. Until then, neither of us owes the other anything.`, ...YOU] } as Block]),
@@ -271,7 +302,7 @@ export function agreement(f: Facts, first: { no: string; date: string; blocks: B
   let n = 0, c = 0;
   const H = (text: string) => { n++; c = 0; out.push({ t: 'h2', text: `${n}. ${text}` }); };
   const C = (text: string) => { c++; out.push({ t: 'cl', n: `${n}.${c}`, text }); };
-  const money = f.naira ? 'naira' : 'United States dollars';
+  const money = f.naira ? 'naira' : 'United States dollars', plain = f.service === 'smaller';
   out.push(
     { t: 'p', text: 'In this agreement, “we” and “us” mean Scale with Olaiya Limited. “You” means the client named below.' },
     { t: 'table', cols: [4.2, 12.6], head: true, rows: [['The main details', ''],
@@ -295,7 +326,7 @@ export function agreement(f: Facts, first: { no: string; date: string; blocks: B
   C('We’ll tell you quickly if we find a problem that could change the dates, the price or the result.');
   H('What we need from you');
   C('One person who can make decisions, and answers to our questions within 3 working days.');
-  C('Accurate information, and answers you’ve approved for the assistant to use.');
+  C(plain ? 'Accurate information, and follow-up messages you’ve approved before they’re sent.' : 'Accurate information, and answers you’ve approved for the assistant to use.');
   C('Access to the accounts we need, as a team member. Please don’t send us passwords.');
   C('The right to share with us anything you give us, including your customers’ details.');
   C('If we’re waiting for something from you, the dates move by the same number of days. If we’ve waited 30 days, we may pause the work and agree a new date with you.');
@@ -304,6 +335,7 @@ export function agreement(f: Facts, first: { no: string; date: string; blocks: B
     C('The price is in naira, and is the amount in the main details. You pay it in the parts shown there.');
     C(`We worked out this naira price on ${f.priced}. It stays the same for this agreement.`);
   } else C('The price is in United States dollars, and is the amount in the main details. You pay it in the parts shown there.');
+  if (f.three) C('We add nothing for paying in parts. The total is the same as paying in two halves.');
   C('The price in the main details is our whole price for the work. We won’t add a tax later that we didn’t tell you about, unless the law changes.');
   C('If the law makes you hold back tax from a payment, pay us the rest and send us the tax credit note or receipt within 30 days. We’ll count the amount you held back as paid.');
   C('If a payment is late, we may pause the work until it arrives. We don’t charge interest or a late fee.');
@@ -336,6 +368,7 @@ export function agreement(f: Facts, first: { no: string; date: string; blocks: B
   H('Your customers’ details');
   C('We’ll look after your customers’ details as Schedule 3 says.');
   H('How the AI behaves');
+  if (plain) C('The system in Schedule 1 has no AI assistant. If we agree in writing to add one later, the rest of this section applies to it.');
   C('The assistant uses only the answers you’ve approved. It says that it’s an AI, and passes people to a person when they ask or when it doesn’t know.');
   C('It won’t give a discount, promise a date, take card details, or give medical, legal or financial advice.');
   C('AI can still make mistakes. Please read some of its conversations each week, and tell us if an answer is wrong. You’re responsible for the approved answers being true.');
@@ -393,7 +426,7 @@ export function agreement(f: Facts, first: { no: string; date: string; blocks: B
       'delete or return them within 30 days of the work ending, and tell you when it’s done;',
       'answer fair questions about how we do all this, and show you our records.'] },
     { t: 'h3', text: 'You will:' },
-    { t: 'ul', items: ['have a lawful reason to hold the details, and permission for any marketing messages;', 'tell your customers, in your privacy notice, that an AI assistant may answer them and who handles their details;', 'send us only what the work needs, and never card numbers, passwords or health details.'] });
+    { t: 'ul', items: ['have a lawful reason to hold the details, and permission for any marketing messages;', plain ? 'tell your customers, in your privacy notice, who handles their details;' : 'tell your customers, in your privacy notice, that an AI assistant may answer them and who handles their details;', 'send us only what the work needs, and never card numbers, passwords or health details.'] });
 
   out.push({ t: 'h1', text: 'Schedule 4. Monthly Care', page: true },
     ...(f.care ? [{ t: 'p', text: 'This part applies only if the box is ticked:' }, { t: 'ticks', items: [CARE_TICK] }] as Block[] : [{ t: 'p', text: 'This part applies only if Monthly Care is chosen. It isn’t chosen now.' } as Block]),
@@ -405,6 +438,7 @@ const careRows = (f: Pick<Facts, 'care'>): Rows => [
   ['What’s included', f.care ? f.care.rows.map(([a, b]) => `${a}: ${b.charAt(0).toLowerCase()}${b.slice(1)}`).join('\n') : 'Not chosen'],
   ['When you pay', 'Before each month begins. The amount stays the same each month until we tell you otherwise'],
   ['How to stop', 'Tell us in writing before the next billing date. We don’t normally refund a month that has started'],
+  ['If a month isn’t paid', 'We pause the care from the day after that month begins, and carry on when the payment arrives. Your system keeps running, and there’s no late fee'],
   ['If the price changes', 'We’ll tell you at least 30 days before. You can stop instead'],
   ['What it doesn’t replace', 'The free fixes in section 7. You never pay Monthly Care to get those'],
 ];

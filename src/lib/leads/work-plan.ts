@@ -1,7 +1,7 @@
 // The project tracker, Module 6: every planned date, what has passed, and what waits for whom. Nothing here changes a card,
 // and there are no secrets or internet, so the practice page and the morning email work it out the same way.
 import { FIXED_HOLIDAYS, FREE_DAYS, STEPS, type Step, type StepKey } from '../../content/project.ts';
-import { SERVICES, isBuild } from '../../content/sales.ts';
+import { canThree, isBuild, partsOf } from '../../content/sales.ts';
 import type { Build } from '../../content/papers.ts';
 import { DAY, lagosDay } from './score.ts';
 import type { Deal, Lead, OneSale, Work, WorkChange, WorkFix, WorkTest } from './types.ts';
@@ -41,6 +41,8 @@ const salesOf = (deal?: Deal): (OneSale & { sale: number })[] => (deal ? [deal, 
 export const projectsOf = (lead: Lead): Project[] => salesOf(lead.deal).filter((s) => s.work && isBuild(s.service)).map((s) => ({ lead, deal: lead.deal!, sale: s, work: s.work!, service: s.service as Build }));
 /** Signed builds with no project yet. Nothing starts before a signature. */
 export const toStart = (lead: Lead) => salesOf(lead.deal).filter((s) => s.signedAt && isBuild(s.service) && !s.work && !s.lost);
+/** On Monthly Care, the access you have stays until the care ends. */
+export const onCare = (lead: Lead) => salesOf(lead.deal).some((s) => s.service === 'care' && (s.agreedAt || s.paperAt || s.signedAt) && !s.lost && !s.care?.ended);
 export const findProject = (lead: Lead, sale?: number) => projectsOf(lead).find((p) => p.sale.sale === (sale ?? lead.deal?.sale));
 export const nameOf = (lead: Lead) => lead.business.name || lead.name;
 /** "sales, support and bookings" as three names. */
@@ -75,9 +77,11 @@ export const testState = (t: WorkTest): TestState => (t.again ? (t.again === 'pa
 export const testsOf = (work: Work, dept?: number) => work.tests.filter((t) => !t.skip && (dept === undefined || t.dept === dept));
 export const allPassed = (work: Work, dept?: number) => { const list = testsOf(work, dept); return list.length > 0 && list.every((t) => testState(t) === 'passed') && (dept !== undefined || work.departments.every((_, i) => testsOf(work, i).length > 0)); };
 /** The payment that a passed list sends on its way. For a Transformation the first department has its own. */
-export const partFor = (service: Build, dept?: number) => { const last = SERVICES[service].parts.length - 1; return service === 'transformation' && dept === 0 ? 1 : last; };
+export const partFor = (service: Build, dept?: number, three?: boolean) => { const last = partsOf({ service, three }).length - 1; return service === 'transformation' && dept === 0 ? 1 : last; };
 /** What still stops “passed their tests”, in words, for the payment it would send. */
-export function notPassed(work: Work, service: Build, part: number): string | undefined {
+export function notPassed(work: Work, service: Build, part: number, three?: boolean): string | undefined {
+  // Paid in three parts, the second one follows stage 2 and not the tests.
+  if (three && canThree(service) && part === 1) return work.dates.two?.told ? undefined : 'Stage 2 isn’t finished in their project yet, or you haven’t told them in writing. Record both there first.';
   const dept = service === 'transformation' && part === 1 ? 0 : undefined;
   if (allPassed(work, dept)) return undefined;
   const left = testsOf(work, dept).filter((t) => testState(t) !== 'passed').length;
@@ -104,7 +108,7 @@ export const PHASES = { building: 'Being built', testing: 'In their tests', sett
 export type Phase = keyof typeof PHASES;
 export function phaseOf(p: Project): Phase {
   const d = p.work.dates;
-  if (d.handover?.done) return planOfWork(p.work, p.service).every((s) => s.done) && !openAccess(p.work).length && p.work.fixes.every((f) => f.fixed) ? 'finished' : 'settling';
+  if (d.handover?.done) return planOfWork(p.work, p.service).every((s) => s.done) && (!openAccess(p.work).length || onCare(p.lead)) && p.work.fixes.every((f) => f.fixed) ? 'finished' : 'settling';
   return d.testing?.done || testsOf(p.work).some((t) => t.result) ? 'testing' : 'building';
 }
 /** The earliest step that isn't finished. */
@@ -124,18 +128,19 @@ export function looksOf(p: Project, now = Date.now()): Look[] {
   if (!paidPart(deal, sale.sale, 0) && !handed) you('dates', work.start <= today ? 'The first payment hasn’t arrived, and the start date has come. The work starts after it' : 'The first payment hasn’t arrived yet. The work starts after it', work.start <= today);
   for (const s of plan) {
     if (!s.done && s.planned && s.planned <= today) out.push({ who: 'you', tab: 'dates', text: `${s.name}: ${s.planned === today ? 'planned for today' : `was planned for ${words(s.planned)}`}`, now: true, step: s.key });
-    if (s.done && s.tell && !s.told) you('dates', s.key === 'closing' ? 'Tell them in writing that the free fixes have ended, and that your access is removed' : `Tell them in writing that ${s.name.split(':')[0]} is finished. It counts only then`, true);
+    if (s.done && s.tell && !s.told) you('dates', s.key === 'closing' ? `Tell them in writing that the free fixes have ended, and that your access ${onCare(p.lead) ? 'stays for Monthly Care' : 'is removed'}` : `Tell them in writing that ${s.name.split(':')[0]} is finished. It counts only then`, true);
   }
   if (service === 'transformation' && plan.some((s) => !s.after && !s.planned && !s.done)) you('dates', 'Agree the dates with them, and type each one');
   for (const f of work.fixes) if (!f.fixed && !f.began) { const n = workingDays(f.on, today, work.holidays); you('fixes', `A fix to start: ${f.what}. They told you ${n === 0 ? 'today' : `${count(n, 'working day')} ago`}`, n >= 1); }
   const fixing = testsOf(work).filter((t) => ['fixing', 'again'].includes(testState(t))).length;
   if (fixing) you('tests', `${count(fixing, 'test')} to fix and run again`, true);
-  const parts = [...new Set((service === 'transformation' ? [0, undefined] : [undefined]).filter((d) => allPassed(work, d)).map((d) => partFor(service, d)))];
-  for (const part of parts) if (!sale.reached?.[part]) you('tests', part === SERVICES[service].parts.length - 1 ? 'Every test has passed. Press the button to send their next invoice' : 'The first department passed its tests. Press the button to send their next invoice', true);
+  const parts = [...new Set((service === 'transformation' ? [0, undefined] : [undefined]).filter((d) => allPassed(work, d)).map((d) => partFor(service, d, sale.three)))];
+  if (sale.three && canThree(service) && work.dates.two?.told && !sale.reached?.[1]) you('dates', 'Stage 2 is finished, and you’ve told them. Press the button to send their second invoice', true);
+  for (const part of parts) if (!sale.reached?.[part]) you('tests', part === partFor(service, undefined, sale.three) ? 'Every test has passed. Press the button to send their next invoice' : 'The first department passed its tests. Press the button to send their next invoice', true);
   const change = work.answers.filter((a) => a.state === 'change').length;
   if (change) you('answers', `${count(change, 'answer')} to change`);
   const until = freeUntil(p), left = openAccess(work).length;
-  if (left && ((until && today > until) || work.dates.closing?.done)) you('access', `Remove your access to ${count(left, 'account')}. The free days are over`, true);
+  if (left && !onCare(p.lead) && ((until && today > until) || work.dates.closing?.done)) you('access', `Remove your access to ${count(left, 'account')}. The free days are over`, true);
 
   const wait = work.answers.filter((a) => a.state === 'waiting' && a.answer).length, blank = work.answers.filter((a) => a.state === 'waiting' && !a.answer).length;
   if (!handed && (wait || blank)) them('answers', [wait && `${count(wait, 'answer')} to check`, blank && `${count(blank, 'question')} to answer`].filter(Boolean).join(', and '));

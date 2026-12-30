@@ -1,6 +1,7 @@
 // Everything that happens to a sale, from the Growth Call to the first payment. No secrets and no internet here,
 // so the practice page runs exactly the same steps as the real one.
-import { EIGHT, LOST, SERVICES, auditCredit, boughtAs, isBuild, isPackage, saleMessages, type SaleWords } from '../../content/sales.ts';
+import { STAGES_OF, type Build } from '../../content/papers.ts';
+import { EIGHT, LOST, SERVICES, auditCredit, boughtAs, canThree, isBuild, isPackage, partsOf, saleMessages, type SaleWords } from '../../content/sales.ts';
 import { SITE_PRICES, isSite, siteOff, sitePrice, type Bought } from '../../content/websites.ts';
 import { iso, log, move, refresh } from './card.ts';
 import { lagosDay, workingDay } from './score.ts';
@@ -81,16 +82,16 @@ const GONE = 'The papers for this sale have gone out with those details. Take th
 
 export interface PartDue { what: string; amount: number }
 /** How the price is paid, in the client's currency. The parts always add up. The audit comes off the first one, and only on a build. */
-export function split(deal: Pick<Deal, 'service' | 'price' | 'currency' | 'naira' | 'auditOff' | 'offer'>): PartDue[] {
+export function split(deal: Pick<Deal, 'service' | 'price' | 'currency' | 'naira' | 'auditOff' | 'three' | 'offer'>): PartDue[] {
   const service = SERVICES[deal.service ?? ''];
   const price = priceOf(deal);
   if (!service || !price) return [];
   const unit = deal.currency === 'NGN' ? 1 : 100;
   const all = Math.round(price * unit);
-  const names = service.parts.length === 2 ? ['First half', 'Second half'] : service.parts.length === 3 ? ['First part', 'Second part', 'Last part'] : [''];
+  const shares = partsOf(deal), names = shares.length === 2 ? ['First half', 'Second half'] : shares.length === 3 ? ['First part', 'Second part', 'Last part'] : [''];
   let left = all;
-  return service.parts.map((share, i) => {
-    const part = i === service.parts.length - 1 ? left : Math.round((all * share) / 100);
+  return shares.map((share, i) => {
+    const part = i === shares.length - 1 ? left : Math.round((all * share) / 100);
     left -= part;
     const off = i === 0 && isBuild(deal.service) ? Math.round((deal.auditOff ?? 0) * unit) : 0;
     return { what: `${names[i] ? `${names[i]} of ${service.name}` : `${service.name}${service.monthly ? ', one month' : ''}`}${deal.offer ? `, with your ${deal.offer.share}% client discount` : ''}${off ? ', less the audit already paid' : ''}`, amount: (part - off) / unit };
@@ -105,13 +106,15 @@ export function auditValue(deal: Deal): number {
 export const counts = (p: Payment) => p.status === 'paid' && !p.paid?.test && !p.paid?.check;
 /** How much of the agreed price a payment asks for. A line added to an invoice by hand is on top of it. */
 export const ofPrice = (p: Payment) => p.bill?.ofPrice ?? p.amount;
+/** What one month of care costs, with any new price they were told about in time. */
+export const careAmount = (d: Pick<OneSale, 'price' | 'currency' | 'naira' | 'care'>, k: number) => (d.care?.prices ?? []).filter((p) => p.k <= k).at(-1)?.amount ?? priceOf(d);
 /** The next part to bill. The last part is always what is left, so a changed price can't be billed twice. */
 export function nextPart(deal: Deal): (PartDue & { part: number }) | undefined {
   const service = SERVICES[deal.service ?? ''];
   const parts = split(deal);
   if (!service || !parts.length) return undefined;
   const billed = deal.payments.filter((p) => p.sale === deal.sale && p.status !== 'cancelled' && !p.paid?.test);
-  if (service.monthly) return { what: `${service.name}, month ${billed.length + 1}`, amount: priceOf(deal)!, part: billed.length };
+  if (service.monthly) return deal.care?.stop ? undefined : { what: `${service.name}, month ${billed.length + 1}`, amount: careAmount(deal, billed.length)!, part: billed.length };
   const i = parts.findIndex((_, n) => !billed.some((p) => p.part === n));
   if (i < 0) return undefined;
   const unit = deal.currency === 'NGN' ? 1 : 100;
@@ -197,14 +200,14 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   },
   deal(_lead, deal, b) {
     const same = (k: 'service' | 'price' | 'currency') => !(k in b) || String(b[k] ?? '') === String(deal[k] ?? '');
-    if (live(deal) && (!same('service') || !same('price') || !same('currency') || 'auditPaid' in b || 'auditOff' in b || 'had' in b || (('holdsUntil' in b || 'startOn' in b) && !deal.signedAt))) throw new Refused(GONE);
+    if (live(deal) && (!same('service') || !same('price') || !same('currency') || 'auditPaid' in b || 'auditOff' in b || 'three' in b || 'had' in b || (('holdsUntil' in b || 'startOn' in b) && !deal.signedAt))) throw new Refused(GONE);
     if ('service' in b) {
       if (b.service && !Object.hasOwn(SERVICES, b.service)) throw new Refused('Please choose a service from the list.');
       if (b.service !== deal.service) {
         // Money and signatures belong to what they bought, so another service is another sale.
         if (deal.signedAt || deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled')) throw new Refused('This sale already has a payment or a signature. Press “Start another sale” for a different service.');
         deal.service = b.service || undefined; deal.price = SERVICES[b.service]?.price;
-        delete deal.leftOut; delete deal.auditOff; delete deal.naira;
+        delete deal.leftOut; delete deal.auditOff; delete deal.naira; if (!canThree(deal.service)) delete deal.three;
         clientPrice(deal);
       }
     }
@@ -227,6 +230,12 @@ export const DEAL_ACTIONS: Record<string, Step> = {
       if (deal.agreedAt || deal.paperAt) throw new Refused('They agreed to a price already, so its currency can’t change.');
       deal.currency = b.currency; delete deal.auditOff; delete deal.naira;
     }
+    // The same total, so it costs them nothing more. Once an invoice has gone, the parts stay as they are.
+    if ('three' in b) {
+      if (b.three && !canThree(deal.service)) throw new Refused('Three parts are for the full Starter. A Transformation has its own three parts, and the others are paid in two halves.');
+      if (deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled')) throw new Refused('An invoice for this sale has gone out already, so its parts stay as they are.');
+      if (b.three) deal.three = true; else delete deal.three;
+    }
     if ((b.auditPaid || b.auditOff) && !isPackage(deal.service)) throw new Refused('What they paid for an audit comes off a package only.');
     if ('auditPaid' in b) { if (b.auditPaid) deal.auditOff = auditValue(deal); else delete deal.auditOff; }
     if ('auditOff' in b) deal.auditOff = amount(b.auditOff, 1e8) || undefined;
@@ -248,7 +257,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   newSale(lead, deal, _b, now) {
     if (!['won', 'lost', 'notfit'].includes(lead.stage)) throw new Refused('Finish this sale first: Won, Lost or Not a fit.');
     const old: OneSale & { sale: number } = { sale: deal.sale };
-    for (const key of ['service', 'price', 'offer', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost', 'startOn', 'paperAt', 'reached', 'edits', 'plan', 'papers', 'work'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
+    for (const key of ['service', 'price', 'offer', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost', 'startOn', 'paperAt', 'reached', 'edits', 'plan', 'papers', 'work', 'care', 'three'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
     for (const key of ['promised', 'holdsUntil', 'leftOut', 'promises', 'later', 'notFit'] as const) delete deal[key];
     // An offer from the sale that ended can't be answered any more.
     for (const p of old.papers ?? []) if (!p.yes && !p.signed) p.stopped ??= iso(now);
@@ -315,17 +324,17 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   },
   /** A later payment is due now, because that part of the work passed the client's tests. */
   reached(lead, deal, b, now) {
-    const d = saleOf(deal, b.sale), parts = SERVICES[d.service ?? '']?.parts ?? [];
+    const d = saleOf(deal, b.sale), parts = partsOf(d), stage = Boolean(d.three && canThree(d.service)) && b.part === 1;
     if (!Number.isInteger(b.part) || b.part < 1 || b.part >= parts.length) throw new Refused('That payment is not part of this sale.');
     if (b.undo) {
       if (deal.payments.some((p) => p.sale === (b.sale ?? deal.sale) && p.part === b.part && p.status !== 'cancelled')) throw new Refused('The invoice for that has gone out already. Cancel it first.');
-      delete d.reached?.[b.part]; log(lead, 'change', 'Took back “passed their tests”', iso(now)); return;
+      delete d.reached?.[b.part]; log(lead, 'change', stage ? 'Took back “stage 2 is finished”' : 'Took back “passed their tests”', iso(now)); return;
     }
     // With a project open, its test list decides. An invoice never goes out on a test that hasn’t passed.
-    const left = d.work && isBuild(d.service) && notPassed(d.work, d.service as 'starter', b.part);
+    const left = d.work && isBuild(d.service) && notPassed(d.work, d.service as Build, b.part, d.three);
     if (left) throw new Refused(left);
     d.reached = { ...d.reached, [b.part]: iso(now) };
-    log(lead, 'change', d.service === 'site-full' ? 'They checked their website' : b.part === parts.length - 1 ? 'The system passed their tests' : 'The first department passed its tests', iso(now));
+    log(lead, 'change', d.service === 'site-full' ? 'They checked their website' : stage ? 'Stage 2 is finished, and they’ve been told' : b.part === parts.length - 1 ? 'The system passed their tests' : 'The first department passed its tests', iso(now));
   },
   /** Who the invoices are for, where that isn't simply the person on the card. An empty box goes back to the card. */
   billTo(lead, deal, b, now) {
@@ -480,12 +489,11 @@ export const valueWords = (v: Value, currency: Money = 'USD'): string[] => [
 ];
 
 /** What each finished stage is worth, for the table in the proposal, once any audit has come off. The last one takes what is left. */
-const SHARES = [20, 30, 30, 20];
 export function stageValues(deal: Deal): number[] {
   const price = priceOf(deal);
   if (!price || !isBuild(deal.service)) return [];
   const unit = deal.currency === 'NGN' ? 1 : 100, all = Math.round((price - (deal.auditOff ?? 0)) * unit);
-  const first = SHARES.slice(0, -1).map((s) => Math.round((all * s) / 100));
+  const first = STAGES_OF[deal.service as Build].slice(0, -1).map(([, , , s]) => Math.round((all * s) / 100));
   return [...first, all - first.reduce((a, b) => a + b, 0)].map((n) => n / unit);
 }
 const stages = (d: Deal) => { const v = stageValues(d); return v.length ? `Each finished stage: ${v.map((n, i) => `${i + 1}. ${money(n, currencyOf(d))}`).join(', ')}\n` : ''; };

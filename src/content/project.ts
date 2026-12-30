@@ -8,21 +8,23 @@ export interface Step { key: StepKey; name: string; day?: number; after?: 'hando
 const AFTER: Step[] = [
   { key: 'strange', name: 'Ask what felt strange', after: 'handover', day: 2 },
   { key: 'chats', name: 'Read ten assistant chats', after: 'handover', day: 4 },
-  { key: 'closing', name: 'Closing call: free fixes end, and our access is removed', after: 'handover', day: 7, tell: true },
+  { key: 'closing', name: 'Closing call: free fixes end. Offer care once, or remove our access', after: 'handover', day: 7, tell: true },
   { key: 'number', name: 'Ask for the number again', after: 'handover', day: 30 },
 ];
-const build = (days: number[], two: string, three: string): Step[] => [
+const NO_AI: Step[] = AFTER.map((s) => (s.key === 'chats' ? { ...s, name: 'Check ten enquiries: each one got an answer' } : s));
+const build = (days: number[], two: string, three: string, after = AFTER): Step[] => [
   { key: 'one', name: 'Stage 1: audit and plan', day: days[0], tell: true },
   { key: 'two', name: `Stage 2: ${two}`, day: days[1], tell: true },
   { key: 'three', name: `Stage 3: ${three}`, day: days[2], tell: true },
   { key: 'testing', name: 'Their test week starts', day: days[3] },
   { key: 'tested', name: 'Their test week ends', day: days[4] },
   { key: 'handover', name: 'Stage 4: final handover', day: days[5], tell: true },
-  ...AFTER,
+  ...after,
 ];
 /** A Transformation has no usual days: each date is agreed with the client and typed in. */
 export const STEPS: Record<Build, Step[]> = {
   starter: build([4, 8, 10, 11, 15, 16], 'set-up, with the free website', 'assistant and follow-up'),
+  smaller: build([4, 8, 10, 11, 15, 16], 'set-up, with the free website', 'follow-up', NO_AI),
   accelerator: build([5, 15, 24, 25, 29, 30], 'enquiries, with the free website', 'assistants and follow-up'),
   // No assistant, so there are no chats to read.
   'site-crm': build([5, 20, 34, 35, 39, 40], 'the website', 'the CRM').filter((s) => s.key !== 'chats').map((s) => (s.key === 'one' ? { ...s, name: 'Stage 1: plan' } : s)),
@@ -35,7 +37,7 @@ export const STEPS: Record<Build, Step[]> = {
   ],
 };
 /** How many approved answers the proposal includes. */
-export const ANSWERS: Record<Build, number> = { starter: 30, accelerator: 50, transformation: 60, 'site-crm': 0 };
+export const ANSWERS: Record<Build, number> = { starter: 30, smaller: 0, accelerator: 50, transformation: 60, 'site-crm': 0 };
 /** Free fixes, counted from handover, or from the day a department goes live. */
 export const FREE_DAYS = 7;
 
@@ -43,6 +45,9 @@ export const ACCOUNTS: [account: string, role: string][] = [
   ['Hosting', 'Publish the website'], ['Database', 'Set it up, then no longer needed'], ['Email sender', 'Set it up'], ['The assistant’s AI (Claude)', 'See the spending and the limit'],
   ['A website they already have', 'The lowest role that works'], ['Web address', 'None. They paste the lines we give them'], ['Calendar', 'None. They connect it themselves'], ['WhatsApp Business app', 'None. They hold their phone'],
 ];
+
+/** The accounts a project starts with. Without an assistant, there is no AI account. */
+export const accountsFor = (service: Build) => (service === 'smaller' || service === 'site-crm' ? ACCOUNTS.filter(([a]) => !a.includes('(Claude)')) : ACCOUNTS);
 
 export const QUESTIONS: [topic: string, ask: string][] = [
   ['Prices', 'How much is [their main service]?'], ['Prices', 'What does the price include?'], ['Prices', 'Are there any extra costs?'], ['Prices', 'Do you give discounts?'], ['Prices', 'Do I pay a deposit?'], ['Prices', 'How can I pay?'],

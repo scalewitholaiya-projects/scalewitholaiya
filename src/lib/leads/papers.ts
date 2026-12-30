@@ -1,7 +1,7 @@
 // Proposals, quotations and agreements: what they say, when each one goes, and what happens on a yes or a signature.
 // No secrets and no internet here, so the practice page runs exactly the same steps as the real one.
-import { CARE, OUR_AGREE, PEN_YES, SIGNER, SIGN_LINE, SMALL, agreement, paperKind, proposal, quotation, yesNote, type Block, type Build, type Facts, type QuoteFacts } from '../../content/papers.ts';
-import { SERVICES, isBuild } from '../../content/sales.ts';
+import { CARE, careFits, careRange, OUR_AGREE, PEN_YES, SIGNER, SIGN_LINE, SMALL, agreement, paperKind, proposal, quotation, yesNote, type Block, type Build, type Facts, type QuoteFacts } from '../../content/papers.ts';
+import { SERVICES, canThree, isBuild } from '../../content/sales.ts';
 import { iso, log, move } from './card.ts';
 import { Refused, dateText, dealOf, dealStep, isDay, live, nairaText, offOf, priceOf, split, stageValues, toNaira, valueCheck } from './deal.ts';
 import { DAY, lagosDay } from './score.ts';
@@ -27,12 +27,12 @@ export function clientOf(lead: Lead): Client {
   const c = lead.deal?.client ?? {}, b = lead.deal?.billTo ?? {};
   return { legal: c.legal ?? b.business ?? lead.business.name ?? '', ...(c.rc && { rc: c.rc }), address: c.address ?? b.address ?? '', signer: c.signer ?? b.name ?? lead.name, role: c.role ?? lead.role ?? '', email: c.email ?? b.email ?? lead.email };
 }
-const WEEKS: Record<string, number> = { starter: 21, accelerator: 42, 'site-crm': 56 };
+const WEEKS: Record<string, number> = { starter: 21, smaller: 21, accelerator: 42, 'site-crm': 56 };
 /** His own words first, then the call sheet, then the usual words from the approved papers. */
 export function planOf(lead: Lead): PaperPlan {
   const d = dealOf(structuredClone(lead)), p = d.plan ?? {}, small = SMALL[d.service ?? ''];
   return {
-    told: d.sheet.words, fit: d.sheet.fit, access: 'website, WhatsApp Business and calendar', holders: 'Google (lead list and calendar), WhatsApp Business, and the AI service that writes replies',
+    told: d.sheet.words, fit: d.sheet.fit, access: 'website, WhatsApp Business and calendar', holders: d.service === 'smaller' ? 'Google (lead list and calendar) and WhatsApp Business' : 'Google (lead list and calendar), WhatsApp Business, and the AI service that writes replies',
     ...(d.service === 'site-crm' && { access: 'web address, email and calendar', holders: 'Google (database and calendar), and the email service that sends your messages', tools: 'the hosting and the email service' }),
     ...(d.startOn && WEEKS[d.service ?? ''] && { handover: plus(d.startOn, WEEKS[d.service!]) }), ...(small && { work: small.work, not: small.not }), ...Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined)),
   };
@@ -66,7 +66,9 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
 
   if (!build) {
     const under = d.past.find((x) => isBuild(x.service) && x.signedAt), monthly = service === 'care', care = CARE[p.care ?? ''];
-    if (monthly) { want(under, 'a signed agreement for a build. Monthly Care joins that one'); want(care, 'the Monthly Care plan'); want(d.startOn, 'the day the first month starts'); }
+    if (monthly) { want(under, 'a signed agreement for a build. Monthly Care joins that one'); want(care, 'the Monthly Care plan'); want(d.startOn, 'the day the first month starts');
+      want(!care || !under || careFits(p.care, under.service), 'a bigger care plan, because Light Care is only for a Starter');
+      want(!care || d.price === undefined || inRange(p.care!, d.price), `the right price: ${care?.name} is ${care && careRange(p.care!)} a month`); }
     else if (service) {
       want(p.work, 'the work, in a sentence or two'); want(p.ready, SMALL[service]?.ready ?? 'when it’s ready'); want(p.not, 'what isn’t included');
       if (SMALL[service]?.site) want(p.siteBy, 'the day the free website is ready');
@@ -91,16 +93,18 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
   want(p.access, 'what you need access to'); want(p.keeper, 'who will look after the system'); want(p.holders, 'the services that hold their customers’ details');
   want(d.startOn, 'the day the work can start'); want(!d.startOn || (p.handover && p.handover > d.startOn), 'a handover date after the start');
   if (big) { want(p.departments, 'the departments'); want(p.assistants, 'what each assistant does'); want(p.systems, 'the systems you’ll connect'); want(p.app, 'what the simple app does'); want([0, 1, 2, 3].every((i) => p.when?.[i]), 'when each of the four stages happens'); }
+  if (p.care) want(careFits(p.care, service), 'a bigger care plan, because Light Care is only for a Starter');
   if (p.care) want(CARE[p.care] && p.carePrice, 'the price of the Monthly Care plan');
 
   const v = valueCheck(s, price), off = d.auditOff ? Math.min(d.auditOff, price ?? 0) : 0;
-  const names = big ? ['First part, 40%', 'Second part, 30%', 'Third part, 30%'] : ['First half', 'Second half'];
-  const when = big ? ['Before the work starts', 'When the first department passes your tests', 'When everything passes your tests, before final handover'] : ['Before the work starts', 'When it passes your tests, before final handover'];
+  const three = Boolean(d.three && canThree(service));
+  const names = big || three ? ['First part, 40%', 'Second part, 30%', 'Third part, 30%'] : ['First half', 'Second half'];
+  const when = big ? ['Before the work starts', 'When the first department passes your tests', 'When everything passes your tests, before final handover'] : three ? ['Before the work starts', 'When stage 2 is finished and we’ve told you in writing', 'When it passes your tests, before final handover'] : ['Before the work starts', 'When it passes your tests, before final handover'];
   const care = CARE[p.care ?? ''], carePrice = p.carePrice && (naira ? (d.naira ? toNaira(p.carePrice, d.naira.rate) : 0) : p.carePrice);
   const first = no('proposal');
   const f: Facts = {
     no: first, date, service, serviceName: SERVICES[service].name, naira, client, total: m(price ?? 0), ...(off && { off: m(off), left: m(Math.round(((price ?? 0) - off) * 100) / 100) }), ...(d.leftOut && { out: d.leftOut.replace(/\.$/, '') }), ...(offer && { offer }),
-    parts: split(d).map((x, i) => [`${names[i]}${i === 0 && off ? ', less the audit' : ''}`, when[i], m(x.amount)]), stages: stageValues(d).map(m),
+    ...(three && { three }), parts: split(d).map((x, i) => [`${names[i]}${i === 0 && off ? ', less the audit' : ''}`, when[i], m(x.amount)]), stages: stageValues(d).map(m),
     priced: d.naira ? dateText(d.naira.on) : date, holds, start: d.startOn ? dateText(d.startOn) : '…', handover: p.handover ? dateText(p.handover) : '…', told: p.told ?? '…', ...(p.fit && { fit: p.fit }),
     numbers: v ? [['Enquiries in a month', `About ${num(s.enquiries!)}`], ['People who never hear from you a second time', `About ${num(s.missed!)}`], ['How many buy when you do follow up', cap(share(v.rate))], ['What an average customer is worth', m(s.worth!)],
       ['What slips away in a month', `About ${m(Math.round(v.month))}: ${num(s.missed!)} people, ${share(v.rate)} buys, so about ${num(v.jobs)} ${v.jobs === 1 ? 'sale' : 'sales'} at ${m(s.worth!)}`]] : [],
@@ -116,6 +120,7 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
 
 // ---------- saving the details ----------
 
+const inRange = (plan: string, usd: number) => usd >= CARE[plan].low && !(CARE[plan].high && usd > CARE[plan].high);
 export function savePlan(lead: Lead, b: Body): void {
   const d = dealOf(lead);
   if (live(d)) throw new Refused('These papers have gone out, so their details can’t change. Take them back first.');
@@ -129,8 +134,7 @@ export function savePlan(lead: Lead, b: Body): void {
   if ('care' in p) { if (p.care && !Object.hasOwn(CARE, p.care)) throw new Refused('Please choose a plan from the list.'); put(d.plan, 'care', p.care); if (!p.care) delete d.plan.carePrice; }
   for (const k of ['carePrice', 'travelCost', 'extraCost', 'hosting'] as const) if (k in p) { const n = p[k] === '' ? undefined : Number(p[k]); if (n !== undefined && !(n >= 0 && n < 1e9)) throw new Refused('Please check that number.'); put(d.plan, k, n || undefined); }
   if (d.plan.care && d.plan.carePrice) {
-    const { low, high, name } = CARE[d.plan.care];
-    if (d.plan.carePrice < low || (high && d.plan.carePrice > high)) throw new Refused(`${name} is ${high ? `between $${low} and $${high.toLocaleString('en-US')}` : `from $${low.toLocaleString('en-US')}`} a month.`);
+    if (!inRange(d.plan.care, d.plan.carePrice)) throw new Refused(`${CARE[d.plan.care].name} is ${careRange(d.plan.care)} a month.`);
   }
   if ('when' in p) put(d.plan, 'when', (Array.isArray(p.when) ? p.when : []).slice(0, 4).map((x: unknown) => text(x, 40)));
 }
