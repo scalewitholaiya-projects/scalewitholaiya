@@ -31,7 +31,7 @@ const Head = ({ children, cols }: { children: string[]; cols: string }) => <div 
 function When({ label, value, save, press, max = true }: { label: string; value?: string; save: (v: string) => unknown; press?: string; max?: boolean }) {
   const [pick, setPick] = useState(false);
   if (!value && press && !pick) return <span className="flex flex-wrap items-center gap-1"><Button size="sm" variant="outline" className="h-8" onClick={() => void save(today())}>{press}</Button><button className="px-1.5 text-xs text-muted-foreground underline underline-offset-2" onClick={() => setPick(true)}>another day</button></span>;
-  return <Input key={value ?? ''} aria-label={label} type="date" className="h-9 w-[9.75rem] px-2 text-sm" defaultValue={value ?? ''} max={max ? today() : undefined} onBlur={(e) => { setPick(false); if (e.target.value !== (value ?? '')) void save(e.target.value); }} />;
+  return <Input key={value ?? ''} aria-label={label} type="date" className="h-9 max-w-full w-[9.75rem] px-2 text-sm" defaultValue={value ?? ''} max={max ? today() : undefined} onBlur={(e) => { setPick(false); if (e.target.value !== (value ?? '')) void save(e.target.value); }} />;
 }
 
 // ---------- dates ----------
@@ -50,21 +50,21 @@ export function Dates({ p, go }: TabProps) {
             <span className="flex items-center gap-3 font-medium"><span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs', s.done ? 'border-transparent bg-primary text-primary-foreground' : late ? 'border-amber-500 text-amber-700 dark:text-amber-400' : 'text-muted-foreground')}>{s.done ? <Check className="h-3.5 w-3.5" aria-label="Finished" /> : i + 1}</span>{s.name}</span>
             <span className="flex flex-wrap items-center gap-x-2 text-sm">{move === s.key || (!s.planned && !s.done && !s.after) ? <When label={`Planned date for ${s.name}`} value={s.typed} max={false} save={(v) => { setMove(''); return go('workDate', { step: s.key, plan: v }); }} />
               : <><span className={cn(late && 'font-semibold text-amber-700 dark:text-amber-400')}>{short(s.planned) || 'After handover'}</span>{!s.done && s.planned && <button className="text-xs text-muted-foreground underline underline-offset-2" onClick={() => setMove(s.key)}>move</button>}{s.typed && !s.done && <button className="text-xs text-muted-foreground underline underline-offset-2" onClick={() => void go('workDate', { step: s.key, plan: '' })}>back to the plan</button>}</>}</span>
-            <span><On>Finished on</On><When label={`Finished on, ${s.name}`} value={s.done} press="Finished today" save={(v) => go('workDate', { step: s.key, done: v })} /></span>
+            <span className="min-w-0"><On>Finished on</On><When label={`Finished on, ${s.name}`} value={s.done} press="Finished today" save={(v) => go('workDate', { step: s.key, done: v })} /></span>
             <span className={cn('text-sm', (!s.tell || !s.done) && 'hidden lg:block')}><On>You told them in writing on</On>{!s.tell ? <span className="text-muted-foreground">Not needed</span> : !s.done ? <span className="text-muted-foreground">Once it’s finished</span> : <When label={`Told in writing on, ${s.name}`} value={s.told} press="Told them today" save={(v) => go('workDate', { step: s.key, told: v })} />}</span>
           </li>); })}</ul>
         <p className="mt-3 text-sm text-muted-foreground">{service === 'transformation' ? 'You agree every date with the client, so you type each one.' : 'The plan skips weekends, the holidays below and every day you waited for the client.'} A stage counts as finished only once you’ve told them in writing, because a client who stops early pays for the finished stages.</p>
       </section>
 
-      <section className="grid gap-8 lg:grid-cols-2">
+      <section className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div><h3 className="mb-3 text-lg font-semibold">What moves the plan</h3>
-          <div className="grid gap-3 sm:grid-cols-2"><Box type="date" label="The work starts on" value={work.start} save={set('start')} /><Box type="number" label="Working days you waited for them" value={String(work.waited)} save={set('waited')} /></div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><Box type="date" label="The work starts on" value={work.start} save={set('start')} /><Box type="number" label="Working days you waited for them" value={String(work.waited)} save={set('waited')} /></div>
           <p className="mb-2 mt-4 text-sm font-medium">Days off in the plan</p>
           <ul className="flex flex-wrap gap-2">{work.holidays.map((h) => <li key={h} className="flex items-center gap-1 whitespace-nowrap rounded-full border py-1 pl-3 pr-1.5 text-sm">{short(h)}<button aria-label={`Take out ${short(h)}`} className="rounded-full p-1 text-muted-foreground hover:bg-muted" onClick={() => void go('workSet', { set: { holidayDrop: h } })}><X className="h-3.5 w-3.5" /></button></li>)}{!work.holidays.length && <li className="text-sm text-muted-foreground">None</li>}</ul>
-          <form className="mt-3 flex items-end gap-2" onSubmit={async (e) => { e.preventDefault(); if (await go('workSet', { set: { holidayAdd: holiday } })) setHoliday(''); }}><label className="shrink-0 text-sm font-medium">Add a day, such as Eid<Input type="date" className="mt-1 h-9 w-44 font-normal" value={holiday} onChange={(e) => setHoliday(e.target.value)} /></label><Button type="submit" size="sm" variant="outline" disabled={!holiday}>Add it</Button></form>
+          <form className="mt-3 flex items-end gap-2" onSubmit={async (e) => { e.preventDefault(); if (await go('workSet', { set: { holidayAdd: holiday } })) setHoliday(''); }}><label className="block w-44 shrink-0 text-sm font-medium">Add a day, such as Eid<Input type="date" className="mt-1 h-9 w-full font-normal" value={holiday} onChange={(e) => setHoliday(e.target.value)} /></label><Button type="submit" size="sm" variant="outline" disabled={!holiday}>Add it</Button></form>
         </div>
         <div><h3 className="mb-3 text-lg font-semibold">People on their side</h3>
-          <div className="grid gap-3 sm:grid-cols-2"><Box className="sm:col-span-2" label="Who decides" value={work.decides ?? ''} save={set('decides')} /><Box label="Who looks after it each day" value={work.keeper ?? ''} save={set('keeper')} /><Box label="Who gets the alerts" value={work.alerts ?? ''} save={set('alerts')} /></div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><Box className="sm:col-span-2" label="Who decides" value={work.decides ?? ''} save={set('decides')} /><Box label="Who looks after it each day" value={work.keeper ?? ''} save={set('keeper')} /><Box label="Who gets the alerts" value={work.alerts ?? ''} save={set('alerts')} /></div>
           {service === 'transformation' && <><h3 className="mb-3 mt-6 text-lg font-semibold">Departments</h3><div className="space-y-3">{work.departments.map((d, i) => <div key={i} className="flex flex-wrap items-end gap-3"><Box className="min-w-40 flex-1" label={`Department ${i + 1}`} value={d} save={(name) => go('workSet', { set: { department: { at: i, name } } })} /><Box type="date" label="Live on" value={work.live[i] ?? ''} save={(on) => go('workSet', { set: { live: { at: i, on } } })} /></div>)}
             {work.departments.length < 3 && <Button size="sm" variant="outline" onClick={() => void go('workSet', { set: { department: { at: work.departments.length, name: `Department ${work.departments.length + 1}` } } })}><Plus className="mr-1 h-4 w-4" />Add a department</Button>}</div></>}
         </div>
@@ -72,11 +72,11 @@ export function Dates({ p, go }: TabProps) {
 
       <section className="rounded-2xl border bg-muted/40 p-6">
         <h3 className="text-lg font-semibold">The number to beat</h3>
-        <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr_auto] lg:items-end">
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr_1fr_auto] lg:items-end">
           <Box label="What it counts" value={n.what} save={(what) => go('workSet', { set: { number: { what } } })} />
-          <div className="flex gap-2"><Box className="w-24" type="number" label="Before" value={n.before === undefined ? '' : String(n.before)} save={(before) => go('workSet', { set: { number: { before } } })} /><Box className="flex-1" type="date" label="Counted on" value={n.beforeOn ?? ''} save={(beforeOn) => go('workSet', { set: { number: { beforeOn } } })} /></div>
-          <div className="flex gap-2"><Box className="w-24" type="number" label="Now" value={n.now === undefined ? '' : String(n.now)} save={(v) => go('workSet', { set: { number: { now: v, ...(!n.nowOn && { nowOn: today() }) } } })} /><Box className="flex-1" type="date" label="Counted on" value={n.nowOn ?? ''} save={(nowOn) => go('workSet', { set: { number: { nowOn } } })} /></div>
-          <p className="text-right"><span className="block whitespace-nowrap text-sm text-muted-foreground">The difference</span><span className="font-display text-4xl font-semibold lining-nums">{change === undefined ? '·' : `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change).toLocaleString('en-US')}`}</span></p>
+          <div className="flex gap-2"><Box className="w-24 shrink-0" type="number" label="Before" value={n.before === undefined ? '' : String(n.before)} save={(before) => go('workSet', { set: { number: { before } } })} /><Box className="min-w-0 flex-1" type="date" label="Counted on" value={n.beforeOn ?? ''} save={(beforeOn) => go('workSet', { set: { number: { beforeOn } } })} /></div>
+          <div className="flex gap-2"><Box className="w-24 shrink-0" type="number" label="Now" value={n.now === undefined ? '' : String(n.now)} save={(v) => go('workSet', { set: { number: { now: v, ...(!n.nowOn && { nowOn: today() }) } } })} /><Box className="min-w-0 flex-1" type="date" label="Counted on" value={n.nowOn ?? ''} save={(nowOn) => go('workSet', { set: { number: { nowOn } } })} /></div>
+          <p className="lg:text-right"><span className="block whitespace-nowrap text-sm text-muted-foreground">The difference</span>{change === undefined ? <span className="text-base font-medium">Not yet</span> : <span className="font-display text-4xl font-semibold lining-nums">{`${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change).toLocaleString('en-US')}`}</span>}</p>
         </div>
         <p className="mt-3 text-sm text-muted-foreground">It’s their count, before and after. It isn’t a promise, and it goes on your website only with their written yes to the exact words.</p>
       </section>
@@ -95,8 +95,8 @@ export function Access({ p, go }: TabProps) {
       <div className="mt-5"><Head cols={cols}>{['Account, and what you can do there', 'Who owns it', 'Two-step on?', 'Given on', 'Removed on', 'Now', '']}</Head>
         <ul className="divide-y">{p.work.access.map((a) => <li key={a.id} className={cn('grid grid-cols-2 items-center gap-x-4 gap-y-2 px-1 py-3', cols)}>
           <div className="col-span-2 lg:col-span-1"><Cell label="Account" value={a.account} save={(account) => row(a.id, { account })} bold /><Cell area label="What you can do there" value={a.role} save={(role) => row(a.id, { role })} className="py-0 text-muted-foreground" /></div><Cell area label="Who owns it" value={a.owner} save={(owner) => row(a.id, { owner })} className="col-span-2 lg:col-span-1" />
-          <span><On>Two-step on?</On><Choose label="Two-step sign-in is on" value={a.two ?? ''} options={[['', 'Not yet'], ['yes', 'Yes'], ['no', 'No']]} save={(two) => row(a.id, { two })} /></span>
-          <span><On>Given on</On><When label={`Access to ${a.account} given on`} value={a.given} press="Today" save={(given) => row(a.id, { given })} /></span><span>{a.given && <On>Removed on</On>}{a.given && <When label={`Access to ${a.account} removed on`} value={a.removed} press="Today" save={(removed) => row(a.id, { removed })} />}</span>
+          <span className="min-w-0"><On>Two-step on?</On><Choose label="Two-step sign-in is on" value={a.two ?? ''} options={[['', 'Not yet'], ['yes', 'Yes'], ['no', 'No']]} save={(two) => row(a.id, { two })} /></span>
+          <span className="min-w-0"><On>Given on</On><When label={`Access to ${a.account} given on`} value={a.given} press="Today" save={(given) => row(a.id, { given })} /></span><span>{a.given && <On>Removed on</On>}{a.given && <When label={`Access to ${a.account} removed on`} value={a.removed} press="Today" save={(removed) => row(a.id, { removed })} />}</span>
           <span>{a.removed ? <Chip look="good">Removed</Chip> : a.given ? <Chip look="wait">Open</Chip> : <Chip look="calm">No access</Chip>}</span>
           <Bin label={a.account} onClick={() => go('workDrop', { list: 'access', row: a.id })} />
         </li>)}</ul></div>
@@ -114,9 +114,9 @@ export function Answers({ p, go }: TabProps) {
   const row = (id: string, set: Record<string, unknown>) => go('workRow', { list: 'answers', row: id, set });
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-4"><Note>Their assistant may say only what’s approved here. When an approved answer changes, it goes back to Waiting, because new words need a new yes. {approved(work)} of the {work.answers.length} here are approved, and their package includes up to {most}.</Note><CopyButton text={answersText(work)} label="Copy the list for them to check" /></div>
+      <div className="flex flex-col items-start gap-4 lg:flex-row lg:justify-between"><Note>Their assistant may say only what’s approved here. When an approved answer changes, it goes back to Waiting, because new words need a new yes. {approved(work)} of the {work.answers.length} here are approved, and their package includes up to {most}.</Note><CopyButton text={answersText(work)} label="Copy the list for them to check" /></div>
       <div className="mt-4 flex flex-wrap gap-2">{([['', `All (${work.answers.length})`], ['waiting', `Waiting (${many('waiting')})`], ['change', `Change it (${many('change')})`], ['approved', `Approved (${many('approved')})`]] as const).map(([k, l]) => <Button key={k} size="sm" variant={only === k ? 'default' : 'outline'} aria-pressed={only === k} onClick={() => setOnly(k)}>{l}</Button>)}</div>
-      <ul className="mt-5 divide-y border-t">{list.map(({ a, i }) => <li key={a.id} className="grid gap-x-5 gap-y-2 px-1 py-4 lg:grid-cols-[2rem_8rem_1.2fr_2fr_10.5rem_2rem] lg:items-start">
+      <ul className="mt-5 divide-y border-t">{list.map(({ a, i }) => <li key={a.id} className="grid grid-cols-1 gap-x-5 gap-y-2 px-1 py-4 lg:grid-cols-[2rem_8rem_1.2fr_2fr_10.5rem_2rem] lg:items-start">
         <span className="hidden pt-2 text-sm tabular-nums text-muted-foreground lg:block">{i + 1}</span>
         <Choose label="Topic" value={a.topic} options={[...new Set([...TOPICS, a.topic])].map((t) => [t, t])} save={(topic) => row(a.id, { topic })} />
         <Cell area label="They ask" value={a.ask} save={(v) => row(a.id, { ask: v })} bold /><Cell area label="The answer" value={a.answer} hint="Their answer, in their own words" save={(answer) => row(a.id, { answer })} />
@@ -138,7 +138,7 @@ export function Changes({ p, go }: TabProps) {
   return (
     <div>
       <Note>A round is one list, sent together. Two rounds are included{p.service === 'transformation' ? ' for each department' : ''}, and one for the free website. Anything outside the proposal gets a price first, and starts only with their written yes.</Note>
-      <ul className="mt-5 divide-y border-y">{work.changes.map((c, i) => { const s = changeState(c); return <li key={c.id} className="grid gap-x-5 gap-y-3 px-1 py-4 lg:grid-cols-[2rem_minmax(0,1.7fr)_11.5rem_minmax(0,1.6fr)_2rem] lg:items-start">
+      <ul className="mt-5 divide-y border-y">{work.changes.map((c, i) => { const s = changeState(c); return <li key={c.id} className="grid grid-cols-1 gap-x-5 gap-y-3 px-1 py-4 lg:grid-cols-[2rem_minmax(0,1.7fr)_11.5rem_minmax(0,1.6fr)_2rem] lg:items-start">
         <span className="hidden pt-2 text-sm tabular-nums text-muted-foreground lg:block">{i + 1}</span>
         <div><Cell area label="What they’d like" value={c.what} save={(v) => row(c.id, { what: v })} bold /><p className="px-1 text-xs text-muted-foreground">Asked on {short(c.on)}</p></div>
         <Choose label="Which round" value={c.round} options={Object.entries(ROUNDS)} save={(v) => row(c.id, { round: v })} />
@@ -195,7 +195,7 @@ export function Tests({ p, card, act, billing, go }: TabProps) {
       {big && <Add label={`Another test for ${work.departments[dept]}`} value={text} set={setText} press="Add this test" onAdd={() => go('workRow', { list: 'tests', dept, set: { text } })} />}
       {done < live.length && <form className="mt-6 flex flex-wrap items-end gap-3 rounded-xl border border-dashed p-4" onSubmit={(e) => { e.preventDefault(); void go('workTests', { who: 'them', dept, on }); }}>
         <p className="min-w-60 flex-1 text-sm text-muted-foreground">Did their signed test sheet come back? This records a pass on every test that’s still waiting. A test that failed stays as it is.</p>
-        <label className="shrink-0 text-sm font-medium">The day on the sheet<Input type="date" max={today()} className="mt-1 h-9 w-44 font-normal" value={on} onChange={(e) => setOn(e.target.value)} /></label><Button type="submit" size="sm" disabled={!on}>They passed the rest</Button>
+        <label className="block w-44 shrink-0 text-sm font-medium">The day on the sheet<Input type="date" max={today()} className="mt-1 h-9 w-full font-normal" value={on} onChange={(e) => setOn(e.target.value)} /></label><Button type="submit" size="sm" disabled={!on}>They passed the rest</Button>
         {live.some((t) => !t.ours) && <Button type="button" size="sm" variant="outline" disabled={!on} onClick={() => void go('workTests', { who: 'us', dept, on })}>You ran them all</Button>}
       </form>}
     </div>
@@ -209,7 +209,7 @@ export function Fixes({ p, go }: TabProps) {
   return (
     <div>
       <Note>For anything that stops working after handover. You reply the same working day, and start within 1 working day. Fixes to what you agreed are free for {FREE_DAYS} days{until ? <>, until <b className="text-foreground">{short(until)}</b></> : ' after handover'}{p.service === 'transformation' ? ', counted from the day each department goes live' : ''}.</Note>
-      <ul className="mt-5 divide-y border-y">{work.fixes.map((f, i) => { const n = workingDays(f.on, f.began ?? today(), work.holidays), free = fixFree(p, f); return <li key={f.id} className="grid gap-x-5 gap-y-3 px-1 py-4 lg:grid-cols-[2rem_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.7fr)_2rem] lg:items-start">
+      <ul className="mt-5 divide-y border-y">{work.fixes.map((f, i) => { const n = workingDays(f.on, f.began ?? today(), work.holidays), free = fixFree(p, f); return <li key={f.id} className="grid grid-cols-1 gap-x-5 gap-y-3 px-1 py-4 lg:grid-cols-[2rem_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.7fr)_2rem] lg:items-start">
         <span className="hidden pt-2 text-sm tabular-nums text-muted-foreground lg:block">{i + 1}</span>
         <div><Cell area label="What went wrong" value={f.what} save={(v) => row(f.id, { what: v })} bold /><p className="flex items-center gap-1 px-1 text-xs text-muted-foreground">They told you on {short(f.on)}</p></div>
         <div className="space-y-2"><Choose label="Was it part of the proposal?" value={f.part ?? ''} options={[['', 'Part of the proposal?'], ['yes', 'Yes, we agreed it'], ['no', 'No, it’s new']]} save={(part) => row(f.id, { part })} />

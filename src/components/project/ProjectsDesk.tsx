@@ -49,7 +49,7 @@ export function Desk({ leads: cards, banner, tab, setTab, open, setOpen, act, bi
     <div>
       {warn}
       <div className="mb-6"><h1 className="text-3xl font-bold">Projects</h1><p className="mt-1 text-muted-foreground">{needs ? `${needs} ${needs === 1 ? 'project needs' : 'projects need'} you today.` : live.length ? 'Nothing needs you today.' : 'No build is under way.'}</p></div>
-      <div className="mb-8 grid gap-4 sm:grid-cols-3"><Figure name="Under way" n={live.length} note={`${tests} in ${tests === 1 ? 'its' : 'their'} tests`} /><Figure name="Need you today" n={needs} note="A date that has come, a fix, or a message to send" /><Figure name="Signed, to start" n={waiting.length} note="A project starts from a signed agreement" /></div>
+      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3"><Figure name="Under way" n={live.length} note={`${tests} in ${tests === 1 ? 'its' : 'their'} tests`} /><Figure name="Need you today" n={needs} note="A date that has come, a fix, or a message to send" /><Figure name="Signed, to start" n={waiting.length} note="A project starts from a signed agreement" /></div>
       <div role="group" aria-label="Choose a view" className="mb-6 flex flex-wrap gap-2">{(Object.keys(TABS) as (keyof typeof TABS)[]).map((t) => <Button key={t} size="sm" variant={tab === t ? 'default' : 'outline'} aria-pressed={tab === t} onClick={() => setTab(t)}>{TABS[t]}{t === 'start' && waiting.length > 0 ? ` (${waiting.length})` : ''}</Button>)}</div>
       <Card><CardContent className="p-0">
         {tab === 'now' ? (live.length ? <ul className="divide-y">{live.map(row)}</ul> : none('A build shows here once you start its project.'))

@@ -62,7 +62,7 @@ export function ProjectView({ p, card, act: send, billing, onBack, start = 'date
           </li>))}</ol>
       </header>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">{box('you', 'Waits for you', 'Nothing waits for you on this one.')}{box('them', 'Waits for them', 'You need nothing from them right now.')}</div>
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">{box('you', 'Waits for you', 'Nothing waits for you on this one.')}{box('them', 'Waits for them', 'You need nothing from them right now.')}</div>
 
       <div role="group" aria-label="Choose a page of this project" className="mb-6 mt-8 flex flex-wrap gap-2">{(Object.keys(TABS) as Tab[]).map((t) => <Button key={t} size="sm" variant={tab === t ? 'default' : 'outline'} aria-pressed={tab === t} onClick={() => setTab(t)}>{TABS[t]}{counts[t] && <span className={cn('ml-1 text-xs font-normal', tab === t ? 'opacity-80' : 'text-muted-foreground')}>{counts[t]}</span>}</Button>)}</div>
       <section className="rounded-2xl border bg-card p-5 sm:p-7"><h2 className="sr-only">{TABS[tab]}</h2><View p={p} card={card} act={act} billing={billing} go={go} /></section>
