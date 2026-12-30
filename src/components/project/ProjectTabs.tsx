@@ -114,7 +114,7 @@ export function Answers({ p, go }: TabProps) {
   const row = (id: string, set: Record<string, unknown>) => go('workRow', { list: 'answers', row: id, set });
   return (
     <div>
-      <div className="flex flex-col items-start gap-4 lg:flex-row lg:justify-between"><Note>Their assistant may say only what’s approved here. When an approved answer changes, it goes back to Waiting, because new words need a new yes. {approved(work)} of the {work.answers.length} here are approved, and their package includes up to {most}.</Note><CopyButton text={answersText(work)} label="Copy the list for them to check" /></div>
+      <div className="flex flex-col items-start gap-4 lg:flex-row lg:justify-between"><Note>{p.service === 'site-crm' && 'This website has no assistant, so you can leave this page empty. If they add one later: '}Their assistant may say only what’s approved here. When an approved answer changes, it goes back to Waiting, because new words need a new yes. {approved(work)} of the {work.answers.length} here are approved, and their package includes up to {most}.</Note><CopyButton text={answersText(work)} label="Copy the list for them to check" /></div>
       <div className="mt-4 flex flex-wrap gap-2">{([['', `All (${work.answers.length})`], ['waiting', `Waiting (${many('waiting')})`], ['change', `Change it (${many('change')})`], ['approved', `Approved (${many('approved')})`]] as const).map(([k, l]) => <Button key={k} size="sm" variant={only === k ? 'default' : 'outline'} aria-pressed={only === k} onClick={() => setOnly(k)}>{l}</Button>)}</div>
       <ul className="mt-5 divide-y border-t">{list.map(({ a, i }) => <li key={a.id} className="grid grid-cols-1 gap-x-5 gap-y-2 px-1 py-4 lg:grid-cols-[2rem_8rem_1.2fr_2fr_10.5rem_2rem] lg:items-start">
         <span className="hidden pt-2 text-sm tabular-nums text-muted-foreground lg:block">{i + 1}</span>
@@ -137,7 +137,7 @@ export function Changes({ p, go }: TabProps) {
   const row = (id: string, set: Record<string, unknown>) => go('workRow', { list: 'changes', row: id, set });
   return (
     <div>
-      <Note>A round is one list, sent together. Two rounds are included{p.service === 'transformation' ? ' for each department' : ''}, and one for the free website. Anything outside the proposal gets a price first, and starts only with their written yes.</Note>
+      <Note>A round is one list, sent together. Two rounds are included{p.service === 'transformation' ? ' for each department' : ''}{p.service === 'site-crm' ? '' : ', and one for the free website'}. Anything outside the proposal gets a price first, and starts only with their written yes.</Note>
       <ul className="mt-5 divide-y border-y">{work.changes.map((c, i) => { const s = changeState(c); return <li key={c.id} className="grid grid-cols-1 gap-x-5 gap-y-3 px-1 py-4 lg:grid-cols-[2rem_minmax(0,1.7fr)_11.5rem_minmax(0,1.6fr)_2rem] lg:items-start">
         <span className="hidden pt-2 text-sm tabular-nums text-muted-foreground lg:block">{i + 1}</span>
         <div><Cell area label="What they’d like" value={c.what} save={(v) => row(c.id, { what: v })} bold /><p className="px-1 text-xs text-muted-foreground">Asked on {short(c.on)}</p></div>

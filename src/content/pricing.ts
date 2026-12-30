@@ -1,6 +1,6 @@
 // Prices shown on the Services page. Change them here and the cards, table and questions all follow.
 
-import { WEBSITE_PRICE, freeWebsiteAnswer } from './websites.ts';
+import { SITE_OFF, freeWebsiteAnswer, offers } from './websites.ts';
 
 /** The audit, in dollars. The sales steps use this same number. */
 export const AUDIT_PRICE = 499;
@@ -15,7 +15,7 @@ export const packages: Package[] = [
     bestFor: 'Businesses losing enquiries because everything is done by hand.',
     time: '2 to 3 weeks',
     includes: [
-      'A free website',
+      'A free one-page website',
       'AI business audit',
       'One place to see and manage every lead',
       'One page or form that captures enquiries',
@@ -109,13 +109,13 @@ export const startSmall: { name: string; summary: string; prices: { label: strin
     name: 'AI Workshop for Teams',
     summary: 'Practical training that shows your team how to use AI safely in their daily work.',
     prices: [{ label: 'Online, 2 to 3 hours', price: '$1,299.99' }, { label: 'In person, half a day', price: '$1,799.99' }],
-    includes: ['A free website for your business', 'For 2 to 10 people', 'Examples from your own business', '2 weeks of follow-up support'],
+    includes: ['A free one-page website for your business', 'For 2 to 10 people', 'Examples from your own business', '2 weeks of follow-up support'],
   },
   {
-    name: 'Simple Website',
-    summary: 'A clear, good-looking page that shows what you do and makes it easy to contact you.',
-    prices: [{ label: 'One page', price: WEBSITE_PRICE }],
-    includes: ['Works well on phones', 'A WhatsApp button and your contact details', 'Free with anything above $1,000'],
+    name: 'Websites',
+    summary: 'From one clear page to a full website with a private place to run your sales.',
+    prices: offers.map((offer) => ({ label: offer.name, price: offer.price })),
+    includes: [`${SITE_OFF['site-full'].workshop}% off the Full Website, if you’ve bought a workshop or a package`, `The Website with CRM is ${SITE_OFF['site-crm'].starter}% off with Starter or Accelerator, and ${SITE_OFF['site-crm'].transformation}% off with Transformation`],
     link: { href: '/websites', label: 'See Our Websites' },
   },
 ];
@@ -134,7 +134,7 @@ export const comparison: { title: string; rows: Row[] }[] = [
   {
     title: 'Getting enquiries',
     rows: [
-      ['A free website', true, true, true],
+      ['A free one-page website', true, true, true],
       ['A page or form that captures enquiries', true, true, true],
       ['Help to sharpen your offer', false, true, true],
       ['AI content system', false, true, true],

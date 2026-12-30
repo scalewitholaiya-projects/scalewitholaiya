@@ -3,7 +3,7 @@
 import { CARE, OUR_AGREE, PEN_YES, SIGNER, SIGN_LINE, SMALL, agreement, paperKind, proposal, quotation, yesNote, type Block, type Build, type Facts, type QuoteFacts } from '../../content/papers.ts';
 import { SERVICES, isBuild } from '../../content/sales.ts';
 import { iso, log, move } from './card.ts';
-import { Refused, dateText, dealOf, dealStep, isDay, live, nairaText, priceOf, split, stageValues, toNaira, valueCheck } from './deal.ts';
+import { Refused, dateText, dealOf, dealStep, isDay, live, nairaText, offOf, priceOf, split, stageValues, toNaira, valueCheck } from './deal.ts';
 import { DAY, lagosDay } from './score.ts';
 import type { Deal, Lead, Money, OneSale, Paper, PaperClient, PaperKind, PaperPlan, PaperRef, Signature } from './types.ts';
 
@@ -27,12 +27,13 @@ export function clientOf(lead: Lead): Client {
   const c = lead.deal?.client ?? {}, b = lead.deal?.billTo ?? {};
   return { legal: c.legal ?? b.business ?? lead.business.name ?? '', ...(c.rc && { rc: c.rc }), address: c.address ?? b.address ?? '', signer: c.signer ?? b.name ?? lead.name, role: c.role ?? lead.role ?? '', email: c.email ?? b.email ?? lead.email };
 }
-const WEEKS: Record<string, number> = { starter: 21, accelerator: 42 };
+const WEEKS: Record<string, number> = { starter: 21, accelerator: 42, 'site-crm': 56 };
 /** His own words first, then the call sheet, then the usual words from the approved papers. */
 export function planOf(lead: Lead): PaperPlan {
   const d = dealOf(structuredClone(lead)), p = d.plan ?? {}, small = SMALL[d.service ?? ''];
   return {
     told: d.sheet.words, fit: d.sheet.fit, access: 'website, WhatsApp Business and calendar', holders: 'Google (lead list and calendar), WhatsApp Business, and the AI service that writes replies',
+    ...(d.service === 'site-crm' && { access: 'web address, email and calendar', holders: 'Google (database and calendar), and the email service that sends your messages', tools: 'the hosting and the email service' }),
     ...(d.startOn && WEEKS[d.service ?? ''] && { handover: plus(d.startOn, WEEKS[d.service!]) }), ...(small && { work: small.work, not: small.not }), ...Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined)),
   };
 }
@@ -60,6 +61,7 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
   const client = { ...c, legal: c.legal || c.signer }, to = { legal: client.legal, name: c.signer, role: c.role, email: c.email };
   const holds = dateText(holdsOf(d, now)), date = dateText(today);
   const made: Draft['made'] = [];
+  const cheaper = offOf(d), offer = cheaper && { list: m(cheaper.list), saved: m(cheaper.saved), why: cheaper.why };
   const add = (k: PaperKind, n: string, blocks: Block[], note?: string[]) => made.push({ kind: k, no: n, title: NAMES[k], date: today, to, blocks, ...(note && { note }) });
 
   if (!build) {
@@ -67,7 +69,8 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
     if (monthly) { want(under, 'a signed agreement for a build. Monthly Care joins that one'); want(care, 'the Monthly Care plan'); want(d.startOn, 'the day the first month starts'); }
     else if (service) {
       want(p.work, 'the work, in a sentence or two'); want(p.ready, SMALL[service]?.ready ?? 'when it’s ready'); want(p.not, 'what isn’t included');
-      if (SMALL[service]?.site) { want(p.siteBy, 'the day the free website is ready'); want(p.hosting, 'what a web address and hosting cost a year'); }
+      if (SMALL[service]?.site) want(p.siteBy, 'the day the free website is ready');
+      if (SMALL[service]?.site || SMALL[service]?.own) { want(p.hosting, 'what a web address and hosting cost a year'); }
       if (SMALL[service]?.travel) { want(!p.travelCost === !p.travelFor, 'both the travel and what it costs'); want(!p.extraCost === !p.extraFor, 'both the other cost and its amount'); }
     }
     const travel = p.travelFor && p.travelCost ? { what: p.travelFor, amount: m(p.travelCost) } : undefined;
@@ -75,7 +78,8 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
     const n = no('quotation');
     const f: QuoteFacts = {
       no: n, date, service, serviceName: SERVICES[service]?.name ?? '', naira, client, price: m(price ?? 0), ...(travel && { travel }), ...(extra && { extra }), total: m(smallTotal(d, price ?? 0, p)), holds, ...(p.buy && { tools: p.buy.replace(/\.$/, '') }), hosting: p.hosting ? m(p.hosting) : '…',
-      work: p.work ?? '', ready: service === 'audit' && isDay(p.ready) ? dateText(p.ready) : p.ready ?? '', not: p.not ?? '', ...(p.siteBy && isDay(p.siteBy) && { siteBy: dateText(p.siteBy) }),
+      work: p.work ?? '', ...(offer && { offer }), ...(SMALL[service]?.own && d.leftOut && { out: d.leftOut.replace(/\.$/, '') }), ...(service === 'site-full' && price !== undefined && { parts: split(d).map((x, i): [string, string, string] => [['First half', 'Second half'][i], ['Before the work starts', 'When you’ve checked your website, before we hand it over'][i], m(x.amount)]) }),
+      ready: isDay(p.ready) ? dateText(p.ready) : p.ready ?? '', not: p.not ?? '', ...(p.siteBy && isDay(p.siteBy) && { siteBy: dateText(p.siteBy) }),
       ...(monthly && care && { care: { name: care.name, price: m(price ?? 0), rows: care.rows, under: under?.signedAt ? dateText(lagosDay(under.signedAt)) : '', start: d.startOn ? dateText(d.startOn) : '' } }),
     };
     if (service && (!monthly || care)) add('quotation', n, quotation(f), yesNote(f));
@@ -95,7 +99,7 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
   const care = CARE[p.care ?? ''], carePrice = p.carePrice && (naira ? (d.naira ? toNaira(p.carePrice, d.naira.rate) : 0) : p.carePrice);
   const first = no('proposal');
   const f: Facts = {
-    no: first, date, service, serviceName: SERVICES[service].name, naira, client, total: m(price ?? 0), ...(off && { off: m(off), left: m(Math.round(((price ?? 0) - off) * 100) / 100) }), ...(d.leftOut && { out: d.leftOut.replace(/\.$/, '') }),
+    no: first, date, service, serviceName: SERVICES[service].name, naira, client, total: m(price ?? 0), ...(off && { off: m(off), left: m(Math.round(((price ?? 0) - off) * 100) / 100) }), ...(d.leftOut && { out: d.leftOut.replace(/\.$/, '') }), ...(offer && { offer }),
     parts: split(d).map((x, i) => [`${names[i]}${i === 0 && off ? ', less the audit' : ''}`, when[i], m(x.amount)]), stages: stageValues(d).map(m),
     priced: d.naira ? dateText(d.naira.on) : date, holds, start: d.startOn ? dateText(d.startOn) : '…', handover: p.handover ? dateText(p.handover) : '…', told: p.told ?? '…', ...(p.fit && { fit: p.fit }),
     numbers: v ? [['Enquiries in a month', `About ${num(s.enquiries!)}`], ['People who never hear from you a second time', `About ${num(s.missed!)}`], ['How many buy when you do follow up', cap(share(v.rate))], ['What an average customer is worth', m(s.worth!)],

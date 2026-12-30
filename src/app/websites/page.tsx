@@ -7,7 +7,8 @@ import Header from '@/components/Header';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { BOOKING_LINK } from '@/content/booking';
-import { WEBSITE_PRICE, simple, steps, websiteFaqs, websites } from '@/content/websites';
+import { clientPrices, discountRule, offers, steps, websiteFaqs, websites } from '@/content/websites';
+import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'Websites | Scale with Olaiya',
@@ -77,22 +78,51 @@ const WebsitesPage = () => (
 
       <section id="price" className="scroll-mt-16 border-y border-border bg-muted/40 py-16 md:py-24">
         <div className="container mx-auto max-w-6xl px-6">
-          <h2 className={heading}>Two ways to get yours</h2>
-          <div className="mt-10 grid gap-6 lg:grid-cols-2">
-            <article className="glow flex flex-col rounded-3xl border border-border bg-card p-6 sm:p-8">
-              <h3 className="text-2xl font-semibold">A simple website</h3>
-              <p className="mb-6 mt-4 font-display text-5xl font-semibold lining-nums leading-none">{WEBSITE_PRICE}</p>
-              <Ticks items={simple} />
-              <div className="mt-auto pt-8"><Button asChild size="lg" className="w-full"><a href={whatsapp('Hi Ismail, I’d like the simple website. Can we talk about it?')} target="_blank" rel="noopener noreferrer">Ask for a Simple Website</a></Button></div>
-            </article>
-            <article className="glow relative flex flex-col rounded-3xl border-2 border-[#C9A227] bg-card p-6 sm:p-8">
-              <h3 className="text-2xl font-semibold">Free with a package or workshop</h3>
-              <p className="mb-6 mt-4 font-display text-5xl font-semibold leading-none">Free</p>
-              <Ticks items={['Comes with anything above $1,000', 'A website built around the work we do for you', 'Connected to the way you capture enquiries, when that’s part of your package', 'One free website for each business']} />
-              <div className="mt-auto pt-8"><Button asChild size="lg" variant="outline" className="w-full"><Link href="/pricing">See the Packages</Link></Button></div>
-            </article>
+          <h2 className={heading}>Three websites to choose from</h2>
+          <p className="mt-4 max-w-2xl text-lg text-muted-foreground">One price for everyone, wherever you live. If your business is in Nigeria, you pay the same price in naira.</p>
+          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+            {offers.map((offer) => (
+              <article key={offer.key} className={cn('glow flex flex-col rounded-3xl bg-card p-6 sm:p-8', offer.main ? 'border-2 border-[#C9A227]' : 'border border-border')}>
+                <h3 className="text-2xl font-semibold">{offer.name}</h3>
+                <p className="mt-2 text-muted-foreground lg:min-h-12">{offer.bestFor}</p>
+                <p className="mt-5 font-display text-5xl font-semibold lining-nums leading-none">{offer.price}</p>
+                <p className="mb-6 mt-3 text-sm text-muted-foreground">{offer.time}, once we have what we need from you</p>
+                {offer.plus && <p className="mb-4 text-sm font-semibold">{offer.plus}</p>}
+                <Ticks items={offer.includes} />
+                <div className="mt-auto pt-8">
+                  {offer.note && <p className="mb-4 text-sm text-muted-foreground">{offer.note}</p>}
+                  <Button asChild size="lg" variant={offer.main ? 'default' : 'outline'} className="w-full"><a href={whatsapp(offer.ask)} target="_blank" rel="noopener noreferrer">Ask for This Website</a></Button>
+                </div>
+              </article>
+            ))}
           </div>
-          <p className="mx-auto mt-8 max-w-3xl text-center text-sm text-muted-foreground">Your web address, hosting and later changes are separate. We agree what’s included, the price and the date in writing before any work starts.</p>
+          <article className="glow mt-6 flex flex-col items-start gap-5 rounded-3xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:p-8">
+            <div className="flex-grow">
+              <h3 className="text-2xl font-semibold">Free with a package or workshop</h3>
+              <p className="mt-2 max-w-3xl text-muted-foreground">Any package or workshop above $1,000 comes with a one-page website, like the Landing Page. One for each business.</p>
+            </div>
+            <Button asChild size="lg" variant="outline" className="flex-shrink-0"><Link href="/pricing">See the Packages</Link></Button>
+          </article>
+
+          <div id="client-prices" className="mt-16 scroll-mt-24">
+            <h3 className="text-3xl font-semibold tracking-tight sm:text-4xl">Our clients pay less</h3>
+            <p className="mt-3 max-w-2xl text-lg text-muted-foreground">Bought a workshop or a package from us? Here’s your price.</p>
+            <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
+              <table className="w-full table-fixed border-collapse text-sm sm:text-base">
+                <thead><tr className="border-b border-border"><th scope="col" className="w-[38%] p-3 sm:w-[42%] text-left font-semibold sm:p-4">Who it’s for</th>{(['site-full', 'site-crm'] as const).map((key) => <th key={key} scope="col" className="p-3 text-right font-semibold sm:p-4">{offers.find((offer) => offer.key === key)!.name}</th>)}</tr></thead>
+                <tbody>
+                  {clientPrices.map((row) => (
+                    <tr key={row.who} className="border-b border-border last:border-0">
+                      <th scope="row" className="p-3 text-left font-normal sm:p-4">{row.who}</th>
+                      {row.prices.map((p) => <td key={p.site} className="p-3 text-right sm:p-4"><span className={cn('block text-sm tabular-nums sm:text-lg', p.off > 0 && 'font-semibold text-primary')}>{p.price}</span>{p.off > 0 && <span className="block text-xs text-muted-foreground sm:text-sm">{p.off}% off</span>}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-4 max-w-3xl text-sm text-muted-foreground">{discountRule}</p>
+          </div>
+          <p className="mx-auto mt-10 max-w-3xl text-center text-sm text-muted-foreground">Your web address, hosting and later changes are separate. We agree what’s included, the price and the date in writing before any work starts.</p>
         </div>
       </section>
 

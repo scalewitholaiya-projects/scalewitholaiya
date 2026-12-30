@@ -2,11 +2,12 @@
 // The lead card fills in what it knows. [Square brackets] are for him to fill in before he sends.
 import type { Message } from './lead-messages.ts';
 import { AUDIT_PRICE as AUDIT } from './pricing.ts';
+import { SITE_PRICES, type Bought } from './websites.ts';
 
 export const auditCredit = AUDIT;
 
 /** "paper": it needs a signed agreement before it counts as won. "parts": how the price is split, in hundredths. */
-export interface Service { name: string; price: number; paper: boolean; parts: number[]; from?: boolean; monthly?: boolean; template: string }
+export interface Service { name: string; price: number; paper: boolean; parts: number[]; from?: boolean; monthly?: boolean; template?: string }
 export const SERVICES: Record<string, Service> = {
   'session-online': { name: 'AI Growth Strategy Session, online', price: 99.99, paper: false, parts: [100], template: 'Quotation, any small job' },
   'session-person': { name: 'AI Growth Strategy Session, in person', price: 349.99, paper: false, parts: [100], template: 'Quotation, any small job' },
@@ -16,9 +17,20 @@ export const SERVICES: Record<string, Service> = {
   starter: { name: 'AI Growth Starter', price: 3214, paper: true, parts: [50, 50], from: true, template: 'Proposal, Starter' },
   accelerator: { name: 'AI Growth Accelerator', price: 4999, paper: true, parts: [50, 50], from: true, template: 'Proposal, Accelerator' },
   transformation: { name: 'AI Business Transformation', price: 10000, paper: true, parts: [40, 30, 30], from: true, template: 'Proposal, Transformation' },
+  // The client discounts are in websites.ts. A card works out by itself which one a client gets.
+  'site-page': { name: 'Landing Page', price: SITE_PRICES['site-page'], paper: false, parts: [100] },
+  'site-full': { name: 'Full Website', price: SITE_PRICES['site-full'], paper: false, parts: [50, 50] },
+  'site-crm': { name: 'Website with CRM', price: SITE_PRICES['site-crm'], paper: true, parts: [50, 50] },
   care: { name: 'Monthly Care', price: 300, paper: true, parts: [100], from: true, monthly: true, template: 'Quotation, any small job' },
 };
-export const isBuild = (service?: string) => service === 'starter' || service === 'accelerator' || service === 'transformation';
+export const isPackage = (service?: string): service is 'starter' | 'accelerator' | 'transformation' => service === 'starter' || service === 'accelerator' || service === 'transformation';
+/** Work with a proposal, a signed agreement, stages, tests and a project. The Website with CRM is one, but it isn't a package. */
+export const isBuild = (service?: string) => isPackage(service) || service === 'site-crm';
+/** What a sale counts as for the client price of a website. */
+export const boughtAs = (service?: string): Bought | undefined => (isPackage(service) ? service : service?.startsWith('workshop-') ? 'workshop' : undefined);
+/** What the copy we give clients doesn't have yet. Empty a list once it does, and the note on the card goes away. */
+const PAGES = ['more than one page', 'the page where they change articles, products and reviews'];
+export const TO_BUILD: Record<string, string[]> = { 'site-full': PAGES, 'site-crm': [...PAGES, 'proposals and agreements', 'online signing', 'invoices and receipts'] };
 
 export const LOST: Record<string, string> = {
   price: 'Price', timing: 'Timing', other: 'Someone else chosen', partner: 'Partner said no', trust: 'Didn’t trust AI', notfit: 'Not a fit', silent: 'No reply',
@@ -53,7 +65,7 @@ export const EIGHT: Doubt[] = [
 ];
 
 /** What the messages can use. Dates are already in words. */
-export interface SaleWords { first: string; start?: string; holds?: string; doubt?: string; service?: string; price?: string; amount?: string; due?: string; link?: string;
+export interface SaleWords { first: string; start?: string; holds?: string; doubt?: string; service?: string; price?: string; halves?: boolean; amount?: string; due?: string; link?: string;
   /** With invoices on: they go by themselves, and this is the private page of the open one. */
   sends?: boolean; invoice?: string }
 const note = (w: SaleWords) => (name: string, subject: string, body: string): Message => ({
@@ -77,7 +89,7 @@ export function saleMessages(w: SaleWords): Record<'proposal' | 'quotation' | 'a
   const m = note(w);
   return {
     proposal: m('With the proposal', 'Your proposal, as promised', `Here’s the proposal we talked about. It says what you’d get, what it costs${w.price ? ` (${w.price})` : ''}, how long it takes and what it won’t do.\n\nThe price holds until ${w.holds ?? '[real date]'}. Can we go through it together on [day and time]? It takes 15 minutes.`),
-    quotation: m('Quotation for a small job', 'The price we discussed', `Here’s the price we discussed.\n\nThe work: ${w.service ?? '[one sentence]'}\nThe price: ${w.price ?? '[amount]'}, paid before the work starts\nReady by: [date]\nNot included: [anything they may expect]\n\nThis price holds until ${w.holds ?? '[real date]'}. Reply “yes” and I’ll send the invoice with the bank details.`),
+    quotation: m('Quotation for a small job', 'The price we discussed', `Here’s the price we discussed.\n\nThe work: ${w.service ?? '[one sentence]'}\nThe price: ${w.price ?? '[amount]'}, ${w.halves ? 'half before the work starts and half when you’ve checked it' : 'paid before the work starts'}\nReady by: [date]\nNot included: [anything they may expect]\n\nThis price holds until ${w.holds ?? '[real date]'}. Reply “yes” and I’ll send the invoice with the bank details.`),
     agreed: m('They said yes', w.sends ? 'Your agreement' : 'Your agreement and first invoice', `Thank you for saying yes. ${w.sends ? 'The agreement is attached, and your first invoice comes in its own email.' : 'The agreement and the first invoice are attached.'}\n\nPlease read the agreement before you sign it, and ask me about anything that isn’t clear. We start once it’s signed and the first payment has arrived.`),
     payment: w.invoice ? m('Your invoice', 'Your invoice', `Here’s your invoice for ${w.amount ?? '[amount]'} again: ${w.invoice}\n\nThe bank details are on it. If anything looks wrong, tell me before you pay.`) : !w.link ? m('How to pay', 'How to pay your invoice', `The invoice for ${w.amount ?? '[amount]'} is attached. You can pay by bank transfer, and the bank details are on it. Please use the invoice number as the reference.\n\nIf anything looks wrong, tell me before you pay.`) : m('Payment link', `Your payment link${w.amount ? ` for ${w.amount}` : ''}`, `Here’s the link to pay ${w.amount ?? '[amount]'}: ${w.link}\n\nThe invoice is attached. If anything looks wrong, tell me before you pay.`),
     won: m('Won, the same day', 'We’re ready to start', `Your payment has arrived and the agreement is signed. Thank you. We start on ${w.start ?? '[date]'}.\n\nBefore then I need [list]. If you have a question, write to me here.`),

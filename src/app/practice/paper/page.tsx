@@ -10,7 +10,7 @@ import { paperView } from '@/lib/leads/papers';
 export const metadata: Metadata = { title: 'Practice: a client’s papers', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
-/** A client's page with made-up details. Not on the live website. Add ?show=agreement, paper, sent, quotation, late, closed or gone. */
+/** A client's page with made-up details. Not on the live website. Add ?show=agreement, paper, sent, quotation, website, crm, late, closed or gone. */
 export default async function PracticePaper({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   if (!practice()) notFound();
   const { show = '' } = await searchParams;
@@ -25,6 +25,13 @@ export default async function PracticePaper({ searchParams }: { searchParams: Pr
     DEAL_ACTIONS.deal(lead, lead.deal!, { service: 'workshop-online', currency: 'USD' }, Date.now());
     lead.deal!.plan = { ready: 'Thursday 4 March 2027, 10 AM to 1 PM, Lagos time', siteBy: '2027-03-18', hosting: 60, buy: 'ChatGPT Plus, about $20 a month for each person who wants to practise with it' };
     return page({ ...(previewPaper(lead, 'quotation').view as object), state: 'open' } as PaperView);
+  }
+  if (show === 'website' || show === 'crm') {
+    lead.deal!.papers = []; delete lead.deal!.sentAt; lead.stage = 'ready';
+    DEAL_ACTIONS.deal(lead, lead.deal!, { service: show === 'crm' ? 'site-crm' : 'site-full', currency: 'USD', had: 'starter' }, Date.now());
+    lead.deal!.sheet = { ...lead.deal!.sheet, fit: undefined, worth: 200, software: 20 };
+    lead.deal!.plan = { ...lead.deal!.plan, tools: undefined, handover: undefined, ready: '2027-03-18', hosting: 60 };
+    return page({ ...(previewPaper(lead, show === 'crm' ? 'proposal' : 'quotation').view as object), state: 'open' } as PaperView);
   }
   if (show === 'paper' || show === 'sent') refs[1].pen = { at: new Date().toISOString(), by: 'them', ...(show === 'sent' && { sent: new Date().toISOString() }) };
   return ['agreement', 'paper', 'sent'].includes(show) ? page(paperView(lead, refs[1], papers[1])) : page(paperView(lead, refs[0], papers[0]), paperView(lead, refs[1], papers[1]));

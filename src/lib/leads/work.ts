@@ -26,8 +26,8 @@ export function newWork(lead: Lead, sale: OneSale, now = Date.now()): Work {
   return {
     madeAt: iso(now), start, waited: 0, decides: (sale.papers ?? []).find((p) => p.signed)?.signed!.name ?? clientOf(lead).signer, ...(keeper && { keeper, alerts: keeper }), holidays: usualHolidays(start, service === 'transformation' ? 300 : 120),
     departments: service === 'transformation' ? (departments.length ? departments : ['First department']) : [], live: [], dates: {},
-    access: ACCOUNTS.map(([account, role]) => ({ id: id(), account, owner: clientOf(lead).legal || lead.name, role })),
-    answers: QUESTIONS.map(([topic, ask]) => ({ id: id(), topic, ask, state: 'waiting' })), changes: [], fixes: [],
+    access: ACCOUNTS.filter(([account]) => service !== 'site-crm' || !account.includes('assistant')).map(([account, role]) => ({ id: id(), account, owner: clientOf(lead).legal || lead.name, role })),
+    answers: service === 'site-crm' ? [] : QUESTIONS.map(([topic, ask]) => ({ id: id(), topic, ask, state: 'waiting' })), changes: [], fixes: [],
     tests: service === 'transformation' ? (departments.length ? departments : ['']).flatMap((_, i) => tests(service, i)) : tests(service, 0),
     number: { what: 'People a month who never hear from them a second time', ...(s.missed !== undefined && { before: s.missed, beforeOn: lagosDay(lead.call?.start ?? sale.signedAt!) }) },
   };

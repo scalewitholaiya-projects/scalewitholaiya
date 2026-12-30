@@ -1,6 +1,7 @@
 // Everything that happens to a sale, from the Growth Call to the first payment. No secrets and no internet here,
 // so the practice page runs exactly the same steps as the real one.
-import { EIGHT, LOST, SERVICES, auditCredit, isBuild, saleMessages, type SaleWords } from '../../content/sales.ts';
+import { EIGHT, LOST, SERVICES, auditCredit, boughtAs, isBuild, isPackage, saleMessages, type SaleWords } from '../../content/sales.ts';
+import { SITE_PRICES, isSite, siteOff, sitePrice, type Bought } from '../../content/websites.ts';
 import { iso, log, move, refresh } from './card.ts';
 import { lagosDay, workingDay } from './score.ts';
 import { notPassed } from './work-plan.ts';
@@ -46,13 +47,41 @@ export function priceOf(deal: Pick<Deal, 'price' | 'currency' | 'naira'>): numbe
 const currencyOf = (deal: Pick<Deal, 'currency'>): Money => deal.currency ?? 'USD';
 export const priceText = (deal: Pick<Deal, 'price' | 'currency' | 'naira'>) => { const p = priceOf(deal); return p === undefined ? undefined : money(p, currencyOf(deal)); };
 
+// ---------- the client price of a website ----------
+
+export const BOUGHT: Record<Bought, string> = { workshop: 'a workshop', starter: 'AI Growth Starter', accelerator: 'AI Growth Accelerator', transformation: 'AI Business Transformation' };
+const RANK: Bought[] = ['workshop', 'starter', 'accelerator', 'transformation'];
+/** The biggest thing they bought on this card, once money for it arrived. */
+export const boughtHere = (deal: Pick<Deal, 'past' | 'payments'>): Bought | undefined =>
+  deal.past.filter((s) => !s.lost && deal.payments.some((p) => p.sale === s.sale && counts(p))).map((s) => boughtAs(s.service)).filter((b) => b !== undefined).sort((a, b) => RANK.indexOf(b) - RANK.indexOf(a))[0];
+/** What counts for their price: what Ismail chose, or else what this card shows. */
+export const boughtOf = (deal: Pick<Deal, 'past' | 'payments' | 'had'>): Bought | undefined => (deal.had === 'none' ? undefined : deal.had ?? boughtHere(deal));
+/** Puts the right price for this client on a website. */
+function clientPrice(deal: Deal): void {
+  const site = deal.service, had = boughtOf(deal);
+  delete deal.offer;
+  if (!isSite(site)) return;
+  deal.price = sitePrice(site, had);
+  const share = siteOff(site, had);
+  if (had && share) deal.offer = { share, had, saved: cents(SITE_PRICES[site] - deal.price) / 100 };
+}
+/** The lowest price without taking something out. */
+export const floorOf = (deal: Pick<Deal, 'service' | 'offer'>) => cents((SERVICES[deal.service ?? '']?.price ?? 0) - (deal.offer?.saved ?? 0)) / 100;
+/** The price before the discount, and what comes off, in the client's currency. The two always add up. */
+export function offOf(deal: Pick<Deal, 'price' | 'currency' | 'naira' | 'offer'>): { list: number; saved: number; why: string } | undefined {
+  const price = priceOf(deal), o = deal.offer;
+  if (!o || price === undefined || deal.price === undefined) return undefined;
+  const usd = cents(deal.price + o.saved) / 100, list = deal.currency === 'NGN' ? toNaira(usd, deal.naira!.rate) : usd;
+  return { list, saved: cents(list - price) / 100, why: `${o.share}% off, because you’ve bought ${BOUGHT[o.had]}` };
+}
+
 /** Papers that went out online for this sale and are still open or signed. While they are, what they say can't change on the card. */
 export const live = (deal: OneSale) => (deal.papers ?? []).some((p) => !p.stopped);
 const GONE = 'The papers for this sale have gone out with those details. Take them back first, then change it and send new ones.';
 
 export interface PartDue { what: string; amount: number }
 /** How the price is paid, in the client's currency. The parts always add up. The audit comes off the first one, and only on a build. */
-export function split(deal: Pick<Deal, 'service' | 'price' | 'currency' | 'naira' | 'auditOff'>): PartDue[] {
+export function split(deal: Pick<Deal, 'service' | 'price' | 'currency' | 'naira' | 'auditOff' | 'offer'>): PartDue[] {
   const service = SERVICES[deal.service ?? ''];
   const price = priceOf(deal);
   if (!service || !price) return [];
@@ -64,7 +93,7 @@ export function split(deal: Pick<Deal, 'service' | 'price' | 'currency' | 'naira
     const part = i === service.parts.length - 1 ? left : Math.round((all * share) / 100);
     left -= part;
     const off = i === 0 && isBuild(deal.service) ? Math.round((deal.auditOff ?? 0) * unit) : 0;
-    return { what: `${names[i] ? `${names[i]} of ${service.name}` : `${service.name}${service.monthly ? ', one month' : ''}`}${off ? ', less the audit already paid' : ''}`, amount: (part - off) / unit };
+    return { what: `${names[i] ? `${names[i]} of ${service.name}` : `${service.name}${service.monthly ? ', one month' : ''}`}${deal.offer ? `, with your ${deal.offer.share}% client discount` : ''}${off ? ', less the audit already paid' : ''}`, amount: (part - off) / unit };
   });
 }
 /** What an audit takes off: what they really paid for it, or its price today. */
@@ -168,7 +197,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   },
   deal(_lead, deal, b) {
     const same = (k: 'service' | 'price' | 'currency') => !(k in b) || String(b[k] ?? '') === String(deal[k] ?? '');
-    if (live(deal) && (!same('service') || !same('price') || !same('currency') || 'auditPaid' in b || 'auditOff' in b || (('holdsUntil' in b || 'startOn' in b) && !deal.signedAt))) throw new Refused(GONE);
+    if (live(deal) && (!same('service') || !same('price') || !same('currency') || 'auditPaid' in b || 'auditOff' in b || 'had' in b || (('holdsUntil' in b || 'startOn' in b) && !deal.signedAt))) throw new Refused(GONE);
     if ('service' in b) {
       if (b.service && !Object.hasOwn(SERVICES, b.service)) throw new Refused('Please choose a service from the list.');
       if (b.service !== deal.service) {
@@ -176,20 +205,29 @@ export const DEAL_ACTIONS: Record<string, Step> = {
         if (deal.signedAt || deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled')) throw new Refused('This sale already has a payment or a signature. Press “Start another sale” for a different service.');
         deal.service = b.service || undefined; deal.price = SERVICES[b.service]?.price;
         delete deal.leftOut; delete deal.auditOff; delete deal.naira;
+        clientPrice(deal);
       }
+    }
+    if ('had' in b) {
+      if (b.had && b.had !== 'none' && !Object.hasOwn(BOUGHT, b.had)) throw new Refused('Please choose one from the list.');
+      if (isSite(deal.service) && (deal.agreedAt || deal.signedAt || deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled'))) throw new Refused('They agreed to a price already, so it can’t change.');
+      if (b.had) deal.had = b.had; else delete deal.had;
+      if (isSite(deal.service)) { delete deal.leftOut; clientPrice(deal); }
     }
     if ('price' in b) {
       const price = amount(b.price, 1e6);
       const service = SERVICES[deal.service ?? ''];
       // The rule from the plan: never lower the price without taking something out.
-      if (service && price !== undefined && price < service.price && !text(b.why)) throw new Refused(`${service.name} is ${service.from ? 'from ' : ''}${dollars(service.price)}. For a lower price, write what you took out.`);
-      if (service && price !== undefined && price < service.price) deal.leftOut = text(b.why, 500); else delete deal.leftOut;
+      const low = floorOf(deal);
+      if (service && price !== undefined && price < low && !text(b.why)) throw new Refused(`${service.name} is ${service.from ? 'from ' : ''}${dollars(low)}${deal.offer ? ' for this client' : ''}. For a lower price, write what you took out.`);
+      if (service && price !== undefined && price < low) deal.leftOut = text(b.why, 500); else delete deal.leftOut;
       deal.price = price === undefined ? undefined : cents(price) / 100;
     }
     if ((b.currency === 'NGN' || b.currency === 'USD') && b.currency !== deal.currency) {
       if (deal.agreedAt || deal.paperAt) throw new Refused('They agreed to a price already, so its currency can’t change.');
       deal.currency = b.currency; delete deal.auditOff; delete deal.naira;
     }
+    if ((b.auditPaid || b.auditOff) && !isPackage(deal.service)) throw new Refused('What they paid for an audit comes off a package only.');
     if ('auditPaid' in b) { if (b.auditPaid) deal.auditOff = auditValue(deal); else delete deal.auditOff; }
     if ('auditOff' in b) deal.auditOff = amount(b.auditOff, 1e8) || undefined;
     for (const key of ['holdsUntil', 'startOn'] as const) if (key in b) deal[key] = b[key] ? day(b[key], 'that') : undefined;
@@ -210,7 +248,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   newSale(lead, deal, _b, now) {
     if (!['won', 'lost', 'notfit'].includes(lead.stage)) throw new Refused('Finish this sale first: Won, Lost or Not a fit.');
     const old: OneSale & { sale: number } = { sale: deal.sale };
-    for (const key of ['service', 'price', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost', 'startOn', 'paperAt', 'reached', 'edits', 'plan', 'papers', 'work'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
+    for (const key of ['service', 'price', 'offer', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost', 'startOn', 'paperAt', 'reached', 'edits', 'plan', 'papers', 'work'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
     for (const key of ['promised', 'holdsUntil', 'leftOut', 'promises', 'later', 'notFit'] as const) delete deal[key];
     // An offer from the sale that ended can't be answered any more.
     for (const p of old.papers ?? []) if (!p.yes && !p.signed) p.stopped ??= iso(now);
@@ -287,7 +325,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
     const left = d.work && isBuild(d.service) && notPassed(d.work, d.service as 'starter', b.part);
     if (left) throw new Refused(left);
     d.reached = { ...d.reached, [b.part]: iso(now) };
-    log(lead, 'change', b.part === parts.length - 1 ? 'The system passed their tests' : 'The first department passed its tests', iso(now));
+    log(lead, 'change', d.service === 'site-full' ? 'They checked their website' : b.part === parts.length - 1 ? 'The system passed their tests' : 'The first department passed its tests', iso(now));
   },
   /** Who the invoices are for, where that isn't simply the person on the card. An empty box goes back to the card. */
   billTo(lead, deal, b, now) {
@@ -429,7 +467,7 @@ export function saleWords(lead: Lead, more: Partial<SaleWords> = {}): SaleWords 
   const last = d?.doubts.at(-1);
   return {
     first: lead.name.split(/\s+/)[0], ...(d?.startOn && { start: dateText(d.startOn) }), ...(d?.holdsUntil && { holds: dateText(d.holdsUntil) }),
-    ...(last && { doubt: EIGHT.find((x) => x.key === last.key)?.about }), ...(d?.service && { service: SERVICES[d.service].name }), ...(d && priceText(d) && { price: priceText(d) }), ...more,
+    ...(last && { doubt: EIGHT.find((x) => x.key === last.key)?.about }), ...(d?.service && { service: SERVICES[d.service].name }), ...(d?.service === 'site-full' && { halves: true }), ...(d && priceText(d) && { price: priceText(d) }), ...more,
   };
 }
 export const messagesFor = (lead: Lead, more?: Partial<SaleWords>) => saleMessages(saleWords(lead, more));
@@ -459,11 +497,11 @@ export function proposalNotes(lead: Lead): string {
   const service = SERVICES[d.service ?? ''];
   const cur = currencyOf(d);
   const v = valueCheck(s, priceOf(d));
-  const parts = split(d);
+  const parts = split(d), off = offOf(d);
   const less = isBuild(d.service) && priceOf(d) !== undefined ? d.auditOff : undefined;
   const n = (x: number | undefined, or: string) => (x === undefined ? `[${or}]` : new Intl.NumberFormat('en-US').format(x));
   return `FOR THE PROPOSAL: ${lead.name}${lead.business.name ? `, ${lead.business.name}` : ''}
-Word file to use: ${service && d.currency ? `${service.template}, in ${cur === 'NGN' ? 'naira' : 'dollars'}` : '[choose the service, and where the client is, first]'}
+Word file to use: ${service && !service.template ? 'none. Make this one under Proposals on the card' : service && d.currency ? `${service.template}, in ${cur === 'NGN' ? 'naira' : 'dollars'}` : '[choose the service, and where the client is, first]'}
 
 What you told me
 ${s.words ?? '[the problem, in their words]'}
@@ -477,7 +515,8 @@ ${s.limit ?? '[one honest limit]'}
 
 Price
 ${priceText(d) ?? '[price]'}${d.leftOut ? `. Left out: ${d.leftOut}` : ''}
-${less ? `Audit already paid, taken off: ${money(less, cur)}. The price left: ${money(cents(priceOf(d)! - less) / 100, cur)}
+${off ? `The usual price is ${money(off.list, cur)}. ${off.why}
+` : ''}${less ? `Audit already paid, taken off: ${money(less, cur)}. The price left: ${money(cents(priceOf(d)! - less) / 100, cur)}
 ` : ''}${parts.map((p) => `${p.what}: ${money(p.amount, cur)}`).join('\n') || '[how it is paid]'}
 Software, paid by them: ${s.software === undefined ? '[amount]' : money(s.software, cur)} a month
 ${cur === 'NGN' && d.naira ? `Worked out on: ${dateText(d.naira.on)}\n` : ''}${stages(d)}

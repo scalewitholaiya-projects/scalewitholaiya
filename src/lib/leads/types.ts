@@ -1,6 +1,7 @@
 // One card per person. Everything Module 4 knows about them is on it.
 import type { BrandAnswers } from '../../content/brand-brief.ts';
 import type { Round, StepKey } from '../../content/project.ts';
+import type { Bought } from '../../content/websites.ts';
 import type { Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
 
 export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check';
@@ -149,7 +150,11 @@ export interface Work {
 }
 /** What belongs to one sale. A second sale on the same card starts these again. */
 export interface BillEdit { hold?: string; lines?: BillLine[]; less?: number; due?: string; replaces?: string }
+/** The client price of a website: how much comes off, in hundredths and in dollars, and what they bought that brings it. */
+export interface ClientOff { share: number; had: Bought; saved: number }
 export interface OneSale {
+  /** The price above already has this taken off. */
+  offer?: ClientOff;
   service?: string; price?: number; currency?: Money; naira?: NairaPrice; auditOff?: number;
   sentAt?: string; agreedAt?: string; signedAt?: string; wonAt?: string; handedOver?: string; startOn?: string;
   /** The agreement went to the client. */
@@ -170,6 +175,8 @@ export interface Deal extends OneSale {
   client?: PaperClient;
   /** Who invoices are for, where it differs from the card. */
   billTo?: Partial<BillTo>;
+  /** What they bought before, where this card doesn't show it. "none": nothing that brings a client price. */
+  had?: Bought | 'none';
   promises?: string; leftOut?: string; later?: { on: string; why?: string }; notFit?: string;
 }
 
