@@ -48,6 +48,25 @@ export function followUps(k: Known): Message[] {
   ];
 }
 
+/** For someone who hasn't told him about a problem yet, so nothing here says they have. He met them, or they wrote to him first. */
+export const openers = (k: Known): Message[] => {
+  const hi = k.first ? `Hi ${k.first},` : 'Hi,', hello = `Hello ${k.first || '[name]'}`;
+  return [
+    { name: 'Your first question', subject: 'A question about your business',
+      email: `${hi}\n\nIt was good to talk with you [when or where].\n\nI help business owners reply faster and follow up with customers. What happens in your business when someone new asks about a price?\n\nIsmail`,
+      whatsapp: `${hello}, this is Ismail from Scale with Olaiya. It was good to talk with you [when or where]. What happens in your business when someone new asks about a price?` },
+    { name: 'Offer one free tool', subject: 'A free check that may help',
+      email: `${hi}\n\nThank you for telling me about [their problem]. I have a free [Follow-Up Calculator] that shows what this could be worth each month, using your own numbers.\n\nWould you like the link?\n\nIsmail`,
+      whatsapp: `${hello}, thank you for telling me about [their problem]. I have a free [Follow-Up Calculator] that shows what this could be worth each month, using your own numbers. Would you like the link?` },
+    { name: 'Offer a call', subject: 'A free 20-minute call',
+      email: `${hi}\n\nThis is easier to talk through. I have [Tuesday at 11] or [Wednesday at 3] for a free 20-minute call. Would either one work?\n\nIsmail`,
+      whatsapp: `${hello}, this is easier to talk through. I have [Tuesday at 11] or [Wednesday at 3] for a free 20-minute call. Would either one work?` },
+    { name: 'The only reminder', subject: 'Checking once more',
+      email: `${hi}\n\nI’m checking once more about [their problem]. If it isn’t a good time, that’s fine and I’ll leave it there.\n\nIsmail`,
+      whatsapp: `${hello}, I’m checking once more about [their problem]. If it isn’t a good time, that’s fine and I’ll leave it there.` },
+  ];
+};
+
 export const personal = (k: Known): Message[] => {
   const hi = k.first ? `Hi ${k.first},` : 'Hi,';
   return [

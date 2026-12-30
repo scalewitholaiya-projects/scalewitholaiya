@@ -6,7 +6,7 @@ import { Pick, field, type Act } from '@/components/leads/shared';
 import { short } from '@/components/project/ProjectTabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { CLIENT_WEEK, COSTS, EVERY, PLACES, WORK, type CostKind, type Every, type Place, type WorkKey } from '@/content/business';
+import { CLIENT_WEEK, COSTS, EVERY, LINKED, PLACES, WORK, type CostKind, type Every, type Place, type WorkKey } from '@/content/business';
 import { caresOf, stateOf } from '@/lib/leads/care-plan';
 import { hoursText, jobKey, mondayOf, numbersOf, renews, roomOf, type Cost, type Hour, type Records } from '@/lib/leads/business';
 import { money } from '@/lib/leads/deal';
@@ -110,7 +110,7 @@ function CostsTab({ b, act }: { b: Business; act: Act }) {
             <div><label className="text-sm font-medium" htmlFor="cost-amount">How much</label><div className="mt-1 flex gap-2"><select aria-label="Currency" className={cn(field, 'w-24')} value={f.cur} onChange={(e) => set({ cur: e.target.value as Money })}><option value="USD">$</option><option value="NGN">₦</option></select><Input id="cost-amount" inputMode="decimal" value={f.amount} onChange={(e) => set({ amount: e.target.value })} placeholder="12.99" /></div></div>
             <Pick label="How often" value={f.every} onChange={(v) => set({ every: v as Every })} options={(Object.entries(EVERY) as [string, string][]).filter(([k]) => !back || k === 'once')} />
             <label className="text-sm font-medium">{f.every === 'once' ? 'Day' : 'Day it’s taken'}<Input type="date" className="mt-1 font-normal" value={f.from} onChange={(e) => set({ from: e.target.value })} /></label>
-            {f.kind === 'winning' && <Pick label="Where it ran, for an advert" value={f.place} onChange={(v) => set({ place: v as Place })} options={[['', 'Nowhere, or many places'], ...Object.entries(PLACES)]} />}
+            {f.kind === 'winning' && <Pick label="Where it ran, for an advert" value={f.place} onChange={(v) => set({ place: v as Place })} options={[['', 'Nowhere, or many places'], ...LINKED.map((p): [string, string] => [p, PLACES[p]])]} />}
             {f.kind === 'ai' && <label className="text-sm font-medium">The most it may cost a month<Input className="mt-1 font-normal" inputMode="decimal" value={f.limit} onChange={(e) => set({ limit: e.target.value })} placeholder="10" /></label>}
           </div>
           <Button type="submit" className="mt-5" disabled={busy || !f.what.trim() || !f.amount}>Save</Button>

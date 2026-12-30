@@ -5,11 +5,11 @@ import { CopyButton, Pick, type Act } from '@/components/leads/shared';
 import { short } from '@/components/project/ProjectTabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PAGES, PLACES, WATCHED, type Place } from '@/content/business';
-import { costOn, mondayOf, placesIn, type Records } from '@/lib/leads/business';
+import { LINKED, PAGES, PLACES, WATCHED, type Place } from '@/content/business';
+import { costOn, mondayOf, placesIn, toolsIn, type Records, type ToolLine } from '@/lib/leads/business';
 import { DAY, lagosDay } from '@/lib/leads/score';
 import { Places } from './NumbersDesk';
-import { Panel, Title, WithBusiness } from './shared';
+import { Empty, Panel, Title, WithBusiness } from './shared';
 import type { Business } from './useBusiness';
 
 const SITE = 'https://www.scalewitholaiya.com';
@@ -23,20 +23,34 @@ export const LinksDesk = ({ ask, banner }: { ask: Act; banner?: string }) => <Wi
 export function Links({ b, act }: { b: Business; act: Act }) {
   const today = lagosDay(Date.now()), [page, setPage] = useState(''), [span, setSpan] = useState('4');
   const from = back(mondayOf(today), (Number(span) - 1) * 7), places = useMemo(() => placesIn(b.leads, b.records, (d) => d >= from, (w) => w >= from, (c) => { const months = new Set(Array.from({ length: Number(span) + 1 }, (_, i) => back(today, i * 7).slice(0, 7))); return [...months].reduce((n, m) => { const on = costOn(c, m); return on && on >= from && on <= today ? n + c.amount : n; }, 0); }), [b, from, span, today]);
+  const tools = useMemo(() => toolsIn(b.leads, (d) => d >= from), [b, from]);
   return (
     <div>
       <Title name="Links and views">Use a different link in each place, and every new lead shows you where they came from.</Title>
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <Panel title="Your links" note="Choose the page that should open, then copy the link for the place you’re posting in.">
           <Pick label="Opens" className="max-w-sm" value={page} onChange={setPage} options={PAGES} />
-          <ul className="mt-5 divide-y border-y">{(Object.keys(PLACES) as Place[]).map((p) => <li key={p} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3"><span className="min-w-0"><span className="block font-medium">{PLACES[p]}</span><span className="block break-all text-sm text-muted-foreground">{linkFor(p, page).replace('https://www.', '')}</span></span><CopyButton text={linkFor(p, page)} /></li>)}</ul>
+          <ul className="mt-5 divide-y border-y">{LINKED.map((p) => <li key={p} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3"><span className="min-w-0"><span className="block font-medium">{PLACES[p]}</span><span className="block break-all text-sm text-muted-foreground">{linkFor(p, page).replace('https://www.', '')}</span></span><CopyButton text={linkFor(p, page)} /></li>)}</ul>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Start with the links in your TikTok, Instagram and YouTube profiles, and in your WhatsApp Business profile. The place is remembered only while someone is on your website. If they leave and come back another day, ask them on the call and pick it on their lead card.</p>
         </Panel>
         <Views key={mondayOf(today)} r={b.records} act={act} today={today} />
       </div>
       <Panel className="mt-6" title="What came of it" action={<Pick label="Look at" className="w-44" value={span} onChange={setSpan} options={[['1', 'This week'], ['4', 'Four weeks'], ['13', 'Three months'], ['52', 'One year']]} />}><Places n={{ places }} wide /></Panel>
+      <Panel className="mt-6" title="What each free tool brings" note={`People who opened a tool in ${{ '1': 'this week', '4': 'the last four weeks', '13': 'the last three months', '52': 'the last year' }[span]}, and what they did after. Someone who used two tools counts in both.`}><Tools lines={tools} /></Panel>
     </div>
   );
+}
+
+/** Wait for about this many finished results before judging a tool. */
+const ENOUGH = 30;
+function Tools({ lines }: { lines: ToolLine[] }) {
+  if (!lines.some((t) => t.opened)) return <Empty>Nobody opened a tool in this time.</Empty>;
+  const th = 'py-2 pl-3 text-right font-semibold', num = (n: number, i: number) => <td key={i} className="py-2.5 pl-3 text-right">{n || '–'}</td>;
+  return <>
+    <div className="-mx-2 overflow-x-auto px-2"><table className="w-full min-w-[36rem] text-left text-sm tabular-nums"><thead><tr className="border-b text-xs text-muted-foreground"><th className="py-2 font-semibold">Tool</th><th className={th}>Opened</th><th className={th}>Finished</th><th className={th}>Answered</th><th className={th}>Booked a call</th><th className={th}>Bought</th><th className="py-2 pl-6 font-semibold">Most came from</th></tr></thead>
+      <tbody>{lines.map((t) => <tr key={t.tool} className="border-b last:border-0"><td className="py-2.5 font-medium">{t.name}</td>{[t.opened, t.finished, t.answered, t.calls, t.won].map(num)}<td className="py-2.5 pl-6 text-muted-foreground">{t.from ?? 'Not known'}</td></tr>)}</tbody></table></div>
+    <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Opened means they gave a name and email. Answered means they filled in the seven questions. Don’t judge a tool before about {ENOUGH} people have finished it.</p>
+  </>;
 }
 
 function Views({ r, act, today }: { r: Records; act: Act; today: string }) {

@@ -126,7 +126,7 @@ function resultScreen(r: Result): Node[] {
       keepSection({ warning: COPY.leaving, file: `${r.sample ? 'example-' : ''}website-check-${r.completedAt.slice(0, 10)}.pdf`, pdf: () => buildPdf(r), text: () => reportText(r), mail: mailCard('website-check', () => reportText(r), r.sample), edit: 'Check another page', onedit: again, onrestart: () => { address = ''; again(); } }),
       h('p', { class: 'no-print' }, 'Not sure how to say what you do? ', link('/offer', 'Build a better offer'), '. Want to look beyond your website? ', link('/assessment', 'Try the free business check'), '. Thinking of a new website? ', link('/websites', 'See what we build'), '.')),
     questionsCard('website-check', r.sample, r.sample ? undefined : { website: r.reading.host, missing: buildView({ ...r, have: [] }).missing }),
-    invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: r.sample }),
+    invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: r.sample, prices: 'sites' }),
   ].filter(Boolean) as Node[];
 }
 

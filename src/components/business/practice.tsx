@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import type { Act } from '@/components/leads/shared';
 import { businessStep, type Docs } from '@/lib/leads/business';
 import { practiceBusiness } from '@/lib/leads/practice-business';
+import { cardsOf, prospectAnswered } from '@/lib/leads/prospects';
 import { PRACTICE_BILLING, takeFrom } from '@/lib/leads/practice-invoices';
 import type { Lead } from '@/lib/leads/types';
 import { toFields } from '@/lib/leads/values';
@@ -12,6 +13,7 @@ import { CopyDesk, type Fetch } from './CopyDesk';
 import { HoursDesk } from './HoursDesk';
 import { LinksDesk } from './LinksDesk';
 import { NumbersDesk } from './NumbersDesk';
+import { ProspectsDesk } from './ProspectsDesk';
 import { WaysDesk } from './WaysDesk';
 
 /** A made-up card with nothing on it but a name. */
@@ -28,7 +30,8 @@ export function practiceBusinessAsk(): { ask: Act; fetch: Fetch } {
     async ask(action, body = {}) {
       const { leads, docs } = all();
       if (action === 'numbers') return { leads, docs, rate: { value: 1400, date: new Date().toISOString().slice(0, 10) } };
-      const { doc, change } = businessStep(action, body), copy = structuredClone(docs[doc] ?? {});
+      if (action === 'prospectLead') { const copy = structuredClone(docs.prospects ?? {}); prospectAnswered(body.id)(copy); docs.prospects = copy; return { docs: { prospects: copy } }; }
+      const { doc, change } = businessStep(action, { ...body, cards: cardsOf(leads) }), copy = structuredClone(docs[doc] ?? {});
       change(copy); docs[doc] = copy;
       return { docs: { [doc]: copy } };
     },
@@ -40,7 +43,7 @@ export function practiceBusinessAsk(): { ask: Act; fetch: Fetch } {
   };
 }
 const SAYS = 'Practice page. Every person, hour and amount here is made up, and nothing is saved or sent. A reload starts again.';
-export function PracticeBusiness({ page }: { page: 'numbers' | 'hours' | 'links' | 'copy' | 'ways' | 'check' }) {
+export function PracticeBusiness({ page }: { page: 'numbers' | 'hours' | 'links' | 'copy' | 'ways' | 'check' | 'prospects' }) {
   const { ask, fetch } = useMemo(practiceBusinessAsk, []);
-  return page === 'numbers' ? <NumbersDesk ask={ask} banner={SAYS} /> : page === 'hours' ? <HoursDesk ask={ask} banner={SAYS} /> : page === 'links' ? <LinksDesk ask={ask} banner={SAYS} /> : page === 'ways' ? <WaysDesk ask={ask} banner={SAYS} /> : page === 'check' ? <CheckDesk ask={ask} banner={SAYS} /> : <CopyDesk ask={ask} fetch={fetch} banner={`${SAYS} The file you get holds only made-up records.`} />;
+  return page === 'numbers' ? <NumbersDesk ask={ask} banner={SAYS} /> : page === 'hours' ? <HoursDesk ask={ask} banner={SAYS} /> : page === 'links' ? <LinksDesk ask={ask} banner={SAYS} /> : page === 'ways' ? <WaysDesk ask={ask} banner={SAYS} /> : page === 'check' ? <CheckDesk ask={ask} banner={SAYS} /> : page === 'prospects' ? <ProspectsDesk ask={ask} banner={SAYS} /> : <CopyDesk ask={ask} fetch={fetch} banner={`${SAYS} The file you get holds only made-up records.`} />;
 }

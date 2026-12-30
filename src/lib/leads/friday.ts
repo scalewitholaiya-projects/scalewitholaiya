@@ -2,6 +2,7 @@
 import { POTS } from '../../content/ways.ts';
 import { numbersOf, potsOf, type Records, type Sum } from './business.ts';
 import { SITE } from './config.ts';
+import { prospectSums } from './prospects.ts';
 import { add, nextMonth, weekdayOf } from './days.ts';
 import { counts, money } from './deal.ts';
 import { lagosDay } from './score.ts';
@@ -28,9 +29,10 @@ export function lastSeven(leads: Lead[], now = Date.now()): { leads: number; hot
 
 export interface Friday { subject: string; lines: string[] }
 export function fridayNote(leads: Lead[], r: Records, now = Date.now(), rate?: number): Friday {
-  const today = lagosDay(now), first = Number(today.slice(8)) <= 7, here = today.slice(0, 7), month = first ? nextMonth(here, -1) : here, n = numbersOf(leads, r, { month, now, rate }), week = lastSeven(leads, now), top = n.places.find((p) => p.place && p.leads);
+  const today = lagosDay(now), first = Number(today.slice(8)) <= 7, here = today.slice(0, 7), month = first ? nextMonth(here, -1) : here, n = numbersOf(leads, r, { month, now, rate }), week = lastSeven(leads, now), top = n.places.find((p) => p.place && p.leads), met = prospectSums(r.prospects, add(today, -7), today);
   const lines = [
-    '**The last seven days**', `Received: ${both(week.received)}`, `New leads: ${week.leads}${week.leads ? `, and ${week.hot} hot` : ''}`, `Calls and sales: ${count(week.calls, 'call')} and ${count(week.won, 'sale')}`, '',
+    '**The last seven days**', `Received: ${both(week.received)}`, `New leads: ${week.leads}${week.leads ? `, and ${week.hot} hot` : ''}`, `Calls and sales: ${count(week.calls, 'call')} and ${count(week.won, 'sale')}`,
+    ...(r.prospects.list.length || met.met || met.answered ? [`New businesses: you contacted ${met.met}, and ${met.answered} answered`] : []), '',
     `**${nameOfMonth(month)}${first ? ', the whole month' : ' so far'}**`, `Received: ${both(n.received)}`, `Kept, after costs: ${both(n.kept)}`, `Comes in every month: ${both(n.repeats)}`, `New leads: ${n.leads.count}${top ? `, and most came from ${top.name}` : ''}`, `Calls and sales: ${count(n.calls, 'call')} and ${count(n.won, 'sale')}`,
     `Client work booked: ${Math.round(n.room.booked)} of ${n.room.of} hours. First free start: ${longDay(n.room.free)}`, '',
   ];

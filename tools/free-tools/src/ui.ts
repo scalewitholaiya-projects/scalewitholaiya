@@ -49,8 +49,11 @@ const bookingSoon = (message: string) => popup('Online booking opens soon', (clo
 export const BOOK_BUTTON = 'Book a Growth Call';
 export const WHATSAPP_BUTTON = 'Message Ismail on WhatsApp';
 
+/** Where the prices are. Pressing it is how someone asks, so no tool ever emails a price. */
+export const PRICES = { small: ['/pricing#start-small', 'See what this costs'], sites: ['/websites', 'See our websites and prices'] } as const;
+
 /** The offer of help after a full result. Switched off in the made-up example. */
-export function invitation(o: { heading: string; body: string; message: string; diy: string; paid: string; sample: boolean }): HTMLElement {
+export function invitation(o: { heading: string; body: string; message: string; diy: string; paid: string; sample: boolean; prices?: keyof typeof PRICES }): HTMLElement {
   return h('div', { class: 'band invite no-print' }, h('div', { class: 'wrap' },
     h('h2', {}, o.heading),
     h('p', { class: 'intro' }, o.body),
@@ -63,7 +66,7 @@ export function invitation(o: { heading: string; body: string; message: string; 
               : button(BOOK_BUTTON, () => bookingSoon(o.message), 'primary'),
             button(WHATSAPP_BUTTON, () => whatsappPopup(o.message))),
           h('p', {}, o.diy),
-          h('details', {}, h('summary', {}, 'What if I want someone to build it for me?'), h('p', {}, o.paid)),
+          h('details', {}, h('summary', {}, 'What if I want someone to build it for me?'), h('p', {}, o.paid), h('p', {}, h('a', { href: PRICES[o.prices ?? 'small'][0], target: '_blank', rel: 'noopener' }, PRICES[o.prices ?? 'small'][1]))),
         ]));
 }
 

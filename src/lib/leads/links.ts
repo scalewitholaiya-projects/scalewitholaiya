@@ -1,13 +1,13 @@
 // The links for each place he posts, such as /from/tiktok/offer. One press adds one to that week's total. Nobody is identified, and nothing is stored on their device.
 import { BOOKING_LINK } from '../../content/booking.ts';
-import { isPlace, type Place } from '../../content/business.ts';
+import { LINKED, isPlace, type Place } from '../../content/business.ts';
 import { mondayOf } from './business.ts';
 import { lagosDay } from './score.ts';
 import { addOne } from './store.ts';
 
 /** Where a link leads. It can only be a page of this website, or his own booking page. */
 export function leadsTo(place: string, to: string[], origin: string): { url: string; place?: Place } {
-  const from = isPlace(place) ? place : undefined, path = to.length && to.length <= 4 && to.every((x) => /^[A-Za-z0-9][\w-]{0,80}$/.test(x)) ? to.join('/') : '';
+  const from = isPlace(place) && LINKED.includes(place) ? place : undefined, path = to.length && to.length <= 4 && to.every((x) => /^[A-Za-z0-9][\w-]{0,80}$/.test(x)) ? to.join('/') : '';
   const url = new URL(path === 'book' ? BOOKING_LINK : `/${path}`, origin);
   if (from) url.searchParams.set(path === 'book' ? 'utm_source' : 'from', from);
   return { url: url.href, ...(from && { place: from }) };

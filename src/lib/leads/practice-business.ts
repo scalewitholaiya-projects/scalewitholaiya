@@ -8,7 +8,7 @@ import type { Take } from './invoice.ts';
 import { practiceBuilds } from './practice-care.ts';
 import { practiceDue } from './practice-invoices.ts';
 import { DAY, lagosDay } from './score.ts';
-import type { Billing, Lead } from './types.ts';
+import type { Billing, Lead, Tool } from './types.ts';
 import { workStep } from './work.ts';
 
 type Body = Record<string, any>;
@@ -58,5 +58,15 @@ export function practiceBusiness(make: Make, billing: Billing, take: Take, now =
   press('decide', { chose: 'Two builds open at once, and never three', why: 'A third one makes all three late', on: on(-40), again: on(50) }, 40); press('decide', { chose: 'Show dollar prices to everyone', why: 'One price list is easier to keep right', on: on(-95), again: on(-3) }, 95);
   press('pageUsed', { key: 'numbers', by: 'Ismail' }, 6); press('pageUsed', { key: 'payment', by: 'Ismail' }, 9);
   press('checkSave', { what: 'Proposal for Zara Dental', piece: 'paper', ready: true, yes: ['same', 'sums', 'promise', 'facts', 'clear', 'works', 'private'], found: 1 }, 27); press('checkSave', { what: 'Audit report for Cole and Co', piece: 'report', ready: false, yes: ['same'], found: 3, fix: 'A sum doesn’t add up.' }, 31);
+  // The free tools they came through.
+  const used: Tool[] = ['assessment', 'calculator', 'offer', 'assessment', 'website-check', 'checklist', 'diagnostic', 'prompts'];
+  [...others, sarah, musa, grace, tolu, ben, zara].forEach((lead, i) => { const at = lead.createdAt; lead.tools = { [used[i % used.length]]: { startedAt: at, ...(i % 3 !== 1 && { finishedAt: at }) } }; if (i % 2) lead.answeredAt = at; if (i % 4 === 3) lead.call = { event: `made-up-${i}`, start: at, end: at, status: 'held', bookedAt: at }; });
+  // Businesses he has found, at every step.
+  press('prospectAdd', { many: ['Bright Steps School | School | Yaba | brightsteps.example | Admissions are open, and parents are told to call', 'Glow House | Beauty | Surulere | glowhouse.example | Prices are only given by message', 'Oak Tree Academy | School | Gbagada | oaktree.example | The enquiry form has no reply time', 'Harbour Homes | Property | Lekki | Seen on their sign in Admiralty Way | Six flats to let, one phone line', 'Green Gate School | School | Ikeja | greengate.example | Open day on Saturday', 'Quiet Corner Books | Shop | Ikoyi | quietcorner.example |'].join('\n') }, 9);
+  const found = (name: string) => docs.prospects.list.find((p: { name: string }) => p.name === name).id;
+  press('prospectChoose', { id: found('Oak Tree Academy'), reach: 'visit', next: on(0) }, 2); press('prospectChoose', { id: found('Harbour Homes'), reach: 'intro', by: 'Femi Ade', next: on(3) }, 1);
+  press('prospectChoose', { id: found('Green Gate School'), reach: 'event', by: 'their open day', next: on(-8) }, 8); press('prospectMet', { id: found('Green Gate School'), how: 'event', on: on(-8) }, 8);
+  press('prospectStop', { id: found('Quiet Corner Books') }, 4);
+  docs.prospects.days = { [on(-20)]: { met: 2 }, [on(-15)]: { met: 1, answered: 1 }, ...docs.prospects.days };
   return { leads: [laura, ngozi, femi, sarah, musa, grace, tolu, ben, zara, ...others], docs };
 }

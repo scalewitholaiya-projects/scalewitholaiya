@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { CAME_FROM } from '@/content/business';
 import { morningList } from '@/lib/leads/card';
 import { lagosDay, score, service } from '@/lib/leads/score';
 import { monthOf } from '@/lib/leads/deal';
@@ -22,24 +23,29 @@ const options = (id: string): [string, string][] => QUESTIONS.find((q) => q.id =
 
 function AddLead({ act }: { act: Act }) {
   const [open, setOpen] = useState(false);
-  const empty = { name: '', phone: '', email: '', source: 'WhatsApp', contact: 'talk' };
+  const empty = { name: '', phone: '', email: '', source: 'WhatsApp', contact: '' };
   const [who, setWho] = useState(empty);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [next, setNext] = useState({ what: '', due: '' });
   const text = (key: 'name' | 'phone' | 'email', label: string, type = 'text') => <label className="block text-sm font-medium">{label}<Input type={type} className="mt-1 font-normal" value={who[key]} onChange={(e) => setWho({ ...who, [key]: e.target.value })} /></label>;
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild><Button size="sm"><Plus className="mr-2 h-4 w-4" />Add a lead</Button></DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>Add a lead</DialogTitle><DialogDescription>For someone from WhatsApp, an event or a referral. Fill in only what they told you.</DialogDescription></DialogHeader>
-        <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (await act('add', { ...who, answers })) { setWho(empty); setAnswers({}); setOpen(false); } }}>
+        <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (await act('add', { ...who, answers, next })) { setWho(empty); setAnswers({}); setNext({ what: '', due: '' }); setOpen(false); } }}>
           {text('name', 'Name')}<div className="grid gap-3 sm:grid-cols-2">{text('phone', 'WhatsApp number', 'tel')}{text('email', 'Email, if you have it', 'email')}</div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Pick label="Came from" value={who.source} onChange={(source) => setWho({ ...who, source })} options={['WhatsApp', 'Event', 'Referral', 'Instagram', 'TikTok', 'YouTube', 'Other'].map((s) => [s, s])} />
-            <Pick label="Do they want to talk?" value={who.contact} onChange={(contact) => setWho({ ...who, contact })} options={[['talk', 'Yes, they asked to talk'], ['email', 'Messages are fine for now'], ['', 'They didn’t say']]} />
+            <Pick label="Came from" value={who.source} onChange={(source) => setWho({ ...who, source })} options={CAME_FROM.map((s) => [s, s])} />
+            <Pick label="Do they want to talk?" value={who.contact} onChange={(contact) => setWho({ ...who, contact })} options={[['', 'They didn’t say'], ['talk', 'Yes, they asked to talk'], ['email', 'Messages are fine for now']]} />
           </div>
           <label className="block text-sm font-medium">What the business does<Input className="mt-1 font-normal" value={answers.what ?? ''} onChange={(e) => setAnswers({ ...answers, what: e.target.value })} /></label>
           <div className="grid gap-3 sm:grid-cols-2">{QUESTIONS.filter((q) => q.options.length).map((q) => <Pick key={q.id} label={{ team: 'Team', problem: 'Wants help with', often: 'How often it hurts', timing: 'When', decides: 'Who decides', help: 'Help wanted', what: '' }[q.id]} value={answers[q.id] ?? ''} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} options={[['', 'Not answered'], ...options(q.id)]} />)}</div>
-          <Button type="submit" disabled={!who.name || (!who.phone && !who.email)}>Add this lead</Button>
+          <fieldset className="rounded-lg bg-muted/60 p-4"><legend className="sr-only">Your next step</legend>
+            <div className="grid gap-3 sm:grid-cols-[1fr_auto]"><label className="text-sm font-medium">What you’ll do next<Input className="mt-1 bg-background font-normal" value={next.what} onChange={(e) => setNext({ ...next, what: e.target.value })} placeholder="Call them" /></label><label className="text-sm font-medium">By<Input type="date" className="mt-1 bg-background font-normal" value={next.due} onChange={(e) => setNext({ ...next, due: e.target.value })} /></label></div>
+            <p className="mt-2 text-sm text-muted-foreground">It shows under Today on that day, and in your morning email. Leave both empty to choose it later.</p>
+          </fieldset>
+          <Button type="submit" disabled={!who.name || (!who.phone && !who.email) || Boolean(next.what) !== Boolean(next.due)}>Add this lead</Button>
         </form>
       </DialogContent>
     </Dialog>

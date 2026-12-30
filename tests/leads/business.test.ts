@@ -1,7 +1,7 @@
 // Module 8: the full copy, hours, costs, the numbers page and the links. Every person, amount and record here is made up.
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
-import { GUESS, PAGES, PLACES } from '../../src/content/business.ts';
+import { GUESS, LINKED, PAGES, PLACES } from '../../src/content/business.ts';
 import { act } from '../../src/lib/leads/admin.ts';
 import { about, businessStep, costOn, jobsOf, mondayOf, nextMonth, numbersOf, placeOf, recordsOf, renews, roomOf, unearned, type Cost, type Docs } from '../../src/lib/leads/business.ts';
 import { BadCopy, LISTS, copyWriter, readCopy, textOf, type About } from '../../src/lib/leads/copy.ts';
@@ -204,6 +204,6 @@ describe('links for each place', () => {
   });
   test('views are typed for a week that has begun', async () => {
     const week = mondayOf(today); await act('weekViews', { week, views: { tiktok: '12,400', youtube: 0, print: 5 } }); assert.deepEqual(recordsOf(await docsNow()).views, { [week]: { tiktok: 12400, youtube: 0 } });
-    await assert.rejects(act('weekViews', { week: inDays(1), views: {} }), /choose a week/); await assert.rejects(act('weekViews', { week, views: { tiktok: 'many' } }), /number for TikTok/); assert.equal(Object.keys(PLACES).length, 9);
+    await assert.rejects(act('weekViews', { week: inDays(1), views: {} }), /choose a week/); await assert.rejects(act('weekViews', { week, views: { tiktok: 'many' } }), /number for TikTok/); assert.equal(LINKED.length, 9);
   });
 });
