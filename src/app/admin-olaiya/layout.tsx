@@ -4,7 +4,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, db } from '@/lib/firebase';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { BookOpenCheck, Clock, ScanSearch, HardDriveDownload, Link2, LoaderCircle, LayoutDashboard, BookOpen, ShoppingBag, Mic, LogOut, Star, Calendar, Clapperboard, Newspaper, Wrench, Contact, FileSignature, FolderKanban, Footprints, HeartHandshake, ReceiptText, Sprout, TrendingUp } from 'lucide-react';
+import { BookOpenCheck, CalendarCheck, Clock, ScanSearch, HardDriveDownload, Link2, LoaderCircle, LayoutDashboard, BookOpen, ShoppingBag, Mic, LogOut, Star, Calendar, Clapperboard, Newspaper, Wrench, Contact, FileSignature, FolderKanban, Footprints, HeartHandshake, ReceiptText, Sprout, TrendingUp } from 'lucide-react';
 import { SidebarProvider, Sidebar, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent, SidebarHeader, SidebarMenuBadge } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -18,6 +18,7 @@ const menu = [
   { path: base, label: 'Numbers', icon: LayoutDashboard },
   { path: `${base}/hours`, label: 'Hours and Costs', icon: Clock },
   { path: `${base}/links`, label: 'Links and Views', icon: Link2 },
+  { path: `${base}/content`, label: 'Content', icon: CalendarCheck },
   { path: `${base}/ways`, label: 'How We Work', icon: BookOpenCheck },
   { path: `${base}/check`, label: 'Second Check', icon: ScanSearch },
   { path: `${base}/copy`, label: 'Full Copy', icon: HardDriveDownload },

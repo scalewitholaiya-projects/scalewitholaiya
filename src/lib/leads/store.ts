@@ -298,6 +298,13 @@ export async function businessDocs(): Promise<Docs> {
   } while (page);
   return docs;
 }
+/** One of them, or nothing if it isn't there yet. */
+export async function businessDoc(name: string): Promise<Record<string, unknown>> {
+  const response = await call('GET', `/${BUSINESS}/${name}`);
+  if (response.status === 404) return {};
+  if (!response.ok) throw new Error(`Business: could not read a record (${response.status})`);
+  return fromFields((await response.json() as Doc).fields ?? {});
+}
 /** Changes one of them. If two things happen at once, the second reads it again, so neither is lost. */
 export async function changeBusiness(name: string, change: (doc: Record<string, unknown>) => void): Promise<Record<string, unknown>> {
   for (let attempt = 0; attempt < 6; attempt++) {

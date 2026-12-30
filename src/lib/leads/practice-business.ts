@@ -58,6 +58,11 @@ export function practiceBusiness(make: Make, billing: Billing, take: Take, now =
   press('decide', { chose: 'Two builds open at once, and never three', why: 'A third one makes all three late', on: on(-40), again: on(50) }, 40); press('decide', { chose: 'Show dollar prices to everyone', why: 'One price list is easier to keep right', on: on(-95), again: on(-3) }, 95);
   press('pageUsed', { key: 'numbers', by: 'Ismail' }, 6); press('pageUsed', { key: 'payment', by: 'Ismail' }, 9);
   press('checkSave', { what: 'Proposal for Zara Dental', piece: 'paper', ready: true, yes: ['same', 'sums', 'promise', 'facts', 'clear', 'works', 'private'], found: 1 }, 27); press('checkSave', { what: 'Audit report for Cole and Co', piece: 'report', ready: false, yes: ['same'], found: 3, fix: 'A sum doesn’t add up.' }, 31);
+  // The content list: people who were filmed, and a post that is ready. The weeks themselves are the real plan.
+  const film = (name: string, business: string, ago: number, shows: string[]) => { press('filmedAdd', { name, business, on: on(-ago), shows, signed: true }, ago); return docs.filmed.list.at(-1).id as string; };
+  press('filmedSeen', { id: film('Bisi Ola', 'Ola Hair Studio', 9, ['face', 'name', 'business']) }, 7); film('Emeka Nduka', 'Nduka Phones', 2, ['face']);
+  const down = film('Rita James', 'James Bakery', 30, ['face', 'name']); press('filmedSeen', { id: down }, 28); press('filmedAsk', { id: down }, 3);
+  press('postStage', { id: '2027-01-04_1', stage: 'made' });
   // The free tools they came through.
   const used: Tool[] = ['assessment', 'calculator', 'offer', 'assessment', 'website-check', 'checklist', 'diagnostic', 'prompts'];
   [...others, sarah, musa, grace, tolu, ben, zara].forEach((lead, i) => { const at = lead.createdAt; lead.tools = { [used[i % used.length]]: { startedAt: at, ...(i % 3 !== 1 && { finishedAt: at }) } }; if (i % 2) lead.answeredAt = at; if (i % 4 === 3) lead.call = { event: `made-up-${i}`, start: at, end: at, status: 'held', bookedAt: at }; });

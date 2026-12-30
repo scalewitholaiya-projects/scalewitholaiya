@@ -50,6 +50,9 @@ const nextConfig: NextConfig = {
     return [
       // Short addresses to say out loud. They all lead to the brand questions.
       ...['brand', 'build-a-brand', 'buildmybrand'].map((name) => ({ source: `/${name}`, destination: '/build-my-brand', permanent: false })),
+      // Two free tools with addresses that are easy to say in a video.
+      { source: '/plan', destination: '/diagnostic', permanent: false },
+      { source: '/check', destination: '/assessment', permanent: false },
       // The 2x Revenue Roadmap offer has closed.
       { source: '/2x-revenueroadmap', destination: '/pricing', permanent: false },
       // Page to Purpose now registers people on WhatsApp. Old links to the form go there.

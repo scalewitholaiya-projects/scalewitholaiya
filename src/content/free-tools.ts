@@ -3,7 +3,7 @@ import { Calculator, ClipboardCheck, Clock, Globe, MessageSquareText, PenLine, R
 export type ToolId = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check';
 export type FreeTool = { id: ToolId; icon: LucideIcon; title: string; text: string; button: string; before: string; after: string };
 
-/** The Offer Builder is the main one and always comes first. "before" and "after" are for the moving display. */
+/** The Offer Builder is the main one. It comes first unless the week's content is about another tool. "before" and "after" are for the moving display. */
 export const freeTools: FreeTool[] = [
   { id: 'offer', icon: PenLine, title: 'Offer Builder', text: 'Turn what you sell into a clear offer, with words you can send to customers today.', button: 'Build Your Offer Free', before: 'An offer that sounds like everyone else’s', after: 'An offer people understand' },
   { id: 'website-check', icon: Globe, title: 'Website Check', text: 'Type your web address and see what a new customer would notice, and what to fix first.', button: 'Check My Website Free', before: 'Visitors look, then leave', after: 'The first three things to fix' },
@@ -13,3 +13,6 @@ export const freeTools: FreeTool[] = [
   { id: 'prompts', icon: MessageSquareText, title: 'Ready-Made Prompts', text: 'Pick from 24 ready-made pieces of writing, add your own details, and copy.', button: 'Get the Free Prompts', before: 'Staring at a blank page', after: 'Words ready to copy' },
   { id: 'diagnostic', icon: Route, title: '30-Day Growth Plan', text: 'Bring your customers, sales and time into one clear plan: what to do first, and how to tell if it worked.', button: 'Build My 30-Day Plan', before: 'Trying to fix everything at once', after: 'One clear plan for 30 days' },
 ];
+
+/** The same seven, with this week's tool in front. */
+export const toolsFrom = (first?: ToolId): FreeTool[] => { const tool = freeTools.find((t) => t.id === first); return tool ? [tool, ...freeTools.filter((t) => t !== tool)] : freeTools; };
