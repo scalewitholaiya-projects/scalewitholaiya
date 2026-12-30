@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Check, Copy, Loader2, Pencil } from 'lucide-reac
 import { Button } from '@/components/ui/button';
 import { POINTS_NOTICE, SAVE_NOTICE, STEPS, asked, briefText, cleanBrand, filled, unmet, words, type Answer, type BrandAnswers } from '@/content/brand-brief';
 import { BOOKING_LINK } from '@/content/booking';
+import { foundPlace } from '@/lib/found';
 import { cn } from '@/lib/utils';
 import { WHATSAPP_ASK } from '../../../tools/free-tools/src/questions/data.v1';
 import { BrandSheet } from './BrandSheet';
@@ -76,7 +77,7 @@ export function BriefForm() {
 
   const save = async (done: boolean): Promise<'ok' | 'later' | 'full'> => {
     try {
-      const response = await fetch('/api/brand', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...who, answers, done, ref: kept.ref }), signal: AbortSignal.timeout(20_000) });
+      const response = await fetch('/api/brand', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...who, answers, done, ref: kept.ref, place: foundPlace() }), signal: AbortSignal.timeout(20_000) });
       const got = await response.json().catch(() => ({}));
       if (!got.ok) return got.why === 'full' ? 'full' : 'later';
       if (got.practice) { setPractice(true); try { localStorage.setItem(PRACTICE, JSON.stringify({ ...who, answers: cleanBrand(answers), done })); } catch { /* storage is off */ } }

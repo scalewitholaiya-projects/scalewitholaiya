@@ -14,6 +14,7 @@ import { projectLooks } from './work-plan.ts';
 import { dueEmail } from './sequences.ts';
 import type { CheckId } from '../website-check/read.ts';
 import { allLeads, changeLead, findByEmail, getLead, getSettings, saveSettings, upsertLead } from './store.ts';
+import type { Place } from '../../content/business.ts';
 import { DEALS, RESTING, SALES, TOOL_NAMES, type Call, type Lead, type Settings, type Tool } from './types.ts';
 
 const HOUR = 3_600_000;
@@ -21,13 +22,13 @@ const stopped = (lead: Lead) => lead.stage === 'stop';
 
 // ---------- the free tools ----------
 
-export async function toolStarted(o: { name: string; email: string; tool: Tool; tips: boolean }): Promise<void> {
+export async function toolStarted(o: { name: string; email: string; tool: Tool; tips: boolean; place?: Place }): Promise<void> {
   const now = iso();
   await upsertLead(o, TOOL_NAMES[o.tool], (lead, isNew) => {
     const known = lead.tools[o.tool];
     if (known && !o.tips) return false;
     if (!known) { lead.tools[o.tool] = { startedAt: now }; log(lead, 'tool', `Started ${TOOL_NAMES[o.tool]}`, now); }
-    if (!isNew) lead.source.latest = TOOL_NAMES[o.tool];
+    if (!isNew) lead.source.latest = TOOL_NAMES[o.tool]; else if (o.place) lead.source.place = o.place;
     delete lead.imported;
     // A tick on the form never undoes a stop, because anyone could type their address. Ismail can, once they ask him.
     if (o.tips && !stopped(lead) && (!lead.may.tips || lead.may.tips.stoppedAt)) lead.may.tips = { at: now, wording: `“${TIPS_ASK}” (${WORDING_VERSION})` };
@@ -67,13 +68,14 @@ export async function toolFinished(email: string, tool: Tool, seen?: Found, wait
 
 // ---------- the seven questions ----------
 
-export interface Given { name: string; email: string; from: string; answers: Answers; contact: 'talk' | 'email'; /** The version of the notice about points that was above the questions. */ notice?: string; phone?: string; whatsapp: boolean }
+export interface Given { name: string; email: string; from: string; answers: Answers; contact: 'talk' | 'email'; /** The version of the notice about points that was above the questions. */ notice?: string; phone?: string; whatsapp: boolean; /** The place in the link they came through, in the same visit. */ place?: Place }
 
 export async function answered(given: Given): Promise<void> {
   const now = iso();
   let hot = false;
   let back = false;
-  const lead = await upsertLead(given, given.from, (card) => {
+  const lead = await upsertLead(given, given.from, (card, isNew) => {
+    if (isNew && given.place) card.source.place = given.place;
     hot = false;
     back = stopped(card);
     // New answers replace old ones. A question they skipped this time keeps its earlier answer.
@@ -115,7 +117,7 @@ async function hotAlert(settings: Settings, lead: Lead): Promise<void> {
 
 // ---------- Growth Calls ----------
 
-export interface Booking { event: string; name: string; email: string; start: string; end: string; join?: string; reschedule?: string; cancel?: string; answers: Answers; phone?: string; zone?: string; bookedAt: string }
+export interface Booking { event: string; name: string; email: string; start: string; end: string; join?: string; reschedule?: string; cancel?: string; answers: Answers; phone?: string; zone?: string; bookedAt: string; place?: Place }
 
 export async function callBooked(b: Booking): Promise<void> {
   const now = iso();
@@ -130,7 +132,7 @@ export async function callBooked(b: Booking): Promise<void> {
     card.call = { event: b.event, start: b.start, end: b.end, status: 'booked', bookedAt: b.bookedAt, ...(b.join && { join: b.join }), ...(b.reschedule && { reschedule: b.reschedule }), ...(b.cancel && { cancel: b.cancel }), ...(b.zone && { zone: b.zone }) };
     card.answers = { ...b.answers, ...card.answers };
     if (b.phone && !card.phone) card.phone = b.phone;
-    if (!isNew) card.source.latest = 'Growth Call';
+    if (!isNew) card.source.latest = 'Growth Call'; else if (b.place) card.source.place = b.place;
     // Booking asks us to contact them about the call. It is not a yes to tips or WhatsApp messages.
     delete card.repliedAt;
     delete card.imported;

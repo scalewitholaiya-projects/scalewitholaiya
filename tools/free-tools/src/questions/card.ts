@@ -1,7 +1,7 @@
 // The seven questions after a result. Shown only when the website says they are switched on.
 // Nothing is sent until the visitor presses the button, and "No, thank you" sends nothing at all.
 import { CONTACT } from '../contact.ts';
-import { visitor, type Tool } from '../details.ts';
+import { placeHere, visitor, type Tool } from '../details.ts';
 import { icon } from '../art.ts';
 import { announce, h } from '../dom.ts';
 import { BOOK_BUTTON, button, clearError, radioGroup, showErrors } from '../ui.ts';
@@ -56,7 +56,7 @@ export function questionsCard(tool: Tool | null, sample = false, found?: Found):
     })) return;
     if (extra.contact === 'no') return show('declined');
     show('sending', false);
-    const ok = await post({ kind: 'answers', tool: tool ?? undefined, name: who.name, email: who.email, answers, notice: NOTICE_VERSIONS[0], contact: extra.contact, phone: phone || undefined, whatsapp: Boolean(phone) && extra.whatsapp })
+    const ok = await post({ kind: 'answers', tool: tool ?? undefined, name: who.name, email: who.email, answers, notice: NOTICE_VERSIONS[0], contact: extra.contact, phone: phone || undefined, whatsapp: Boolean(phone) && extra.whatsapp, place: placeHere() })
       .then((r) => r.ok).catch(() => false);
     show(ok ? 'sent' : 'failed');
     announce(ok ? 'Your answers were sent to Ismail.' : 'Your answers were not sent. Please try again.');

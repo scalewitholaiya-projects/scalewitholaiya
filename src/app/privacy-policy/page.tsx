@@ -16,7 +16,7 @@ const emailed = resultsEmailOn();
 const leads = leadsOn() || practice();
 
 const PrivacyPolicyPage = () => (
-  <LegalPage updated={leads ? '29 December 2026' : '25 December 2026'}
+  <LegalPage updated={leads ? '30 December 2026' : '25 December 2026'}
     title="Privacy Policy"
     intro="This page explains, in plain words, what personal details we collect, why we collect them and the choices you have."
   >
@@ -46,6 +46,7 @@ const PrivacyPolicyPage = () => (
         <li><strong>Calls and messages:</strong> what you share when you book a call, email us, send a WhatsApp message or work with us.</li>
         <li><strong>Shop orders:</strong> when you check out, WhatsApp opens with your order details filled in. We receive them, along with your WhatsApp number, only if you send the message.</li>
         <li><strong>Button clicks:</strong> we count clicks on some buttons. We store only the totals, not who clicked.</li>
+        {leads && <li><strong>Links we share:</strong> some of our links carry the name of the place we posted them, such as TikTok or a flyer. We count how often each one is opened, as a total only. If you use a free tool, register a brand or book a call in the same visit, we note that place with your details, so we know where people find us. We store nothing on your device for this.</li>}
       </ul>
       <p>Please do not send us passwords, card numbers or other people’s private details.</p>
     </LegalSection>

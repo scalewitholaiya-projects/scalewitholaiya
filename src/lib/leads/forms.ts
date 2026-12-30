@@ -1,5 +1,6 @@
 // Checks what the website's own forms and Calendly send in, before any of it reaches a card.
 import { NOTICE_VERSIONS, cleanAnswers, type Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
+import { isPlace } from '../../content/business.ts';
 import { cleanPhone, validEmail } from './guard.ts';
 import { TOOL_NAMES, isTool, type Tool } from './types.ts';
 import type { Booking, Found, Given } from './run.ts';
@@ -25,7 +26,7 @@ export function readForm(body: unknown): Form {
   // Without a clear yes, nothing is kept. The form itself doesn't send a "no" at all.
   if (b.kind !== 'answers' || !name || (b.contact !== 'talk' && b.contact !== 'email')) return null;
   const phone = cleanPhone(b.phone);
-  return { kind: 'answers', given: { name, email, from: isTool(b.tool) ? TOOL_NAMES[b.tool] : 'Questions page', answers: cleanAnswers(b.answers), contact: b.contact, ...(NOTICE_VERSIONS.includes(b.notice as string) && { notice: b.notice as string }), ...(phone && { phone }), whatsapp: Boolean(phone) && b.whatsapp === true } };
+  return { kind: 'answers', given: { name, email, from: isTool(b.tool) ? TOOL_NAMES[b.tool] : 'Questions page', answers: cleanAnswers(b.answers), contact: b.contact, ...(NOTICE_VERSIONS.includes(b.notice as string) && { notice: b.notice as string }), ...(phone && { phone }), whatsapp: Boolean(phone) && b.whatsapp === true, ...(isPlace(b.place) && { place: b.place }) } };
 }
 
 const PROBLEMS: [RegExp, string][] = [[/enquir|lead/i, 'enquiries'], [/repl/i, 'replies'], [/follow/i, 'followup'], [/clos|sales/i, 'closing'], [/time/i, 'time']];
@@ -50,10 +51,12 @@ export function readCalendly(message: unknown): CalendlyNews {
     else if (/whatsapp|phone/i.test(question)) phone ??= cleanPhone(answer);
   }
   if (!answers.problem) delete answers.problem;
+  // Calendly passes on the place that our link to it carried.
+  const place = text(p.tracking?.utm_source, 40).toLowerCase();
   const link = (v: unknown) => (typeof v === 'string' && /^https:\/\/[^\s"<>()]+$/.test(v) ? v : undefined);
   return { kind: 'booked', booking: {
     event: s.uri, name: text(p.name, 80) || email.split('@')[0], email, start: new Date(s.start_time).toISOString(), end: new Date(s.end_time).toISOString(),
     join: link(s.location?.join_url), reschedule: link(p.reschedule_url), cancel: link(p.cancel_url), answers, phone,
-    zone: text(p.timezone, 60) || undefined, bookedAt: new Date(p.created_at ?? m!.created_at ?? Date.now()).toISOString(),
+    zone: text(p.timezone, 60) || undefined, bookedAt: new Date(p.created_at ?? m!.created_at ?? Date.now()).toISOString(), ...(isPlace(place) && { place }),
   } };
 }
