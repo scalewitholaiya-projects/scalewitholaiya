@@ -562,7 +562,7 @@ function previewScreen(): Node[] {
         h('section', {}, h('h2', {}, 'Want to go deeper?'), h('p', {}, 'Check your price, add real proof, write a fair promise, or see your private report.'), h('div', { class: 'buttons' }, button('Improve one thing', () => go('/refine')), button('See my private report', () => go('/report')))),
         )),
     questionsCard('offer', state.sample),
-    invitation({ heading: help.heading, body: help.body, message: inviteRequest, diy: COPY.diy, paid: help.paid, sample: state.sample }),
+    invitation({ heading: help.heading, body: help.body, message: inviteRequest, diy: COPY.diy, paid: help.paid, sample: state.sample, prices: 'sites' }),
   ];
 }
 

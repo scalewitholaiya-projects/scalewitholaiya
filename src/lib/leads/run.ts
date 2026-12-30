@@ -7,6 +7,7 @@ import { deliver, takeBack, tellIsmail, leaveNewsletter } from './email.ts';
 import { iso, log, morningList, move, refresh, summary, whenText } from './card.ts';
 import { DAY, lagosDay, service, track } from './score.ts';
 import { recordsOf } from './business.ts';
+import { clearOld, dueProspects, prospectsOf, whatNext } from './prospects.ts';
 import { fridayNote, isFriday, type Friday } from './friday.ts';
 import { checkPayments, officialRate, paymentsReady, unsettled } from './pay.ts';
 import { careNews } from './care-plan.ts';
@@ -15,7 +16,7 @@ import { dailyPages } from './watch.ts';
 import { projectLooks } from './work-plan.ts';
 import { dueEmail } from './sequences.ts';
 import type { CheckId } from '../website-check/read.ts';
-import { allLeads, businessDocs, changeLead, findByEmail, getLead, getSettings, saveSettings, upsertLead } from './store.ts';
+import { allLeads, businessDocs, changeBusiness, changeLead, findByEmail, getLead, getSettings, saveSettings, upsertLead } from './store.ts';
 import type { Place } from '../../content/business.ts';
 import { DEALS, RESTING, SALES, TOOL_NAMES, type Call, type Lead, type Settings, type Tool } from './types.ts';
 
@@ -274,6 +275,13 @@ async function fridayPart(settings: Settings, now: number): Promise<Friday | und
   return fridayNote(leads, recordsOf(docs), now, rate?.value);
 }
 
+/** Clears the businesses that never answered, and gives the ones he planned to meet today. */
+async function dailyProspects(now: number) {
+  let { list } = prospectsOf((await businessDocs()).prospects);
+  if (clearOld({ list: [...list] }, now)) list = prospectsOf(await changeBusiness('prospects', (d) => { clearOld(d, now); })).list;
+  return dueProspects(list, now).map((p) => ({ id: '', name: p.name, text: whatNext(p) }));
+}
+
 export async function dailyRun(now = Date.now()): Promise<Report> {
   const settings = await getSettings();
   const report: Report = { sent: [], closed: 0, hot: 0, skipped: 0, note: '' };
@@ -344,6 +352,8 @@ export async function dailyRun(now = Date.now()): Promise<Report> {
     if (care.length) morning.push({ title: 'Monthly Care to look at', items: care });
     if (after.length) morning.push({ title: 'After the work', items: after });
   }
+  const meet = await dailyProspects(now).catch((error) => { console.error('Prospects: the daily look failed', error instanceof Error ? error.message : 'error'); return []; });
+  if (meet.length) morning.push({ title: 'New businesses to meet', items: meet });
   const rows = morning.flatMap((s) => [`**${s.title}**`, ...s.items.map((i) => `${i.name}: ${i.text}`), '']);
   // On Fridays the email always comes, with the week's numbers on top. If they can't be worked out, he still gets his list.
   const friday = isFriday(now) ? await fridayPart(settings, now).catch((error) => { console.error('Friday numbers: not made today', error instanceof Error ? error.message : 'error'); return undefined; }) : undefined;

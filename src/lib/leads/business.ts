@@ -11,7 +11,8 @@ import { add, mondayOf, nextMonth, weekdayOf } from './days.ts';
 import { Refused, counts, isDay, monthOf as salesIn, money, priceOf, saleName } from './deal.ts';
 import { incomeOf } from './income.ts';
 import { DAY, lagosDay } from './score.ts';
-import type { Lead, Money, OneSale, Payment } from './types.ts';
+import { TOOL_NAMES, type Lead, type Money, type OneSale, type Payment, type Tool } from './types.ts';
+import { PROSPECT_ACTIONS, dueProspects, prospectsOf, type Prospects } from './prospects.ts';
 import { WAY_ACTIONS, reviewWeek, waysOf, type Ways } from './ways.ts';
 import { nameOf, planOfWork, projectsOf } from './work-plan.ts';
 
@@ -30,6 +31,8 @@ export interface Records {
   copy?: { at: string; records: number };
   /** How each job is done, the Friday reviews, the decisions and the checks. */
   ways: Ways;
+  /** Businesses he has found but not spoken to yet. */
+  prospects: Prospects;
 }
 export type Docs = Record<string, Record<string, any>>;
 /** The records as the database keeps them, put together. Hours sit in one record for each month, and links in one for each week. */
@@ -37,7 +40,7 @@ export function recordsOf(docs: Docs): Records {
   const of = (start: string) => Object.entries(docs).filter(([name]) => name.startsWith(start));
   return {
     hours: of('hours-').flatMap(([, d]) => (d.list ?? []) as Hour[]).sort((a, b) => b.on.localeCompare(a.on)), costs: docs.costs?.list ?? [], jobs: docs.jobs ?? {},
-    views: docs.views ?? {}, taps: Object.fromEntries(of('taps-').map(([name, d]) => [name.slice(5), d])), ...(docs.copy?.at && { copy: docs.copy as Records['copy'] }), ways: waysOf(docs),
+    views: docs.views ?? {}, taps: Object.fromEntries(of('taps-').map(([name, d]) => [name.slice(5), d])), ...(docs.copy?.at && { copy: docs.copy as Records['copy'] }), ways: waysOf(docs), prospects: prospectsOf(docs.prospects),
   };
 }
 
@@ -101,6 +104,7 @@ export const BUSINESS_ACTIONS: Record<string, (b: Body, now: number) => Step> = 
   },
   copyMade(b, now) { const records = Math.round(number(b.records, 1e9, 'That isn’t a copy.')); return { doc: 'copy', change: (d) => { d.at = new Date(now).toISOString(); d.records = records; } }; },
   ...WAY_ACTIONS,
+  ...PROSPECT_ACTIONS,
 };
 export function businessStep(action: string, b: Body, now = Date.now()): Step {
   if (!Object.hasOwn(BUSINESS_ACTIONS, action)) throw new Refused('That is not something this page can do.');
@@ -237,6 +241,23 @@ export function placesIn(leads: Lead[], r: Records, inside: (day: string) => boo
   return lines.filter((l) => l.views || l.taps || l.leads || l.calls || l.won || l.spent.usd || l.spent.ngn).sort((a, b) => Number(!a.place) - Number(!b.place) || b.leads - a.leads || (b.taps ?? 0) - (a.taps ?? 0));
 }
 
+// ---------- what each free tool brings, Module 3 ----------
+
+export interface ToolLine { tool: Tool; name: string; opened: number; finished: number; answered: number; calls: number; won: number; from?: string }
+/** From the people who opened a tool in these days. Someone who used two tools counts in both, and only for what came after each one. */
+export function toolsIn(leads: Lead[], inside: (day: string) => boolean): ToolLine[] {
+  return (Object.keys(TOOL_NAMES) as Tool[]).map((tool) => {
+    const mine = leads.filter((l) => l.tools[tool] && inside(lagosDay(l.tools[tool]!.startedAt))), many = (is: (l: Lead, since: string) => unknown) => mine.filter((l) => is(l, l.tools[tool]!.startedAt)).length;
+    const places = new Map<Place, number>(); for (const l of mine) { const p = placeOf(l); if (p) places.set(p, (places.get(p) ?? 0) + 1); }
+    const top = [...places].sort((a, b) => b[1] - a[1])[0];
+    return {
+      tool, name: TOOL_NAMES[tool], opened: mine.length, finished: many((l) => l.tools[tool]!.finishedAt), answered: many((l, since) => l.answeredAt && l.answeredAt >= since),
+      calls: many((l, since) => l.history.some((h) => h.kind === 'call' && h.at >= since && h.text.startsWith('Booked a Growth Call')) || (l.call?.bookedAt ?? '') >= since), won: many((l, since) => salesOf(l).some((s) => s.wonAt && s.wonAt >= since)),
+      ...(top && { from: PLACES[top[0]] }),
+    };
+  }).sort((a, b) => b.won - a.won || b.calls - a.calls || b.opened - a.opened);
+}
+
 export function numbersOf(leads: Lead[], r: Records, o: { month?: string; now?: number; rate?: number } = {}): Numbers {
   const now = o.now ?? Date.now(), today = lagosDay(now), this_ = today.slice(0, 7), month = o.month ?? this_, rate = o.rate;
   const income = { USD: incomeOf(leads, 'USD', now, 18), NGN: incomeOf(leads, 'NGN', now, 18) };
@@ -291,6 +312,8 @@ export function numbersOf(leads: Lead[], r: Records, o: { month?: string; now?: 
   if (room.jobs.length && !r.hours.some((h) => h.on >= add(today, -4))) need('No hours are recorded for the last few days. Your prices and dates depend on them.', 'hours', 'Add hours');
   // Once he has done one review, a missed one shows from Friday until it's done or the next Friday comes.
   if (Object.keys(r.ways.reviews).length && !r.ways.reviews[reviewWeek(r.ways, now)]?.at && (day === 5 || day === 6 || day === 0 || reviewWeek(r.ways, now) === lastWeek)) need(day === 5 ? 'It’s Friday. Do your review, or the 20-minute one.' : 'Friday’s review isn’t done yet. The short one takes 20 minutes.', 'ways?tab=friday', 'Open the review');
+  const meet = dueProspects(r.prospects.list, now).length;
+  if (meet) need(`${count(meet, 'business is', 'businesses are')} due for a visit, an introduction or a look today.`, 'prospects', 'Open prospects');
   for (const d of r.ways.decisions) if (d.again && d.again <= today && !d.over) need(`You said you’d look at this again: ${d.chose}`, 'ways?tab=decisions', 'Open decisions');
   const done = [3, 2, 1].map((i) => nextMonth(this_, -i)).map((m) => about(kept(m), rate));
   if (done.every((x) => x !== undefined) && done[0]! > 0 && done[1]! < done[0]! && done[2]! < done[1]!) need('You kept less money two months in a row. Stop one tool first, then look at your prices.', 'hours?tab=costs', 'Open costs');

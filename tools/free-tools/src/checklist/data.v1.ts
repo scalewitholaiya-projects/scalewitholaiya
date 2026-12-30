@@ -19,7 +19,7 @@ export const COPY = {
   inviteBody: 'Bring one job you do again and again. In 20 minutes, you and Ismail look at who does what, and agree a safe first test.',
   inviteRequest: 'Hi Ismail, I’ve just used your time back checklist. Could we spend 20 minutes on one job I do again and again, and a safe way to test it? I’ll leave out customer details.',
   diy: 'Happy to do it yourself? Save your result, start with the first step, and check it again on day 7.',
-  paidStep: 'We build a system for one job, plan for when things go wrong, test it, and look at the results with you. This part is paid. You only hear about it if you ask.',
+  paidStep: 'We build a system for one job, plan for when things go wrong, test it, and look at the results with you. Or we teach your whole team in a workshop. This part is paid. You only hear about it if you ask.',
 };
 
 export const GOAL = {

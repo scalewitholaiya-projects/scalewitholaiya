@@ -3,7 +3,7 @@
 import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { PROPOSAL_DAYS, auditCredit, isBuild } from '../../content/sales.ts';
 import { workNext } from './work-plan.ts';
-import { DEALS, type Group, type Lead, type NextStep } from './types.ts';
+import { DEALS, type Group, type Lead, type NextStep, type Tool } from './types.ts';
 
 export const DAY = 86_400_000;
 export const POINTS = {
@@ -61,16 +61,23 @@ export function score(lead: Lead, now = Date.now()): Scored {
 }
 
 /** Where the conversation could start. Ismail still diagnoses before he recommends. */
+const AUDIT = `AI Business Growth Audit, $${auditCredit}`, WORKSHOP = 'Team workshop, from $1,299.99', SESSION = 'Strategy Session, $99.99 online', STARTER = 'Starter, from $3,214';
+/** Where each free tool leads, for someone who skipped the questions. From the Module 3 plan. */
+const AFTER: Record<Tool, (alone: boolean) => string> = {
+  offer: () => `${SESSION}, or a Landing Page, $150`, diagnostic: () => AUDIT, assessment: () => AUDIT, calculator: () => `${AUDIT}, then ${STARTER}`,
+  'website-check': () => 'Landing Page, $150, or Full Website, $1,500', prompts: (alone) => (alone ? SESSION : WORKSHOP), checklist: (alone) => (alone ? SESSION : WORKSHOP),
+};
+const newestTool = (lead: Lead) => (Object.entries(lead.tools) as [Tool, { startedAt: string }][]).sort((a, b) => b[1].startedAt.localeCompare(a[1].startedAt))[0]?.[0];
+/** The audit comes before a build, because it shows which one they need and its price comes off. */
 export function service(lead: Lead): string {
-  const { help, team, problem } = lead.answers;
+  const { help, team, problem } = lead.answers, tool = newestTool(lead);
   if (lead.brands?.length) return 'Brand identity, price to agree';
   if (help === 'self') return 'Free tools and the newsletter';
-  if (help === 'teach') return !team || team === '1' ? 'Strategy Session, $99.99 online' : 'Team workshop, from $1,299.99';
+  if (help === 'teach') return !team || team === '1' ? SESSION : WORKSHOP;
   if (help === 'build') {
-    if (team === '50+') return 'Transformation, from $10,000';
-    return problem === 'enquiries' || problem === 'closing' ? 'Accelerator, from $4,999' : 'Starter, from $3,214';
+    return `${AUDIT}, then ${team === '50+' ? 'Transformation, from $10,000' : problem === 'enquiries' || problem === 'closing' ? 'Accelerator, from $4,999' : STARTER}`;
   }
-  return help === 'unsure' ? `AI Business Growth Audit, $${auditCredit}` : 'Not known yet';
+  return help === 'unsure' ? AUDIT : tool ? AFTER[tool](team === '1') : 'Not known yet';
 }
 
 /** Lagos is one hour ahead of UTC all year. */
@@ -122,6 +129,9 @@ function saleStep(lead: Lead, now: number): NextStep | undefined {
   return money && build ? (money.due <= build.due ? money : build) : money ?? build;
 }
 
+/** Someone he added himself, whom the website never writes to. Without a step of his own they would be forgotten. */
+export const needsDate = (lead: Lead) => !lead.imported && !lead.call && !lead.brands?.length && lead.stage !== 'nurturing' && !Object.keys(lead.tools).length && !Object.values(lead.may).some((p) => p && !p.stoppedAt);
+
 /** The next step a card gets by itself. Ismail can change it at any time. */
 export function nextStep(lead: Lead, group: Group, now = Date.now()): NextStep | undefined {
   const who = 'Ismail';
@@ -142,6 +152,7 @@ export function nextStep(lead: Lead, group: Group, now = Date.now()): NextStep |
   if (lead.repliedAt) return { what: 'Read their reply and answer it', who, due: workingDay(now, 0) };
   if (lead.answeredAt && group === 'unknown') return { what: 'Ask the one thing still missing', who, due: workingDay(now, 2) };
   if (group === 'warm' && lead.contact) return { what: 'Check whether they answered the personal invitation', who: 'Website, then Ismail', due: workingDay(now, 5) };
+  if (needsDate(lead)) return { what: 'Choose the next step with them, and its date', who, due: workingDay(now, 1) };
   return { what: 'Nothing for you to do. The website follows up if they agreed to it', who: 'Website', due: new Date(now + 90 * DAY).toISOString() };
 }
 
@@ -149,6 +160,6 @@ export function nextStep(lead: Lead, group: Group, now = Date.now()): NextStep |
 export type Track = 'enquiries' | 'replies' | 'followup' | 'closing' | 'time';
 export function track(lead: Lead): Track {
   if (lead.answers.problem) return lead.answers.problem as Track;
-  const last = Object.entries(lead.tools).sort((a, b) => b[1].startedAt.localeCompare(a[1].startedAt))[0]?.[0];
+  const last = newestTool(lead);
   return ({ offer: 'enquiries', 'website-check': 'enquiries', diagnostic: 'enquiries', prompts: 'replies', calculator: 'followup', assessment: 'followup', checklist: 'time' } as Record<string, Track>)[last ?? ''] ?? 'followup';
 }

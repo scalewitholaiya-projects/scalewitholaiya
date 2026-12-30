@@ -20,6 +20,7 @@ import { checkPayments, officialRate, paymentsReady, testKey } from './pay.ts';
 import { callMissed, dailyRun, holdReminders, stopAll, takeBackAllReminders } from './run.ts';
 import { samples } from './samples.ts';
 import { BUSINESS_ACTIONS, businessStep } from './business.ts';
+import { cardsOf, linkOf, prospectAnswered, prospectsOf, storyOf } from './prospects.ts';
 import { isPlace } from '../../content/business.ts';
 import { addLead, allLeads, blankLead, businessDocs, changeBusiness, changeLead, deleteLead, findByEmail, findByPhone, getBilling, getLead, getNumbers, getSettings, oldToolLeads, saveSettings } from './store.ts';
 import { DEALS, GROUPS, SALES, STAGES, TOOL_NAMES, isTool, type Lead, type Permission, type Settings } from './types.ts';
@@ -28,6 +29,17 @@ export { Refused };
 type Body = Record<string, any>;
 const text = (v: unknown, most = 200) => (typeof v === 'string' ? v.trim().slice(0, most) : '');
 const need = (lead: Lead | null) => { if (!lead) throw new Refused('That card no longer exists.'); return lead; };
+
+/** His own next step, with its date. */
+const stepOf = (n: Body) => { if (!text(n.what) || Number.isNaN(Date.parse(n.due))) throw new Refused('A next step needs words and a date.'); return { what: text(n.what), who: text(n.who, 60) || 'Ismail', due: iso(Date.parse(n.due)), own: true }; };
+/** Someone he adds himself: the name, and at least one way to reach them that they gave him. */
+const reached = async (b: Body) => {
+  const name = text(b.name, 80), email = text(b.email, 254).toLowerCase(), phone = cleanPhone(b.phone);
+  if (b.phone && !phone) throw new Refused('Please check the phone number.');
+  if (!name || (!email && !phone)) throw new Refused('A card needs a name, and an email address or a phone number.');
+  if (email && !validEmail(email)) throw new Refused('Please check the email address.');
+  return { name, email, phone, known: (email && await findByEmail(email)) || (phone && await findByPhone(phone)) || null };
+};
 
 /** Steps an invoice may be waiting for, and steps that bring money in. */
 const SENDS = ['paperSent', 'signed', 'agreed', 'reached', 'invEdit'];
@@ -75,7 +87,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
         move(lead, c.stage);
         delete lead.next;
       }
-      if (c.next) { if (!text(c.next.what) || Number.isNaN(Date.parse(c.next.due))) throw new Refused('A next step needs words and a date.'); lead.next = { what: text(c.next.what), who: text(c.next.who, 60) || 'Ismail', due: iso(Date.parse(c.next.due)), own: true }; }
+      if (c.next) lead.next = stepOf(c.next);
       if (c.nextDone && lead.next) { log(lead, 'note', `Done: ${lead.next.what}`); delete lead.next; }
       refresh(lead);
     }));
@@ -116,15 +128,13 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
 
   /** Someone from WhatsApp, an event or a referral. */
   async add(b) {
-    const name = text(b.name, 80), email = text(b.email, 254).toLowerCase(), phone = cleanPhone(b.phone);
-    if (!name || (!email && !phone)) throw new Refused('A card needs a name, and an email address or a phone number.');
-    if (email && !validEmail(email)) throw new Refused('Please check the email address.');
-    const known = (email && await findByEmail(email)) || (phone && await findByPhone(phone));
+    const { name, email, phone, known } = await reached(b);
     if (known) throw new Refused(`${known.name} already has a card with that ${email && known.email === email ? 'email address' : 'number'}.`);
     const lead = blankLead({ name, email, phone }, text(b.source, 60) || 'Added by you');
     lead.answers = cleanAnswers(b.answers);
     if (Object.keys(lead.answers).length) { lead.answeredAt = lead.createdAt; lead.stage = 'qualifying'; }
     if (b.contact === 'talk' || b.contact === 'email') lead.contact = b.contact;
+    if (b.next?.what || b.next?.due) lead.next = stepOf(b.next);
     log(lead, 'change', 'You added this card');
     refresh(lead);
     return addLead(lead);
@@ -216,6 +226,32 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     return { leads: leads.map(({ stopKey: _, ...lead }) => lead), docs, ...(rate && { rate: { value: rate.value, date: rate.date } }) };
   },
   ...Object.fromEntries(Object.keys(BUSINESS_ACTIONS).map((name) => [name, async (b: Body) => { const { doc, change } = businessStep(name, b); return { docs: { [doc]: await changeBusiness(doc, change) } }; }])),
+
+  // ---------- Module 3: businesses he has found. None of these contacts anyone ----------
+  /** Checked against the lead cards here, so a business that is known, or asked him to stop, never gets in twice. */
+  ...Object.fromEntries((['prospectAdd', 'prospectEdit'] as const).map((name) => [name, async (b: Body) => { const { doc, change } = businessStep(name, { ...b, cards: cardsOf(await allLeads()) }); return { docs: { [doc]: await changeBusiness(doc, change) } }; }])),
+  /** Someone there answered, so they get a lead card with his next step on it, and the business leaves the list. */
+  async prospectLead(b) {
+    const p = prospectsOf((await businessDocs()).prospects).list.find((x) => x.id === b.id);
+    if (!p) throw new Refused('That business isn’t on the list any more. Look for it under Leads.');
+    if (p.stage === 'stop') throw new Refused('They asked you to stop. Don’t contact them again.');
+    const { name, email, phone, known } = await reached(b), next = stepOf(b.next ?? {}), site = linkOf(p.page);
+    if (known && known.stage === 'stop') throw new Refused(`${known.name} asked you to stop before. Open their card under Leads first.`);
+    const fill = (lead: Lead) => {
+      lead.business = { name: p.name, ...(p.trade && { sector: p.trade }), ...(site && { website: site }), ...lead.business };
+      if (b.talk) lead.contact = 'talk';
+      if ((p.met?.how ?? p.reach) === 'intro' && p.by) lead.sentBy ??= { name: p.by, kind: 'friend' };
+      if (text(b.said, 1000)) log(lead, 'reply', `They said: ${text(b.said, 1000)}`);
+      log(lead, 'note', storyOf(p));
+      lead.next = next; lead.lastActivityAt = iso(); refresh(lead);
+    };
+    let lead: Lead;
+    if (known) lead = need(await changeLead(known.id, fill));
+    else { lead = blankLead({ name, email, phone }, 'Found by you'); log(lead, 'change', 'You added this card'); fill(lead); await addLead(lead); }
+    // The card is safe first. If this last part fails, pressing again finds the same card.
+    const { stopKey: _, ...card } = lead;
+    return { card, docs: { prospects: await changeBusiness('prospects', prospectAnswered(p.id)) } };
+  },
 
   // ---------- Module 5 ----------
   ...Object.fromEntries(Object.keys(DEAL_ACTIONS).map((name) => [name, async (b: Body) => {

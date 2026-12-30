@@ -79,6 +79,7 @@ button { font: inherit; cursor: pointer; }
 .band details { border-color: #33465f; }
 .band summary { color: var(--ivory); }
 .band summary:focus-visible { outline-color: var(--gold); }
+.invite details a { color: var(--ivory); }
 
 /* Questions */
 .note { background: var(--sand-soft); border-radius: 12px; padding: .9rem 1.1rem; }

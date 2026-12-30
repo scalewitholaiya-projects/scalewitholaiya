@@ -4,7 +4,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, db } from '@/lib/firebase';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { BookOpenCheck, Clock, ScanSearch, HardDriveDownload, Link2, LoaderCircle, LayoutDashboard, BookOpen, ShoppingBag, Mic, LogOut, Star, Calendar, Clapperboard, Newspaper, Wrench, Contact, FileSignature, FolderKanban, HeartHandshake, ReceiptText, Sprout, TrendingUp } from 'lucide-react';
+import { BookOpenCheck, Clock, ScanSearch, HardDriveDownload, Link2, LoaderCircle, LayoutDashboard, BookOpen, ShoppingBag, Mic, LogOut, Star, Calendar, Clapperboard, Newspaper, Wrench, Contact, FileSignature, FolderKanban, Footprints, HeartHandshake, ReceiptText, Sprout, TrendingUp } from 'lucide-react';
 import { SidebarProvider, Sidebar, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent, SidebarHeader, SidebarMenuBadge } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -28,6 +28,7 @@ const menu = [
   { path: `${base}/keynote`, label: 'Speaking Page', icon: Clapperboard },
   { path: `${base}/podcasts`, label: 'Past Sessions', icon: Mic },
   { path: `${base}/leads`, label: 'Leads', icon: Contact },
+  { path: `${base}/prospects`, label: 'Prospects', icon: Footprints },
   { path: `${base}/papers`, label: 'Proposals', icon: FileSignature },
   { path: `${base}/invoices`, label: 'Invoices', icon: ReceiptText },
   { path: `${base}/projects`, label: 'Projects', icon: FolderKanban },

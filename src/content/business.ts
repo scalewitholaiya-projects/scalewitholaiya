@@ -3,14 +3,17 @@ import type { CareKey } from './papers.ts';
 
 /** Every place someone can find you. The first name is the one in the link, such as /from/tiktok. */
 export const PLACES = {
-  tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', whatsapp: 'WhatsApp', newsletter: 'Newsletter', event: 'Talk or event', print: 'Flyer or card', advert: 'Paid advert', friend: 'A friend or client',
+  tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', whatsapp: 'WhatsApp', newsletter: 'Newsletter', event: 'Talk or event', print: 'Flyer or card', advert: 'Paid advert', friend: 'A friend or client', found: 'You found them',
 } as const;
 export type Place = keyof typeof PLACES;
+/** The places that have a link. Nobody presses a link to be found by him. */
+export const LINKED: Place[] = (Object.keys(PLACES) as Place[]).filter((p) => p !== 'found');
 export const isPlace = (v: unknown): v is Place => typeof v === 'string' && Object.hasOwn(PLACES, v);
 /** The places that show how often something was watched. */
 export const WATCHED: Place[] = ['tiktok', 'instagram', 'youtube'];
 /** What he picks when he adds someone by hand. */
-export const BY_HAND: Record<string, Place> = { whatsapp: 'whatsapp', event: 'event', referral: 'friend', instagram: 'instagram', tiktok: 'tiktok', youtube: 'youtube' };
+export const CAME_FROM = ['WhatsApp', 'Event', 'Referral', 'Found by you', 'Instagram', 'TikTok', 'YouTube', 'Newsletter', 'Flyer or card', 'Other'];
+export const BY_HAND: Record<string, Place> = { 'found by you': 'found', newsletter: 'newsletter', 'flyer or card': 'print', whatsapp: 'whatsapp', event: 'event', referral: 'friend', instagram: 'instagram', tiktok: 'tiktok', youtube: 'youtube' };
 
 /** Where a link can open. */
 export const PAGES: [path: string, name: string][] = [

@@ -8,7 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
-import { DOUBTS, RESEARCH_NOTE, RESEARCH_PROMPT, followUps, personal } from '@/content/lead-messages';
+import { DOUBTS, RESEARCH_NOTE, RESEARCH_PROMPT, followUps, openers, personal } from '@/content/lead-messages';
 import { brandFollowUps } from '@/content/brand-messages';
 import { missing } from '@/content/brand-brief';
 import { PLACES } from '@/content/business';
@@ -36,6 +36,8 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, pape
   const change = (c: Record<string, unknown>) => act('update', { id, change: c });
   const known = { first: card.name.split(/\s+/)[0], track: track(lead), often: card.answers.often, business: card.business.name };
   const brand = card.brands?.at(-1);
+  /** The six follow-ups thank them for telling him their problem, so they wait until they have. */
+  const told = Boolean(card.answers.problem || brand || Object.keys(card.tools).length);
   const plan = brand ? brandFollowUps({ first: known.first, brand: String(brand.answers.brand ?? ''), done: Boolean(brand.doneAt), missing: missing(brand.answers).map((q) => q.chase!) }) : followUps(known);
   // Someone who registered a brand gets a personal message first, whatever their score.
   const waiting = Boolean(brandWaiting(lead)) && (card.stage === 'won' || !['booked', 'held', 'ready', ...SALES].includes(card.stage));
@@ -98,9 +100,13 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, pape
           {card.stage !== 'stop' && (waiting || !(selling && SALES.includes(card.stage))) && (
             <Part title="Messages you can send">
               <div className="space-y-3">
-                {(waiting || (group === 'hot' && !['booked', 'held', 'ready', ...SALES].includes(card.stage))) && <MessageBox key={`f${card.followUps}${waiting}`} first lead={card} message={plan[waiting ? 0 : Math.min(card.followUps, plan.length - 1)]} act={act} />}
-                <details className="rounded-lg border p-4"><summary className="cursor-pointer text-sm font-semibold">All six follow-ups, and what to send after a call</summary>
-                  <div className="mt-4 space-y-3">{[...plan, ...personal(known)].map((m) => <MessageBox key={m.name} lead={card} message={m} act={act} />)}</div>
+                {told && (waiting || (group === 'hot' && !['booked', 'held', 'ready', ...SALES].includes(card.stage))) && <MessageBox key={`f${card.followUps}${waiting}`} first lead={card} message={plan[waiting ? 0 : Math.min(card.followUps, plan.length - 1)]} act={act} />}
+                {!told && <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">They haven’t told you about a problem yet, so these are for a first talk. Use them once you’ve spoken, or in a chat they started.</p>
+                  {openers(known).map((m) => <MessageBox key={m.name} lead={card} message={m} act={act} />)}
+                </div>}
+                <details className="rounded-lg border p-4"><summary className="cursor-pointer text-sm font-semibold">{told ? 'All six follow-ups, and what to send after a call' : 'What to send after a call'}</summary>
+                  <div className="mt-4 space-y-3">{[...(told ? plan : []), ...personal(known)].map((m) => <MessageBox key={m.name} lead={card} message={m} act={act} />)}</div>
                 </details>
                 {!selling && <details className="rounded-lg border p-4"><summary className="cursor-pointer text-sm font-semibold">When they have a doubt</summary>
                   <div className="mt-4 space-y-4">{DOUBTS.map((d) => <div key={d.doubt}><p className="font-medium">“{d.doubt}”</p><p className="my-2 whitespace-pre-line text-sm text-muted-foreground">{d.answer}</p><CopyButton text={d.answer} /></div>)}</div>

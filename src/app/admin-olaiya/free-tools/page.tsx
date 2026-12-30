@@ -69,7 +69,7 @@ const FreeToolLeadsPage = () => {
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">Free Tools</h1>
-          <p className="mt-1 text-muted-foreground">{state === 'ready' ? `${people} ${people === 1 ? 'person has' : 'people have'} used your free tools. Each line is one tool they opened.` : 'People who used your free tools.'}</p>
+          <p className="mt-1 text-muted-foreground">{state === 'ready' ? `${people} ${people === 1 ? 'person has' : 'people have'} used your free tools. Each line is one tool they opened. To see which tool brings calls and sales, open Links and Views.` : 'People who used your free tools.'}</p>
         </div>
         <div className="flex gap-2">
           {selected.length > 0 && (

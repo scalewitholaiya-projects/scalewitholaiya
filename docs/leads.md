@@ -97,3 +97,15 @@ Two more pages: `/admin-olaiya/ways` (jobs, Friday review, decisions) and `/admi
 - **The words** of the seven jobs, the review and the seven questions: `src/content/ways.ts`. What he changes in the admin wins, and is kept in `crmBusiness`.
 - **The second check** is plain rules in `src/lib/leads/second-check.ts`. It runs in his browser, sends nothing, uses no AI, and keeps only the name of what was checked. A red finding blocks "ready". The seven questions always stay with a person.
 - Tests: `tests/leads/ways.test.ts`. The daily run is also tested as if today were a Friday.
+
+## Module 3: prospects, first messages and what each tool brings
+
+- **Prospects** (`/admin-olaiya/prospects`, practice at `/practice/prospects`) holds businesses he has found but not spoken to. They live in one record, `crmBusiness/prospects`, and never in `crmLeads`. The rules are in `src/lib/leads/prospects.ts` and the words in `src/content/prospects.ts`. Nothing on the page contacts anyone.
+- Phone numbers, email addresses and WhatsApp links are refused there. They go on a lead card, once the person has given them.
+- A step to contact someone is an introduction, a visit or an event. A first message on WhatsApp or by email is left out until the lawyer has answered.
+- One reminder at most. A business with no answer is cleared by the daily run 90 days after it was last touched, and the counts by day stay. One that asked him to stop keeps only its name and page, and is never cleared.
+- **They answered** (`prospectLead`) makes the lead card first and then takes the business off the list, so a failure between the two loses nothing.
+- **Lead cards:** someone who hasn't told him a problem gets four first messages (`openers`) instead of the six follow-ups. A card he adds with no step of its own asks for one the next working day (`needsDate`).
+- **Service to discuss** puts the $499 audit before a build, and follows each tool's own path when they skipped the questions (`AFTER` in `score.ts`). If a price changes, change it there too; a test compares them.
+- **What each free tool brings** is on Links and Views (`toolsIn` in `business.ts`).
+- The price link under each tool's result is in `tools/free-tools/src/ui.ts`. Run `npm run build:tools` after changing it.
