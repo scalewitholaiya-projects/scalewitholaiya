@@ -18,6 +18,7 @@ import { GROUPS, SALES, STAGES, TOOL_NAMES, type Billing, type Lead, type Tool }
 import { cn } from '@/lib/utils';
 import { QUESTIONS } from '../../../tools/free-tools/src/questions/data.v1';
 import { BrandAnswers } from './BrandBriefs';
+import { SentByForm } from '@/components/results/SentByForm';
 import { MessageBox } from './MessageBox';
 import { SalesPanel } from './SalesPanel';
 import { CopyButton, GroupTag, Part, Pick, day, dayTime, field, type Act, type Card } from './shared';
@@ -162,6 +163,8 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, pape
               </form>
             </details>
           </Part>
+
+          <Part title="Who sent them"><SentByForm card={card} others={others} act={act} /></Part>
 
           <Part title="Stage">
             <div className="flex flex-wrap items-end gap-2">

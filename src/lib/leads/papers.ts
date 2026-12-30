@@ -3,7 +3,7 @@
 import { CARE, careFits, careRange, OUR_AGREE, PEN_YES, SIGNER, SIGN_LINE, SMALL, agreement, paperKind, proposal, quotation, yesNote, type Block, type Build, type Facts, type QuoteFacts } from '../../content/papers.ts';
 import { SERVICES, canThree, isBuild } from '../../content/sales.ts';
 import { iso, log, move } from './card.ts';
-import { Refused, dateText, dealOf, dealStep, isDay, live, nairaText, offOf, priceOf, split, stageValues, toNaira, valueCheck } from './deal.ts';
+import { Refused, dateText, dealOf, dealStep, isDay, live, nairaText, offOf, priceOf, saleName, split, stageValues, toNaira, valueCheck } from './deal.ts';
 import { DAY, lagosDay } from './score.ts';
 import type { Deal, Lead, Money, OneSale, Paper, PaperClient, PaperKind, PaperPlan, PaperRef, Signature } from './types.ts';
 
@@ -34,7 +34,7 @@ export function planOf(lead: Lead): PaperPlan {
   return {
     told: d.sheet.words, fit: d.sheet.fit, access: 'website, WhatsApp Business and calendar', holders: d.service === 'smaller' ? 'Google (lead list and calendar) and WhatsApp Business' : 'Google (lead list and calendar), WhatsApp Business, and the AI service that writes replies',
     ...(d.service === 'site-crm' && { access: 'web address, email and calendar', holders: 'Google (database and calendar), and the email service that sends your messages', tools: 'the hosting and the email service' }),
-    ...(d.startOn && WEEKS[d.service ?? ''] && { handover: plus(d.startOn, WEEKS[d.service!]) }), ...(small && { work: small.work, not: small.not }), ...Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined)),
+    ...(d.startOn && WEEKS[d.service ?? ''] && { handover: plus(d.startOn, WEEKS[d.service!]) }), ...(small && { ...(small.work && { work: small.work }), ...(small.not && { not: small.not }) }), ...Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined)),
   };
 }
 /** Fourteen days, as in the approved proposal, unless he chose a day that hasn't passed. */
@@ -70,7 +70,9 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
       want(!care || !under || careFits(p.care, under.service), 'a bigger care plan, because Light Care is only for a Starter');
       want(!care || d.price === undefined || inRange(p.care!, d.price), `the right price: ${care?.name} is ${care && careRange(p.care!)} a month`); }
     else if (service) {
+      if (SMALL[service]?.job) want(p.job, 'a short name for the job');
       want(p.work, 'the work, in a sentence or two'); want(p.ready, SMALL[service]?.ready ?? 'when it’s ready'); want(p.not, 'what isn’t included');
+      if (SMALL[service]?.job) want(p.done, 'how you’ll both know it’s finished');
       if (SMALL[service]?.site) want(p.siteBy, 'the day the free website is ready');
       if (SMALL[service]?.site || SMALL[service]?.own) { want(p.hosting, 'what a web address and hosting cost a year'); }
       if (SMALL[service]?.travel) { want(!p.travelCost === !p.travelFor, 'both the travel and what it costs'); want(!p.extraCost === !p.extraFor, 'both the other cost and its amount'); }
@@ -79,9 +81,10 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
     const extra = SMALL[service]?.travel && p.extraFor && p.extraCost ? { what: p.extraFor, amount: m(p.extraCost) } : undefined;
     const n = no('quotation');
     const f: QuoteFacts = {
-      no: n, date, service, serviceName: SERVICES[service]?.name ?? '', naira, client, price: m(price ?? 0), ...(travel && { travel }), ...(extra && { extra }), total: m(smallTotal(d, price ?? 0, p)), holds, ...(p.buy && { tools: p.buy.replace(/\.$/, '') }), hosting: p.hosting ? m(p.hosting) : '…',
+      no: n, date, service, serviceName: saleName({ service, plan: p }), naira, client, price: m(price ?? 0), ...(travel && { travel }), ...(extra && { extra }), total: m(smallTotal(d, price ?? 0, p)), holds, ...(p.buy && { tools: p.buy.replace(/\.$/, '') }), hosting: p.hosting ? m(p.hosting) : '…',
+      ...(SMALL[service]?.job && { done: (p.done ?? '…').replace(/\.$/, ''), ...(under?.signedAt && { after: dateText(lagosDay(under.signedAt)) }) }),
       work: p.work ?? '', ...(offer && { offer }), ...(SMALL[service]?.own && d.leftOut && { out: d.leftOut.replace(/\.$/, '') }), ...(service === 'site-full' && price !== undefined && { parts: split(d).map((x, i): [string, string, string] => [['First half', 'Second half'][i], ['Before the work starts', 'When you’ve checked your website, before we hand it over'][i], m(x.amount)]) }),
-      ready: isDay(p.ready) ? dateText(p.ready) : p.ready ?? '', not: p.not ?? '', ...(p.siteBy && isDay(p.siteBy) && { siteBy: dateText(p.siteBy) }),
+      ready: isDay(p.ready) ? dateText(p.ready) : p.ready ?? '', not: (p.not ?? '').replace(/\.$/, ''), ...(p.siteBy && isDay(p.siteBy) && { siteBy: dateText(p.siteBy) }),
       ...(monthly && care && { care: { name: care.name, price: m(price ?? 0), rows: care.rows, under: under?.signedAt ? dateText(lagosDay(under.signedAt)) : '', start: d.startOn ? dateText(d.startOn) : '' } }),
     };
     if (service && (!monthly || care)) add('quotation', n, quotation(f), yesNote(f));
@@ -129,10 +132,10 @@ export function savePlan(lead: Lead, b: Body): void {
   d.client ??= {}; d.plan ??= {};
   for (const [k, most] of [['legal', 160], ['rc', 80], ['address', 300], ['signer', 80], ['role', 80], ['email', 254]] as const) if (k in c) put(d.client, k, text(c[k], most));
   if (d.client.email && !EMAIL.test(d.client.email)) throw new Refused('Please check the email address.');
-  for (const [k, most] of [['told', 1500], ['fit', 1000], ['tools', 500], ['access', 300], ['keeper', 120], ['holders', 500], ['departments', 300], ['assistants', 400], ['systems', 300], ['app', 300], ['work', 1000], ['ready', 200], ['not', 500], ['travelFor', 300], ['extraFor', 200], ['buy', 400]] as const) if (k in p) put(d.plan, k, text(p[k], most));
+  for (const [k, most] of [['told', 1500], ['fit', 1000], ['tools', 500], ['access', 300], ['keeper', 120], ['holders', 500], ['departments', 300], ['assistants', 400], ['systems', 300], ['app', 300], ['work', 1000], ['ready', 200], ['not', 500], ['travelFor', 300], ['extraFor', 200], ['buy', 400], ['job', 90], ['done', 400]] as const) if (k in p) put(d.plan, k, text(p[k], most));
   for (const k of ['handover', 'siteBy'] as const) if (k in p) { if (p[k] && !isDay(p[k])) throw new Refused('Please choose a date.'); put(d.plan, k, p[k]); }
   if ('care' in p) { if (p.care && !Object.hasOwn(CARE, p.care)) throw new Refused('Please choose a plan from the list.'); put(d.plan, 'care', p.care); if (!p.care) delete d.plan.carePrice; }
-  for (const k of ['carePrice', 'travelCost', 'extraCost', 'hosting'] as const) if (k in p) { const n = p[k] === '' ? undefined : Number(p[k]); if (n !== undefined && !(n >= 0 && n < 1e9)) throw new Refused('Please check that number.'); put(d.plan, k, n || undefined); }
+  for (const k of ['carePrice', 'travelCost', 'extraCost', 'hosting', 'hours'] as const) if (k in p) { const n = p[k] === '' ? undefined : Number(p[k]); if (n !== undefined && !(n >= 0 && n < 1e9)) throw new Refused('Please check that number.'); put(d.plan, k, n || undefined); }
   if (d.plan.care && d.plan.carePrice) {
     if (!inRange(d.plan.care, d.plan.carePrice)) throw new Refused(`${CARE[d.plan.care].name} is ${careRange(d.plan.care)} a month.`);
   }

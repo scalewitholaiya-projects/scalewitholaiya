@@ -43,18 +43,18 @@ export type WhyKey = keyof typeof WHY;
 
 export interface CareWords {
   first: string; plan: string; start?: string; fixDays: number; every: 'week' | 'month'; from?: string; to?: string; next?: string; last?: string; month?: string; price?: string; newPrice?: string; newFrom?: string;
-  checks: number; fixes: string[]; answers: number; came?: number; waiting?: number; suggest?: string; words?: string; open: number; report: boolean; number?: string;
+  checks: number; fixes: string[]; answers: number; came?: number; waiting?: number; suggest?: string; words?: string; open: number; report: boolean;
 }
 const n = (v: number | undefined) => (v === undefined ? '[number]' : String(v));
 const s = (v: number, one: string, many = `${one}s`) => `${v} ${v === 1 ? one : many}`;
 const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 /** Messages Ismail sends himself. [Square brackets] are for him to fill in. */
-export function careMessages(w: CareWords): Record<'start' | 'month' | 'unpaid' | 'less' | 'price' | 'stop' | 'look' | 'unhappy' | 'year', Message> {
+export function careMessages(w: CareWords): Record<'start' | 'month' | 'unpaid' | 'less' | 'price' | 'stop' | 'look' | 'unhappy', Message> {
   // A month of care can begin on any day, so “23 November to 22 December” reads as from, and “March 2027” as in.
   const month = w.month ?? 'this month', at = month.includes(' to ') ? `From ${month},` : month === 'this month' ? 'This month' : `In ${month}`;
   const m = (name: string, subject: string, body: string): Message => ({ name, subject, email: `Hi${w.first ? ` ${w.first}` : ''},\n\n${body}\n\nIsmail`, whatsapp: `Hello${w.first ? ` ${w.first}` : ''}. ${body.replace(/\n\n/g, ' ')}` });
   return {
-    start: m('Care begins', 'Your monthly care starts', `Your ${w.plan} starts on ${w.start ?? '[date]'}. I’ll check your system ${w.every === 'week' ? 'every week' : 'once a month'}, and tell you at the end of each month what I found.\n\nIf something breaks, write to me here. I’ll start on it within ${s(w.fixDays, 'working day')}.\n\nYour invoice comes a week before each month begins. To stop, write to me before the next month begins.`),
+    start: m('Care begins', 'Your monthly care starts', `Your ${w.plan} starts on ${w.start ?? '[date]'}. I’ll check your system ${w.every === 'week' ? 'every week' : 'once a month'}, and tell you at the end of each month what I found.\n\nIf something breaks, write to me here. I’ll start on it within ${s(w.fixDays, 'working day')}.\n\nYour invoice comes a week before each month begins. It carries on month by month until you stop. You can stop on any day before a new month begins: press “Stop Monthly Care” on any invoice, or write to me.`),
     month: w.report
       ? m('With the monthly report', `Your report for ${month}`, `Your report for ${month} is attached. ${w.words || '[Two honest sentences of your own.]'}\n\nCan we go through it together? It takes 30 minutes. Does [day and time] suit you?`)
       : m('The note at the end of the month', `Your system, ${month}`, `${w.checks ? `${at} I checked your system ${w.checks === 1 ? 'once' : w.checks === 2 ? 'twice' : `${w.checks} times`}.` : `[Say why there was no check, and what you’ll do about it.]`} ${w.fixes.length ? `I fixed ${s(w.fixes.length, 'thing')}: ${w.fixes.map((f) => lower(f.replace(/\.$/, ''))).join('; ')}.` : w.open ? '' : 'Nothing broke.'}${w.answers ? ` I changed ${s(w.answers, 'answer')}.` : ''}${w.open ? ` ${w.open === 1 ? 'One fix is still open, and I’m on it.' : `${w.open} fixes are still open, and I’m on them.`}` : ''}\n\nYou had ${n(w.came)} new enquiries, and ${n(w.waiting)} ${w.waiting === 1 ? 'is' : 'are'} still waiting for a reply from your team.\n\n${w.suggest ? `Next month I suggest this: ${lower(w.suggest.replace(/\.$/, ''))}.` : 'I suggest nothing new for next month.'}`),
@@ -64,6 +64,5 @@ export function careMessages(w: CareWords): Record<'start' | 'month' | 'unpaid' 
     stop: m('They want to stop', 'Your monthly care is ending', `That’s done. Your care ends on ${w.last ?? '[date]'}, and no more invoices will come after that.\n\nBefore then I’ll ${w.open ? `finish ${w.open === 1 ? 'the fix that’s still open' : `the ${w.open} fixes still open`}, ` : ''}update your guide, and check that you hold the main sign-in for every account. Then I’ll remove my access and delete my copies.\n\nOne question, if you don’t mind: what could I have done better?`),
     look: m('The three-month look back', 'Is this still worth it to you?', `You’ve had ${w.plan} for three more months. Can we take 15 minutes on [day and time]?\n\nI’d like to know what your number is now, what has been annoying you, and whether this is still worth what you pay. If it isn’t, we’ll find a smaller plan or stop.`),
     unhappy: m('A client who seems unhappy', 'Can we talk?', 'I think something about this hasn’t been easy for you, and I’d like to hear it. Can we talk for 15 minutes on [day]? I’m not selling anything.'),
-    year: m('The year in review', 'One year with your system', `When we began, your number was ${w.number ?? '[first number]'}. Today it’s [number]. This year we changed [two or three things], and [what didn’t work].\n\nThank you for trusting me with it. Is there one thing you’d like to be different next year?`),
   };
 }

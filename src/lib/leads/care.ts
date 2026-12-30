@@ -40,6 +40,18 @@ export const CARE_ACTIONS: Record<string, Step> = {
     if (old) care.log[care.log.indexOf(old)] = e; else care.log.push(e);
     care.log.sort((x, y) => x.on.localeCompare(y.on));
   },
+  /** The page that is opened every morning. Nothing is ever typed into it or sent through it. */
+  carePage(_lead, _c, care, b) {
+    if (b.drop) { delete care.page; return; }
+    const typed = text(b.url, 300), full = /^https?:\/\//i.test(typed) ? typed : `https://${typed}`;
+    let url: URL | undefined;
+    try { url = new URL(full); } catch { /* said below */ }
+    if (!typed || !url || /\s/.test(typed) || !/^https?:$/.test(url.protocol) || !url.hostname.includes('.') || url.port || url.username) throw new Refused('Please check the web address. It looks like brightrooms.com.');
+    const words = text(b.words, 80);
+    const same = care.page?.url === url.href;
+    care.page = { ...(same && care.page), url: url.href, ...(b.form === true && { form: true }), ...(words && { words }) } as typeof care.page;
+    if (b.form !== true) delete care.page!.form; if (!words) delete care.page!.words;
+  },
   careSign(_lead, _c, care, b, now) {
     if (!Object.hasOwn(SIGNS, b.key ?? '') || !SIGNS[b.key as SignKey].own) throw new Refused('That sign follows the record by itself.');
     if (!b.is) { delete care.signs[b.key as SignKey]; return; }
@@ -90,8 +102,8 @@ export const CARE_ACTIONS: Record<string, Step> = {
     const asked = b.asked ? past(b.asked, 'the day they asked', today) : today;
     for (const p of choice.cancels) { p.status = 'cancelled'; if (p.bill) { p.bill.cancelled = iso(now); delete p.bill.paused; log(lead, 'change', `Cancelled invoice ${p.bill.no}, because their care ends before that month`, iso(now)); } }
     if (choice.back.length) care.back = choice.back.map((p) => ({ pay: p.id, amount: p.paid!.amount }));
-    care.stop = { asked, last: choice.last, ...(b.why && { why: b.why as WhyKey }), ...(text(b.words, 500) && { words: text(b.words, 500) }) };
-    log(lead, 'change', `Monthly Care ends on ${dateText(choice.last)}. No invoice goes after that${b.why ? `. Reason: ${WHY[b.why as WhyKey]}` : ''}`, iso(now));
+    care.stop = { asked, last: choice.last, ...(b.why && { why: b.why as WhyKey }), ...(text(b.words, 500) && { words: text(b.words, 500) }), ...(b.them === true && { them: true as const }) };
+    log(lead, b.them === true ? 'reply' : 'change', `${b.them === true ? 'They pressed “Stop Monthly Care” on their invoice page. ' : ''}Monthly Care ends on ${dateText(choice.last)}. No invoice goes after that${b.why ? `. Reason: ${WHY[b.why as WhyKey]}` : ''}`, iso(now));
   },
   /** They changed their mind before it ended. */
   careStay(lead, _c, care, _b, now) {

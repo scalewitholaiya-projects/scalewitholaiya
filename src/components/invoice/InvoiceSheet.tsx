@@ -5,6 +5,7 @@ import { COMPANY, type InvoiceDoc, type InvoiceView } from '@/lib/leads/invoice'
 import type { Bank, Money } from '@/lib/leads/types';
 import { cn } from '@/lib/utils';
 import { CopyValue, SaveButton } from './CopyValue';
+import { CarePanel } from './CarePanel';
 
 /** On paper, dollars always show their cents. */
 const exact = (n: number, c: Money) => (c === 'USD' ? `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : money(n, c));
@@ -78,6 +79,7 @@ function HowToPay({ doc, bank }: { doc: InvoiceDoc; bank?: Bank }) {
 
 export function InvoiceSheet({ view }: { view: Extract<InvoiceView, { doc: InvoiceDoc }> }) {
   const { doc, state } = view;
+  const next = view.care ? view.care.next : doc.next && { from: doc.next.from, price: money(doc.next.amount, doc.currency) };
   const mark = view.draft ? { text: 'A preview. It gets its number when it goes.', tone: 'wait' as const }
     : state === 'paid' ? { text: `Paid on ${dateText(doc.paid!.on)}. Thank you.`, tone: 'good' as const }
       : state === 'paused' ? { text: 'This invoice is on hold. Please don’t pay it yet. Ismail will write to you.', tone: 'wait' as const }
@@ -92,6 +94,7 @@ export function InvoiceSheet({ view }: { view: Extract<InvoiceView, { doc: Invoi
       </div>
       <Lines doc={doc} />
       <p className="mt-4 text-[13px] text-[#5B6B7C]">{doc.currency === 'NGN' ? 'This invoice is in naira. The amount is fixed, and it doesn’t change with the exchange rate.' : 'This invoice is in United States dollars.'}{doc.replaces ? ` It replaces ${doc.replaces}.` : ''}</p>
+      {next && state !== 'cancelled' && <p className="mt-2 text-[13px] text-[#5B6B7C]">Monthly Care carries on month by month until you stop. The month after this one begins on {dateText(next.from)}, at {next.price}. You can stop on any day before it begins, with no fee.</p>}
       {state === 'open' && <HowToPay doc={doc} bank={view.bank} />}
     </Paper>
   );
@@ -140,6 +143,7 @@ export function InvoicePage({ view, here, receipt, replaced }: { view: InvoiceVi
           {replaced && <a className={quiet} href={replaced}>Open the new invoice</a>}
           <a className={quiet} href={COMPANY.whatsapp}>Ask Ismail on WhatsApp</a>
         </nav>
+        {view.care && <CarePanel care={view.care} here={here} practice={here.startsWith('/practice')} />}
       </> : <div className="mx-auto max-w-xl px-6 py-20 text-[#0F1B2D]">
         <BrandLogo className="mb-12 h-12 w-auto text-[#0F1B2D]" arrowClassName="fill-[#0E7C66]" title="Scale with Olaiya" />
         <h1 className="font-display text-4xl font-semibold">{PLAIN[view.state][0]}</h1><p className="mb-8 mt-4 text-[#4C5A6A]">{PLAIN[view.state][1]}</p><a className={quiet} href={COMPANY.whatsapp}>Message Ismail on WhatsApp</a>

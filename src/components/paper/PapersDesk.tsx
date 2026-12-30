@@ -7,8 +7,7 @@ import { useDesk } from '@/components/leads/useDesk';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { SERVICES } from '@/content/sales';
-import { dateText, priceText } from '@/lib/leads/deal';
+import { dateText, priceText, saleName } from '@/lib/leads/deal';
 import { NAMES, paperRows, refsOf, type PaperRow } from '@/lib/leads/papers';
 import { lagosDay } from '@/lib/leads/score';
 import type { Lead } from '@/lib/leads/types';
@@ -45,12 +44,12 @@ export function PapersDesk({ ask, banner }: { ask: Act; banner?: string }) {
 
       {tab === 'settings' ? <PaperSettings data={data} act={act} practice={Boolean(banner)} /> : <Card><CardContent className="p-0">
         {tab === 'make' ? (make.length ? <ul className="divide-y">{make.map((l) => <li key={l.id}><button onClick={() => setOpen(l.id)} className={button}>
-          <span className="text-sm font-medium text-muted-foreground">To send</span><span className="min-w-0"><span className="block truncate font-medium">{l.business.name || l.name}</span><span className="block truncate text-sm text-muted-foreground">{l.name}</span></span><span className="text-sm text-muted-foreground">{SERVICES[l.deal!.service!]?.name}</span><span className="font-semibold tabular-nums md:text-right">{priceText(l.deal!) ?? 'No price yet'}</span><ArrowRight className="hidden h-4 w-4 text-muted-foreground md:block" aria-hidden /></button></li>)}</ul>
+          <span className="text-sm font-medium text-muted-foreground">To send</span><span className="min-w-0"><span className="block truncate font-medium">{l.business.name || l.name}</span><span className="block truncate text-sm text-muted-foreground">{l.name}</span></span><span className="text-sm text-muted-foreground">{saleName(l.deal)}</span><span className="font-semibold tabular-nums md:text-right">{priceText(l.deal!) ?? 'No price yet'}</span><ArrowRight className="hidden h-4 w-4 text-muted-foreground md:block" aria-hidden /></button></li>)}</ul>
           : <p className="px-6 py-16 text-center text-muted-foreground">Nobody is waiting for a proposal. Choose a service on a client’s card under Leads, and they show here.</p>)
           : !list.length ? <p className="px-6 py-16 text-center text-muted-foreground">{{ open: 'Nothing is waiting for an answer.', signed: 'Nothing signed yet.', all: 'No paper has gone yet.', make: '', settings: '' }[tab]}</p>
             : <ul className="divide-y">{list.map((r) => <li key={r.ref.id}><button onClick={() => setOpen(r.lead.id)} className={button}>
               <span className="text-sm font-medium tabular-nums text-muted-foreground">{r.ref.no}</span>
-              <span className="min-w-0"><span className="block truncate font-medium">{r.lead.business.name || r.lead.name}</span><span className="block truncate text-sm text-muted-foreground">{NAMES[r.ref.kind]}, {SERVICES[r.sale.service ?? '']?.name}</span></span>
+              <span className="min-w-0"><span className="block truncate font-medium">{r.lead.business.name || r.lead.name}</span><span className="block truncate text-sm text-muted-foreground">{NAMES[r.ref.kind]}, {saleName(r.sale)}</span></span>
               <span className="flex flex-wrap items-center gap-2 text-sm md:block"><PaperChip state={r.state} pen={r.ref.pen} /><span className="mt-1 block text-muted-foreground">{says(r)}</span></span>
               <span className="font-semibold tabular-nums md:text-right">{priceText(r.sale)}</span>
               <ArrowRight className="hidden h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 md:block" aria-hidden />
@@ -58,7 +57,7 @@ export function PapersDesk({ ask, banner }: { ask: Act; banner?: string }) {
       </CardContent></Card>}
 
       {card && <Sheet open onOpenChange={(o) => { if (!o) setOpen(null); }}><SheetContent className="w-full overflow-y-auto outline-none sm:max-w-2xl" onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}>
-        <SheetHeader className="mb-6 pr-8 text-left"><SheetTitle className="text-2xl">{card.business.name || card.name}</SheetTitle><SheetDescription>{SERVICES[card.deal?.service ?? '']?.name}{card.deal && priceText(card.deal) ? `, ${priceText(card.deal)}` : ''}. Change the service or price on their card under Leads.</SheetDescription></SheetHeader>
+        <SheetHeader className="mb-6 pr-8 text-left"><SheetTitle className="text-2xl">{card.business.name || card.name}</SheetTitle><SheetDescription>{saleName(card.deal)}{card.deal && priceText(card.deal) ? `, ${priceText(card.deal)}` : ''}. Change the service or price on their card under Leads.</SheetDescription></SheetHeader>
         <PapersPanel card={card} act={act} billing={data.billing} on={on} />
       </SheetContent></Sheet>}
     </div>

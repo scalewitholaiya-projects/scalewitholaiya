@@ -4,7 +4,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, db } from '@/lib/firebase';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { LoaderCircle, LayoutDashboard, BookOpen, ShoppingBag, Mic, LogOut, Star, Calendar, Clapperboard, Newspaper, Wrench, Contact, FileSignature, FolderKanban, HeartHandshake, ReceiptText } from 'lucide-react';
+import { LoaderCircle, LayoutDashboard, BookOpen, ShoppingBag, Mic, LogOut, Star, Calendar, Clapperboard, Newspaper, Wrench, Contact, FileSignature, FolderKanban, HeartHandshake, ReceiptText, Sprout, TrendingUp } from 'lucide-react';
 import { SidebarProvider, Sidebar, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent, SidebarHeader, SidebarMenuBadge } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -27,6 +27,8 @@ const menu = [
   { path: `${base}/invoices`, label: 'Invoices', icon: ReceiptText },
   { path: `${base}/projects`, label: 'Projects', icon: FolderKanban },
   { path: `${base}/care`, label: 'Monthly Care', icon: HeartHandshake },
+  { path: `${base}/results`, label: 'After the Work', icon: Sprout },
+  { path: `${base}/income`, label: 'Income', icon: TrendingUp },
   { path: `${base}/free-tools`, label: 'Free Tools', icon: Wrench },
   { path: `${base}/newsletter`, label: 'Newsletter', icon: Newspaper },
 ];

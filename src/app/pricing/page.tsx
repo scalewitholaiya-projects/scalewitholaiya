@@ -128,7 +128,7 @@ const PricingPage = () => {
                 </article>
               ))}
             </div>
-            <p className="mt-8 text-center text-sm text-muted-foreground">Your price depends on the size of your system. You can cancel before the next billing date.</p>
+            <p className="mt-8 text-center text-sm text-muted-foreground">Your price depends on the size of your system. You can stop on any day before the new month begins.</p>
           </div>
         </section>
 

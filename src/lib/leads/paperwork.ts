@@ -5,7 +5,7 @@ import { SERVICES } from '../../content/sales.ts';
 import { sendDue } from './billing.ts';
 import { iso, log } from './card.ts';
 import { env, leadsOn } from './config.ts';
-import { Refused, money, priceOf } from './deal.ts';
+import { Refused, money, priceOf, saleName } from './deal.ts';
 import { handOver, tellIsmail } from './email.ts';
 import { same } from './guard.ts';
 import { sampleLead, unsure } from './invoice.ts';
@@ -48,7 +48,7 @@ async function mail(settings: Settings, lead: Lead, ref: PaperRef, what: 'paper'
   const paper = await getPaper(ref.id), sale = findRef(lead, (r) => r.id === ref.id)!.sale;
   let sent = false;
   if (paper) try {
-    const service = SERVICES[[lead.deal!, ...lead.deal!.past].find((x) => x.sale === sale)?.service ?? '']?.name ?? '';
+    const service = saleName([lead.deal!, ...lead.deal!.past].find((x) => x.sale === sale));
     // A copy that was signed by hand goes with the record, so both sides hold the handwriting too.
     const scans = what === 'copies' && paper.scan ? await scanOf(paper).catch(async () => { await scanLost(lead.id, ref.no); return []; }) : [];
     const made = what === 'paper' ? paperMail(paper, ref, totalOf(lead, sale), service, again) : what === 'print' ? printMail(paper, ref, await paperPdf(paper, true)) : copiesMail(paper, ref, await paperPdf(paper), scans.map((s, i) => ({ filename: `Signed by hand ${ref.no}${scans.length > 1 ? `, ${i + 1}` : ''}.${s.file.type === 'application/pdf' ? 'pdf' : s.file.type === 'image/png' ? 'png' : 'jpg'}`, content: s.data.toString('base64') })));

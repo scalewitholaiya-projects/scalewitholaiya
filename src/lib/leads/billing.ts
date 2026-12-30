@@ -2,12 +2,14 @@
 // An invoice gets its number in the same save that puts it on the card, and only then is it emailed, once.
 import { createHmac } from 'node:crypto';
 import { iso, log } from './card.ts';
+import { careStep } from './care.ts';
+import { careNote, clientEnds, findCare, monthNow } from './care-plan.ts';
 import { env, leadsOn } from './config.ts';
-import { Refused, billed, cleanLines, dateText, isDay, money } from './deal.ts';
+import { Refused, billed, cleanLines, dateText, isDay, money, samePart } from './deal.ts';
 import { handOver, tellIsmail, type Made } from './email.ts';
 import { same } from './guard.ts';
 import { giveReceipt, invoiceView, issue, lineUp, maskBilling, needsReceipt, preview, problem, register, sampleLead, swap, totals, unsure, type InvoiceView, type Lined } from './invoice.ts';
-import { cancelMail, invoiceMail, receiptMail } from './invoice-mail.ts';
+import { cancelMail, careEndMail, invoiceMail, receiptMail } from './invoice-mail.ts';
 import { lagosDay } from './score.ts';
 import { changeLead, getBilling, getLead, getSettings, numberLead, raiseNumber, saveBilling } from './store.ts';
 import type { Bank, BillLine, Billing, Lead, Payment, Settings } from './types.ts';
@@ -217,6 +219,8 @@ export const INVOICE_ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     let made: Payment | undefined;
     const lead = need(await numberLead(b.id, (card, take) => {
       const old = billed(need(card.deal), b.pay), lines = cleanLinesOf(b, old.currency);
+      const deal = card.deal!;
+      samePart(deal.sale === old.sale ? deal : deal.past.find((s) => s.sale === old.sale), old.part, lines, Number(b.less) || 0);
       const stop = problem(card, { amount: totals(lines, old.currency, Number(b.less) || 0).total, currency: old.currency, lines }, billing);
       if (stop) throw new Refused(stop);
       made = swap(card, b.pay, { lines, ...(Number(b.less) > 0 && { less: Number(b.less) }), due: dueOf(b.due) }, take);
@@ -277,6 +281,32 @@ export async function viewInvoice(id: string, key: string): Promise<InvoiceView>
     return view;
   }
   if (!/^[\w-]{8,64}$/.test(id)) return { state: 'gone' };
-  const pay = (await getLead(id))?.deal?.payments.find((p) => p.bill && p.key === key);
-  return pay ? invoiceView(pay, await getBilling()) : { state: 'gone' };
+  const lead = await getLead(id), pay = lead?.deal?.payments.find((p) => p.bill && p.key === key);
+  if (!pay) return { state: 'gone' };
+  const care = careNote(lead!, pay);
+  return { ...invoiceView(pay, await getBilling()), ...(care && { care }) } as InvoiceView;
+}
+
+/** A client stops their own Monthly Care, on the page of any of its invoices. As easy as saying yes was: no reason is asked for, and nobody has to be called. */
+export async function stopCare(b: Body): Promise<{ view: InvoiceView }> {
+  const { card: id, key } = b;
+  if (!leadsOn() || typeof id !== 'string' || typeof key !== 'string' || !KEY.test(key) || !/^[\w-]{8,64}$/.test(id)) throw new Refused('This link isn’t open. Message Ismail and he’ll stop it for you.');
+  let done: { pay: Payment; last: string; begun: boolean; cancelled: string[]; plan: string; sale: number } | undefined;
+  const lead = need(await changeLead(id, (card) => {
+    done = undefined;
+    const pay = card.deal?.payments.find((p) => p.bill && p.key === key), c = pay?.part !== undefined ? findCare(card, pay.sale) : undefined;
+    if (!pay || !c || c.care.ended) throw new Refused('There’s no Monthly Care to stop on this page. Message Ismail if that’s a surprise.');
+    if (c.care.stop) return false;
+    if (!clientEnds(c).some((x) => x.last === b.last)) throw new Refused('This page has changed since you opened it. Please load it again.');
+    const open = c.deal.payments.filter((p) => p.status === 'open' && p.bill), begun = monthNow(c, lagosDay(Date.now())) >= 0;
+    careStep(card, 'careStop', { sale: pay.sale, last: b.last, them: true });
+    done = { pay, last: b.last, begun, cancelled: open.filter((p) => (p.status as string) === 'cancelled').map((p) => p.bill!.no), plan: c.name, sale: pay.sale };
+  }), 'This link isn’t open. Message Ismail and he’ll stop it for you.');
+  if (done) {
+    const settings = await getSettings(), d = done, stop = careNote(lead, d.pay)?.stop;
+    const told = settings.sending === 'on' && await handOver(settings, { id, to: d.pay.bill!.to.email, who: d.pay.bill!.to.name, made: careEndMail(id, d.pay, { ...d, ...(stop?.back && { back: stop.back }) }), key: `care-stop-${d.sale}-${d.last}` }).catch(() => null);
+    if (told) await changeLead(id, (card) => { const care = findCare(card, d.sale)?.sale.care; if (!care?.stop) return false; care.closing.told = lagosDay(Date.now()); log(card, 'email', `Told ${d.pay.bill!.to.email} in writing that their care ends on ${dateText(d.last)}`); });
+    await tellIsmail(settings, `They stopped Monthly Care: ${who(d.pay)}`, [`**${who(d.pay)}** pressed “Stop Monthly Care” on their invoice page. ${d.begun ? `Their last day is ${dateText(d.last)}` : 'It hadn’t begun yet'}, and no invoice goes after that.`, ...(d.cancelled.length ? [`Cancelled: ${d.cancelled.join(', ')}.`] : []), ...(stop?.back ? [`Send back ${stop.back}, then record it.`] : []), told ? `${d.pay.bill!.to.email} has it in writing.` : `The email to ${d.pay.bill!.to.email} didn’t go, so write to them yourself.`, '', 'The closing list is on their care page.'], `care-stop-note-${id}-${d.sale}-${d.last}`, ['Open Monthly Care', '/admin-olaiya/care']).catch(() => false);
+  }
+  return { view: await viewInvoice(id, key) };
 }

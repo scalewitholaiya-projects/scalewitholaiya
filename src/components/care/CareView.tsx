@@ -1,16 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Circle, X } from 'lucide-react';
-import { SaveButton } from '@/components/invoice/CopyValue';
 import { Sure } from '@/components/invoice/InvoicePanel';
-import { Paper, label } from '@/components/invoice/InvoiceSheet';
 import { MessageBox } from '@/components/leads/MessageBox';
-import { Box, Pick, type Act, type Card } from '@/components/leads/shared';
-import { Blocks, type Shown } from '@/components/paper/PaperSheet';
+import { Box, Pick, dayTime, type Act, type Card } from '@/components/leads/shared';
+import { PaperOver } from '@/components/paper/PaperOver';
 import { Chip, short } from '@/components/project/ProjectTabs';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { CHECKLIST, CLOSING, KINDS, NOTICE_DAYS, SIGNS, WHY, type CareKind, type Colour, type SignKey } from '@/content/care';
@@ -68,6 +66,27 @@ function Add({ c, go }: { c: CareClient; go: Go }) {
     </form>
   );
 }
+/** Their own page, opened every morning the way a visitor would. */
+function PageCard({ c, go }: { c: CareClient; go: Go }) {
+  const page = c.care.page, [edit, setEdit] = useState(false), [form, setForm] = useState({ url: '', form: true, words: '' }), [busy, setBusy] = useState(false), falls = [...(page?.falls ?? [])].reverse().slice(0, 3), closed = Boolean(c.care.ended);
+  const open = () => { setForm({ url: page?.url ?? c.lead.business.website ?? '', form: page ? Boolean(page.form) : true, words: page?.words ?? '' }); setEdit(true); };
+  const look = async () => { setBusy(true); await go('carePageNow'); setBusy(false); };
+  return (
+    <section><H>Their page</H>
+      {page && !edit ? <div className={cn('mt-3 rounded-xl border p-4 text-sm', page.down && 'border-red-600/50')}>
+        <p className="flex items-center gap-2 font-medium"><span aria-hidden className={cn('h-2.5 w-2.5 rounded-full', page.down ? 'bg-red-600' : page.last ? 'bg-primary' : 'bg-muted-foreground/30')} />{page.down ? page.down.why : page.last ? `Fine${page.form ? ', with its form' : ''}` : 'Not looked at yet'}</p>
+        <p className="mt-1 break-words text-muted-foreground"><a className="underline underline-offset-2" href={page.url} target="_blank" rel="noopener noreferrer">{page.url.replace(/^https?:\/\/|\/$/g, '')}</a>{page.down ? `. Since ${short(lagosDay(Date.parse(page.down.since)))}` : page.last ? `. Opened ${dayTime(page.last.at)}` : ''}</p>
+        {falls.length > 0 && <ul className="mt-3 space-y-1 border-t pt-3 text-muted-foreground">{falls.map((f) => <li key={f.from}>{short(lagosDay(Date.parse(f.from)))}: {f.why}. Back {short(lagosDay(Date.parse(f.to)))}</li>)}</ul>}
+        {!closed && <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant={page.down ? 'default' : 'outline'} disabled={busy} onClick={() => void look()}>{busy ? 'Opening it…' : 'Look now'}</Button><Button size="sm" variant="ghost" onClick={open}>Change</Button></div>}</div>
+        : !closed && (edit ? <form className="mt-3 space-y-3 rounded-xl border bg-muted/40 p-4" onSubmit={async (e) => { e.preventDefault(); if (await go('carePage', form)) { setEdit(false); await look(); } }}>
+          <label className="block text-sm font-medium">The address<Input className="mt-1 bg-background font-normal" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="brightrooms.com" /></label>
+          <label className="flex items-center gap-3 text-sm"><Checkbox checked={form.form} onCheckedChange={(v) => setForm({ ...form, form: v === true })} />It has an enquiry form</label>
+          <label className="block text-sm font-medium">Words that must always be on it, if you like<Input className="mt-1 bg-background font-normal" value={form.words} onChange={(e) => setForm({ ...form, words: e.target.value })} placeholder="Book a clean" /></label>
+          <div className="flex flex-wrap gap-2"><Button type="submit" size="sm" disabled={!form.url.trim()}>Save, and look now</Button><Button type="button" size="sm" variant="ghost" onClick={() => setEdit(false)}>Not now</Button>{page && <Button type="button" size="sm" variant="ghost" onClick={async () => { if (await go('carePage', { drop: true })) setEdit(false); }}>Stop looking</Button>}</div></form>
+          : <Button size="sm" variant="outline" className="mt-3" onClick={open}>Add its address</Button>)}
+      <Note className="mt-2">It’s opened once every morning, and you get an email if it doesn’t open or its form is gone. Nothing is ever sent through the form, so your own check still sends the test enquiry.</Note></section>
+  );
+}
 function MonthTab({ c, go, month }: TabProps) {
   const fixes = openFixes(c), log = [...c.care.log].reverse(), now = today(), [all, setAll] = useState(false), used = month ? usedIn(c, month) : [];
   const shown = all ? log : log.filter((e) => !month || e.on >= month.from).slice(0, 12), press = (e: CareEntry, set: Record<string, unknown>) => void go('careLog', { row: e.id, ...set });
@@ -83,6 +102,7 @@ function MonthTab({ c, go, month }: TabProps) {
       <div className="space-y-8">
         <section><H>What they’ve used</H><Note className="mt-1">{month ? `${short(month.from)} to ${short(month.to)}. ` : ''}More than this needs a price they’ve said yes to in writing.</Note>
           <ul className="mt-4 space-y-4">{used.map((u) => <li key={u.kind}><div className="flex items-baseline justify-between gap-4 text-sm"><span className="font-medium">{u.name}</span><span className={cn('tabular-nums', u.used > u.most && 'font-semibold text-red-700 dark:text-red-400')}>{u.used} of {u.most}{u.unit ? ` ${u.unit}` : ''}</span></div><span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-muted"><span className={cn('block h-full rounded-full', u.used > u.most ? 'bg-red-600' : 'bg-primary')} style={{ width: `${Math.min(100, u.most ? (u.used / u.most) * 100 : 100)}%` }} /></span></li>)}</ul></section>
+        <PageCard c={c} go={go} />
         <section><H>Fixes still open</H>{fixes.length ? <ul className="mt-3 space-y-3">{fixes.map((f) => <li key={f.id} className="rounded-xl border p-4 text-sm"><p className="font-medium leading-relaxed">{f.what}</p><p className="mt-1 text-muted-foreground">They told you {short(f.on)}{f.began ? `. You started ${short(f.began)}` : ''}</p>{!c.care.ended && <div className="mt-3 flex flex-wrap gap-2">{!f.began && <Button size="sm" variant="outline" onClick={() => press(f, { began: now })}>I started today</Button>}<Button size="sm" onClick={() => press(f, { fixed: now })}>It’s fixed</Button></div>}</li>)}</ul> : <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><CheckCircle2 className="h-4 w-4 text-primary" aria-hidden />Nothing is broken.</p>}</section>
       </div>
     </div>
@@ -111,20 +131,6 @@ function HealthTab({ c, go }: TabProps) {
 
 // ---------- the report ----------
 
-/** The report on the brand's own paper. Saving it as a PDF is the browser's own print, so nothing leaves this page by itself. */
-function Sheet({ c, m, onClose }: { c: CareClient; m: Month; onClose: () => void }) {
-  useEffect(() => { const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); }; document.body.style.overflow = 'hidden'; window.addEventListener('keydown', esc); return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', esc); }; }, [onClose]);
-  const to = c.lead.business.name ?? c.lead.name;
-  return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={`Report for ${monthName(m)}`} className="care-report fixed inset-0 z-50 overflow-y-auto bg-[#EFE9DB] pb-12 sm:px-6 sm:pt-8">
-      <style>{`@page{size:A4;margin:0}@media print{html,body{background:#fff!important;overflow:visible!important}body>*:not(.care-report){display:none!important}.care-report{position:static!important;overflow:visible!important;background:#fff!important;padding:0!important}.invoice-paper{zoom:.78;max-width:none!important;min-height:calc(296mm / .78);box-shadow:none!important;border-radius:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}`}</style>
-      <div className="mx-auto flex max-w-[820px] flex-wrap items-center justify-between gap-3 px-6 py-4 sm:px-0 sm:pt-0 print:hidden"><SaveButton /><button autoFocus className="inline-flex h-11 items-center rounded-full border border-[#0F1B2D]/25 px-6 text-sm font-semibold text-[#0F1B2D] hover:bg-[#0F1B2D]/5" onClick={onClose}>Close</button></div>
-      <Paper title="Monthly report" no={monthName(m)}>
-        <div className="mb-8 flex flex-wrap items-start justify-between gap-4 border-b border-[#E4DFD2] pb-6"><div><p className={label}>For</p><p className="mt-1.5 text-lg font-semibold leading-snug">{to}</p>{to !== c.lead.name && <p className="text-[15px] text-[#4C5A6A]">{c.lead.name}</p>}</div><div className="sm:text-right"><p className={label}>Your plan</p><p className="mt-1.5 text-[15px]">{c.name}</p></div></div>
-        <Blocks view={{ blocks: reportBlocks(c, m) } as Shown} ticks={{}} />
-      </Paper>
-    </div>, document.body);
-}
 function ReportTab({ c, card, act, go }: TabProps) {
   const now = today(), list = paidMonths(c).filter((m) => m.from <= now).reverse(), [k, setK] = useState(() => reportDue(c, now)?.k ?? list[0]?.k), [see, setSee] = useState(false), m = list.find((x) => x.k === k), work = c.build?.work;
   const close = useCallback(() => setSee(false), []);
@@ -150,7 +156,7 @@ function ReportTab({ c, card, act, go }: TabProps) {
             <MessageBox lead={card} message={messagesOf(c, Date.now(), m).month} act={async (a, b) => { const got = await act(a, b); if (got && a === 'wrote' && !early && !missing.length) await go('careMonth', { k: m.k, sent: now }); return got; }} />
           </div>}
       </div>
-      {see && <Sheet c={c} m={m} onClose={close} />}
+      {see && <PaperOver title="Monthly report" no={monthName(m)} to={c.lead.business.name ?? c.lead.name} person={c.lead.name} side={{ name: 'Your plan', text: c.name }} blocks={reportBlocks(c, m)} onClose={close} />}
     </div>
   );
 }
@@ -181,14 +187,14 @@ function PlanTab({ c, go, card }: TabProps) {
 
       <section className={cn('rounded-2xl border p-5 sm:p-6', stop && !closed && 'border-[#C9A227]/70')}>
         <H>{closed ? `Ended on ${dateText(stop!.last)}` : stop ? `Ending on ${dateText(stop.last)}` : 'When they want to stop'}</H>
-        {!stop ? <><Note className="mt-1">They can stop before any new month begins, with no fee. Choose the last day, and no invoice goes after it.</Note>
+        {!stop ? <><Note className="mt-1">They can stop on any day before a new month begins, with no fee. There’s a button for it on every invoice for their care, and you’re told straight away. If they write to you instead, choose the last day, and no invoice goes after it.</Note>
           {choices.length ? <div className="mt-4 space-y-4">
             <fieldset className="space-y-2"><legend className="sr-only">Their last day</legend>{choices.map((x) => <label key={x.last} className={cn('flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-sm', end.last === x.last && 'border-primary bg-primary/5')}><input type="radio" name="last" className="mt-1 accent-[#0E7C66]" checked={end.last === x.last} onChange={() => { setEnd({ ...end, last: x.last }); setSure(false); }} /><span><span className="font-medium">{x.name}</span><span className="block text-muted-foreground">{x.note}{x.back.length ? ` You send back ${money(x.back.reduce((n, p) => n + p.paid!.amount, 0), cur)} for the month they won’t have.` : ''}</span></span></label>)}</fieldset>
             <div className="grid gap-3 sm:grid-cols-[1fr_1fr_9.75rem]"><Pick label="Why, if they said" value={end.why} onChange={(why) => setEnd({ ...end, why })} options={[['', 'Not known'], ...Object.entries(WHY)]} /><label className="block text-sm font-medium">In their words<Input className="mt-1 font-normal" value={end.words} onChange={(e) => setEnd({ ...end, words: e.target.value })} /></label><label className="block text-sm font-medium">They told you on<Input type="date" max={now} className="mt-1 font-normal" value={end.asked} onChange={(e) => setEnd({ ...end, asked: e.target.value })} /></label></div>
             {!sure ? <Button variant="outline" disabled={!choice} onClick={() => setSure(true)}>End their care</Button> : choice && <Sure yes="Yes, end it" onNo={() => setSure(false)} onYes={() => go('careStop', end)}><p>Their last day is <span className="font-semibold">{dateText(choice.last)}</span>, and no invoice goes after that.{choice.cancels.length > 0 && ` ${choice.cancels.map((p) => p.bill?.no ?? p.what).join(' and ')} is cancelled, and they get an email that says so.`}</p></Sure>}
           </div> : <Note className="mt-3">Add the day their first month starts first, on their lead card.</Note>}</>
           : <>
-            <Note className="mt-1">They told you on {dateText(stop.asked)}.{stop.why ? ` Reason: ${WHY[stop.why].charAt(0).toLowerCase()}${WHY[stop.why].slice(1)}.` : ''}{stop.words ? ` “${stop.words}”` : ''}</Note>
+            <Note className="mt-1">{stop.them ? 'They pressed “Stop Monthly Care” on their invoice page' : 'They told you'} on {dateText(stop.asked)}.{stop.why ? ` Reason: ${WHY[stop.why].charAt(0).toLowerCase()}${WHY[stop.why].slice(1)}.` : ''}{stop.words ? ` “${stop.words}”` : ''}</Note>
             {(c.care.back ?? []).map((b) => <div key={b.pay} className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/60 p-4 text-sm"><span>{b.on ? `You sent back ${money(b.amount, cur)} on ${dateText(b.on)}.` : `Send back ${money(b.amount, cur)} from your bank, for a month they won’t have.`}</span>{!b.on && <Button size="sm" onClick={() => void go('careBack', { pay: b.pay, on: now })}>I sent it today</Button>}</div>)}
             <ol className="mt-5 divide-y border-y">{CLOSING.map(([key, words]) => { const on = c.care.closing[key]; return <li key={key} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><span className={cn('flex items-center gap-3 font-medium', on && 'text-muted-foreground')}>{on ? <CheckCircle2 aria-hidden className="h-5 w-5 shrink-0 text-primary" /> : <Circle aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground" />}{words}</span>{closed ? <span className="text-muted-foreground">{short(on)}</span> : on ? <span className="text-muted-foreground">{short(on)} <button className="ml-2 underline underline-offset-2" onClick={() => void go('careClose', { key })}>Undo</button></span> : <Button size="sm" variant="outline" onClick={() => void go('careClose', { key, on: now })}>Done today</Button>}</li>; })}</ol>
             {!closed && <div className="mt-4 flex flex-wrap gap-2"><Button disabled={state !== 'closing' || Object.keys(c.care.closing).length < CLOSING.length} onClick={() => void go('careClose')}>Close their care</Button>{state !== 'closing' && <Button variant="ghost" onClick={() => void go('careStay')}>They’re staying after all</Button>}</div>}

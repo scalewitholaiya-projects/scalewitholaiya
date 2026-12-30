@@ -4,6 +4,7 @@ import { SERVICES, canThree, isBuild } from '../../content/sales.ts';
 import { iso, log } from './card.ts';
 import { Refused, billed, careAmount, counts, dateText, money, needsPaper, ofPrice, priceOf, split } from './deal.ts';
 import { DAY, lagosDay } from './score.ts';
+import type { CareNote } from './care-plan.ts';
 import type { Bank, Bill, BillLine, BillTo, Billing, Deal, Lead, Money, OneSale, PaperKind, Payment } from './types.ts';
 
 export const COMPANY = { name: 'Scale with Olaiya Limited', rc: 'RC 8910856', phone: '+234 810 098 5574', whatsapp: 'https://wa.me/2348100985574', email: 'info@scalewitholaiya.com', site: 'scalewitholaiya.com' };
@@ -148,6 +149,12 @@ export const receiptNo = (year: string, n: number) => `SWO-R-${year}-${String(n)
 /** Takes the next number. The website does this in one save with the card, so no number is skipped or used twice. */
 export type Take = (kind: 'invoice' | 'receipt' | PaperKind, year: string) => number;
 
+/** Monthly Care carries on by itself, so each invoice also says when the month after it begins and what it costs. That is about five weeks' notice. */
+function after(sale: OneSale | undefined, part?: number): Pick<Payment, 'next' | 'lastMonth'> {
+  const from = sale && part !== undefined ? careFrom(sale, part + 1) : undefined, amount = from && careAmount(sale!, part! + 1);
+  if (!from || !amount) return {};
+  return sale!.care?.stop && from > sale!.care.stop.last ? { lastMonth: true } : { next: { from, amount } };
+}
 /** Turns a lined-up invoice into a real one. From here on, what it says never changes. */
 export function issue(lead: Lead, item: Pick<Lined, 'what' | 'currency' | 'lines' | 'less' | 'amount' | 'due' | 'why'> & { sale: number; part?: number; ofPrice?: number; from?: string }, take: Take, now = Date.now(), replaces?: Payment): Payment {
   const deal = lead.deal!, date = day(now);
@@ -155,7 +162,7 @@ export function issue(lead: Lead, item: Pick<Lined, 'what' | 'currency' | 'lines
   const no = invoiceNo(date.slice(0, 4), take('invoice', date.slice(0, 4)));
   const sale = item.sale === deal.sale ? deal : deal.past.find((p) => p.sale === item.sale);
   const bill: Bill = { no, date, to: billTo(lead), lines: item.lines, ...(item.less && { less: item.less }), ...(item.ofPrice !== undefined && { ofPrice: item.ofPrice }), ...(item.why && { why: item.why }), tries: 1, tried: iso(now), ...(replaces?.bill && { replaces: replaces.bill.no }) };
-  const payment: Payment = { id: crypto.randomUUID(), key: crypto.randomUUID().replace(/-/g, ''), what: item.what, amount: item.amount, currency: item.currency, sale: item.sale, ...(item.part !== undefined && { part: item.part }), ...(sale?.service && { service: sale.service }), number: no, ...(item.from && { from: item.from }), due: item.due, createdAt: iso(now), status: 'open', tries: [], bill };
+  const payment: Payment = { id: crypto.randomUUID(), key: crypto.randomUUID().replace(/-/g, ''), what: item.what, amount: item.amount, currency: item.currency, sale: item.sale, ...(item.part !== undefined && { part: item.part }), ...(sale?.service && { service: sale.service }), number: no, ...(item.from && { from: item.from, ...after(sale, item.part) }), due: item.due, createdAt: iso(now), status: 'open', tries: [], bill };
   deal.payments.push(payment);
   if (replaces?.bill) replaces.bill.replacedBy = { no, key: payment.key };
   if (item.part !== undefined && sale?.edits) delete sale.edits[item.part];
@@ -200,18 +207,18 @@ export function swap(lead: Lead, payId: unknown, change: { lines: BillLine[]; le
 
 export interface InvoiceDoc {
   no: string; date: string; due: string; to: BillTo; lines: BillLine[]; less?: { what: string; amount: number }; subtotal: number; total: number; currency: Money; why?: string;
-  address: string; replaces?: string; replacedBy?: { no: string; key: string }; what: string;
+  address: string; next?: { from: string; amount: number }; replaces?: string; replacedBy?: { no: string; key: string }; what: string;
   paid?: { on: string; amount: number; how: string; ref: string };
   receipt?: { no: string; date: string; left?: number; next?: string };
 }
-export type InvoiceView = { state: 'gone' | 'error' } | { state: 'open' | 'paused' | 'cancelled' | 'paid'; doc: InvoiceDoc; bank?: Bank; draft?: boolean };
+export type InvoiceView = { state: 'gone' | 'error' } | { state: 'open' | 'paused' | 'cancelled' | 'paid'; doc: InvoiceDoc; bank?: Bank; draft?: boolean; care?: CareNote };
 
 /** Bank details go only on an invoice that is open, and only to whoever holds its private link. */
 export function invoiceView(p: Payment, billing: Billing): InvoiceView {
   const b = p.bill!;
   const { subtotal, total } = totals(b.lines, p.currency, b.less?.amount);
   const doc: InvoiceDoc = {
-    no: b.no, date: b.date, due: p.due!, to: b.to, lines: b.lines, ...(b.less && { less: b.less }), subtotal, total, currency: p.currency, ...(b.why && { why: b.why }), address: billing.address, what: p.what,
+    no: b.no, date: b.date, due: p.due!, to: b.to, lines: b.lines, ...(b.less && { less: b.less }), subtotal, total, currency: p.currency, ...(b.why && { why: b.why }), address: billing.address, what: p.what, ...(p.next && { next: p.next }),
     ...(b.replaces && { replaces: b.replaces }), ...(b.replacedBy && { replacedBy: b.replacedBy }),
     ...(p.status === 'paid' && counts(p) && { paid: { on: lagosDay(p.paid!.at), amount: p.paid!.amount, how: p.paid!.how === 'transfer' ? 'Bank transfer' : 'Card, through Paystack', ref: p.paid!.ref } }),
     ...(b.receipt && { receipt: b.receipt }),

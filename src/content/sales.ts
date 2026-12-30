@@ -7,7 +7,9 @@ import { SITE_PRICES, type Bought } from './websites.ts';
 export const auditCredit = AUDIT;
 
 /** "paper": it needs a signed agreement before it counts as won. "parts": how the price is split, in hundredths. */
-export interface Service { name: string; price: number; paper: boolean; parts: number[]; from?: boolean; monthly?: boolean; template?: string }
+export interface Service { name: string; price: number; paper: boolean; parts: number[]; from?: boolean; monthly?: boolean; template?: string;
+  /** No list price. He names the job and its price himself. */
+  open?: boolean }
 export const SERVICES: Record<string, Service> = {
   'session-online': { name: 'AI Growth Strategy Session, online', price: 99.99, paper: false, parts: [100], template: 'Quotation, any small job' },
   'session-person': { name: 'AI Growth Strategy Session, in person', price: 349.99, paper: false, parts: [100], template: 'Quotation, any small job' },
@@ -22,8 +24,12 @@ export const SERVICES: Record<string, Service> = {
   'site-page': { name: 'Landing Page', price: SITE_PRICES['site-page'], paper: false, parts: [100] },
   'site-full': { name: 'Full Website', price: SITE_PRICES['site-full'], paper: false, parts: [50, 50] },
   'site-crm': { name: 'Website with CRM', price: SITE_PRICES['site-crm'], paper: true, parts: [50, 50] },
+  // Extra work after a build, or one small thing for anybody.
+  small: { name: 'Small Job', price: 0, paper: false, parts: [100], open: true },
   care: { name: 'Monthly Care', price: 100, paper: true, parts: [100], from: true, monthly: true, template: 'Quotation, any small job' },
 };
+/** What an hour of careful work is worth when he prices a small job. The client sees one price, and never the hours. */
+export const HOUR = 60;
 /** A Starter, with or without the AI assistant. */
 export const isStarter = (service?: string) => service === 'starter' || service === 'smaller';
 /** How the price is split. A Starter can be paid in three parts instead of two halves, for the same total. */
@@ -71,7 +77,7 @@ export const EIGHT: Doubt[] = [
 ];
 
 /** What the messages can use. Dates are already in words. */
-export interface SaleWords { first: string; start?: string; holds?: string; doubt?: string; service?: string; price?: string; halves?: boolean; amount?: string; due?: string; link?: string;
+export interface SaleWords { first: string; start?: string; holds?: string; doubt?: string; service?: string; price?: string; ready?: string; not?: string; halves?: boolean; amount?: string; due?: string; link?: string;
   /** With invoices on: they go by themselves, and this is the private page of the open one. */
   sends?: boolean; invoice?: string }
 const note = (w: SaleWords) => (name: string, subject: string, body: string): Message => ({
@@ -95,7 +101,7 @@ export function saleMessages(w: SaleWords): Record<'proposal' | 'quotation' | 'a
   const m = note(w);
   return {
     proposal: m('With the proposal', 'Your proposal, as promised', `Here’s the proposal we talked about. It says what you’d get, what it costs${w.price ? ` (${w.price})` : ''}, how long it takes and what it won’t do.\n\nThe price holds until ${w.holds ?? '[real date]'}. Can we go through it together on [day and time]? It takes 15 minutes.`),
-    quotation: m('Quotation for a small job', 'The price we discussed', `Here’s the price we discussed.\n\nThe work: ${w.service ?? '[one sentence]'}\nThe price: ${w.price ?? '[amount]'}, ${w.halves ? 'half before the work starts and half when you’ve checked it' : 'paid before the work starts'}\nReady by: [date]\nNot included: [anything they may expect]\n\nThis price holds until ${w.holds ?? '[real date]'}. Reply “yes” and I’ll send the invoice with the bank details.`),
+    quotation: m('Quotation for a small job', 'The price we discussed', `Here’s the price we discussed.\n\nThe work: ${w.service ?? '[one sentence]'}\nThe price: ${w.price ?? '[amount]'}, ${w.halves ? 'half before the work starts and half when you’ve checked it' : 'paid before the work starts'}\nReady by: ${w.ready ?? '[date]'}\nNot included: ${w.not ?? '[anything they may expect]'}\n\nThis price holds until ${w.holds ?? '[real date]'}. Reply “yes” and I’ll send the invoice with the bank details.`),
     agreed: m('They said yes', w.sends ? 'Your agreement' : 'Your agreement and first invoice', `Thank you for saying yes. ${w.sends ? 'The agreement is attached, and your first invoice comes in its own email.' : 'The agreement and the first invoice are attached.'}\n\nPlease read the agreement before you sign it, and ask me about anything that isn’t clear. We start once it’s signed and the first payment has arrived.`),
     payment: w.invoice ? m('Your invoice', 'Your invoice', `Here’s your invoice for ${w.amount ?? '[amount]'} again: ${w.invoice}\n\nThe bank details are on it. If anything looks wrong, tell me before you pay.`) : !w.link ? m('How to pay', 'How to pay your invoice', `The invoice for ${w.amount ?? '[amount]'} is attached. You can pay by bank transfer, and the bank details are on it. Please use the invoice number as the reference.\n\nIf anything looks wrong, tell me before you pay.`) : m('Payment link', `Your payment link${w.amount ? ` for ${w.amount}` : ''}`, `Here’s the link to pay ${w.amount ?? '[amount]'}: ${w.link}\n\nThe invoice is attached. If anything looks wrong, tell me before you pay.`),
     won: m('Won, the same day', 'We’re ready to start', `Your payment has arrived and the agreement is signed. Thank you. We start on ${w.start ?? '[date]'}.\n\nBefore then I need [list]. If you have a question, write to me here.`),

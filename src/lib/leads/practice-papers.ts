@@ -4,6 +4,7 @@ import { iso } from './card.ts';
 import { Refused, dealStep } from './deal.ts';
 import type { Take } from './invoice.ts';
 import { claimMail, findRef, moreDays, paperView, previewPaper, recordPen, savePlan, sayYes, scanCame, sendPapers, signPaper, takeBack, wantPaper } from './papers.ts';
+import { practiceBuilds } from './practice-care.ts';
 import { practiceDue } from './practice-invoices.ts';
 import { DAY, lagosDay } from './score.ts';
 import type { Billing, Lead, Paper, Signature } from './types.ts';
@@ -79,5 +80,9 @@ export function practicePaperClients(make: (name: string, business: string, days
   const helen = fill(make('Helen Price', 'Price and Daughters', 14), 'starter', 'USD', 8, 6, { told: 'You sell garden rooms. Enquiries come by phone and email, and the second message often never goes.', address: '19 Mill Lane, Leeds, United Kingdom', keeper: 'Anna, your sales manager', care: 'essential' });
   const hers = sent(helen, 7); yes(helen, hers[0], 5);
   signPaper(helen, helen.deal!.papers![1], hers[1], by(hers[1], now - 4 * DAY, { name: true, pictures: true, care: true }), now - 4 * DAY); practiceClientsAnswer(helen, now - 4 * DAY); practiceDue(helen, billing, take, now - 4 * DAY);
-  return [amina, grace, kunle, ngozi, helen];
+  // One small extra after a finished Starter, ready to send.
+  const sola = practiceBuilds(billing, take, now).built(make('Sola Bright', 'Bright Dental', 120), 'starter', 'USD', on(-40), { address: '5 Marina Road, Accra, Ghana', keeper: 'Efua, at your front desk', missed: 11 });
+  dealStep(sola, 'newSale', {}, now - DAY); dealStep(sola, 'deal', { service: 'small', currency: 'USD', price: 480 }, now - DAY);
+  savePlan(sola, { plan: { hours: 8, job: 'Instagram as a second way to enquire', work: 'Messages to your Instagram page reach the same lead list as your website form, with the same alert to your phone.', ready: on(16), done: 'A test message from Instagram is on your lead list, and the alert reached your phone', not: 'Answers written by AI, adverts, and posts on your page' } });
+  return [amina, sola, grace, kunle, ngozi, helen];
 }

@@ -4,6 +4,8 @@ import { useMemo } from 'react';
 import { InvoiceDesk } from '@/components/invoice/InvoiceDesk';
 import { PapersDesk } from '@/components/paper/PapersDesk';
 import { CareDesk } from '@/components/care/CareDesk';
+import { IncomeDesk } from '@/components/income/IncomeDesk';
+import { ResultsDesk, type Wall } from '@/components/results/ResultsDesk';
 import { ProjectsDesk } from '@/components/project/ProjectsDesk';
 import { LeadDesk } from './LeadDesk';
 import type { Act } from './shared';
@@ -18,6 +20,8 @@ import { byHand } from '@/lib/leads/papers';
 import { CARE_ACTIONS, careStep } from '@/lib/leads/care';
 import { practiceCare } from '@/lib/leads/practice-care';
 import { practiceProjects } from '@/lib/leads/practice-projects';
+import { practiceResults } from '@/lib/leads/practice-results';
+import { RESULT_ACTIONS, resultStep } from '@/lib/leads/results';
 import { WORK_ACTIONS, workStep } from '@/lib/leads/work';
 import { DEFAULT_BILLING, DEFAULT_SETTINGS, SALES, type Billing, type Lead } from '@/lib/leads/types';
 
@@ -57,6 +61,8 @@ function practiceAsk(sales: boolean, bills = false, everyone = true, only?: type
     if (bills && action === 'billing') { const { on, start } = body as Partial<Billing>; billing = { ...billing, ...(on !== undefined && { on }), ...(start && { start }) }; return { billing: maskBilling(billing) }; }
     const steps: Record<string, (lead: Lead) => void> = { ...Object.fromEntries(Object.keys(DEAL_ACTIONS).map((name) => [name, (lead: Lead) => dealStep(lead, name, name === 'naira' ? PRACTICE_RATE() : body)])), wrote: (lead) => wroteTo(lead, body), replied: (lead) => wroteBack(lead, body) };
     if (sales && found && Object.hasOwn(WORK_ACTIONS, action)) { const lead = structuredClone(found) as Lead; workStep(lead, action, body); leads = leads.map((l) => (l.id === lead.id ? lead : l)); return lead; }
+    if (found && Object.hasOwn(RESULT_ACTIONS, action)) { const lead = structuredClone(found) as Lead; resultStep(lead, action, body); leads = leads.map((l) => (l.id === lead.id ? lead : l)); return lead; }
+    if (action === 'carePageNow' && found) return { lead: found, said: 'On the real page this opens the address now. Here it opens nothing.' };
     if (sales && found && Object.hasOwn(CARE_ACTIONS, action)) {
       const lead = structuredClone(found) as Lead, open = (lead.deal?.payments ?? []).filter((p) => p.status === 'open');
       careStep(lead, action, body);
@@ -96,4 +102,16 @@ export function PracticeProjects() {
 export function PracticeCare() {
   const ask = useMemo(() => practiceAsk(true, true, false, practiceCare), []);
   return <CareDesk ask={ask} banner="Practice page. Every business here is made up, and nothing is saved or sent. A reload starts again." />;
+}
+
+/** Pretends to be the website's review wall. */
+const NO_WALL: Wall = { put: async () => {}, hide: async () => {} };
+export function PracticeResults() {
+  const ask = useMemo(() => practiceAsk(true, true, false, practiceResults), []);
+  return <ResultsDesk ask={ask} wall={NO_WALL} banner="Practice page. Every business here is made up, and nothing is saved, sent or put on your website. A reload starts again." />;
+}
+
+export function PracticeIncome() {
+  const ask = useMemo(() => practiceAsk(true, true, false, (make, billing, take) => [...practiceCare(make, billing, take), ...practiceResults(make, billing, take)]), []);
+  return <IncomeDesk ask={ask} banner="Practice page. Every business and amount here is made up, and nothing is saved or sent." />;
 }

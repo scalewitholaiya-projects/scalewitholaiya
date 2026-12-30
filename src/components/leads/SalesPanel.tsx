@@ -5,9 +5,9 @@ import { Check, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { EIGHT, LOST, PROPOSAL_DAYS, SERVICES, TO_BUILD, canThree, isBuild, isPackage, proposalFollowUps } from '@/content/sales';
+import { EIGHT, HOUR, LOST, PROPOSAL_DAYS, SERVICES, TO_BUILD, canThree, isBuild, isPackage, proposalFollowUps } from '@/content/sales';
 import { SITE_OFF, SITE_PRICES, isSite } from '@/content/websites';
-import { BOUGHT, boughtHere, clientNote, dateText, dollars, floorOf, messagesFor, money, nairaText, needsPaper, nextPart, paidFirst, priceOf, proposalNotes, saleWords, split, valueCheck, valueWords } from '@/lib/leads/deal';
+import { BOUGHT, boughtHere, clientNote, dateText, dollars, floorOf, messagesFor, money, nairaText, needsPaper, nextPart, paidFirst, priceOf, proposalNotes, saleWords, saleName, split, valueCheck, valueWords } from '@/lib/leads/deal';
 import { STATES, careLooks, caresOf, stateOf } from '@/lib/leads/care-plan';
 import { lineUp } from '@/lib/leads/invoice';
 import { paperState, refsOf } from '@/lib/leads/papers';
@@ -104,7 +104,7 @@ function Sale({ card, act, deal, billing, papersOn }: { card: Card; act: Act; de
   const over = ['won', 'lost', 'notfit'].includes(s);
   const early = !over && !['proposal', 'deciding', 'agreed'].includes(s);
   const ready = Boolean(deal.service && deal.currency && priceOf(deal) !== undefined);
-  const steps: [string, boolean][] = [['Proposal sent', Boolean(deal.sentAt)], ['They said yes', Boolean(deal.agreedAt)], ...(needsPaper(deal) ? [['Agreement sent', Boolean(deal.paperAt)] as [string, boolean], ['Agreement signed', Boolean(deal.signedAt)] as [string, boolean]] : []), ['First payment', paidFirst(deal)]];
+  const steps: [string, boolean][] = [[isBuild(deal.service) || !deal.service ? 'Proposal sent' : 'Quotation sent', Boolean(deal.sentAt)], ['They said yes', Boolean(deal.agreedAt)], ...(needsPaper(deal) ? [['Agreement sent', Boolean(deal.paperAt)] as [string, boolean], ['Agreement signed', Boolean(deal.signedAt)] as [string, boolean]] : []), ['First payment', paidFirst(deal)]];
   return (
     <Part title={`Sale: ${STAGES[s]}`} action={s === 'won' ? <CopyButton text={clientNote(lead)} label="Copy note for delivery" /> : <CopyButton text={proposalNotes(lead)} label="Copy proposal words" />}>
       <ul className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">{steps.map(([name, done]) => <li key={name} className={cn('flex items-center gap-1.5', !done && 'text-muted-foreground')}><Check className={cn('h-4 w-4', done ? 'text-primary' : 'opacity-25')} aria-hidden />{name}<span className="sr-only">{done ? ', done' : ', not yet'}</span></li>)}</ul>
@@ -112,7 +112,9 @@ function Sale({ card, act, deal, billing, papersOn }: { card: Card; act: Act; de
       {s === 'lost' && deal.lost && <p className="mb-4 rounded-lg bg-muted/60 p-4 text-sm">Lost on {day(deal.lost.at)}. Reason: {LOST[deal.lost.reason]}.{deal.lost.words ? ` “${deal.lost.words}”` : ''}</p>}
       {s === 'notfit' && deal.notFit && <p className="mb-4 rounded-lg bg-muted/60 p-4 text-sm">Not a fit for now. First thing to fix: {deal.notFit}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Pick label="Service" className="sm:col-span-2" value={deal.service ?? ''} onChange={(v) => { setLess(null); void change({ service: v }); }} options={[['', 'Choose one'], ...Object.entries(SERVICES).map(([k, v]): [string, string] => [k, `${v.name}, ${v.from ? 'from ' : ''}${dollars(v.price)}`])]} />
+        <Pick label="Service" className="sm:col-span-2" value={deal.service ?? ''} onChange={(v) => { setLess(null); void change({ service: v }); }} options={[['', 'Choose one'], ...Object.entries(SERVICES).map(([k, v]): [string, string] => [k, v.open ? `${v.name}, at a price you type` : `${v.name}, ${v.from ? 'from ' : ''}${dollars(v.price)}`])]} />
+        {service?.open && <Box label="Hours it will take you, counted carefully. Only you see this" type="number" value={num(deal.plan?.hours)} save={(hours) => act('paperPlan', { id, plan: { hours } })} hint="8" />}
+        {service?.open && <div className="flex items-end pb-1 text-sm text-muted-foreground">{deal.plan?.hours ? <span>At {dollars(HOUR)} an hour, that’s {dollars(deal.plan.hours * HOUR)}. {deal.price !== deal.plan.hours * HOUR && <button type="button" className="font-medium text-foreground underline underline-offset-2" onClick={() => setPrice(String(deal.plan!.hours! * HOUR))}>Use this price</button>}</span> : <span>Count the hours first, and the price follows at {dollars(HOUR)} an hour. You can still type your own.</span>}</div>}
         {site && <Pick label="What have they bought from you before?" className="sm:col-span-2" value={deal.had ?? ''} onChange={(had) => { setLess(null); void change({ had }); }} options={[['', here ? `This card shows ${BOUGHT[here]}` : 'This card shows no workshop or package'], ...Object.entries(BOUGHT), ['none', 'Nothing that brings a discount']].map(([k, v]): [string, string] => [k, v.charAt(0).toUpperCase() + v.slice(1)])} />}
         <Box type="number" label={`Your price in dollars${service?.monthly ? ', each month' : ''}`} value={num(deal.price)} save={setPrice} again={less === null} />
         <Pick label="Where is this client?" value={deal.currency ?? ''} onChange={(currency) => void change({ currency })} options={WHERE} />
@@ -131,12 +133,13 @@ function Sale({ card, act, deal, billing, papersOn }: { card: Card; act: Act; de
         {!deal.agreedAt && <Button size="sm" variant={priceOf(deal) === undefined ? 'default' : 'outline'} className="mt-3" onClick={() => void act('naira', { id })}>{priceOf(deal) === undefined ? 'Work out the naira price' : 'Work it out again'}</Button>}
       </div>}
       {isPackage(deal.service) && <label className="mt-3 flex items-center gap-3 text-sm"><Checkbox checked={Boolean(deal.auditOff)} onCheckedChange={(v) => void change({ auditPaid: v === true })} />They paid for an audit in the last 60 days, so take {money(deal.auditOff ?? 499, deal.auditOff && deal.currency === 'NGN' ? 'NGN' : 'USD')} off</label>}
+      {service?.open && !deal.past.some((x) => isBuild(x.service) && x.signedAt) && <p className="mt-3 rounded-lg border border-amber-500/60 p-4 text-sm">This client has no signed agreement with you, and a quotation doesn’t say how their customers’ details are looked after. Keep this job away from customer lists, or choose a build with an agreement.</p>}
       {canThree(deal.service) && <label className="mt-3 flex items-center gap-3 text-sm"><Checkbox checked={Boolean(deal.three)} onCheckedChange={(v) => void change({ three: v === true })} />They pay in three parts: 40% to start, 30% when stage 2 is finished, 30% when it passes their tests. The total stays the same</label>}
       {parts.length > 0 && <p className="mt-3 text-sm text-muted-foreground">{parts.map((p) => `${p.what}: ${money(p.amount, deal.currency ?? 'USD')}`).join('. ')}.{deal.leftOut ? ` Left out: ${deal.leftOut}.` : ''}</p>}
 
       <div className="mt-4 flex flex-wrap items-end gap-2">
         {early && s !== 'scoping' && <><label className="text-sm font-medium">I promised a proposal by<Input type="date" className="mt-1 h-9 font-normal" value={by} onChange={(e) => setBy(e.target.value)} /></label>{press('scoping', 'Move to Scoping', { by }, true)}</>}
-        {early && ready && !online.length && (papersOn ? press('proposalSent', 'I sent it another way', undefined, true) : press('proposalSent', 'I sent the proposal'))}
+        {early && ready && !online.length && (papersOn ? press('proposalSent', 'I sent it another way', undefined, true) : press('proposalSent', isBuild(deal.service) ? 'I sent the proposal' : 'I sent the quotation'))}
         {!over && s !== 'agreed' && ready && step('agreed', asked ? 'They said yes by message' : 'They said yes in writing', early || asked)}
         {!over && ready && needsPaper(deal) && deal.sentAt && !deal.paperAt && !deal.signedAt && !online.length && step('paperSent', 'I sent the agreement', !deal.agreedAt)}
         {!over && deal.paperAt && !deal.signedAt && !online.length && !deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled') && press('paperSent', 'I didn’t send it after all', { undo: true }, true)}
