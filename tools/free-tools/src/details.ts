@@ -8,8 +8,9 @@ export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompt
 /** mail: they were told their result would be emailed. */
 interface Details { name: string; email: string; tips: boolean; sent: Tool[]; mail?: boolean }
 
-/** The place in the link that brought them, such as "tiktok". It is only in the address of this page, and nothing about it is stored on their device. */
-export const placeHere = (): string | undefined => new URLSearchParams(location.search).get('from')?.slice(0, 20) || undefined;
+/** The place in the link that brought them, such as "tiktok". It is read once, when the page opens, because the address changes with each step. It stays in this page's memory only. */
+const cameFrom = new URLSearchParams(location.search).get('from')?.slice(0, 20) || undefined;
+export const placeHere = (): string | undefined => cameFrom;
 
 const KEY = 'swo-details';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
