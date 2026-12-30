@@ -41,8 +41,7 @@ export const isBuild = (service?: string) => isPackage(service) || service === '
 /** What a sale counts as for the client price of a website. */
 export const boughtAs = (service?: string): Bought | undefined => (isStarter(service) ? 'starter' : isPackage(service) ? (service as Bought) : service?.startsWith('workshop-') ? 'workshop' : undefined);
 /** What the copy we give clients doesn't have yet. Empty a list once it does, and the note on the card goes away. */
-const PAGES = ['more than one page', 'the page where they change articles, products and reviews'];
-export const TO_BUILD: Record<string, string[]> = { 'site-full': PAGES, 'site-crm': [...PAGES, 'proposals and agreements', 'online signing', 'invoices and receipts'] };
+export const TO_BUILD: Record<string, string[]> = {};
 
 export const LOST: Record<string, string> = {
   price: 'Price', timing: 'Timing', other: 'Someone else chosen', partner: 'Partner said no', trust: 'Didn’t trust AI', notfit: 'Not a fit', silent: 'No reply',

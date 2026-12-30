@@ -5,7 +5,8 @@ import { SITE_OFF, freeWebsiteAnswer, offers } from './websites.ts';
 /** The audit, in dollars. The sales steps use this same number. */
 export const AUDIT_PRICE = 499;
 
-export type Package = { name: string; short: string; price: string; bestFor: string; time: string; plus?: string; includes: string[]; main?: boolean };
+/** "later": not open to new clients yet. Remove that one line and the card, the table and the button go back to normal. */
+export type Package = { name: string; short: string; price: string; bestFor: string; time: string; plus?: string; includes: string[]; main?: boolean; later?: boolean };
 
 export const packages: Package[] = [
   {
@@ -13,7 +14,7 @@ export const packages: Package[] = [
     short: 'Starter',
     price: '$3,214',
     bestFor: 'Businesses losing enquiries because everything is done by hand.',
-    time: '2 to 3 weeks',
+    time: '3 weeks',
     includes: [
       'A free one-page website',
       'AI business audit',
@@ -30,7 +31,8 @@ export const packages: Package[] = [
     short: 'Accelerator',
     price: '$4,999',
     bestFor: 'Businesses that want one joined-up system to find, follow up and win customers.',
-    time: '4 to 6 weeks',
+    time: '6 weeks',
+    later: true,
     plus: 'Everything in Starter, plus:',
     includes: [
       'Help to sharpen your offer',
@@ -50,6 +52,7 @@ export const packages: Package[] = [
     price: '$10,000',
     bestFor: 'Established businesses that want AI working across several departments.',
     time: 'Agreed with you',
+    later: true,
     plus: 'Everything in Accelerator, plus:',
     includes: [
       'Several AI assistants, each with its own job',
@@ -133,6 +136,7 @@ export const comparison: { title: string; rows: Row[] }[] = [
     title: 'The basics',
     rows: [
       ['Price from', ...packages.map((p) => p.price)] as unknown as Row,
+      ['Open to new clients', ...packages.map((p) => (p.later ? 'Later' : 'Now'))] as unknown as Row,
       ['Estimated build time', ...packages.map((p) => p.time)] as unknown as Row,
       ['AI business audit', true, true, true],
     ],
@@ -174,7 +178,7 @@ export const comparison: { title: string; rows: Row[] }[] = [
 export const pricingFaqs = [
   {
     question: 'Which option is right for me?',
-    answer: 'If enquiries reach you but replies and follow-up are slow, look at Starter. If you also need help attracting enquiries and closing sales, look at Accelerator. If several departments need AI, look at Transformation. If you’re not sure AI is the right fix, start with an audit or a strategy session. The free 20-minute call will help you decide.',
+    answer: 'If enquiries reach you but replies and follow-up are slow, look at Starter. If you also need help attracting enquiries and closing sales, look at Accelerator. If several departments need AI, look at Transformation. Starter is open now, and the other two open later. If you’re not sure AI is the right fix, start with an audit or a strategy session. The free 20-minute call will help you decide.',
   },
   {
     question: 'Are these the final prices?',
@@ -194,7 +198,7 @@ export const pricingFaqs = [
   },
   {
     question: 'How long does it take to set up?',
-    answer: 'Our estimate is 2 to 3 weeks for Starter and 4 to 6 weeks for Accelerator, counted from when we have the access and information we need from you. The time for Transformation depends on what we agree to build.',
+    answer: 'Our estimate is 3 weeks for Starter and 6 weeks for Accelerator, counted from when we have the access and information we need from you. The time for Transformation depends on what we agree to build.',
   },
   {
     question: 'Do I have to pay every month after the system is built?',

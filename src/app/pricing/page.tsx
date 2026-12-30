@@ -84,13 +84,15 @@ const PricingPage = () => {
             <SectionHead step="Build it for me" title="The AI Business Growth Engine" text="We build the system that captures your enquiries, follows them up and helps you win more of them. Choose how much you need now. You can add more later." />
             <div className="mx-auto grid max-w-6xl items-stretch gap-8 lg:grid-cols-3 lg:gap-6">
               {packages.map((pkg) => (
-                <article key={pkg.name} className={cn('glow relative flex flex-col rounded-2xl border bg-card p-6 sm:p-8', pkg.main ? 'border-2 border-primary shadow-xl' : 'border-border')}>
-                  {pkg.main && <p className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1 text-sm font-semibold text-primary-foreground">Our main package</p>}
+                <article key={pkg.name} className={cn('glow relative flex flex-col rounded-2xl border bg-card p-6 sm:p-8', pkg.main && !pkg.later ? 'border-2 border-primary shadow-xl' : 'border-border')}>
+                  {(pkg.later || pkg.main) && <p className={cn('absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full px-4 py-1 text-sm font-semibold', pkg.later ? 'border border-border bg-muted text-foreground' : 'bg-primary text-primary-foreground')}>{pkg.later ? 'Opening later' : 'Our main package'}</p>}
                   <h3 className="text-2xl font-semibold">{pkg.name}</h3>
                   <p className="mt-2 text-muted-foreground lg:min-h-[4.5rem]">{pkg.bestFor}</p>
                   <p className="mt-6"><span className="block text-sm text-muted-foreground">From</span><Price className="text-5xl">{pkg.price}</Price></p>
                   <p className="mt-3 text-sm text-muted-foreground">Estimated build time: <span className="text-foreground">{pkg.time.toLowerCase()}</span></p>
-                  <CallButton className="mt-6 w-full" variant={pkg.main ? 'default' : 'outline'} />
+                  {pkg.later
+                    ? <p className="mt-6 rounded-lg bg-muted p-4 text-sm">We’re not taking new clients for this package yet. To hear when it opens, <a href="https://wa.me/2348100985574" target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">message us on WhatsApp</a>.</p>
+                    : <CallButton className="mt-6 w-full" variant={pkg.main ? 'default' : 'outline'} />}
                   <div className="mt-6 border-t border-border pt-6">
                     {pkg.plus && <p className="mb-4 text-sm font-semibold">{pkg.plus}</p>}
                     <Ticks items={pkg.includes} />
@@ -168,7 +170,7 @@ const PricingPage = () => {
                 <thead>
                   <tr className="border-b border-border">
                     <th scope="col" className="w-[31%] p-3 text-left font-semibold sm:w-[34%] sm:p-4">What you get</th>
-                    {packages.map((p) => <th key={p.name} scope="col" className={cn('px-1 py-4 text-center text-[11px] font-semibold sm:px-4 sm:text-sm md:text-base', p.main && 'bg-primary/10 text-primary')}>{p.short}</th>)}
+                    {packages.map((p) => <th key={p.name} scope="col" className={cn('px-1 py-4 text-center text-[11px] font-semibold sm:px-4 sm:text-sm md:text-base', p.main && !p.later && 'bg-primary/10 text-primary')}>{p.short}</th>)}
                   </tr>
                 </thead>
                 {comparison.map((group) => (
@@ -177,7 +179,7 @@ const PricingPage = () => {
                     {group.rows.map(([name, ...values]) => (
                       <tr key={name} className="border-b border-border last:border-0">
                         <th scope="row" className="p-3 text-left font-medium sm:p-4">{name}</th>
-                        {values.map((v, i) => <td key={packages[i].name} className={cn('px-1.5 py-3 text-center sm:p-4', packages[i].main && 'bg-primary/5')}><Cell value={v} /></td>)}
+                        {values.map((v, i) => <td key={packages[i].name} className={cn('px-1.5 py-3 text-center sm:p-4', packages[i].main && !packages[i].later && 'bg-primary/5')}><Cell value={v} /></td>)}
                       </tr>
                     ))}
                   </tbody>

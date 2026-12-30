@@ -38,7 +38,7 @@ const ShopPage = async () => {
         <section className="dark overflow-hidden bg-[#0F1B2D] text-white">
           <div className="container mx-auto grid items-center gap-10 px-6 pb-14 pt-28 md:pb-20 lg:min-h-[44rem] lg:grid-cols-2 lg:gap-8">
             <div className="min-w-0">
-              <p className="text-sm/6 text-[#B9C4D0]">Learn AI. Implement AI. Grow with AI.</p>
+              <p className="text-sm/6 text-[#B9C4D0]">Practical AI. Principled growth.</p>
               <h1 className="mt-3 text-balance text-5xl font-semibold tracking-tight md:text-6xl">Free tools to grow with AI</h1>
               <p className="mt-4 max-w-xl text-lg text-[#B9C4D0]">Seven simple tools to help you find where AI can grow your business. Start with your offer.</p>
               <div className="mt-8">

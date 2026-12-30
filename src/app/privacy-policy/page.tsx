@@ -83,7 +83,7 @@ const PrivacyPolicyPage = () => (
       <ul className={legalList}>
         <li><strong>Google Firebase</strong> stores the details sent through our forms.</li>
         <li><strong>Vercel</strong> hosts this website and may record technical details such as your IP address.</li>
-        <li><strong>Paystack</strong> processes payments.</li>
+        <li><strong>Paystack</strong> handled payments for some of our past programmes. We do not currently take payments through Paystack.</li>
         <li><strong>Stripe</strong> provides code that our shopping cart loads in your browser. We do not currently take payments through Stripe.</li>
         <li><strong>Calendly</strong> handles call bookings.{leads && ' It tells our website when you book, move or cancel a call, so we can remind you.'}</li>
         <li><strong>Google Fonts and Spline</strong> supply some fonts and visual effects, and may see your IP address when those load.</li>
@@ -104,7 +104,7 @@ const PrivacyPolicyPage = () => (
     <LegalSection title="6. Information kept in your browser">
       <p>
         This website uses your browser’s storage to remember things such as your light or dark theme, the items in your cart, {leads && 'your Build My Brand answers until you clear them, '}and your name and email address for the free tools. Services
-        like Paystack, Stripe and Calendly may set their own cookies when you use them. You can clear these at any time in your browser settings.
+        like Stripe and Calendly may set their own cookies when you use them. You can clear these at any time in your browser settings.
       </p>
     </LegalSection>
 
