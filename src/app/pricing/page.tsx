@@ -108,7 +108,7 @@ const PricingPage = () => {
             </p>
             <div className="glow mx-auto mt-10 flex max-w-4xl flex-col items-center gap-5 rounded-2xl border-2 border-[#C9A227] bg-card p-6 text-center sm:flex-row sm:p-8 sm:text-left">
               <Globe className="h-10 w-10 flex-shrink-0 text-primary" aria-hidden="true" />
-              <p className="flex-grow"><span className="block font-display text-2xl font-semibold">A free website with every package</span><span className="mt-1 block text-muted-foreground">Our team builds you a website that works well on every phone and makes it easy for people to contact you.</span></p>
+              <p className="flex-grow"><span className="block font-display text-2xl font-semibold">A free one-page website with every package</span><span className="mt-1 block text-muted-foreground">It works well on every phone and makes it easy for people to contact you. Need more pages? Clients pay less for our bigger websites.</span></p>
               <Button asChild variant="outline" className="flex-shrink-0"><Link href="/websites">See Our Websites</Link></Button>
             </div>
             <div className="mt-6 text-center"><Button asChild variant="link"><a href="#comparison">Compare all plans</a></Button></div>

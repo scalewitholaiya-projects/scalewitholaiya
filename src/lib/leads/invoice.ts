@@ -106,8 +106,9 @@ function ofSale(deal: Deal, d: OneSale & { sale: number }, billing: Pick<Billing
     left -= share;
     if (share <= 0) return;
     const last = i === parts.length - 1;
-    const t = i === 0 ? first : { when: last ? 'when the system passes their tests' : 'when the first department passes its tests', ready: d.reached?.[i], step: 'reached' as const };
-    const why = i === 0 ? 'before the work starts' : last ? 'when it passes your tests, before final handover' : 'when the first department passes your tests';
+    const site = d.service === 'site-full';
+    const t = i === 0 ? first : { when: site ? 'when they’ve checked their website' : last ? 'when the system passes their tests' : 'when the first department passes its tests', ready: d.reached?.[i], step: 'reached' as const };
+    const why = i === 0 ? 'before the work starts' : site ? 'when you’ve checked your website, before we hand it over' : last ? 'when it passes your tests, before final handover' : 'when the first department passes your tests';
     list.push(make(i, p.what.replace(', less the audit already paid', ''), share / u, i === 0 ? off : 0, why, t, i === 0 ? d.startOn : undefined));
   });
   return list;

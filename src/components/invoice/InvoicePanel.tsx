@@ -110,7 +110,7 @@ function LinedRow({ card, act, billing, item, first, blocked }: { card: Card; ac
         <span className="text-base font-semibold tabular-nums">{money(item.amount, item.currency)}</span></div>
       {!item.hold && stop && item.begun && <p className="mt-2 font-medium text-amber-700 dark:text-amber-400">{stop}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
-        {step && <StepButton card={card} act={act} billing={billing} step="reached" item={item} body={{ part: item.part, sale: item.sale }} text={item.when.replace(/^when /, '').replace(/^the (.)/, (_, c) => `The ${c}`).replace('the system passes', 'The system passed').replace('The system passes', 'The system passed').replace('passes its', 'passed its')} />}
+        {step && <StepButton card={card} act={act} billing={billing} step="reached" item={item} body={{ part: item.part, sale: item.sale }} text={item.when.replace(/^when /, '').replace('they’ve checked', 'They’ve checked').replace(/^the (.)/, (_, c) => `The ${c}`).replace('the system passes', 'The system passed').replace('The system passes', 'The system passed').replace('passes its', 'passed its')} />}
         <Button size="sm" variant="outline" onClick={() => setOpen('see')}><Eye className="mr-1.5 h-4 w-4" />See it</Button>
         <Button size="sm" variant="outline" onClick={() => setOpen(open === 'edit' ? '' : 'edit')}>Change it</Button>
         <Button size="sm" variant="outline" onClick={() => void act('invEdit', { ...at, hold: !item.hold })}>{item.hold ? (item.ready ? 'Let it go now' : 'Let it go by itself') : 'Hold it back'}</Button>

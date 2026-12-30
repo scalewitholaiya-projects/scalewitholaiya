@@ -5,8 +5,9 @@ import { Check, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { EIGHT, LOST, PROPOSAL_DAYS, SERVICES, isBuild, proposalFollowUps } from '@/content/sales';
-import { clientNote, dateText, dollars, messagesFor, money, nairaText, needsPaper, nextPart, paidFirst, priceOf, proposalNotes, saleWords, split, valueCheck, valueWords } from '@/lib/leads/deal';
+import { EIGHT, LOST, PROPOSAL_DAYS, SERVICES, TO_BUILD, isBuild, isPackage, proposalFollowUps } from '@/content/sales';
+import { SITE_OFF, SITE_PRICES, isSite } from '@/content/websites';
+import { BOUGHT, boughtHere, clientNote, dateText, dollars, floorOf, messagesFor, money, nairaText, needsPaper, nextPart, paidFirst, priceOf, proposalNotes, saleWords, split, valueCheck, valueWords } from '@/lib/leads/deal';
 import { lineUp } from '@/lib/leads/invoice';
 import { paperState, refsOf } from '@/lib/leads/papers';
 import { lagosDay } from '@/lib/leads/score';
@@ -88,13 +89,13 @@ function Sale({ card, act, deal, billing, papersOn }: { card: Card; act: Act; de
   const lead = card as Lead;
   const id = card.id;
   const service = SERVICES[deal.service ?? ''];
-  const parts = split(deal);
+  const parts = split(deal), floor = floorOf(deal), here = boughtHere(deal), site = isSite(deal.service) && deal.service !== 'site-page';
   // Papers that went out online move the sale along by themselves.
   const online = refsOf(deal).filter((r) => !r.stopped), asked = online.some((r) => r.kind !== 'agreement' && paperState(lead, r) === 'open');
   const [by, setBy] = useState('');
   const [less, setLess] = useState<{ price: string; why: string } | null>(null);
   const change = (c: Record<string, unknown>) => act('deal', { id, ...c });
-  const setPrice = (price: string) => { if (service && price && Number(price) < service.price) setLess({ price, why: '' }); else { setLess(null); void change({ price }); } };
+  const setPrice = (price: string) => { if (service && price && Number(price) < floor) setLess({ price, why: '' }); else { setLess(null); void change({ price }); } };
   const press = (action: string, label: string, body?: Record<string, unknown>, outline?: boolean) => <Button key={action} size="sm" variant={outline ? 'outline' : 'default'} onClick={() => void act(action, { id, ...body })}>{label}</Button>;
   const first = billing ? lineUp(lead, billing).find((l) => l.sale === deal.sale && l.part === 0) : undefined;
   const step = (name: string, text: string, outline?: boolean) => <StepButton key={name} card={card} act={act} billing={billing} step={name} item={first} text={text} outline={outline} />;
@@ -111,13 +112,16 @@ function Sale({ card, act, deal, billing, papersOn }: { card: Card; act: Act; de
       {s === 'notfit' && deal.notFit && <p className="mb-4 rounded-lg bg-muted/60 p-4 text-sm">Not a fit for now. First thing to fix: {deal.notFit}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <Pick label="Service" className="sm:col-span-2" value={deal.service ?? ''} onChange={(v) => { setLess(null); void change({ service: v }); }} options={[['', 'Choose one'], ...Object.entries(SERVICES).map(([k, v]): [string, string] => [k, `${v.name}, ${v.from ? 'from ' : ''}${dollars(v.price)}`])]} />
+        {site && <Pick label="What have they bought from you before?" className="sm:col-span-2" value={deal.had ?? ''} onChange={(had) => { setLess(null); void change({ had }); }} options={[['', here ? `This card shows ${BOUGHT[here]}` : 'This card shows no workshop or package'], ...Object.entries(BOUGHT), ['none', 'Nothing that brings a discount']].map(([k, v]): [string, string] => [k, v.charAt(0).toUpperCase() + v.slice(1)])} />}
         <Box type="number" label={`Your price in dollars${service?.monthly ? ', each month' : ''}`} value={num(deal.price)} save={setPrice} again={less === null} />
         <Pick label="Where is this client?" value={deal.currency ?? ''} onChange={(currency) => void change({ currency })} options={WHERE} />
         <Box type="date" label="The price holds until" value={deal.holdsUntil ?? ''} save={(holdsUntil) => change({ holdsUntil })} />
         <Box type="date" label="Work can start on" value={deal.startOn ?? ''} save={(startOn) => change({ startOn })} />
       </div>
+      {site && <p className="mt-3 rounded-lg bg-muted/60 p-4 text-sm">{deal.offer ? <><span className="font-semibold">{deal.offer.share}% off,</span> because they’ve bought {BOUGHT[deal.offer.had]}. That takes {dollars(deal.offer.saved)} off the usual {dollars(SITE_PRICES[deal.service as 'site-full'])}, and the price above already has it.</> : deal.service === 'site-full' ? `The usual price. It’s ${SITE_OFF['site-full'].workshop}% less for a business that has bought a workshop or a package. A session or an audit alone doesn’t count.` : `The usual price. It’s ${SITE_OFF['site-crm'].starter}% less with Starter or Accelerator, and ${SITE_OFF['site-crm'].transformation}% less with Transformation. A workshop, a session or an audit alone doesn’t count.`}</p>}
+      {!over && TO_BUILD[deal.service ?? '']?.length > 0 && <p className="mt-3 rounded-lg border border-amber-500/60 p-4 text-sm">Before you send this, choose a start date that leaves time to build. The copy we give clients doesn’t have these yet: {TO_BUILD[deal.service!].join(', ')}.</p>}
       {less && service && <form className="mt-3 rounded-lg border border-amber-500/60 p-4 text-sm" onSubmit={async (e) => { e.preventDefault(); if (await change({ price: less.price, why: less.why })) setLess(null); }}>
-        <label className="font-medium">{dollars(Number(less.price))} is below your price of {dollars(service.price)}. What did you take out?<Input className="mt-1 font-normal" value={less.why} onChange={(e) => setLess({ ...less, why: e.target.value })} placeholder="No booking calendar" /></label>
+        <label className="font-medium">{dollars(Number(less.price))} is below your price of {dollars(floor)}{deal.offer ? ' for this client' : ''}. What did you take out?<Input className="mt-1 font-normal" value={less.why} onChange={(e) => setLess({ ...less, why: e.target.value })} placeholder="No booking calendar" /></label>
         <div className="mt-3 flex gap-2"><Button type="submit" size="sm" disabled={!less.why.trim()}>Save this price</Button><Button type="button" size="sm" variant="outline" onClick={() => setLess(null)}>Keep {dollars(deal.price ?? service.price)}</Button></div>
       </form>}
       {deal.currency === 'NGN' && deal.price !== undefined && <div className="mt-3 rounded-lg bg-muted/60 p-4 text-sm">
@@ -125,7 +129,7 @@ function Sale({ card, act, deal, billing, papersOn }: { card: Card; act: Act; de
           : <p>Work out the naira price on the day you write the proposal. This client then sees naira only, and the amount stays the same to the end.</p>}
         {!deal.agreedAt && <Button size="sm" variant={priceOf(deal) === undefined ? 'default' : 'outline'} className="mt-3" onClick={() => void act('naira', { id })}>{priceOf(deal) === undefined ? 'Work out the naira price' : 'Work it out again'}</Button>}
       </div>}
-      {isBuild(deal.service) && <label className="mt-3 flex items-center gap-3 text-sm"><Checkbox checked={Boolean(deal.auditOff)} onCheckedChange={(v) => void change({ auditPaid: v === true })} />They paid for an audit in the last 60 days, so take {money(deal.auditOff ?? 499, deal.auditOff && deal.currency === 'NGN' ? 'NGN' : 'USD')} off</label>}
+      {isPackage(deal.service) && <label className="mt-3 flex items-center gap-3 text-sm"><Checkbox checked={Boolean(deal.auditOff)} onCheckedChange={(v) => void change({ auditPaid: v === true })} />They paid for an audit in the last 60 days, so take {money(deal.auditOff ?? 499, deal.auditOff && deal.currency === 'NGN' ? 'NGN' : 'USD')} off</label>}
       {parts.length > 0 && <p className="mt-3 text-sm text-muted-foreground">{parts.map((p) => `${p.what}: ${money(p.amount, deal.currency ?? 'USD')}`).join('. ')}.{deal.leftOut ? ` Left out: ${deal.leftOut}.` : ''}</p>}
 
       <div className="mt-4 flex flex-wrap items-end gap-2">

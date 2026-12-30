@@ -88,11 +88,11 @@ function Details({ card, act }: { card: Card; act: Act }) {
       {small && <>
         <p className={cn(h, 'mt-3')}>What the quotation says</p>
         <Box area className="sm:col-span-2" label="The work" value={p.work ?? ''} save={plan('work')} />
-        <Box type={service === 'audit' ? 'date' : 'text'} label={service === 'audit' ? 'The report is ready by' : 'Day, time and place'} value={p.ready ?? ''} save={plan('ready')} hint="Thursday 4 March 2027, 10 AM to 1 PM, Lagos time" />
+        <Box type={service === 'audit' || small.own ? 'date' : 'text'} label={service === 'audit' ? 'The report is ready by' : small.own ? 'The website is ready by' : 'Day, time and place'} value={p.ready ?? ''} save={plan('ready')} hint="Thursday 4 March 2027, 10 AM to 1 PM, Lagos time" />
         {small.site && <Box type="date" label="The free website is ready by" value={p.siteBy ?? ''} save={plan('siteBy')} />}
         {small.travel && <><Box label="Travel: who, from where and to where" value={p.travelFor ?? ''} save={plan('travelFor')} hint="Ismail, Lagos to Ibadan and back" /><Box type="number" label={`What the travel costs, in ${unit}`} value={p.travelCost === undefined ? '' : String(p.travelCost)} save={plan('travelCost')} /></>}
         {small.travel && <><Box label="A room, food or anything else you charge for" value={p.extraFor ?? ''} save={plan('extraFor')} hint="Room for the day, in Ibadan" /><Box type="number" label={`What that costs, in ${unit}`} value={p.extraCost === undefined ? '' : String(p.extraCost)} save={plan('extraCost')} /></>}
-        {small.site && <Box className="sm:col-span-2" type="number" label={`About what a web address and hosting cost a year, in ${unit}. They pay that themselves`} value={p.hosting === undefined ? '' : String(p.hosting)} save={plan('hosting')} />}
+        {(small.site || small.own) && <Box className="sm:col-span-2" type="number" label={`About what a web address and hosting cost a year, in ${unit}. They pay that themselves`} value={p.hosting === undefined ? '' : String(p.hosting)} save={plan('hosting')} />}
         <Box className="sm:col-span-2" label="Software they need to pay for, with what it costs. Leave it empty if there’s none, and the quotation says so" value={p.buy ?? ''} save={plan('buy')} hint="ChatGPT Plus, $20 a month for each person" />
         <Box area className="sm:col-span-2" label="What isn’t included" value={p.not ?? ''} save={plan('not')} />
       </>}
@@ -112,7 +112,7 @@ function SendBox({ card, act, build, again, on, onClose }: { card: Card; act: Ac
   return (
     <form className="mt-4 rounded-xl border border-primary/50 bg-primary/5 p-5 text-sm" onSubmit={async (e) => { e.preventDefault(); setBusy(true); if (await act('paperSend', { id: card.id, name, agree, again })) onClose(); setBusy(false); }}>
       <p className="text-base font-semibold">{build ? 'Sign the agreement, and send the proposal' : 'Send the quotation'}</p>
-      <dl className="mt-3">{line('To', `${c.signer}, ${c.email}`)}{line('For', c.legal || c.signer)}{line('Price', `${exact(total, cur)}${d.auditOff && build ? `, less ${exact(d.auditOff, cur)} for the audit` : ''}`)}{line('They can say yes until', dateText(holdsOf(d)))}</dl>
+      <dl className="mt-3">{line('To', `${c.signer}, ${c.email}`)}{line('For', c.legal || c.signer)}{line('Price', `${exact(total, cur)}${d.auditOff && build ? `, less ${exact(d.auditOff, cur)} for the audit` : ''}${d.offer ? `, with ${d.offer.share}% off` : ''}`)}{line('They can say yes until', dateText(holdsOf(d)))}</dl>
       {build ? <>
         <p className="mt-4 leading-relaxed">The proposal goes now. The agreement you sign here goes by itself when they say yes, word for word, and it binds you once they sign it too. Until then you can take both back.</p>
         <label className="mt-4 block font-medium">Type your full name to sign<Input className="mt-1 font-normal" value={name} autoComplete="off" placeholder={SIGNER.name} onChange={(e) => setName(e.target.value)} /></label>
