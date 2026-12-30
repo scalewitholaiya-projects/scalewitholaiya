@@ -83,7 +83,7 @@ describe('the approved words', () => {
     const inside = first.blocks.filter((b) => b.t !== 'box').map((b) => flat([{ ...b, page: undefined } as Block]));
     const kept = new Set(agree.blocks.map((b) => flat([{ ...b, page: undefined } as Block])));
     assert.deepEqual(inside.filter((b) => !kept.has(b)), []);
-    assert.deepEqual([TESTS.starter.length, TESTS.accelerator.length, TESTS.transformation.length, SCOPE.accelerator.length], [11, 22, 22, 17]);
+    assert.deepEqual([TESTS.starter.length, TESTS.accelerator.length, TESTS.transformation.length, SCOPE.accelerator.length], [10, 21, 21, 17]);
   });
   test('an audit that was paid for comes off the total, the first payment and the stages', async () => {
     const c = await client({ currency: 'USD' }); await c.press('deal', { auditPaid: true });

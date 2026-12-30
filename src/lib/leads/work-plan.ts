@@ -131,6 +131,8 @@ export function looksOf(p: Project, now = Date.now()): Look[] {
     if (s.done && s.tell && !s.told) you('dates', s.key === 'closing' ? `Tell them in writing that the free fixes have ended, and that your access ${onCare(p.lead) ? 'stays for Monthly Care' : 'is removed'}` : `Tell them in writing that ${s.name.split(':')[0]} is finished. It counts only then`, true);
   }
   if (service === 'transformation' && plan.some((s) => !s.after && !s.planned && !s.done)) you('dates', 'Agree the dates with them, and type each one');
+  // A gift, so no stage, test or invoice waits for it. This line is what keeps it from being forgotten.
+  if (service !== 'site-crm' && work.dates.one?.done && !handed) you('dates', 'The free website, your gift: show it to them in stage 2, and check that it opens on their phone before handover');
   for (const f of work.fixes) if (!f.fixed && !f.began) { const n = workingDays(f.on, today, work.holidays); you('fixes', `A fix to start: ${f.what}. They told you ${n === 0 ? 'today' : `${count(n, 'working day')} ago`}`, n >= 1); }
   const fixing = testsOf(work).filter((t) => ['fixing', 'again'].includes(testState(t))).length;
   if (fixing) you('tests', `${count(fixing, 'test')} to fix and run again`, true);

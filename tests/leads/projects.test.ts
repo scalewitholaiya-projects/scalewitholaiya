@@ -113,7 +113,7 @@ describe('starting a project', () => {
 describe('the tests and the invoice that follows them', () => {
   test('no invoice goes before every test has passed, from any page', async () => {
     const c = await client(); world.sent.length = 0;
-    await assert.rejects(c.press('reached', { part: 1 }), /11 tests in their project haven’t passed yet/);
+    await assert.rejects(c.press('reached', { part: 1 }), /10 tests in their project haven’t passed yet/);
     await c.press('workTests', { who: 'them', on: today });
     await c.row('tests', 7, { result: 'fail' });
     await assert.rejects(c.press('reached', { part: 1 }), /1 test in their project hasn’t passed yet/);
@@ -136,11 +136,11 @@ describe('the tests and the invoice that follows them', () => {
   test('a Transformation sends its second payment for the first department, and its last for all of them', async () => {
     const c = await client('transformation', { plan: { departments: 'sales, support and bookings' } });
     let w = await c.work();
-    assert.deepEqual(w.departments, ['Sales', 'Support', 'Bookings']); assert.equal(w.tests.length, 66);
+    assert.deepEqual(w.departments, ['Sales', 'Support', 'Bookings']); assert.equal(w.tests.length, 63);
     assert.ok(STEPS.transformation.every((s) => s.after || !s.day));
     await assert.rejects(c.press('reached', { part: 1 }), /in Sales/);
     await c.press('workTests', { who: 'them', dept: 0, on: today }); await c.press('reached', { part: 1 });
-    await assert.rejects(c.press('reached', { part: 2 }), /44 tests/);
+    await assert.rejects(c.press('reached', { part: 2 }), /42 tests/);
     for (const t of w.tests.filter((x) => x.dept === 2)) await c.press('workRow', { list: 'tests', row: t.id, set: { skip: true } });
     await c.press('workTests', { who: 'them', dept: 1, on: today });
     await assert.rejects(c.press('reached', { part: 2 }), /a department with no tests/);
