@@ -12,6 +12,9 @@ import { calendlyKey, cleanPhone, validEmail } from './guard.ts';
 import { iso, log, move, refresh } from './card.ts';
 import { CARE_ACTIONS, careStep } from './care.ts';
 import { WORK_ACTIONS, workStep } from './work.ts';
+import { RESULT_ACTIONS, resultStep } from './results.ts';
+import { findCare } from './care-plan.ts';
+import { lookAt, savePage } from './watch.ts';
 import { DEAL_ACTIONS, Refused, dealStep, wroteBack, wroteTo } from './deal.ts';
 import { checkPayments, officialRate, paymentsReady, testKey } from './pay.ts';
 import { callMissed, dailyRun, holdReminders, stopAll, takeBackAllReminders } from './run.ts';
@@ -139,6 +142,8 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
       lead.business = { ...other.business, ...lead.business };
       lead.answers = { ...other.answers, ...lead.answers };
       lead.answeredAt ??= other.answeredAt; lead.contact ??= other.contact; lead.pointsNotice ??= other.pointsNotice; lead.call ??= other.call;
+      if (other.proofs?.length) lead.proofs = [...(lead.proofs ?? []), ...other.proofs];
+      lead.sentBy ??= other.sentBy;
       if (other.brands?.length) lead.brands = [...(lead.brands ?? []), ...other.brands];
       lead.tools = { ...other.tools, ...lead.tools };
       if (other.deal) {
@@ -170,6 +175,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     if (papers.some((p) => p.signed || (p.yes && p.kind === 'quotation'))) throw new Refused('This client agreed to something in writing, and you need to keep that. Move the card to Closed or Do not contact instead.');
     if ([lead.deal, ...(lead.deal?.past ?? [])].some((s) => s?.work)) throw new Refused('This client has a project, and you may need its record. Move the card to Closed or Do not contact instead.');
     if ([lead.deal, ...(lead.deal?.past ?? [])].some((s) => s?.care)) throw new Refused('This client has a record of Monthly Care, and you may need it. Move the card to Closed or Do not contact instead.');
+    if (lead.proofs?.some((p) => p.yes)) throw new Refused('This client said yes in writing to being shown, and you may need that record. Move the card to Closed or Do not contact instead.');
     for (const p of papers) if (p.pen) await dropScans(p.id);
     await deleteLead(b.id, papers.map((p) => p.id)); return { gone: b.id };
   },
@@ -227,6 +233,18 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     for (const id of cancelled) said.push(...await tellCancelled(lead, id));
     if (['careRestart', 'careStay'].includes(name)) said.push(...await sendDue(b.id, Date.now(), true));
     return said.length ? { lead: need(await getLead(b.id)), said: said.join(' ') } : lead;
+  }])),
+  /** Opens a client's page now, the same way the morning check does. */
+  async carePageNow(b) {
+    const lead = need(await getLead(b.id)), page = findCare(lead, b.sale)?.sale.care?.page;
+    if (!page) throw new Refused('Add the address of their page first.');
+    const why = await lookAt(page), { lead: after } = await savePage(b.id, b.sale, page.url, why);
+    return { lead: need(after), said: why ? `There’s a problem. ${why}.` : `It opens${page.form ? ', and the form is on it' : ''}.` };
+  },
+  // ---------- after the work: a written yes, the year in review and who sent whom. None of these sends anything ----------
+  ...Object.fromEntries(Object.keys(RESULT_ACTIONS).map((name) => [name, async (b: Body) => {
+    const settings = await getSettings();
+    return need(await changeLead(b.id, (card) => { resultStep(card, name, b); }));
   }])),
   ...PAPER_ACTIONS,
   /** Asks Paystack now, for when a client says they have paid. */

@@ -198,7 +198,7 @@ export const pricingFaqs = [
   },
   {
     question: 'Do I have to pay every month after the system is built?',
-    answer: 'No. Monthly care is optional. It is for businesses that want us to check, fix and improve the system for them. It is billed each month, and you can cancel before the next billing date.',
+    answer: 'No. Monthly care is optional. It is for businesses that want us to check, fix and improve the system for them. We send an invoice before each month begins, and you can stop on any day before the new month begins.',
   },
   {
     question: 'Can I move to a bigger package later?',

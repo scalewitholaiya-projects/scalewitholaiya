@@ -88,6 +88,10 @@ export interface Payment {
   sale: number; part?: number; service?: string;
   /** For Monthly Care: the first day of the month it pays for. */
   from?: string;
+  /** The month after that: when it begins and what it costs. It is said on the invoice, so they can stop in good time. */
+  next?: { from: string; amount: number };
+  /** They had asked to stop before this invoice went, so no month comes after it. */
+  lastMonth?: true;
   number?: string; due?: string; createdAt: string; status: 'open' | 'paid' | 'cancelled'; tries: PayTry[];
   /** "check": the money came after Ismail cancelled it, so he looks before it counts. */
   paid?: { at: string; ref: string; amount: number; how: 'paystack' | 'transfer'; test?: boolean; check?: boolean };
@@ -101,6 +105,8 @@ export interface PaperPlan {
   told?: string; fit?: string; tools?: string; access?: string; keeper?: string; holders?: string; handover?: string;
   departments?: string; assistants?: string; systems?: string; app?: string; when?: string[];
   care?: string; carePrice?: number; work?: string; ready?: string; not?: string; siteBy?: string; travelFor?: string; travelCost?: number; extraFor?: string; extraCost?: number; hosting?: number; buy?: string;
+  /** A small job: its name, how both sides know it's finished, and the hours he counted for himself. No client sees the hours. */
+  job?: string; done?: string; hours?: number;
 }
 /** One signature or yes, and everything that shows who gave it. "hash" is the fingerprint of the exact words they saw. */
 export interface Signature { name: string; role?: string; email: string; at: string; how: string; words: string; hash: string; ip?: string; agent?: string; ticks?: Record<string, boolean>;
@@ -170,11 +176,43 @@ export interface Care {
   /** Month "k" starts on a new day, after a pause. */
   shifts: { k: number; from: string }[];
   /** They asked to stop. "last" is the last day of care. */
-  stop?: { asked: string; last: string; why?: WhyKey; words?: string };
+  /** "them": they pressed it themselves, on their own invoice page. */
+  stop?: { asked: string; last: string; why?: WhyKey; words?: string; them?: true };
   /** Money for a month that won't happen, until it has gone back. */
   back?: { pay: string; amount: number; on?: string }[];
   closing: Partial<Record<CloseKey, string>>; ended?: string;
+  /** Their own page, opened once every morning. */
+  page?: CarePage;
 }
+/** "form" and "words": what must be on the page. "down": what is wrong now, and since when. "falls": the times it was wrong and came back. */
+export interface CarePage { url: string; form?: boolean; words?: string; last?: { at: string; ok: boolean }; down?: { since: string; why: string }; falls?: { from: string; to: string; why: string }[] }
+
+/** Where a client lets him show something. */
+export type Place = 'site' | 'social' | 'papers';
+/** The eight points of a client story, without their two sentences and the closing line. */
+export interface Story { who?: string; problem?: string; before?: string; beforeHow?: string; built?: string; after?: string; afterHow?: string; same?: string }
+/** One thing a client may let him show, exactly as it would look, and their written yes to it. Module 7. */
+export interface Proof {
+  id: string; kind: 'review' | 'story'; madeAt: string;
+  words: string; name: string; business?: string;
+  /** Which picture, in words. Empty means no picture. */
+  picture?: string; where: Place[];
+  bought?: string; year?: string;
+  /** Anything they got from him beyond what they paid for. It is said beside the review. */
+  got?: string;
+  story?: Story;
+  asked?: string; no?: string;
+  /** "kept": where their written yes can be found again. */
+  yes?: { on: string; words: string; kept: string };
+  /** They changed their mind. "done": the day it was gone everywhere. */
+  down?: { on: string; done?: string };
+  /** Its id on the Testimonials page, once it is on the website. */
+  shown?: string;
+}
+/** Who sent this person. "named": the friend is happy to be named in the thank-you. */
+export interface SentBy { name: string; card?: string; kind: 'client' | 'friend' | 'partner'; named?: boolean; thanked?: string }
+/** One year in review, for one build. "k": which year after handover, from 1. */
+export interface YearReview { sale: number; k: number; now?: number; changed?: string; didnt?: string; next?: string; sent?: string }
 /** What belongs to one sale. A second sale on the same card starts these again. */
 export interface BillEdit { hold?: string; lines?: BillLine[]; less?: number; due?: string; replaces?: string }
 /** The client price of a website: how much comes off, in hundredths and in dollars, and what they bought that brings it. */
@@ -242,6 +280,8 @@ export interface Lead {
   tested?: Record<string, string>;
   call?: Call;
   deal?: Deal;
+  /** Module 7: what they let him show, who sent them, and each year in review. */
+  proofs?: Proof[]; sentBy?: SentBy; years?: YearReview[];
   repliedAt?: string;
   hotAt?: string;
   /** When Ismail first wrote to them himself after they turned hot. */

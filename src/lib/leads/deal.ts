@@ -46,6 +46,8 @@ export function priceOf(deal: Pick<Deal, 'price' | 'currency' | 'naira'>): numbe
   return deal.naira && deal.naira.usd === deal.price ? deal.naira.total : undefined;
 }
 const currencyOf = (deal: Pick<Deal, 'currency'>): Money => deal.currency ?? 'USD';
+/** What this sale is called, for the client too. A small job has the name he gave it. */
+export const saleName = (d?: Pick<OneSale, 'service' | 'plan'>) => (SERVICES[d?.service ?? '']?.open && d?.plan?.job) || SERVICES[d?.service ?? '']?.name || '';
 export const priceText = (deal: Pick<Deal, 'price' | 'currency' | 'naira'>) => { const p = priceOf(deal); return p === undefined ? undefined : money(p, currencyOf(deal)); };
 
 // ---------- the client price of a website ----------
@@ -82,7 +84,7 @@ const GONE = 'The papers for this sale have gone out with those details. Take th
 
 export interface PartDue { what: string; amount: number }
 /** How the price is paid, in the client's currency. The parts always add up. The audit comes off the first one, and only on a build. */
-export function split(deal: Pick<Deal, 'service' | 'price' | 'currency' | 'naira' | 'auditOff' | 'three' | 'offer'>): PartDue[] {
+export function split(deal: Pick<Deal, 'service' | 'price' | 'currency' | 'naira' | 'auditOff' | 'three' | 'offer' | 'plan'>): PartDue[] {
   const service = SERVICES[deal.service ?? ''];
   const price = priceOf(deal);
   if (!service || !price) return [];
@@ -94,8 +96,14 @@ export function split(deal: Pick<Deal, 'service' | 'price' | 'currency' | 'naira
     const part = i === shares.length - 1 ? left : Math.round((all * share) / 100);
     left -= part;
     const off = i === 0 && isBuild(deal.service) ? Math.round((deal.auditOff ?? 0) * unit) : 0;
-    return { what: `${names[i] ? `${names[i]} of ${service.name}` : `${service.name}${service.monthly ? ', one month' : ''}`}${deal.offer ? `, with your ${deal.offer.share}% client discount` : ''}${off ? ', less the audit already paid' : ''}`, amount: (part - off) / unit };
+    return { what: `${names[i] ? `${names[i]} of ${service.name}` : `${saleName(deal)}${service.monthly ? ', one month' : ''}`}${deal.offer ? `, with your ${deal.offer.share}% client discount` : ''}${off ? ', less the audit already paid' : ''}`, amount: (part - off) / unit };
   });
+}
+/** The scholar's condition for paying in three parts: the parts always add up to the price of paying at once. So no invoice for a part can be changed to another sum. */
+export function samePart(sale: OneSale | undefined, part: number | undefined, lines: BillLine[], less = 0): void {
+  if (!sale?.three || part === undefined) return;
+  const due = split(sale)[part]?.amount, unit = sale.currency === 'NGN' ? 1 : 100, asked = lines.reduce((n, l) => n + Math.round(l.each * unit) * l.many, 0) - Math.round(less * unit);
+  if (due !== undefined && asked !== Math.round(due * unit)) throw new Refused(`They pay in three parts, so this one stays ${money(due, sale.currency!)}. The parts must add up to the price of paying at once. For anything extra, send a quotation for a small job.`);
 }
 /** What an audit takes off: what they really paid for it, or its price today. */
 export function auditValue(deal: Deal): number {
@@ -206,7 +214,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
       if (b.service !== deal.service) {
         // Money and signatures belong to what they bought, so another service is another sale.
         if (deal.signedAt || deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled')) throw new Refused('This sale already has a payment or a signature. Press “Start another sale” for a different service.');
-        deal.service = b.service || undefined; deal.price = SERVICES[b.service]?.price;
+        deal.service = b.service || undefined; deal.price = SERVICES[b.service]?.price || undefined;
         delete deal.leftOut; delete deal.auditOff; delete deal.naira; if (!canThree(deal.service)) delete deal.three;
         clientPrice(deal);
       }
@@ -278,7 +286,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
     deal.sentAt = iso(now); deal.followUps = 0;
     delete lead.repliedAt;
     enter(lead, 'proposal', now);
-    log(lead, 'change', `Sent the proposal: ${SERVICES[deal.service].name}, ${priceText(deal)}. The price holds until ${dateText(deal.holdsUntil)}`, iso(now));
+    log(lead, 'change', `Sent the ${isBuild(deal.service) ? 'proposal' : 'quotation'}: ${saleName(deal)}, ${priceText(deal)}. The price holds until ${dateText(deal.holdsUntil)}`, iso(now));
   },
   doubt(lead, deal, b, now) {
     const doubt = EIGHT.find((d) => d.key === b.key);
@@ -355,6 +363,8 @@ export const DEAL_ACTIONS: Record<string, Step> = {
     if ('lines' in b) { e.lines = cleanLines(b.lines, deal.currency); log(lead, 'change', 'Changed a lined-up invoice', iso(now)); }
     if ('less' in b) e.less = amount(b.less, 1e10) ?? 0;
     if ('due' in b) { if (b.due) e.due = day(b.due, 'when it is due'); else delete e.due; }
+    if (e.lines) samePart(d, part, e.lines, e.less ?? (part === 0 ? d.auditOff : 0));
+    else if (e.less !== undefined && e.less !== (part === 0 ? d.auditOff ?? 0 : 0)) samePart(d, part, [], 0);
     d.edits = { ...d.edits, [part]: e };
   },
   /** The client's page says "on hold" until he lets it go again. */
@@ -476,7 +486,7 @@ export function saleWords(lead: Lead, more: Partial<SaleWords> = {}): SaleWords 
   const last = d?.doubts.at(-1);
   return {
     first: lead.name.split(/\s+/)[0], ...(d?.startOn && { start: dateText(d.startOn) }), ...(d?.holdsUntil && { holds: dateText(d.holdsUntil) }),
-    ...(last && { doubt: EIGHT.find((x) => x.key === last.key)?.about }), ...(d?.service && { service: SERVICES[d.service].name }), ...(d?.service === 'site-full' && { halves: true }), ...(d && priceText(d) && { price: priceText(d) }), ...more,
+    ...(last && { doubt: EIGHT.find((x) => x.key === last.key)?.about }), ...(d?.service && { service: saleName(d) }), ...(d?.plan?.ready && { ready: isDay(d.plan.ready) ? dateText(d.plan.ready) : d.plan.ready }), ...(d?.plan?.not && { not: d.plan.not }), ...(d?.service === 'site-full' && { halves: true }), ...(d && priceText(d) && { price: priceText(d) }), ...more,
   };
 }
 export const messagesFor = (lead: Lead, more?: Partial<SaleWords>) => saleMessages(saleWords(lead, more));
@@ -547,7 +557,7 @@ export function clientNote(lead: Lead): string {
   const paid = d.payments.filter((p) => p.status !== 'cancelled' && p.sale === d.sale).map((p) => `- ${p.what}: ${money(p.amount, p.currency)}, ${counts(p) ? `paid ${dateText(lagosDay(p.paid!.at))}` : `not paid yet${p.due ? `, due ${dateText(p.due)}` : ''}`}`);
   return `NEW CLIENT: ${lead.name}${lead.business.name ? `, ${lead.business.name}` : ''}
 
-What they bought: ${service?.name ?? '[service]'}, ${priceText(d) ?? '[price]'}
+What they bought: ${saleName(d) || '[service]'}, ${priceText(d) ?? '[price]'}
 Left out: ${d.leftOut ?? 'nothing beyond the scope limits'}
 Start date: ${d.startOn ? dateText(d.startOn) : '[date]'}
 

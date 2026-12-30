@@ -8,6 +8,8 @@ import { iso, log, morningList, move, refresh, summary, whenText } from './card.
 import { DAY, lagosDay, service, track } from './score.ts';
 import { checkPayments, paymentsReady, unsettled } from './pay.ts';
 import { careNews } from './care-plan.ts';
+import { resultNews } from './results-plan.ts';
+import { dailyPages } from './watch.ts';
 import { projectLooks } from './work-plan.ts';
 import { dueEmail } from './sequences.ts';
 import type { CheckId } from '../website-check/read.ts';
@@ -324,9 +326,12 @@ export async function dailyRun(now = Date.now()): Promise<Report> {
   if (bills.look.length) morning.push({ title: 'Invoices to look at', items: bills.look.map((l) => { const [name, ...rest] = l.split(': '); return { id: '', name, text: rest.join(': ') || 'look at your invoices' }; }) });
   if (papers.look.length) morning.push({ title: 'Proposals and agreements to look at', items: papers.look.map((l) => { const [name, ...rest] = l.split(': '); return { id: '', name, text: rest.join(': ') }; }) });
   if (settings.sales) {
-    const newest = await Promise.all(list.map(async (l) => (l.deal?.signedAt || l.deal?.past.length ? await getLead(l.id) ?? l : l))), items = projectLooks(newest, now), care = careNews(newest, now);
+    const { leads: newest, fell } = await dailyPages(await Promise.all(list.map(async (l) => (l.deal?.signedAt || l.deal?.past.length ? await getLead(l.id) ?? l : l))), now), items = projectLooks(newest, now), care = careNews(newest, now), after = resultNews(newest, now);
+    // Trouble with a client's page gets an email of its own, on the first morning only. After that it stays on the list below.
+    if (fell.length) await tellIsmail(settings, fell.length === 1 ? `A client’s page has a problem: ${fell[0].name}` : `${fell.length} clients’ pages have a problem`, ['This morning’s check found this. It tried each page twice.', '', ...fell.map((f) => `**${f.name}:** ${f.why}. ${f.url}`), '', 'Open the page yourself first. If it’s broken, start the fix today and tell them you’re on it.'], `pages-${lagosDay(now)}`, ['Open Monthly Care', '/admin-olaiya/care']);
     if (items.length) morning.push({ title: 'Projects to look at', items });
     if (care.length) morning.push({ title: 'Monthly Care to look at', items: care });
+    if (after.length) morning.push({ title: 'After the work', items: after });
   }
   if (morning.length) await tellIsmail(settings, `Your leads for ${new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Lagos' }).format(now)}`, morning.flatMap((s) => [`**${s.title}**`, ...s.items.map((i) => `${i.name}: ${i.text}`), '']), `morning-${lagosDay(now)}`);
   report.note = settings.sending === 'off' ? 'Sending is off, so nothing was sent.' : `${report.sent.length} ${report.sent.length === 1 ? 'email' : 'emails'} sent${settings.sending === 'test' ? ' to you as a test' : ''}.`;

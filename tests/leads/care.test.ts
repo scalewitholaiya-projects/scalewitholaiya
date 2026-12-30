@@ -7,6 +7,7 @@ import { SERVICES } from '../../src/content/sales.ts';
 import { carePlans } from '../../src/content/pricing.ts';
 import { act } from '../../src/lib/leads/admin.ts';
 import { caresOf, careLooks, carePerMonth, checkDue, endChoices, healthOf, messagesOf, monthName, monthNow, monthOf, priceFrom, reportBlocks, reportDue, reportMissing, stateOf, usedIn } from '../../src/lib/leads/care-plan.ts';
+import { stopCare, viewInvoice } from '../../src/lib/leads/billing.ts';
 import { stageValues } from '../../src/lib/leads/deal.ts';
 import { careFrom, lineUp, plusMonths } from '../../src/lib/leads/invoice.ts';
 import { draw } from '../../src/lib/leads/papers.ts';
@@ -133,6 +134,48 @@ describe('ending care', () => {
     for (const [key] of CLOSING) await c.press('careClose', { key, on: today });
     await c.press('careClose'); assert.equal(stateOf(await c.care(), today), 'ended'); assert.equal(onCare(await c.now()), false);
     await assert.rejects(c.press('careLog', { kind: 'check' }), /closed/);
+  });
+});
+
+describe('a client who stops by themselves', () => {
+  const page = async (c: Awaited<ReturnType<typeof cared>>, i = -1) => { const p = (await c.bills()).at(i)!, view = await viewInvoice(c.id, p.key) as Extract<Awaited<ReturnType<typeof viewInvoice>>, { doc: unknown }>; return { p, view, care: view.care! }; };
+  test('every invoice names the month after it, at least 30 days ahead, and shows the way out', async () => {
+    const c = await cared(25); await dailyRun(); // The second month begins within a week, so its invoice goes.
+    const { p, care } = await page(c), first = inDays(-25), two = plusMonths(first, 1), three = plusMonths(first, 2);
+    assert.equal(p.from, two); assert.deepEqual(p.next, { from: three, amount: 100 }); assert.ok((at(three) - at(today)) / DAY >= 30);
+    const mail = toClients().find((m) => m.subject.includes(p.bill.no))!;
+    assert.match(mail.text, /The month after it begins on .+, at \$100\./); assert.match(mail.text, /stop on any day before a new month begins, with no fee/); assert.match(mail.text, new RegExp(`Stop Monthly Care: https://\\S+/invoice/${c.id}/${p.key}#care`)); assert.match(mail.html, />Stop Monthly Care<\/a>/);
+    assert.equal(care.next!.from, three); assert.equal(care.ends.length, 1); assert.equal(care.ends[0].last, minus(two, 1));
+  });
+  test('one press ends it after the month they paid for, cancels the open invoice, and both sides have it in writing', async () => {
+    const c = await cared(25); await dailyRun(); world.sent.length = 0; const { p, care } = await page(c), last = care.ends[0].last;
+    await stopCare({ card: c.id, key: p.key, last }); const after = await c.care();
+    assert.equal(after.care.stop!.last, last); assert.equal(after.care.stop!.them, true); assert.equal(after.care.closing.told, today); assert.equal((await c.bills()).at(-1)!.status, 'cancelled');
+    assert.equal(toClients().length, 1); assert.match(toClients()[0].text, /no invoice comes after that/); assert.match(toClients()[0].text, new RegExp(`Cancelled invoice: ${p.bill.no}`));
+    const him = world.sent.filter((m) => m.to.includes('info@scalewitholaiya.com')); assert.match(him.at(-1)!.subject, /They stopped Monthly Care/);
+    await stopCare({ card: c.id, key: p.key, last }); assert.equal(toClients().length, 1, 'a second press changes nothing');
+    const again = await page(c); assert.equal(again.view.state, 'cancelled'); assert.equal(again.care.stop!.last, last); assert.equal(again.care.ends.length, 0);
+    await dailyRun(); assert.equal((await c.bills()).filter((b) => b.status === 'open').length, 0);
+  });
+  test('before the first month they owe nothing, and money already paid goes back', async () => {
+    const c = await cared(-5), { p, care } = await page(c); assert.equal(care.ends.length, 1); assert.match(care.ends[0].words, /We send back the \$100/);
+    await stopCare({ card: c.id, key: p.key, last: care.ends[0].last }); assert.equal((await c.care()).care.back![0].amount, 100); assert.match(toClients()[0].text, /We send back: \$100/); assert.equal((await page(c)).care.stop!.back, '$100');
+  });
+  test('an unpaid month is never part of it', async () => {
+    const c = await cared(3, false), one = await page(c); assert.equal(one.care.ends.length, 1); assert.match(one.care.ends[0].words, /isn’t paid, so you owe nothing/);
+  });
+  test('a next month that is already paid gives them the choice', async () => {
+    const d = await cared(25); await dailyRun(); await d.pay(); const two = await page(d); assert.equal(two.care.ends.length, 2); assert.match(two.care.ends[0].words, /We send back/);
+  });
+  test('only the page of a real invoice for care can do it', async () => {
+    const c = await cared(3), { p, care } = await page(c);
+    await assert.rejects(stopCare({ card: c.id, key: 'a'.repeat(32), last: care.ends[0].last }), /no Monthly Care to stop/); await assert.rejects(stopCare({ card: c.id, key: 'x', last: '' }), /isn’t open/); await assert.rejects(stopCare({ card: c.id, key: p.key, last: inDays(400) }), /has changed/);
+    assert.equal((await c.care()).care.stop, undefined);
+    const build = await client('Bola'); await build.press('proposalSent', { holdsUntil: inDays(14) }); await build.press('agreed'); await build.press('paperSent'); await build.press('signed'); const key = (await build.bills())[0]?.key; if (key) { assert.equal((await viewInvoice(build.id, key) as { care?: unknown }).care, undefined); await assert.rejects(stopCare({ card: build.id, key, last: today }), /no Monthly Care/); }
+  });
+  test('the papers say how long it lasts and how to stop, in the lawyer’s words', async () => {
+    const c = await client('Ola', 'care', 'USD', { startOn: inDays(10) }); await c.press('paperPlan', { plan: { care: 'light' } });
+    const got = JSON.stringify(draw(await c.now())); assert.match(got, /On any day before the new month begins/); assert.match(got, /One month at a time/); assert.doesNotMatch(got, /billing date/);
   });
 });
 
@@ -275,6 +318,13 @@ describe('paying in three parts', () => {
     await c.press('workTests', { who: 'them', on: today }).catch(() => null);
     for (const x of (await c.now()).deal!.work!.tests) await c.press('workRow', { list: 'tests', row: x.id, set: { result: 'pass' } });
     await c.press('reached', { part: 2 }); assert.deepEqual((await c.bills()).map((p) => p.amount), [1285.6, 964.2, 964.2]);
+  });
+  test('no part can be changed to another sum, before or after it goes', async () => {
+    const c = await three(), line = (each: number) => ({ lines: [{ what: 'First part, in other words', each, many: 1 }] });
+    await assert.rejects(c.press('invEdit', { part: 0, ...line(1300) }), /stays \$1,285\.60\. The parts must add up/); await assert.rejects(c.press('invEdit', { part: 2, ...line(900) }), /stays \$964\.20/); await assert.rejects(c.press('invEdit', { part: 0, less: 100 }), /must add up/);
+    await c.press('invEdit', { part: 0, ...line(1285.6), due: inDays(5) });
+    await c.press('proposalSent', { holdsUntil: inDays(9) }); await c.press('agreed'); await c.press('paperSent'); await c.press('signed'); const p = (await c.bills())[0]; assert.equal(p.amount, 1285.6);
+    await assert.rejects(c.press('invFix', { pay: p.id, ...line(1400), due: inDays(5) }), /must add up/); await c.press('invFix', { pay: p.id, ...line(1285.6), due: inDays(6) }); assert.equal((await c.bills()).filter((x) => x.status === 'open')[0].amount, 1285.6);
   });
   test('an audit still comes off the first part', async () => {
     const c = await three(); await c.press('deal', { auditPaid: true }); assert.deepEqual(lineUp(await c.now(), await getBilling()).map((x) => x.amount), [786.6, 964.2, 964.2]);

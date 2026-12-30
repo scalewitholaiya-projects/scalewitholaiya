@@ -55,7 +55,20 @@ One page for each signed build, from the signature to thirty days after handover
 - **An unpaid month** holds back the next invoice. Care reads Paused from the day after the month begins. Recording the payment carries it on, and “Start again” moves that month to a new day with a new invoice.
 - **Ending care** offers only last days that make sense. Invoices for later months are cancelled and the client is emailed. Money for a month that won't happen stays on the list until it has been sent back. Care closes when the last day has passed and the closing list is done.
 - **A new price** starts only with a month that begins at least 30 days after they were told, and that hasn't been billed.
+- **Clients can stop it themselves.** The page of every invoice for care has “Stop Monthly Care” (`CarePanel.tsx`, `/api/care`, `stopCare` in `billing.ts`). It offers only days with nothing more to pay, records it with the same step, and emails the client and Ismail. Each invoice also names the day the month after it begins and its price (`payment.next`), which is normally about five weeks ahead. Nigeria's draft consumer rules of April 2026 ask for 30 days' notice before a renewal and a stop as easy as the start. They weren't final when this was written.
+- **The daily look at a page.** Ismail can add a client's page to their care record. The daily run opens it (`watch.ts`) and checks that it answers, that its form is there, and any words he chose. It tries twice before it calls anything a problem, and never fills in or sends a form. He gets one email on the first morning, and a line in the morning list after that.
 - Nothing on the page writes to a client by itself, except the email that says an invoice is cancelled. The report is saved as a PDF from the browser and sent from Ismail's own email.
 - While care runs, the project no longer asks him to remove his access.
 
-Offers added with it: Light Care (`CARE.light`, $100, only for a Starter), the Starter without the AI assistant (service `smaller`, $2,450) and the Starter in three parts (`deal.three`, 40, 30 and 30, the same total). The second part goes when stage 2 is finished and told in writing.
+Offers added with it: Light Care (`CARE.light`, $100, only for a Starter), the Starter without the AI assistant (service `smaller`, $2,450) and the Starter in three parts (`deal.three`, 40, 30 and 30, the same total). The second part goes when stage 2 is finished and told in writing. An invoice for one of the three parts can't be changed to another sum (`samePart`), so they always add up to the price of paying at once.
+
+## Small jobs, After the Work and Income (Module 7)
+
+- **Small jobs.** The service `small` is a quotation for work beyond an agreement, with a price Ismail types. He names the job, how both sides know it's finished, and what isn't included. The hours box is only for him, at `HOUR` in `src/content/sales.ts`. The quotation names the agreement it follows.
+- **After the Work** is `/admin-olaiya/results` (`/practice/results` for made-up clients). Its records sit on the lead card: `years`, `proofs` (reviews and client stories) and `sentBy`. It never sends anything. Ismail sends each message himself.
+  - A **yes** covers the exact words, name, business, picture and places. Changing any of them clears it. Nothing goes on the website's review wall without one. The question promises in writing to take a review down within a week (`DOWN_PROMISE`, `DOWN_DAYS`), and the morning email counts the days.
+  - **Who sent whom** is for a thank-you only. Paid partners are off.
+  - The **year in review** is one page for clients on care and one message for the others, a year after handover.
+  - Words are in `src/content/results.ts`, dates in `src/lib/leads/results-plan.ts`, steps in `src/lib/leads/results.ts`.
+- **Income** is `/admin-olaiya/income`. It counts only money that arrived, keeps dollars and naira apart, and shows what repeats each month against the aim (`AIM` in `income.ts`).
+- Tests for all of it: `tests/leads/after.test.ts` and `care.test.ts`.

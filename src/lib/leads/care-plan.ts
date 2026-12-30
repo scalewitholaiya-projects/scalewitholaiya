@@ -6,7 +6,7 @@ import { isBuild } from '../../content/sales.ts';
 import { careAmount, counts, dateText, money } from './deal.ts';
 import { careFrom, plusMonths } from './invoice.ts';
 import { DAY, lagosDay } from './score.ts';
-import type { Care, CareEntry, CareMonth, Deal, Lead, Money, OneSale, Payment } from './types.ts';
+import type { Care, CareEntry, CareMonth, CarePage, Deal, Lead, Money, OneSale, Payment } from './types.ts';
 import { count, nameOf, workingDays } from './work-plan.ts';
 
 const add = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) + n * DAY).toISOString().slice(0, 10);
@@ -114,6 +114,16 @@ export function healthOf(c: CareClient, today: string): { is?: Colour; why: stri
 }
 export const HEALTH: Record<Colour, string> = { green: 'Well', amber: 'Watch', red: 'Call them this week' };
 
+// ---------- their page, every morning ----------
+
+/** What the page must have. A form that is there may still not send, so the weekly check sends a test enquiry through it. */
+export function pageProblem(html: string, page: Pick<CarePage, 'form' | 'words'>): string | undefined {
+  if (page.form && !/<form[\s>]/i.test(html)) return 'It opens, and its enquiry form is gone';
+  const plain = (t: string) => t.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&(rsquo|#x27|#39|apos);/g, '’').replace(/'/g, '’').replace(/&nbsp;|\s+/g, ' ').toLowerCase();
+  if (page.words && !plain(html).includes(plain(page.words).trim())) return `It opens, and the words “${page.words}” are gone`;
+  return undefined;
+}
+
 // ---------- what waits for Ismail ----------
 
 export type CareTab = 'month' | 'health' | 'report' | 'plan';
@@ -130,7 +140,10 @@ export function careLooks(c: CareClient, now = Date.now()): CareLook[] {
   }
   if (state === 'paused' && m) say('plan', `${money(m.pay?.amount ?? careAmount(c.sale, m.k) ?? 0, c.sale.currency ?? 'USD')} for the month from ${dateText(m.from)} hasn’t arrived. Pause the work, and write to them`, true);
   if (state === 'on' && m && !m.paid) say('plan', 'A new month starts today, and its payment hasn’t arrived. If it doesn’t come today, pause the work tomorrow');
+  const page = c.care.page;
+  if (page?.down && state !== 'closing') say('month', `Their page has had a problem since ${dateText(lagosDay(Date.parse(page.down.since)))}. ${page.down.why}`, true);
   if (['on', 'ending'].includes(state) && k >= 0) {
+    if (!page) say('month', 'Add the address of their page, and it’s opened every morning');
     for (const f of openFixes(c)) { const n = workingDays(f.on, today); if (!f.began) say('month', `A fix to start: ${f.what}. ${n >= c.limit.fixDays ? `You promised to start within ${count(c.limit.fixDays, 'working day')}` : `They told you ${n ? `${count(n, 'working day')} ago` : 'today'}`}`, n >= c.limit.fixDays); else say('month', `A fix to finish: ${f.what}`); }
     const due = checkDue(c, today);
     if (due && due <= today) say('month', due === today ? `The ${c.limit.every === 'week' ? 'weekly' : 'monthly'} check is due today` : `The ${c.limit.every === 'week' ? 'weekly' : 'monthly'} check was due on ${dateText(due)}`, true);
@@ -167,6 +180,26 @@ export function endChoices(c: CareClient, now = Date.now()): EndChoice[] {
   if (next?.paid) list.push(make(next.to, `At the end of next month, ${dateText(next.to)}`, 'They’ve paid for next month already, and want to use it.'));
   return list;
 }
+export interface ClientEnd { last: string; name: string; words: string }
+/** What a client can choose on their own invoice page. The same days as above, in words for them, and never a month they'd still have to pay for. */
+export function clientEnds(c: CareClient, now = Date.now()): ClientEnd[] {
+  const today = lagosDay(now), k = monthNow(c, today), begun = k >= 0, unpaid = begun && !monthOf(c, k)?.paid;
+  return endChoices(c, now).slice(0, unpaid || !begun ? 1 : 2).map((x) => {
+    const back = x.back.reduce((n, p) => n + p.paid!.amount, 0), cur = c.sale.currency ?? 'USD';
+    return { last: x.last, name: !begun ? 'Before it starts' : x.last < today ? 'Now' : `On ${dateText(x.last)}`, words: [!begun ? 'Your first month hasn’t begun, so you owe nothing.' : unpaid ? 'This month isn’t paid, so you owe nothing for it.' : x.last < today ? 'Your new month hasn’t begun, so you owe nothing.' : 'That’s the last day you’ve paid for, and the care carries on until then.', ...(back ? [`We send back the ${money(back, cur)} you’ve paid for later.`] : [])].join(' ') };
+  });
+}
+/** What an invoice for a month of care says about the month after it, and about stopping. */
+export interface CareNote { plan: string; ends: ClientEnd[]; next?: { from: string; price: string }; stop?: { last: string; back?: string } }
+export function careNote(lead: Lead, p: Payment, now = Date.now()): CareNote | undefined {
+  const c = p.part !== undefined ? caresOf(lead).find((x) => x.sale.sale === p.sale) : undefined;
+  if (!c || c.care.ended) return undefined;
+  const { stop, back } = c.care, cur = c.sale.currency ?? 'USD';
+  if (stop) return { plan: c.name, ends: [], stop: { last: stop.last, ...(back?.some((x) => !x.on) && { back: money(back.reduce((n, x) => n + (x.on ? 0 : x.amount), 0), cur) }) } };
+  if (p.status === 'cancelled') return undefined;
+  const from = careFrom(c.sale, p.part! + 1), price = careAmount(c.sale, p.part! + 1);
+  return { plan: c.name, ends: clientEnds(c, now), ...(from && from > lagosDay(now) && price !== undefined && { next: { from, price: money(price, cur) } }) };
+}
 /** The first month a new price can begin: not billed yet, and at least 30 days after they were told. */
 export function priceFrom(c: CareClient, told: string): Month | undefined {
   for (let k = Math.max(0, monthNow(c, told)); k < 600; k++) { const m = monthOf(c, k); if (!m) return undefined; if (!m.pay && apart(told, m.from) >= NOTICE_DAYS) return m; }
@@ -178,13 +211,12 @@ export function priceFrom(c: CareClient, told: string): Month | undefined {
 /** "about": the month a report or note is for. Without one, the month that is due. */
 export function wordsFor(c: CareClient, now = Date.now(), about?: Month): CareWords {
   const today = lagosDay(now), cur: Money = c.sale.currency ?? 'USD', k = monthNow(c, today), m = monthOf(c, k), report = about ?? reportDue(c, today) ?? m, own = c.care.months.find((x) => x.k === report?.k), done = report ? c.care.log.filter(inside(report)) : [];
-  const price = careAmount(c.sale, Math.max(0, k)), rise = c.care.prices.filter((p) => p.k > k).at(-1), work = c.build?.work;
+  const price = careAmount(c.sale, Math.max(0, k)), rise = c.care.prices.filter((p) => p.k > k).at(-1);
   return {
     first: c.lead.name.split(/\s+/)[0], plan: c.name, ...(c.sale.startOn && { start: dateText(c.sale.startOn) }), fixDays: c.limit.fixDays, every: c.limit.every, ...(m && { from: dateText(m.from), to: dateText(m.to) }), ...(c.care.stop && { last: dateText(c.care.stop.last) }),
     ...(report && { month: monthName(report) }), ...(price !== undefined && { price: money(price, cur) }), ...(rise && { newPrice: money(rise.amount, cur), newFrom: dateText(careFrom(c.sale, rise.k)!) }),
     checks: done.filter((e) => e.kind === 'check').length, fixes: done.filter((e) => e.kind === 'fix' && e.fixed).map((e) => e.what), answers: done.filter((e) => e.kind === 'answers').reduce((n, e) => n + (e.n ?? 0), 0),
     ...(own?.came !== undefined && { came: own.came }), ...(own?.waiting !== undefined && { waiting: own.waiting }), ...(own?.suggest && { suggest: own.suggest }), ...(own?.words && { words: own.words }), open: openFixes(c).length, report: c.limit.report,
-    ...(work?.number.before !== undefined && { number: String(work.number.before) }),
   };
 }
 const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
