@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import { BadgeCheck, Clock, MessageCircle, Sparkles, UserPlus } from 'lucide-react';
+import { BadgeCheck, CalendarCheck, Clock, MessageCircle, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { BOOKING_LINK } from '@/content/booking';
 import { useAutoStep } from '@/hooks/use-auto-step';
 import { trackClick } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -55,8 +56,8 @@ const Hero = () => {
             I help small and medium businesses use AI to attract more customers, answer every enquiry, follow up automatically and close more sales, without you becoming an AI expert.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg" className="h-14 px-7 text-base font-semibold" onClick={() => trackClick('hero_build_offer')}>
-              <a href="/offer"><Sparkles className="h-5 w-5" aria-hidden="true" />Build Your Offer Free</a>
+            <Button asChild size="lg" className="h-14 px-7 text-base font-semibold" onClick={() => trackClick('hero_growth_call')}>
+              <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer"><CalendarCheck className="h-5 w-5" aria-hidden="true" />Book a Growth Call</a>
             </Button>
           </div>
         </div>

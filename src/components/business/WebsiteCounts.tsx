@@ -75,7 +75,7 @@ export const WebsiteCounts = () => {
   ];
   
   const analyticsCards = [
-    { title: 'Build Your Offer Clicks', icon: MousePointerClick, count: analytics.hero_build_offer || 0, color: 'text-amber-500' },
+    { title: 'Home Page Growth Call Clicks', icon: MousePointerClick, count: analytics.hero_growth_call || 0, color: 'text-amber-500' },
     // Only products with a price have an Add to Cart button.
     ...(stats.products > 0 ? [{ title: 'Add to Cart Clicks', icon: MousePointerClick, count: analytics.add_to_cart || 0, color: 'text-blue-500' }] : []),
     { title: 'Blog CTA Clicks', icon: MousePointerClick, count: analytics.blog_cta_book_session || 0, color: 'text-indigo-500' },
