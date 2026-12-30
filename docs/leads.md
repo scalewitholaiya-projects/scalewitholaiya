@@ -87,3 +87,13 @@ Four pages, with no switch: `/admin-olaiya` (Numbers, in place of the old dashbo
 - **Putting records back:** `node tools/copy/put-back.ts "file.json"` checks a file, and `--go` puts back what is missing. It needs `FIREBASE_SERVICE_ACCOUNT`, checks the whole file first, and never replaces a record that is there.
 - **Not in the copy:** records inside other records (this website has none), pictures on other services, the sign-in accounts in Firebase, and the keys in Vercel.
 - Tests: `tests/leads/business.test.ts`.
+
+### The Friday numbers, how each job is done, and the second check
+
+Two more pages: `/admin-olaiya/ways` (jobs, Friday review, decisions) and `/admin-olaiya/check`. `/practice/ways` and `/practice/check` show them with made-up records.
+
+- **The Friday email** is the daily morning email with the week's numbers on top (`src/lib/leads/friday.ts`). It goes only to the address in Settings, follows the same sending switch, and comes every Friday even when nothing else waits. On the first Friday of a month it shows the whole month before, and splits what was earned into the four pots.
+- **Earned** means money received, less what is still for unfinished work under the refund rule. `earnedIn` works it out by month.
+- **The words** of the seven jobs, the review and the seven questions: `src/content/ways.ts`. What he changes in the admin wins, and is kept in `crmBusiness`.
+- **The second check** is plain rules in `src/lib/leads/second-check.ts`. It runs in his browser, sends nothing, uses no AI, and keeps only the name of what was checked. A red finding blocks "ready". The seven questions always stay with a person.
+- Tests: `tests/leads/ways.test.ts`. The daily run is also tested as if today were a Friday.

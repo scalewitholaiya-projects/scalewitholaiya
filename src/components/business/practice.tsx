@@ -7,10 +7,12 @@ import { practiceBusiness } from '@/lib/leads/practice-business';
 import { PRACTICE_BILLING, takeFrom } from '@/lib/leads/practice-invoices';
 import type { Lead } from '@/lib/leads/types';
 import { toFields } from '@/lib/leads/values';
+import { CheckDesk } from './CheckDesk';
 import { CopyDesk, type Fetch } from './CopyDesk';
 import { HoursDesk } from './HoursDesk';
 import { LinksDesk } from './LinksDesk';
 import { NumbersDesk } from './NumbersDesk';
+import { WaysDesk } from './WaysDesk';
 
 /** A made-up card with nothing on it but a name. */
 export const blank = (name: string, business: string, days: number) => {
@@ -38,7 +40,7 @@ export function practiceBusinessAsk(): { ask: Act; fetch: Fetch } {
   };
 }
 const SAYS = 'Practice page. Every person, hour and amount here is made up, and nothing is saved or sent. A reload starts again.';
-export function PracticeBusiness({ page }: { page: 'numbers' | 'hours' | 'links' | 'copy' }) {
+export function PracticeBusiness({ page }: { page: 'numbers' | 'hours' | 'links' | 'copy' | 'ways' | 'check' }) {
   const { ask, fetch } = useMemo(practiceBusinessAsk, []);
-  return page === 'numbers' ? <NumbersDesk ask={ask} banner={SAYS} /> : page === 'hours' ? <HoursDesk ask={ask} banner={SAYS} /> : page === 'links' ? <LinksDesk ask={ask} banner={SAYS} /> : <CopyDesk ask={ask} fetch={fetch} banner={`${SAYS} The file you get holds only made-up records.`} />;
+  return page === 'numbers' ? <NumbersDesk ask={ask} banner={SAYS} /> : page === 'hours' ? <HoursDesk ask={ask} banner={SAYS} /> : page === 'links' ? <LinksDesk ask={ask} banner={SAYS} /> : page === 'ways' ? <WaysDesk ask={ask} banner={SAYS} /> : page === 'check' ? <CheckDesk ask={ask} banner={SAYS} /> : <CopyDesk ask={ask} fetch={fetch} banner={`${SAYS} The file you get holds only made-up records.`} />;
 }

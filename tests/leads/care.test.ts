@@ -235,7 +235,7 @@ describe('the record', () => {
   });
   test('the morning email names it once, and a bare invoice reminder still stands', async () => {
     const c = await cared(5, false); await dailyRun();
-    const morning = world.sent.find((m) => m.subject.startsWith('Your leads for'))!;
+    const morning = world.sent.find((m) => /^Your (leads for|Friday numbers)/.test(m.subject))!;
     assert.match(morning.text, /Monthly Care to look at/); assert.match(morning.text, /Pause the work/); assert.ok(c);
   });
   test('a card with care on it is never deleted or joined away', async () => {

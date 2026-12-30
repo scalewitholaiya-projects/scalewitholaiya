@@ -198,14 +198,14 @@ describe('the morning email and the words for a client', () => {
   test('it names a project that needs him, and stays quiet about one that doesn’t', async () => {
     const c = await client(); await c.press('workDate', { step: 'one', done: today }); world.sent.length = 0;
     await dailyRun();
-    const mail = world.sent.find((m) => /Your leads for/.test(m.subject))!;
+    const mail = world.sent.find((m) => /Your (leads for|Friday numbers)/.test(m.subject))!;
     assert.match(mail.text, /Projects to look at/); assert.match(mail.text, /Bright Rooms Cleaning: Tell them in writing that Stage 1 is finished/);
     await c.press('workDate', { step: 'one', told: today }); world.sent.length = 0; await dailyRun(Date.now() + 60_000);
     assert.ok(!world.sent.some((m) => /Projects to look at/.test(m.text)));
   });
   test('a signed build with no project is on the list', async () => {
     await client('starter', { start: false }); world.sent.length = 0; await dailyRun();
-    assert.match(world.sent.find((m) => /Your leads for/.test(m.subject))!.text, /signed, and their project isn’t started yet/);
+    assert.match(world.sent.find((m) => /Your (leads for|Friday numbers)/.test(m.subject))!.text, /signed, and their project isn’t started yet/);
   });
   test('an update for the client never talks about money that is owed or our own list', async () => {
     const c = await client('starter', { pay: false }), words = clientUpdate(await project(c));
