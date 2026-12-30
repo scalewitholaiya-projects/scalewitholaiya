@@ -11,6 +11,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { DOUBTS, RESEARCH_NOTE, RESEARCH_PROMPT, followUps, personal } from '@/content/lead-messages';
 import { brandFollowUps } from '@/content/brand-messages';
 import { missing } from '@/content/brand-brief';
+import { PLACES } from '@/content/business';
+import { placeOf } from '@/lib/leads/business';
 import { whenText } from '@/lib/leads/card';
 import { handoverNote } from '@/lib/leads/handover';
 import { brandWaiting, score, service, track } from '@/lib/leads/score';
@@ -178,6 +180,7 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, pape
           <Part title="Details">
             <div className="grid gap-3 sm:grid-cols-2">{input('name', 'Name')}{input('phone', 'WhatsApp number')}{input('business', 'Business name')}{input('sector', 'Sector')}{input('website', 'Website')}{input('role', 'Role')}{input('language', 'Preferred language')}</div>
             <Button size="sm" variant="outline" className="mt-3" onClick={() => void change({ name: details.name, phone: details.phone, role: details.role, language: details.language, business: { name: details.business, sector: details.sector, website: details.website } })}>Save details</Button>
+            <Pick label="Where they found you" className="mt-4 max-w-xs" value={placeOf(lead) ?? ''} onChange={(place) => void change({ place })} options={[['', 'Not known'], ...Object.entries(PLACES)]} />
             <p className="mt-3 text-sm text-muted-foreground">First came from {card.source.first}. Latest: {card.source.latest}.</p>
           </Part>
 

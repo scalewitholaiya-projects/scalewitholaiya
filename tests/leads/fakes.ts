@@ -10,7 +10,7 @@ export async function fakes() {
   const sent: Sent[] = [];
   const contacts: Record<string, any> = {};
   const hooks: any[] = [];
-  const state = { refuseEmail: 0, clash: 0, calls: 0, rate: { rate: 1400, date: '' } as any, rateCalls: 0, noDollars: false, paystackDown: false };
+  const state = { refuseEmail: 0, clash: 0, calls: 0, rate: { rate: 1400, date: '' } as any, rateCalls: 0, noDollars: false, /** Records that Firebase counts and doesn't give. */ hidden: 0, paystackDown: false };
   /** What Paystack knows about each payment that was opened. */
   const money = new Map<string, any>();
   let tick = 0;
@@ -47,11 +47,18 @@ export async function fakes() {
           if (want.exists === false && now) return json(409, { error: { status: 'ALREADY_EXISTS' } });
           if (want.updateTime && now?.updateTime !== want.updateTime) return json(400, { error: { status: 'FAILED_PRECONDITION' } });
         }
-        for (const w of writes) docs.set(at(w), { fields: w.update.fields, updateTime: stamp() });
+        for (const w of writes) {
+          const fields = w.updateMask ? { ...docs.get(at(w))?.fields, ...w.update.fields } : w.update.fields;
+          for (const t of w.updateTransforms ?? []) fields[t.fieldPath] = { integerValue: String(Number(fields[t.fieldPath]?.integerValue ?? 0) + Number(t.increment.integerValue)) };
+          docs.set(at(w), { fields, updateTime: stamp() });
+        }
         return json(200, { writeResults: writes.map(() => ({})) });
       }
-      const parts = rest.split('/').filter(Boolean);
-      if (req.method === 'GET' && parts.length === 1) return json(200, { documents: [...docs.keys()].filter((k) => k.startsWith(`/${parts[0]}/`)).map(out) });
+      const parts = rest.split('/').filter(Boolean), names = [...new Set([...docs.keys()].map((k) => k.split('/')[1]))].sort();
+      // Two names at a time, so reading the next page is tried too.
+      if (rest === ':listCollectionIds') { const from = Number(JSON.parse(raw).pageToken ?? 0); return json(200, { collectionIds: names.slice(from, from + 2), ...(from + 2 < names.length && { nextPageToken: String(from + 2) }) }); }
+      if (rest === ':runAggregationQuery') { const list = JSON.parse(raw).structuredAggregationQuery.structuredQuery.from[0].collectionId; return json(200, [{ result: { aggregateFields: { n: { integerValue: String([...docs.keys()].filter((k) => k.startsWith(`/${list}/`)).length + state.hidden) } } } }]); }
+      if (req.method === 'GET' && parts.length === 1) { const all = [...docs.keys()].filter((k) => k.startsWith(`/${parts[0]}/`)), from = Number(url.searchParams.get('pageToken') ?? 0), to = from + Number(url.searchParams.get('pageSize') ?? 300); return json(200, { documents: all.slice(from, to).map(out), ...(to < all.length && { nextPageToken: String(to) }) }); }
       if (req.method === 'GET') return docs.has(rest) ? json(200, out(rest)) : json(404, { error: { status: 'NOT_FOUND' } });
       if (req.method === 'DELETE') { docs.delete(rest); return json(200, {}); }
       if (req.method === 'PATCH') {

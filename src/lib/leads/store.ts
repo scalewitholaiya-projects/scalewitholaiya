@@ -2,10 +2,12 @@
 // collections have no rule that lets a visitor or a browser in, so only this code reaches them.
 import { createHash, createSign, randomUUID } from 'node:crypto';
 import { env } from './config.ts';
+import { fromFields, fromValue, toFields, toValue, type Value } from './values.ts';
 import { DEFAULT_BILLING, DEFAULT_SETTINGS, type Billing, type Lead, type Paper, type Settings } from './types.ts';
 
-type Value = Record<string, unknown>;
 interface Doc { name: string; fields?: Record<string, Value>; updateTime: string }
+
+export { fromValue, toValue };
 
 const LEADS = 'crmLeads';
 const SETTINGS = 'crmSettings/main';
@@ -58,30 +60,6 @@ export async function saveAsWebsite(collection: 'toolLeads', fields: Record<stri
   if (!response.ok) console.error(`Free tools: could not save to ${collection} (${response.status})`);
   return response.ok;
 }
-
-// ---------- Firebase's way of writing values ----------
-
-export function toValue(v: unknown): Value {
-  if (v === null) return { nullValue: null };
-  if (typeof v === 'string') return { stringValue: v };
-  if (typeof v === 'boolean') return { booleanValue: v };
-  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
-  if (Array.isArray(v)) return { arrayValue: { values: v.map(toValue) } };
-  return { mapValue: { fields: toFields(v as object) } };
-}
-const toFields = (o: object) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => [k, toValue(v)]));
-export function fromValue(v: Value): unknown {
-  if ('stringValue' in v) return v.stringValue;
-  if ('bytesValue' in v) return v.bytesValue; // Base64, as it came. Kept this way, a file takes a quarter less room.
-  if ('booleanValue' in v) return v.booleanValue;
-  if ('integerValue' in v) return Number(v.integerValue);
-  if ('doubleValue' in v) return v.doubleValue;
-  if ('timestampValue' in v) return v.timestampValue;
-  if ('arrayValue' in v) return ((v.arrayValue as { values?: Value[] }).values ?? []).map(fromValue);
-  if ('mapValue' in v) return fromFields((v.mapValue as { fields?: Record<string, Value> }).fields ?? {});
-  return null;
-}
-const fromFields = (fields: Record<string, Value>) => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, fromValue(v)]));
 
 // ---------- cards ----------
 
@@ -301,6 +279,77 @@ export async function saveBilling(change: Partial<Billing>): Promise<Billing> {
   const response = await call('PATCH', `/${BILLING}`, `?${mask}`, { fields: toFields(change) });
   if (!response.ok) throw new Error(`Invoices: could not save the settings (${response.status})`);
   return getBilling();
+}
+
+// ---------- hours, costs, views and links, Module 8 ----------
+
+/** One small list of its own for the business records. Like the lead cards, only this website's own server reaches it. */
+const BUSINESS = 'crmBusiness';
+export type Docs = Record<string, Record<string, unknown>>;
+export async function businessDocs(): Promise<Docs> {
+  const docs: Docs = {};
+  let page = '';
+  do {
+    const response = await call('GET', `/${BUSINESS}`, `?pageSize=300${page && `&pageToken=${encodeURIComponent(page)}`}`);
+    if (!response.ok) throw new Error(`Business: could not read the records (${response.status})`);
+    const got = await response.json();
+    for (const d of (got.documents ?? []) as Doc[]) docs[idOf(d.name)] = fromFields(d.fields ?? {});
+    page = got.nextPageToken ?? '';
+  } while (page);
+  return docs;
+}
+/** Changes one of them. If two things happen at once, the second reads it again, so neither is lost. */
+export async function changeBusiness(name: string, change: (doc: Record<string, unknown>) => void): Promise<Record<string, unknown>> {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const response = await call('GET', `/${BUSINESS}/${name}`);
+    if (!response.ok && response.status !== 404) throw new Error(`Business: could not read a record (${response.status})`);
+    const was = response.status === 404 ? null : await response.json() as Doc, doc = fromFields(was?.fields ?? {});
+    change(doc);
+    if (await commit([{ path: `${BUSINESS}/${name}`, fields: toFields(doc), was: was ? { updateTime: was.updateTime } : { exists: false } }])) return doc;
+    await new Promise((r) => setTimeout(r, 40 * 2 ** attempt * Math.random()));
+  }
+  throw new Error('Business: a record kept changing while it was being saved');
+}
+/** Adds one to a total, in one step on Firebase's side, so two people at the same moment are both counted. */
+export async function addOne(name: string, field: string): Promise<void> {
+  const response = await call('POST', ':commit', '', { writes: [{ update: { name: `${root()}/${BUSINESS}/${name}`, fields: {} }, updateMask: { fieldPaths: [] }, updateTransforms: [{ fieldPath: field, increment: { integerValue: '1' } }] }] });
+  if (!response.ok) throw new Error(`Business: could not count a link (${response.status})`);
+}
+
+// ---------- the full copy, Module 8 ----------
+
+export const projectName = () => account().project_id;
+/** Every list in the database, whatever its name, so a new one is never forgotten. */
+export async function allLists(): Promise<string[]> {
+  const lists: string[] = [];
+  let page = '';
+  do {
+    const response = await call('POST', ':listCollectionIds', '', { pageSize: 100, ...(page && { pageToken: page }) });
+    if (!response.ok) throw new Error(`Copy: could not read the names of the lists (${response.status})`);
+    const got = await response.json();
+    lists.push(...(got.collectionIds ?? [])); page = got.nextPageToken ?? '';
+  } while (page);
+  return lists.sort();
+}
+/** How many records a list holds, counted by Firebase itself. */
+export async function countList(list: string): Promise<number> {
+  const response = await call('POST', ':runAggregationQuery', '', { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: list }] }, aggregations: [{ alias: 'n', count: {} }] } });
+  if (!response.ok) throw new Error(`Copy: could not count a list (${response.status})`);
+  return Number((await response.json() as { result?: { aggregateFields?: { n?: { integerValue?: string } } } }[]).find((r) => r.result)?.result?.aggregateFields?.n?.integerValue ?? 0);
+}
+/** One page of a list, with every value just as Firebase keeps it. */
+export async function rawPage(list: string, page: string, size: number): Promise<{ records: { in: string; id: string; fields: Record<string, Value> }[]; next: string }> {
+  const response = await call('GET', `/${encodeURIComponent(list)}`, `?pageSize=${size}${page && `&pageToken=${encodeURIComponent(page)}`}`);
+  if (!response.ok) throw new Error(`Copy: could not read a list (${response.status})`);
+  const got = await response.json();
+  return { records: ((got.documents ?? []) as Doc[]).map((d) => ({ in: list, id: idOf(d.name), fields: d.fields ?? {} })), next: got.nextPageToken ?? '' };
+}
+/** Puts one record from a copy back. It never replaces one that is there: that gives false. */
+export async function putBack(r: { in: string; id: string; fields: Record<string, unknown> }): Promise<boolean> {
+  const response = await call('PATCH', `/${encodeURIComponent(r.in)}/${encodeURIComponent(r.id)}`, '?currentDocument.exists=false', { fields: r.fields });
+  if (response.ok) return true;
+  if (response.status === 409 || /ALREADY_EXISTS|FAILED_PRECONDITION/.test(await response.text())) return false;
+  throw new Error(`Copy: could not put a record back (${response.status})`);
 }
 
 /** The older list of names from the free tools, read once when Ismail brings them over. */

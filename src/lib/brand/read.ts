@@ -1,5 +1,6 @@
 // Checks what /build-my-brand sends in, before any of it reaches a card.
 import { cleanBrand } from '../../content/brand-brief.ts';
+import { isPlace } from '../../content/business.ts';
 import { cleanPhone, validEmail } from '../leads/guard.ts';
 import type { GivenBrand } from './card.ts';
 
@@ -13,5 +14,5 @@ export function readBrand(body: unknown): GivenBrand | null {
   if (!name || !validEmail(email) || !answers.brand || !answers.does) return null;
   const phone = cleanPhone(b.phone);
   const ref = typeof b.ref?.id === 'string' && typeof b.ref?.key === 'string' ? { id: b.ref.id.slice(0, 60), key: b.ref.key.slice(0, 60) } : undefined;
-  return { name, email, ...(phone && { phone }), whatsapp: Boolean(phone) && b.whatsapp === true, answers, done: b.done === true, ...(ref && { ref }) };
+  return { name, email, ...(phone && { phone }), whatsapp: Boolean(phone) && b.whatsapp === true, answers, done: b.done === true, ...(ref && { ref }), ...(isPlace(b.place) && { place: b.place }) };
 }

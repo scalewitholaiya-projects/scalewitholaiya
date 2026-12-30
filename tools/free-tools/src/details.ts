@@ -1,5 +1,5 @@
 // Asks for a name and email once, before the first question of any tool.
-// Only the name, email, tool and tips choice are sent from here. See mail.ts for emailed results.
+// Only the name, email, tool, tips choice and the place in the link they came through are sent from here. See mail.ts for emailed results.
 import { announce, h } from './dom.ts';
 import { emailCheck, emailIsOn } from './email-on.ts';
 import { band, body, heading } from './ui.ts';
@@ -7,6 +7,9 @@ import { band, body, heading } from './ui.ts';
 export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check';
 /** mail: they were told their result would be emailed. */
 interface Details { name: string; email: string; tips: boolean; sent: Tool[]; mail?: boolean }
+
+/** The place in the link that brought them, such as "tiktok". It is only in the address of this page, and nothing about it is stored on their device. */
+export const placeHere = (): string | undefined => new URLSearchParams(location.search).get('from')?.slice(0, 20) || undefined;
 
 const KEY = 'swo-details';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -33,7 +36,7 @@ async function send(tool: Tool): Promise<void> {
   try {
     const response = await fetch('/api/tool-lead', {
       method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: now.name, email: now.email, tips: now.tips && now.sent.length === 0, tool }),
+      body: JSON.stringify({ name: now.name, email: now.email, tips: now.tips && now.sent.length === 0, tool, place: placeHere() }),
     });
     if (response.ok && details === now) { now.sent.push(tool); keep(); }
   } catch { /* offline: try again next time */ } finally { sending.delete(tool); }
@@ -94,7 +97,7 @@ export function detailsScreen(tool: Tool, done: () => void): Node[] {
     body(h('form', { novalidate: true, class: 'card details', onsubmit: submit },
       h('div', { class: 'pair' }, name.row, email.row),
       h('label', { class: 'option' }, tips, h('span', {}, 'Also email me practical AI tips. I can stop at any time.')),
-      h('p', { class: 'quiet' }, 'We keep your name, your email and which free tools you use, so Ismail can follow up with you about them. ', promise,
+      h('p', { class: 'quiet' }, `We keep your name, your email and which free tools you use, so Ismail can follow up with you about them. ${placeHere() ? 'We also note where you found our link. ' : ''}`, promise,
         h('a', { href: '/privacy-policy', target: '_blank', rel: 'noopener' }, 'Privacy Policy')),
       h('button', { type: 'submit', class: 'primary' }, 'Start'))),
   ];

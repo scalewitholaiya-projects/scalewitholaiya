@@ -1,0 +1,48 @@
+// Module 8: the words and limits behind the numbers page, hours and costs, and the links for each place you post.
+import type { CareKey } from './papers.ts';
+
+/** Every place someone can find you. The first name is the one in the link, such as /from/tiktok. */
+export const PLACES = {
+  tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', whatsapp: 'WhatsApp', newsletter: 'Newsletter', event: 'Talk or event', print: 'Flyer or card', advert: 'Paid advert', friend: 'A friend or client',
+} as const;
+export type Place = keyof typeof PLACES;
+export const isPlace = (v: unknown): v is Place => typeof v === 'string' && Object.hasOwn(PLACES, v);
+/** The places that show how often something was watched. */
+export const WATCHED: Place[] = ['tiktok', 'instagram', 'youtube'];
+/** What he picks when he adds someone by hand. */
+export const BY_HAND: Record<string, Place> = { whatsapp: 'whatsapp', event: 'event', referral: 'friend', instagram: 'instagram', tiktok: 'tiktok', youtube: 'youtube' };
+
+/** Where a link can open. */
+export const PAGES: [path: string, name: string][] = [
+  ['', 'The front page'], ['book', 'Book a Growth Call'], ['shop', 'All the free tools'], ['offer', 'Offer Builder'], ['assessment', 'Business Check'], ['calculator', 'Follow-Up Calculator'], ['checklist', 'Time Back Checklist'],
+  ['prompts', 'Ready-Made Prompts'], ['diagnostic', '30-Day Growth Plan'], ['website-check', 'Website Check'], ['pricing', 'Services'], ['websites', 'Websites'], ['build-my-brand', 'Build My Brand'],
+];
+
+/** What an hour can go to when it isn't for a client. "week": the hours the plan gives it. */
+export const WORK = {
+  winning: { name: 'Finding and winning clients', week: 7 }, content: { name: 'Content', week: 5 }, running: { name: 'Running the business', week: 3 },
+} as const;
+export type WorkKey = keyof typeof WORK;
+/** Hours for client work, from the plan: half of the 38 the website says he is open. */
+export const CLIENT_WEEK = 19, FOUR_WEEKS = CLIENT_WEEK * 4, NEARLY = 60;
+/** Two builds open at once, decided in Module 6. */
+export const BUILDS_AT_ONCE = 2;
+
+/** His guesses from the plans, used until three finished jobs of a kind have real hours. */
+export const GUESS: Record<string, number> = {
+  'session-online': 3, 'session-person': 5, 'workshop-online': 12, 'workshop-person': 16, audit: 10, starter: 55, smaller: 42, 'site-page': 5, 'site-full': 30, 'site-crm': 90,
+};
+export const CARE_GUESS: Record<CareKey, number> = { light: 2, essential: 5, growth: 12, managed: 24 };
+export const REAL_AFTER = 3;
+
+export const COSTS = {
+  tools: 'Tools and software', ai: 'AI tools', winning: 'Winning clients: adverts and events', people: 'People who help you', office: 'Phone, data, power and travel', fees: 'Bank, legal and government', other: 'Something else',
+  /** Not a cost. It comes off the money received. */
+  back: 'Money given back to a client',
+} as const;
+export type CostKind = keyof typeof COSTS;
+export const EVERY = { once: 'One time', month: 'Every month', year: 'Every year' } as const;
+export type Every = keyof typeof EVERY;
+
+/** From the plan. "sales": one sale from every five calls. "keep": cents kept from each dollar. "client": how much of the money one client should stay under. */
+export const AIMS = { calls: 5, keep: 75, hour: 30, client: 50, copyDays: 7, renewDays: 7, lifetime: 10 };

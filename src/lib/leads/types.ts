@@ -1,5 +1,6 @@
 // One card per person. Everything Module 4 knows about them is on it.
 import type { BrandAnswers } from '../../content/brand-brief.ts';
+import type { Place as Found } from '../../content/business.ts';
 import type { CareKind, CloseKey, Colour, SignKey, WhyKey } from '../../content/care.ts';
 import type { Round, StepKey } from '../../content/project.ts';
 import type { Bought } from '../../content/websites.ts';
@@ -264,7 +265,7 @@ export interface Lead {
   /** Brands they asked us to build. */
   brands?: Brand[];
   tools: Partial<Record<Tool, { startedAt: string; finishedAt?: string }>>;
-  source: { first: string; latest: string; campaign?: string };
+  source: { first: string; latest: string; campaign?: string; /** Where they found him: the place in the link they came through, or what he picked himself. */ place?: Found };
   may: { tips?: Permission; contact?: Permission; whatsapp?: Permission };
   stage: Stage;
   stageAt: string;

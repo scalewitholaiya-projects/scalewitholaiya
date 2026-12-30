@@ -1,0 +1,56 @@
+// The business pages on the practice page: a small, made-up business. Every person, amount and hour here is invented,
+// and each sale went through the same steps as a real one.
+import type { Place } from '../../content/business.ts';
+import { businessStep, mondayOf, type Docs } from './business.ts';
+import { iso, log, refresh } from './card.ts';
+import { dealStep } from './deal.ts';
+import type { Take } from './invoice.ts';
+import { practiceBuilds } from './practice-care.ts';
+import { practiceDue } from './practice-invoices.ts';
+import { DAY, lagosDay } from './score.ts';
+import type { Billing, Lead } from './types.ts';
+import { workStep } from './work.ts';
+
+type Body = Record<string, any>;
+type Make = (name: string, business: string, days: number) => Lead;
+
+/** Made-up clients and leads for the last few months. */
+export function practiceBusiness(make: Make, billing: Billing, take: Take, now = Date.now()): { leads: Lead[]; docs: Docs } {
+  const on = (days: number) => lagosDay(now + days * DAY), from = (lead: Lead, place?: Place, first = 'Free tools') => { lead.source = { first, latest: first, ...(place && { place }) }; return lead; };
+  const call = (lead: Lead, ago: number) => { log(lead, 'call', 'The Growth Call took place', iso(now - ago * DAY)); return lead; };
+  const run = (lead: Lead, steps: [string, Body, number][]) => { for (const [action, body, ago] of steps) { dealStep(lead, action, body, now - ago * DAY); practiceDue(lead, billing, take, now - ago * DAY); } return lead; };
+  const paid = (lead: Lead, ago: number) => { const p = lead.deal!.payments.filter((x) => x.status === 'open').at(-1); if (p) run(lead, [['payByHand', { pay: p.id, amount: p.amount, on: on(-ago), ref: 'Made-up transfer' }, ago]]); return lead; };
+  const { cared } = practiceBuilds(billing, take, now);
+
+  const laura = from(cared(make('Laura Hughes', 'Hughes Garden Rooms', 190), 'starter', 'USD', 'light', 100, 3, 9, { address: '19 Mill Lane, Leeds, United Kingdom', keeper: 'Beth, your sales manager', missed: 9 }), 'youtube');
+  const ngozi = from(cared(make('Ngozi Eze', 'Eze Catering', 170), 'starter', 'NGN', 'light', 100, 2, 11, { address: '12 Okpara Avenue, Enugu, Nigeria', keeper: 'Chidi, who runs your kitchen', missed: 12 }), 'whatsapp');
+  // Short work: said yes to, paid, and done or waiting.
+  const small = (name: string, business: string, service: string, currency: string, days: number, place: Place, pays = true) => {
+    const lead = call(from(make(name, business, days), place), days - 2);
+    run(lead, [['deal', { service, currency, startOn: on(3 - days + 9) }, days - 3], ...(currency === 'NGN' ? [['naira', { rate: 1400, date: on(3 - days) }, days - 3] as [string, Body, number]] : []), ['billTo', { address: 'A made-up address' }, days - 3], ['proposalSent', { holdsUntil: on(10 - days) }, days - 3], ['agreed', {}, days - 4]]);
+    return pays ? paid(lead, Math.max(0, days - 6)) : lead;
+  };
+  const femi = small('Femi Ade', 'Ade Schools', 'workshop-online', 'USD', 50, 'event'), sarah = small('Sarah Cole', 'Cole and Co', 'audit', 'USD', 40, 'instagram'), musa = small('Musa Bello', 'Bello Motors', 'audit', 'NGN', 30, 'tiktok');
+  const grace = small('Grace Obi', 'Obi Dental', 'workshop-online', 'USD', 12, 'youtube'), tolu = small('Tolu Ajayi', 'Ajayi Law', 'session-online', 'USD', 9, 'tiktok'), ben = small('Ben Carter', 'Carter Homes', 'audit', 'USD', 16, 'instagram', false);
+  // A Starter that is being built.
+  const zara = call(from(make('Zara Musa', 'Zara Dental', 34), 'tiktok'), 30);
+  run(zara, [['deal', { service: 'starter', currency: 'NGN', startOn: on(-12) }, 28], ['naira', { rate: 1400, date: on(-28) }, 28], ['billTo', { address: 'A made-up address' }, 28], ['proposalSent', { holdsUntil: on(-14) }, 27], ['agreed', {}, 24], ['paperSent', {}, 24], ['signed', {}, 23]]);
+  paid(zara, 18); workStep(zara, 'workStart', {}, now - 12 * DAY); workStep(zara, 'workDate', { step: 'one', done: on(-8), told: on(-8) }, now - 8 * DAY);
+
+  const people: [string, string, number, Place | undefined, number?][] = [['Halima Yusuf', 'Halima Events', 1, 'tiktok'], ['Peter Udo', 'Udo Prints', 2, 'tiktok', 1], ['Ruth Ojo', 'Ojo Tutors', 3, 'instagram'], ['Sam Lawal', 'Lawal Foods', 4, 'tiktok', 2], ['Ada Nwosu', 'Nwosu Fabrics', 5, 'whatsapp'], ['Kunle Dare', 'Dare Logistics', 6, 'tiktok', 4], ['Mary Etim', 'Etim Clinic', 7, undefined], ['Yusuf Garba', 'Garba Farms', 8, 'youtube', 5], ['Joy Eke', 'Eke Beauty', 10, 'instagram'], ['Dan Price', 'Price Plumbing', 11, 'youtube', 8], ['Amaka Ike', 'Ike Interiors', 13, 'tiktok'], ['Bola Sule', 'Sule Travel', 15, undefined], ['Chris Hall', 'Hall Studios', 18, 'print'], ['Efe Oghene', 'Oghene Gas', 21, 'tiktok', 19], ['Ife Balogun', 'Balogun Homes', 24, 'newsletter'], ['Nneka Obi', 'Obi Skincare', 28, 'instagram', 25]];
+  const others = people.map(([name, business, days, place, talked]) => { const lead = from(make(name, business, days), place); lead.stage = talked ? 'held' : 'qualifying'; if (talked !== undefined) call(lead, talked); lead.contact = 'talk'; lead.answers = days % 3 ? { often: 'weekly', timing: 'quarter', decides: 'me', help: 'teach' } as Lead['answers'] : { often: 'daily', timing: '30days', decides: 'me', help: 'build' } as Lead['answers']; refresh(lead, now); return lead; });
+
+  const docs: Docs = {}, press = (action: string, body: Body, ago = 0) => { const { doc, change } = businessStep(action, body, now - ago * DAY); docs[doc] ??= {}; change(docs[doc]); };
+  const work = (lead: Lead, list: [number, number][]) => { for (const [ago, hours] of list) press('hourAdd', { card: lead.id, sale: 1, min: hours * 60, on: on(-ago) }, ago); };
+  work(laura, [[128, 9], [124, 12], [120, 14], [116, 11], [112, 8]]); work(ngozi, [[96, 10], [92, 13], [88, 15], [84, 14], [80, 9]]);
+  work(femi, [[42, 5], [41, 4], [39, 3.5]]); work(sarah, [[33, 5], [31, 4]]); work(musa, [[22, 6], [20, 5]]); work(tolu, [[2, 2.5]]); work(zara, [[11, 5], [10, 4], [8, 3], [5, 4], [3, 3.5], [1, 3]]);
+  for (const [lead, ago] of [[femi, 38], [sarah, 30], [musa, 19], [tolu, 2]] as const) press('jobSet', { card: lead.id, sale: 1, done: on(-ago) }, ago);
+  for (const [ago, w, h] of [[0, 'content', 1], [1, 'winning', 1.5], [2, 'winning', 2], [3, 'running', 2], [4, 'content', 2.5], [6, 'winning', 2], [9, 'content', 3]] as const) press('hourAdd', { work: w, min: h * 60, on: on(-ago) }, ago);
+  press('costAdd', { what: 'Video editing app', amount: 12.99, cur: 'USD', kind: 'tools', every: 'month', from: on(-87) }); press('costAdd', { what: 'Phone data', amount: 15000, cur: 'NGN', kind: 'office', every: 'month', from: on(-70) });
+  press('costAdd', { what: 'Website assistant', amount: 6.4, cur: 'USD', kind: 'ai', every: 'once', from: on(-1), limit: 10 }); press('costAdd', { what: 'Instagram advert', amount: 40000, cur: 'NGN', kind: 'winning', every: 'once', from: on(-6), place: 'instagram' });
+  press('costAdd', { what: 'Company yearly return', amount: 10000, cur: 'NGN', kind: 'fees', every: 'year', from: on(-200) });
+  const weeks: [number, number, number, number][] = [[0, 8200, 3100, 900], [7, 11400, 2800, 1200], [14, 6900, 3600, 700], [21, 9800, 2200, 1500], [28, 5200, 1900, 600]];
+  for (const [ago, tiktok, instagram, youtube] of weeks) { const week = mondayOf(on(-ago)); press('weekViews', { week, views: { tiktok, instagram, youtube } }); docs[`taps-${week}`] = { tiktok: Math.round(tiktok / 95), instagram: Math.round(instagram / 80), youtube: Math.round(youtube / 40), whatsapp: 9 - ago / 7, newsletter: 6, print: ago === 21 ? 4 : 1 }; }
+  press('copyMade', { records: 214 }, 9);
+  return { leads: [laura, ngozi, femi, sarah, musa, grace, tolu, ben, zara, ...others], docs };
+}

@@ -4,7 +4,7 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, db } from '@/lib/firebase';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { LoaderCircle, LayoutDashboard, BookOpen, ShoppingBag, Mic, LogOut, Star, Calendar, Clapperboard, Newspaper, Wrench, Contact, FileSignature, FolderKanban, HeartHandshake, ReceiptText, Sprout, TrendingUp } from 'lucide-react';
+import { Clock, HardDriveDownload, Link2, LoaderCircle, LayoutDashboard, BookOpen, ShoppingBag, Mic, LogOut, Star, Calendar, Clapperboard, Newspaper, Wrench, Contact, FileSignature, FolderKanban, HeartHandshake, ReceiptText, Sprout, TrendingUp } from 'lucide-react';
 import { SidebarProvider, Sidebar, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent, SidebarHeader, SidebarMenuBadge } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -15,7 +15,10 @@ import { collection, getCountFromServer, query, where } from 'firebase/firestore
 const base = '/admin-olaiya';
 
 const menu = [
-  { path: base, label: 'Dashboard', icon: LayoutDashboard },
+  { path: base, label: 'Numbers', icon: LayoutDashboard },
+  { path: `${base}/hours`, label: 'Hours and Costs', icon: Clock },
+  { path: `${base}/links`, label: 'Links and Views', icon: Link2 },
+  { path: `${base}/copy`, label: 'Full Copy', icon: HardDriveDownload },
   { path: `${base}/posts`, label: 'Blog Posts', icon: BookOpen },
   { path: `${base}/products`, label: 'Products', icon: ShoppingBag },
   { path: `${base}/testimonials`, label: 'Testimonials', icon: Star },

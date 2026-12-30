@@ -72,3 +72,18 @@ Offers added with it: Light Care (`CARE.light`, $100, only for a Starter), the S
   - Words are in `src/content/results.ts`, dates in `src/lib/leads/results-plan.ts`, steps in `src/lib/leads/results.ts`.
 - **Income** is `/admin-olaiya/income`. It counts only money that arrived, keeps dollars and naira apart, and shows what repeats each month against the aim (`AIM` in `income.ts`).
 - Tests for all of it: `tests/leads/after.test.ts` and `care.test.ts`.
+
+## The numbers, hours, costs, links and the full copy (Module 8)
+
+Four pages, with no switch: `/admin-olaiya` (Numbers, in place of the old dashboard), `/hours`, `/links` and `/copy`. `/practice/numbers`, `/practice/hours`, `/practice/links` and `/practice/copy` run the same code on a made-up business.
+
+- **Data.** One new Firebase collection, `crmBusiness`: `hours-2027-03` for each month, `costs`, `jobs`, `views`, `copy`, and `taps-2027-03-15` for each week. Only the server reads or writes it. Do not add a rule that opens it to browsers.
+- **Where things are.** Words, places, limits and his guesses for hours: `src/content/business.ts`. Every sum and every step: `src/lib/leads/business.ts`, with no secrets. Pages: `src/components/business`.
+- **Money** comes from `incomeOf` in `income.ts`, so this page and Income always agree. Costs come off here only. Money he gave back, other than for Monthly Care, is typed on the costs page, and comes off the received line here but not on Income. Dollars and naira are never added together, except in lines that say “about”, at the official rate.
+- **Hours a job takes** are his guess (`GUESS`) until three finished jobs of the same kind have real hours. A build is finished on its project’s handover day. Other work has an “It’s finished” button.
+- **What needs him** (`needs` in `numbersOf`) shows only on the page. The Friday email isn’t built yet.
+- **Links** such as `/from/tiktok/offer` count one press in that week, skip robots, and open the page with `?from=tiktok`. The place stays in the page’s memory during that visit (`src/lib/found.ts`), goes along to the tools, the brand page and Calendly (`utm_source`), and is saved only on a card that is new. **Don’t turn it into a cookie or browser storage:** Nigeria’s data rules (GAID 2025, article 19) ask for a yes or no first for that.
+- **The full copy** (`src/lib/leads/copy.ts`) is one JSON file, one record on each line, with every value just as Firebase keeps it. It asks Firebase for the names of all lists, so a new one is never forgotten. The browser builds the file in pieces of at most 3.5 MB, reads it again and checks its fingerprint. The route is `/api/leads/copy`, for the admin sign-in only.
+- **Putting records back:** `node tools/copy/put-back.ts "file.json"` checks a file, and `--go` puts back what is missing. It needs `FIREBASE_SERVICE_ACCOUNT`, checks the whole file first, and never replaces a record that is there.
+- **Not in the copy:** records inside other records (this website has none), pictures on other services, the sign-in accounts in Firebase, and the keys in Vercel.
+- Tests: `tests/leads/business.test.ts`.

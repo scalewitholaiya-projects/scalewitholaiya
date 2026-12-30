@@ -19,7 +19,9 @@ import { DEAL_ACTIONS, Refused, dealStep, wroteBack, wroteTo } from './deal.ts';
 import { checkPayments, officialRate, paymentsReady, testKey } from './pay.ts';
 import { callMissed, dailyRun, holdReminders, stopAll, takeBackAllReminders } from './run.ts';
 import { samples } from './samples.ts';
-import { addLead, allLeads, blankLead, changeLead, deleteLead, findByEmail, findByPhone, getBilling, getLead, getNumbers, getSettings, oldToolLeads, saveSettings } from './store.ts';
+import { BUSINESS_ACTIONS, businessStep } from './business.ts';
+import { isPlace } from '../../content/business.ts';
+import { addLead, allLeads, blankLead, businessDocs, changeBusiness, changeLead, deleteLead, findByEmail, findByPhone, getBilling, getLead, getNumbers, getSettings, oldToolLeads, saveSettings } from './store.ts';
 import { DEALS, GROUPS, SALES, STAGES, TOOL_NAMES, isTool, type Lead, type Permission, type Settings } from './types.ts';
 
 export { Refused };
@@ -51,6 +53,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
       for (const key of ['name', 'role', 'language'] as const) if (key in c) lead[key] = text(c[key], 80) || (key === 'name' ? lead.name : '');
       if ('phone' in c) { const phone = cleanPhone(c.phone); if (c.phone && !phone) throw new Refused('Please check the phone number.'); if (phone) lead.phone = phone; else delete lead.phone; }
       if (c.business) for (const key of ['name', 'sector', 'website'] as const) if (key in c.business) lead.business[key] = text(c.business[key], 120);
+      if ('place' in c) { if (isPlace(c.place)) lead.source.place = c.place; else delete lead.source.place; }
       if (c.answers) lead.answers = cleanAnswers({ ...lead.answers, ...c.answers });
       if (c.readiness) lead.readiness = { enquiries: Boolean(c.readiness.enquiries), owner: Boolean(c.readiness.owner) };
       if (c.checks) {
@@ -144,6 +147,8 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
       lead.answeredAt ??= other.answeredAt; lead.contact ??= other.contact; lead.pointsNotice ??= other.pointsNotice; lead.call ??= other.call;
       if (other.proofs?.length) lead.proofs = [...(lead.proofs ?? []), ...other.proofs];
       lead.sentBy ??= other.sentBy;
+      const early = other.createdAt < lead.createdAt ? [other, lead] : [lead, other], found = early.map((l) => l.source.place).find(Boolean);
+      if (found) lead.source.place = found;
       if (other.brands?.length) lead.brands = [...(lead.brands ?? []), ...other.brands];
       lead.tools = { ...other.tools, ...lead.tools };
       if (other.deal) {
@@ -202,6 +207,15 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     return { settings, failed };
   },
   async run() { return dailyRun(); },
+
+  // ---------- Module 8: hours, costs, views and the numbers page ----------
+  async numbers() {
+    const [settings, leads, docs] = await Promise.all([getSettings(), allLeads(), businessDocs()]);
+    // The rate is only for the lines marked “about”, so the page works without it.
+    const rate = await officialRate(settings).catch(() => null);
+    return { leads: leads.map(({ stopKey: _, ...lead }) => lead), docs, ...(rate && { rate: { value: rate.value, date: rate.date } }) };
+  },
+  ...Object.fromEntries(Object.keys(BUSINESS_ACTIONS).map((name) => [name, async (b: Body) => { const { doc, change } = businessStep(name, b); return { docs: { [doc]: await changeBusiness(doc, change) } }; }])),
 
   // ---------- Module 5 ----------
   ...Object.fromEntries(Object.keys(DEAL_ACTIONS).map((name) => [name, async (b: Body) => {

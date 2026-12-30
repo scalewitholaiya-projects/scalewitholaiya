@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { FoundBy } from '@/components/FoundBy';
 import { Providers } from '@/components/Providers';
 
 export const metadata: Metadata = {
@@ -114,6 +115,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <FoundBy />
         <Providers>
           {children}
         </Providers>

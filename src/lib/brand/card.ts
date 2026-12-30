@@ -1,6 +1,7 @@
 // Puts someone from /build-my-brand on their lead card. No secrets here, so the practice page uses it too.
 import { BRAND_WORDING, POINTS_NOTICE, SAVE_NOTICE, missing, type BrandAnswers } from '../../content/brand-brief.ts';
 import { WHATSAPP_ASK } from '../../../tools/free-tools/src/questions/data.v1.ts';
+import type { Place } from '../../content/business.ts';
 import { iso, log, move, refresh } from '../leads/card.ts';
 import type { Brand, Lead } from '../leads/types.ts';
 
@@ -9,7 +10,7 @@ export const BRAND_SOURCE = 'Build My Brand';
 export const MOST_BRANDS = 6;
 
 export interface Ref { id: string; key: string }
-export interface GivenBrand { name: string; email: string; phone?: string; whatsapp: boolean; answers: BrandAnswers; done: boolean; ref?: Ref }
+export interface GivenBrand { name: string; email: string; phone?: string; whatsapp: boolean; answers: BrandAnswers; done: boolean; ref?: Ref; place?: Place }
 
 export type Kept = { ref: Ref; first: boolean; finished: boolean; back: boolean };
 /** Adds the brand to a card, or brings it up to date. Null when this card already holds too many brands. */
@@ -33,6 +34,7 @@ export function putBrand(card: Lead, given: GivenBrand, isNew: boolean, fresh: R
   card.business.name ||= (a.brand as string).slice(0, 120);
   if (given.phone) card.phone = given.phone;
   if (!isNew && first) card.source.latest = BRAND_SOURCE;
+  if (isNew && given.place) card.source.place = given.place;
   delete card.imported;
   // Someone who stopped everything stays stopped until Ismail has checked that it is really them.
   if (!back) {
