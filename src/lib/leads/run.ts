@@ -6,14 +6,16 @@ import { dayBefore, hourBefore, missed as missedMail, type CallWords } from '../
 import { deliver, takeBack, tellIsmail, leaveNewsletter } from './email.ts';
 import { iso, log, morningList, move, refresh, summary, whenText } from './card.ts';
 import { DAY, lagosDay, service, track } from './score.ts';
-import { checkPayments, paymentsReady, unsettled } from './pay.ts';
+import { recordsOf } from './business.ts';
+import { fridayNote, isFriday, type Friday } from './friday.ts';
+import { checkPayments, officialRate, paymentsReady, unsettled } from './pay.ts';
 import { careNews } from './care-plan.ts';
 import { resultNews } from './results-plan.ts';
 import { dailyPages } from './watch.ts';
 import { projectLooks } from './work-plan.ts';
 import { dueEmail } from './sequences.ts';
 import type { CheckId } from '../website-check/read.ts';
-import { allLeads, changeLead, findByEmail, getLead, getSettings, saveSettings, upsertLead } from './store.ts';
+import { allLeads, businessDocs, changeLead, findByEmail, getLead, getSettings, saveSettings, upsertLead } from './store.ts';
 import type { Place } from '../../content/business.ts';
 import { DEALS, RESTING, SALES, TOOL_NAMES, type Call, type Lead, type Settings, type Tool } from './types.ts';
 
@@ -265,6 +267,13 @@ export interface Report { sent: { name: string; what: string }[]; closed: number
 /** The most automatic emails in one run. Resend's free plan allows 100 a day, and results and replies need room too. */
 export const MOST = 60;
 
+/** Reads everything once more, after the morning's changes, and works out the Friday numbers. */
+async function fridayPart(settings: Settings, now: number): Promise<Friday | undefined> {
+  if (settings.sending === 'off') return undefined;
+  const [leads, docs, rate] = await Promise.all([allLeads(), businessDocs(), officialRate(settings, now).catch(() => null)]);
+  return fridayNote(leads, recordsOf(docs), now, rate?.value);
+}
+
 export async function dailyRun(now = Date.now()): Promise<Report> {
   const settings = await getSettings();
   const report: Report = { sent: [], closed: 0, hot: 0, skipped: 0, note: '' };
@@ -335,7 +344,11 @@ export async function dailyRun(now = Date.now()): Promise<Report> {
     if (care.length) morning.push({ title: 'Monthly Care to look at', items: care });
     if (after.length) morning.push({ title: 'After the work', items: after });
   }
-  if (morning.length) await tellIsmail(settings, `Your leads for ${new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Lagos' }).format(now)}`, morning.flatMap((s) => [`**${s.title}**`, ...s.items.map((i) => `${i.name}: ${i.text}`), '']), `morning-${lagosDay(now)}`);
+  const rows = morning.flatMap((s) => [`**${s.title}**`, ...s.items.map((i) => `${i.name}: ${i.text}`), '']);
+  // On Fridays the email always comes, with the week's numbers on top. If they can't be worked out, he still gets his list.
+  const friday = isFriday(now) ? await fridayPart(settings, now).catch((error) => { console.error('Friday numbers: not made today', error instanceof Error ? error.message : 'error'); return undefined; }) : undefined;
+  if (friday) await tellIsmail(settings, friday.subject, [...friday.lines, ...rows], `friday-${lagosDay(now)}`, ['Open your numbers', '/admin-olaiya']);
+  else if (rows.length) await tellIsmail(settings, `Your leads for ${new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Lagos' }).format(now)}`, rows, `morning-${lagosDay(now)}`);
   report.note = settings.sending === 'off' ? 'Sending is off, so nothing was sent.' : `${report.sent.length} ${report.sent.length === 1 ? 'email' : 'emails'} sent${settings.sending === 'test' ? ' to you as a test' : ''}.`;
   if (bills.sent) report.note += ` ${bills.sent} ${bills.sent === 1 ? 'invoice' : 'invoices'} sent.`;
   if (papers.sent) report.note += ` ${papers.sent} ${papers.sent === 1 ? 'paper' : 'papers'} sent.`;

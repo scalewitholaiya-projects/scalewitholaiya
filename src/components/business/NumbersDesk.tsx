@@ -4,21 +4,25 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { Pick, type Act } from '@/components/leads/shared';
 import { short } from '@/components/project/ProjectTabs';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { AIMS } from '@/content/business';
 import { WHY } from '@/content/care';
+import { POTS, type Pot } from '@/content/ways';
 import { nextMonth, numbersOf, type Numbers, type PlaceLine, type Sum } from '@/lib/leads/business';
 import { dateText, money } from '@/lib/leads/deal';
 import { monthText } from '@/lib/leads/income';
 import { lagosDay } from '@/lib/leads/score';
 import { cn } from '@/lib/utils';
 import { Empty, Panel, Title, WithBusiness, sumText, sums } from './shared';
+import { PotsTable } from './WaysDesk';
 import type { Business } from './useBusiness';
 
 /** The front page of the admin: six numbers, what needs him, and what is behind them. "ask" talks to the website, or to the practice copy. */
-export const NumbersDesk = ({ ask, banner, foot }: { ask: Act; banner?: string; foot?: ReactNode }) => <WithBusiness ask={ask} banner={banner}>{(b) => <Numbers_ b={b} foot={foot} />}</WithBusiness>;
+export const NumbersDesk = ({ ask, banner, foot }: { ask: Act; banner?: string; foot?: ReactNode }) => <WithBusiness ask={ask} banner={banner}>{(b, act) => <Numbers_ b={b} act={act} foot={foot} />}</WithBusiness>;
 
 /** The same page, with its records already loaded. */
-export function Numbers_({ b, foot, first }: { b: Business; foot?: ReactNode; first?: string }) {
+export function Numbers_({ b, act, foot, first }: { b: Business; act: Act; foot?: ReactNode; first?: string }) {
   const here = lagosDay(Date.now()).slice(0, 7), [month, setMonth] = useState(first ?? here);
   const n = useMemo(() => numbersOf(b.leads, b.records, { month, rate: b.rate?.value }), [b, month]);
   return (
@@ -30,7 +34,8 @@ export function Numbers_({ b, foot, first }: { b: Business; foot?: ReactNode; fi
         <Panel title="Where people find you" note={n.leads.count ? `${n.known} of ${n.leads.count} new leads this month came from a place you know.` : 'New leads in this month, by the link they came through.'} action={<More href="/admin-olaiya/links">Links and views</More>}><Places n={n} /></Panel>
         <Panel title="What an hour of your work earns" note="Money received for finished work, divided by the hours you wrote down. Before your costs." action={<More href="/admin-olaiya/hours">Hours</More>}><Offers n={n} /></Panel>
         <Panel title="Behind the numbers"><Behind n={n} rate={b.rate} /></Panel>
-        <Panel title="Six months" note="Received, and what you kept after costs."><Months n={n} /></Panel>
+        <Pots n={n} shares={b.records.ways.shares} act={act} />
+        <Panel className="xl:col-span-2" title="Six months" note="Received, and what you kept after costs."><Months n={n} /></Panel>
       </div>
       {foot}
     </div>
@@ -97,6 +102,18 @@ function Behind({ n, rate }: { n: Numbers; rate?: Business['rate'] }) {
   ];
   return <><dl className="divide-y border-y text-sm">{rows.map(([name, value, note]) => <div key={name} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5 py-3"><dt className="font-medium">{name}<span className="mt-0.5 block font-normal text-muted-foreground">{note}</span></dt><dd className="font-semibold tabular-nums">{value}</dd></div>)}</dl>
     <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{rate ? `Lines that say “about” count naira at the official rate, ${money(rate.value, 'NGN')} to a dollar on ${dateText(rate.date)}.` : 'The official rate isn’t available now, so lines that need it wait for it.'}</p></>;
+}
+
+/** The four pots, and his own shares for them. */
+function Pots({ n, shares, act }: { n: Numbers; shares: Record<Pot, number>; act: Act }) {
+  const [f, setF] = useState<Record<Pot, string>>(), keys = Object.keys(POTS) as Pot[];
+  return (
+    <Panel title="Split what you earned" note={n.over ? 'Do this once a month, in the first week.' : 'This month so far. Split it in the first week of next month.'} action={<Button size="sm" variant="ghost" onClick={() => setF(f ? undefined : (Object.fromEntries(keys.map((k) => [k, String(shares[k])])) as Record<Pot, string>))}>{f ? 'Cancel' : 'Change the shares'}</Button>}>
+      {f && <form className="mb-2 grid grid-cols-2 gap-3 border-t pt-4 sm:grid-cols-4" onSubmit={async (e) => { e.preventDefault(); if (await act('potsSet', f)) setF(undefined); }}>{keys.map((k) => <label key={k} className="flex flex-col justify-end text-sm font-medium">{POTS[k].name}<Input inputMode="numeric" className="mt-1 font-normal" aria-label={`${POTS[k].name}, percent`} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></label>)}<Button type="submit" size="sm" className="col-span-2 w-fit">Save the shares</Button></form>}
+      <PotsTable earned={n.earned} shares={shares} />
+      <p className="mt-4 text-xs leading-relaxed text-muted-foreground">These shares stand until your accountant tells you otherwise.</p>
+    </Panel>
+  );
 }
 
 const Months = ({ n }: { n: Numbers }) => <table className="w-full text-left text-sm tabular-nums"><thead><tr className="border-b text-xs text-muted-foreground"><th className="py-2 font-semibold">Month</th><th className="py-2 pl-3 text-right font-semibold">Received</th><th className="py-2 pl-3 text-right font-semibold">Kept</th></tr></thead><tbody>{[...n.before].reverse().map((m) => <tr key={m.month} className={cn('border-b align-top last:border-0', m.month === n.month && 'font-semibold')}><td className="py-2.5">{monthText(m.month)}</td>{[m.received, m.kept].map((s, i) => <td key={i} className="py-2.5 pl-3 text-right">{sums(s).map((v) => <span key={v} className="block">{v}</span>)}</td>)}</tr>)}</tbody></table>;

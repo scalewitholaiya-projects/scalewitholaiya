@@ -52,5 +52,11 @@ export function practiceBusiness(make: Make, billing: Billing, take: Take, now =
   const weeks: [number, number, number, number][] = [[0, 8200, 3100, 900], [7, 11400, 2800, 1200], [14, 6900, 3600, 700], [21, 9800, 2200, 1500], [28, 5200, 1900, 600]];
   for (const [ago, tiktok, instagram, youtube] of weeks) { const week = mondayOf(on(-ago)); press('weekViews', { week, views: { tiktok, instagram, youtube } }); docs[`taps-${week}`] = { tiktok: Math.round(tiktok / 95), instagram: Math.round(instagram / 80), youtube: Math.round(youtube / 40), whatsapp: 9 - ago / 7, newsletter: 6, print: ago === 21 ? 4 : 1 }; }
   press('copyMade', { records: 214 }, 9);
+  // How they work: a few made-up reviews, decisions and checks.
+  const friday = (ago: number, learned: string, jobs: string[]) => { const week = mondayOf(on(-ago)); press('review', { week, ticks: ['numbers', 'money', 'paid', 'clients', 'copy', 'jobs'], jobs, learned, done: true }, Math.min(ago, 3)); };
+  friday(28, 'Two people asked the same question, so it goes on the website.', ['Write the answer']); friday(21, 'Audits take ten hours, and not eight.', ['Change the guess for audits']); friday(7, 'Reply before noon on Mondays, because weekend enquiries wait longest.', ['Finish stage 2 for Zara Dental', 'Film two videos']);
+  press('decide', { chose: 'Two builds open at once, and never three', why: 'A third one makes all three late', on: on(-40), again: on(50) }, 40); press('decide', { chose: 'Show dollar prices to everyone', why: 'One price list is easier to keep right', on: on(-95), again: on(-3) }, 95);
+  press('pageUsed', { key: 'numbers', by: 'Ismail' }, 6); press('pageUsed', { key: 'payment', by: 'Ismail' }, 9);
+  press('checkSave', { what: 'Proposal for Zara Dental', piece: 'paper', ready: true, yes: ['same', 'sums', 'promise', 'facts', 'clear', 'works', 'private'], found: 1 }, 27); press('checkSave', { what: 'Audit report for Cole and Co', piece: 'report', ready: false, yes: ['same'], found: 3, fix: 'A sum doesn’t add up.' }, 31);
   return { leads: [laura, ngozi, femi, sarah, musa, grace, tolu, ben, zara, ...others], docs };
 }

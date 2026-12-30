@@ -3,14 +3,19 @@
 import { randomUUID } from './id.ts';
 import { AIMS, BUILDS_AT_ONCE, BY_HAND, CARE_GUESS, CLIENT_WEEK, COSTS, EVERY, FOUR_WEEKS, GUESS, NEARLY, PLACES, REAL_AFTER, WATCHED, WORK, isPlace, type CostKind, type Every, type Place, type WorkKey } from '../../content/business.ts';
 import type { WhyKey } from '../../content/care.ts';
+import { POTS, type Pot } from '../../content/ways.ts';
 import { STAGES_OF, type Build } from '../../content/papers.ts';
 import { SERVICES, isBuild } from '../../content/sales.ts';
 import { caresOf, stateOf } from './care-plan.ts';
+import { add, mondayOf, nextMonth, weekdayOf } from './days.ts';
 import { Refused, counts, isDay, monthOf as salesIn, money, priceOf, saleName } from './deal.ts';
 import { incomeOf } from './income.ts';
 import { DAY, lagosDay } from './score.ts';
 import type { Lead, Money, OneSale, Payment } from './types.ts';
+import { WAY_ACTIONS, reviewWeek, waysOf, type Ways } from './ways.ts';
 import { nameOf, planOfWork, projectsOf } from './work-plan.ts';
+
+export { mondayOf, nextMonth };
 
 // ---------- what is kept ----------
 
@@ -23,6 +28,8 @@ export interface Records {
   /** By the Monday of each week: how often something was watched, and how often a link was opened. */
   views: Record<string, Partial<Record<Place, number>>>; taps: Record<string, Partial<Record<Place, number>>>;
   copy?: { at: string; records: number };
+  /** How each job is done, the Friday reviews, the decisions and the checks. */
+  ways: Ways;
 }
 export type Docs = Record<string, Record<string, any>>;
 /** The records as the database keeps them, put together. Hours sit in one record for each month, and links in one for each week. */
@@ -30,13 +37,10 @@ export function recordsOf(docs: Docs): Records {
   const of = (start: string) => Object.entries(docs).filter(([name]) => name.startsWith(start));
   return {
     hours: of('hours-').flatMap(([, d]) => (d.list ?? []) as Hour[]).sort((a, b) => b.on.localeCompare(a.on)), costs: docs.costs?.list ?? [], jobs: docs.jobs ?? {},
-    views: docs.views ?? {}, taps: Object.fromEntries(of('taps-').map(([name, d]) => [name.slice(5), d])), ...(docs.copy?.at && { copy: docs.copy as Records['copy'] }),
+    views: docs.views ?? {}, taps: Object.fromEntries(of('taps-').map(([name, d]) => [name.slice(5), d])), ...(docs.copy?.at && { copy: docs.copy as Records['copy'] }), ways: waysOf(docs),
   };
 }
 
-const add = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) + n * DAY).toISOString().slice(0, 10);
-export const mondayOf = (d: string) => add(d, -((new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7));
-export const nextMonth = (month: string, n: number) => { const [y, m] = month.split('-').map(Number); return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7); };
 const cents = (n: number) => Math.round(n * 100) / 100;
 export const jobKey = (card: string, sale: number) => `${card}_${sale}`;
 export const hoursText = (min: number) => { const h = Math.floor(min / 60), m = Math.round(min % 60); return h && m ? `${h} h ${m} min` : h ? `${h} ${h === 1 ? 'hour' : 'hours'}` : `${m} min`; };
@@ -96,6 +100,7 @@ export const BUSINESS_ACTIONS: Record<string, (b: Body, now: number) => Step> = 
     return { doc: 'jobs', change: (d) => { const j: Job = d[key] ?? {}; if ('done' in b) { if (done) j.done = done; else delete j.done; } if ('hours' in b) { if (hours) j.hours = hours; else delete j.hours; } if (Object.keys(j).length) d[key] = j; else delete d[key]; } };
   },
   copyMade(b, now) { const records = Math.round(number(b.records, 1e9, 'That isn’t a copy.')); return { doc: 'copy', change: (d) => { d.at = new Date(now).toISOString(); d.records = records; } }; },
+  ...WAY_ACTIONS,
 };
 export function businessStep(action: string, b: Body, now = Date.now()): Step {
   if (!Object.hasOwn(BUSINESS_ACTIONS, action)) throw new Refused('That is not something this page can do.');
@@ -160,21 +165,34 @@ export function roomOf(leads: Lead[], r: Records, now = Date.now()): Room {
   return { jobs, care: cents(care), booked: cents(Math.min(left, FOUR_WEEKS * 4) + care * 4), of: FOUR_WEEKS, free, builds: builds.length };
 }
 
-/** How much of what a client has paid is still for unfinished work. Under the refund rule it could go back. */
+/** How much of what a client has paid is still for unfinished work, as things stood at "now". Under the refund rule it could go back. */
 export function unearned(leads: Lead[], r: Records, cur: Money, now = Date.now()): number {
   let sum = 0;
-  const jobs = new Map(jobsOf(leads, r, now).map((j) => [j.key, j]));
+  const today = lagosDay(now), jobs = new Map(jobsOf(leads, r, now).map((j) => [j.key, j]));
   for (const lead of leads) for (const s of salesOf(lead)) {
     if ((s.currency ?? 'USD') !== cur || s.lost) continue;
-    const got = paidFor(lead, s.sale).filter((p) => p.currency === cur);
-    if (s.service === 'care') { const today = lagosDay(now); sum += got.filter((p) => p.from && p.from > today).reduce((n, p) => n + p.paid!.amount, 0); continue; }
+    const got = paidFor(lead, s.sale).filter((p) => p.currency === cur && lagosDay(p.paid!.at) <= today);
+    if (s.service === 'care') { sum += got.filter((p) => p.from && p.from > today).reduce((n, p) => n + p.paid!.amount, 0); continue; }
     const job = jobs.get(jobKey(lead.id, s.sale)), paid = got.reduce((n, p) => n + p.paid!.amount, 0);
     if (!job || job.done || !paid) continue;
     const price = priceOf(s) ?? 0, work = s.work, stages = isBuild(s.service) ? STAGES_OF[s.service as Build] : undefined, keys = ['one', 'two', 'three', 'handover'] as const;
-    const share = work && stages ? stages.reduce((n, x, i) => n + (work.dates[keys[i]]?.told ? x[3] : 0), 0) / 100 : 0;
+    const share = work && stages ? stages.reduce((n, x, i) => n + ((work.dates[keys[i]]?.told ?? '9') <= today ? x[3] : 0), 0) / 100 : 0;
     sum += Math.max(0, paid - share * price);
   }
   return cents(sum);
+}
+/** Money that is his to use: what arrived in a month, less what is for work not done yet, plus older money whose work was finished in it. */
+export function earnedIn(received: Sum, leads: Lead[], r: Records, month: string, now = Date.now()): Sum {
+  const end = Math.min(now, Date.parse(`${nextMonth(month, 1)}-01T00:00:00+01:00`) - 1), start = Date.parse(`${month}-01T00:00:00+01:00`) - 1;
+  return both((cur) => cents(received[cur === 'USD' ? 'usd' : 'ngn'] - unearned(leads, r, cur, end) + unearned(leads, r, cur, start)));
+}
+/** The four pots. The shares always add up to the whole, to the cent. */
+export function potsOf(earned: Sum, shares: Ways['shares']): { key: Pot; name: string; share: number; sum: Sum }[] {
+  const keys = Object.keys(POTS) as Pot[], left = { usd: Math.max(0, earned.usd), ngn: Math.max(0, earned.ngn) }, all = { ...left };
+  return keys.map((key, i) => {
+    const part = (k: keyof Sum) => { const n = i === keys.length - 1 ? cents(left[k]) : k === 'ngn' ? Math.round((all.ngn * shares[key]) / 100) : cents((all.usd * shares[key]) / 100); left[k] = cents(left[k] - n); return n; };
+    return { key, name: POTS[key].name, share: shares[key], sum: { usd: part('usd'), ngn: part('ngn') } };
+  });
 }
 
 // ---------- the numbers ----------
@@ -187,7 +205,7 @@ export interface PlaceLine { place?: Place; name: string; views?: number; taps?:
 export interface Need { text: string; go: string; label: string }
 export interface Numbers {
   month: string; over: boolean;
-  received: Sum & { count: number; back: Sum }; unearned: Sum; spent: Sum; kept: Sum; keptAbout?: number; gotAbout?: number;
+  received: Sum & { count: number; back: Sum }; unearned: Sum; /** What he may use, in this month. */ earned: Sum; spent: Sum; kept: Sum; keptAbout?: number; gotAbout?: number;
   before: { month: string; received: Sum; kept: Sum }[];
   repeats: Sum & { clients: number; ending: number; paused: number };
   leads: { count: number; hot: number }; places: PlaceLine[]; known: number;
@@ -247,7 +265,7 @@ export function numbersOf(leads: Lead[], r: Records, o: { month?: string; now?: 
 
   const ai = (c: Cost) => c.kind === 'ai';
   const result: Numbers = {
-    month, over: month < this_, received: { ...got, count: payments.length, back: sent(month) }, unearned: both((cur) => unearned(leads, r, cur, now)), spent: out, kept: keep, keptAbout: about(keep, rate), gotAbout: about(got, rate), before: months,
+    month, over: month < this_, received: { ...got, count: payments.length, back: sent(month) }, unearned: both((cur) => unearned(leads, r, cur, now)), earned: earnedIn(got, leads, r, month, now), spent: out, kept: keep, keptAbout: about(keep, rate), gotAbout: about(got, rate), before: months,
     repeats: { ...repeats, clients: income.USD.repeats.filter((x) => !x.until).length + income.NGN.repeats.filter((x) => !x.until).length, ending: income.USD.repeats.filter((x) => x.until).length + income.NGN.repeats.filter((x) => x.until).length, paused: income.USD.paused.length + income.NGN.paused.length },
     leads: { count: fresh.length, hot: fresh.filter((l) => l.hotAt || l.group === 'hot').length }, places, known: fresh.filter((l) => placeOf(l)).length,
     calls: sales.held, proposals: sales.proposals, won: sales.won, year, room,
@@ -268,9 +286,12 @@ export function numbersOf(leads: Lead[], r: Records, o: { month?: string; now?: 
   for (const c of r.costs.filter((x) => ai(x) && x.limit && costOn(x, this_))) { const used = r.costs.filter((x) => ai(x) && x.what === c.what && x.cur === c.cur && costOn(x, this_)).reduce((n, x) => n + x.amount, 0); if (used >= c.limit! * 0.8 && !result.needs.some((n) => n.text.startsWith(`${c.what} has`))) need(`${c.what} has cost ${money(cents(used), c.cur)} this month, and its limit is ${money(c.limit!, c.cur)}.`, 'hours?tab=costs', 'Open costs'); }
   if (room.booked >= room.of) need(`You have ${Math.round(room.booked)} hours of work, and room for ${room.of} in four weeks. Don’t start a new build before ${shortDay(room.free)}.`, 'hours', 'Open your work');
   else if (room.booked >= NEARLY) need(`You’re nearly full: ${Math.round(room.booked)} of ${room.of} hours. Offer new clients ${shortDay(room.free)}.`, 'hours', 'Open your work');
-  const lastWeek = mondayOf(add(today, -7)), day = new Date(`${today}T12:00:00Z`).getUTCDay(), week = day === 5 || day === 6 || day === 0 ? mondayOf(today) : lastWeek;
+  const lastWeek = mondayOf(add(today, -7)), day = weekdayOf(today), week = day === 5 || day === 6 || day === 0 ? mondayOf(today) : lastWeek;
   if (Object.keys(r.views).length && !r.views[week]) need(`Type the views for the week of ${shortDay(week).replace(/^\w+ /, '')}.`, 'links', 'Type them');
   if (room.jobs.length && !r.hours.some((h) => h.on >= add(today, -4))) need('No hours are recorded for the last few days. Your prices and dates depend on them.', 'hours', 'Add hours');
+  // Once he has done one review, a missed one shows from Friday until it's done or the next Friday comes.
+  if (Object.keys(r.ways.reviews).length && !r.ways.reviews[reviewWeek(r.ways, now)]?.at && (day === 5 || day === 6 || day === 0 || reviewWeek(r.ways, now) === lastWeek)) need(day === 5 ? 'It’s Friday. Do your review, or the 20-minute one.' : 'Friday’s review isn’t done yet. The short one takes 20 minutes.', 'ways?tab=friday', 'Open the review');
+  for (const d of r.ways.decisions) if (d.again && d.again <= today && !d.over) need(`You said you’d look at this again: ${d.chose}`, 'ways?tab=decisions', 'Open decisions');
   const done = [3, 2, 1].map((i) => nextMonth(this_, -i)).map((m) => about(kept(m), rate));
   if (done.every((x) => x !== undefined) && done[0]! > 0 && done[1]! < done[0]! && done[2]! < done[1]!) need('You kept less money two months in a row. Stop one tool first, then look at your prices.', 'hours?tab=costs', 'Open costs');
   const since = add(today, -90), recent = clients.map((l) => ({ l, sum: about(paidBy(l, (d) => d >= since), rate) ?? 0 })).filter((x) => x.sum > 0), all = recent.reduce((n, x) => n + x.sum, 0), big = recent.sort((a, b) => b.sum - a.sum)[0];
