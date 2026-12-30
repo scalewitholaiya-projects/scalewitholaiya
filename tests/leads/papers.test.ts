@@ -85,6 +85,16 @@ describe('the approved words', () => {
     assert.deepEqual(inside.filter((b) => !kept.has(b)), []);
     assert.deepEqual([TESTS.starter.length, TESTS.accelerator.length, TESTS.transformation.length, SCOPE.accelerator.length], [10, 21, 21, 17]);
   });
+  test('Schedule 3 says when the work ends, and that Meta’s AI is the client’s own choice, in every build', async () => {
+    for (const service of ['smaller', 'starter', 'accelerator', 'transformation'] as const) {
+      const c = await client({ name: `${service} Person`, service, currency: 'USD' });
+      const { blocks } = draw(await c.now()).made.find((m) => m.kind === 'agreement')!, from = blocks.findIndex((b) => b.t === 'h1' && b.text.startsWith('Schedule 3.'));
+      const rows = (blocks[from + 2] as any).rows.map((r: string[]) => r.join(': '));
+      assert.ok(rows.includes('When the work ends: The work ends 7 days after final handover, or when the last fix reported in that time is finished, or when Monthly Care stops, whichever is latest'), service);
+      assert.ok(rows.includes('Meta’s AI: If you use Meta’s AI on your own WhatsApp, that’s your choice. It isn’t part of our service'), service);
+      assert.ok(rows.includes('How long: Until the work ends, plus up to 30 days. After that, only you hold them'), service);
+    }
+  });
   test('an audit that was paid for comes off the total, the first payment and the stages', async () => {
     const c = await client({ currency: 'USD' }); await c.press('deal', { auditPaid: true });
     const words = flat(draw(await c.now()).made[0].blocks);
