@@ -118,7 +118,7 @@ const PricingPage = () => {
         <section id="monthly-care" className="scroll-mt-16 bg-secondary/30 py-20">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHead step="Look after it for me" title="Monthly Care" text="Optional support after your system is live, so it keeps working and improving as your business changes." />
-            <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
+            <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2 xl:grid-cols-4">
               {carePlans.map((plan) => (
                 <article key={plan.name} className="glow flex flex-col rounded-2xl border border-border bg-card p-6">
                   <h3 className="text-xl font-semibold">{plan.name}</h3>

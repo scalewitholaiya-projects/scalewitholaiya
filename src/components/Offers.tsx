@@ -27,7 +27,7 @@ const offers = [
     { ...audit, includes: [...audit.includes, auditBack], price: startSmall.find((item) => item.name === audit.title)!.prices[0].price, unit: 'for one business', fixed: true },
     { ...engine, price: packages[0].price, unit: 'to set up', fixed: false },
     { ...training, price: workshop.prices[0].price, unit: 'for a team of 2 to 10', fixed: false },
-    { ...managed, price: carePlans[0].price.split(' to ')[0], unit: 'a month', fixed: false },
+    { ...managed, price: carePlans.find((p) => p.name === 'Essential Care')!.price.split(' to ')[0], unit: 'a month', fixed: false },
 ];
 
 const Offers = () => (

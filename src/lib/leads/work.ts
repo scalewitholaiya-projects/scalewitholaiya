@@ -1,6 +1,6 @@
 // The project tracker's steps, Module 6. A project follows a signed agreement, and lives on the sale it belongs to.
 // The same steps run on the practice page. Nothing here sends anything: the invoice goes through the sales step that was there already.
-import { ACCOUNTS, ANSWERS, QUESTIONS, ROUNDS, STEPS, type StepKey } from '../../content/project.ts';
+import { ANSWERS, QUESTIONS, ROUNDS, STEPS, accountsFor, type StepKey } from '../../content/project.ts';
 import { TESTS, type Build } from '../../content/papers.ts';
 import { SERVICES, isBuild } from '../../content/sales.ts';
 import { iso, log, refresh } from './card.ts';
@@ -26,8 +26,8 @@ export function newWork(lead: Lead, sale: OneSale, now = Date.now()): Work {
   return {
     madeAt: iso(now), start, waited: 0, decides: (sale.papers ?? []).find((p) => p.signed)?.signed!.name ?? clientOf(lead).signer, ...(keeper && { keeper, alerts: keeper }), holidays: usualHolidays(start, service === 'transformation' ? 300 : 120),
     departments: service === 'transformation' ? (departments.length ? departments : ['First department']) : [], live: [], dates: {},
-    access: ACCOUNTS.filter(([account]) => service !== 'site-crm' || !account.includes('assistant')).map(([account, role]) => ({ id: id(), account, owner: clientOf(lead).legal || lead.name, role })),
-    answers: service === 'site-crm' ? [] : QUESTIONS.map(([topic, ask]) => ({ id: id(), topic, ask, state: 'waiting' })), changes: [], fixes: [],
+    access: accountsFor(service).map(([account, role]) => ({ id: id(), account, owner: clientOf(lead).legal || lead.name, role })),
+    answers: (ANSWERS[service] ? QUESTIONS : []).map(([topic, ask]) => ({ id: id(), topic, ask, state: 'waiting' })), changes: [], fixes: [],
     tests: service === 'transformation' ? (departments.length ? departments : ['']).flatMap((_, i) => tests(service, i)) : tests(service, 0),
     number: { what: 'People a month who never hear from them a second time', ...(s.missed !== undefined && { before: s.missed, beforeOn: lagosDay(lead.call?.start ?? sale.signedAt!) }) },
   };
@@ -98,7 +98,7 @@ export const WORK_ACTIONS: Record<string, (lead: Lead, deal: Deal, b: Body, now:
   },
   /** A date typed over the plan, the day a step was finished, or the day they were told in writing. */
   workDate(lead, deal, b, now) {
-    const { work, service } = workOf(deal, b), step = STEPS[service].find((s) => s.key === b.step), today = lagosDay(now);
+    const { work, service, sale } = workOf(deal, b), step = STEPS[service].find((s) => s.key === b.step), today = lagosDay(now);
     if (!step) throw new Refused('That step is not in this project.');
     const had = work.dates[step.key as StepKey] ?? {}, d = { ...had };
     for (const key of ['plan', 'done', 'told'] as const) if (key in b) {
@@ -109,6 +109,7 @@ export const WORK_ACTIONS: Record<string, (lead: Lead, deal: Deal, b: Body, now:
       d[key] = v;
     }
     if (d.told && d.done && d.told < d.done) throw new Refused('They can’t have been told before it was finished.');
+    if (step.key === 'two' && had.told && !d.told && sale.three && sale.reached?.[1]) throw new Refused('Their second payment followed from this. Take that back on the card first.');
     work.dates = { ...work.dates, [step.key]: d };
     if (d.done && !had.done) log(lead, 'change', `Finished: ${step.name}`, iso(now));
     if (d.told && !had.told) log(lead, 'message', `Told them in writing: ${step.name} is finished`, iso(now));
@@ -142,7 +143,7 @@ export const WORK_ACTIONS: Record<string, (lead: Lead, deal: Deal, b: Body, now:
     if (list === 'tests') {
       for (const [r, o] of [['result', 'on'], ['again', 'againOn']]) if (r in set) { if (row[r]) row[o] ??= today; else delete row[o]; }
       if (!row.result || row.result === 'pass') { delete row.again; delete row.againOn; }
-      if (sale.reached && Object.keys(sale.reached).length && testState(row as WorkTest) !== 'passed' && testState(before as WorkTest) === 'passed') throw new Refused('Their tests are recorded as passed, and the invoice followed. Take that back on the card first.');
+      if (Object.keys(sale.reached ?? {}).some((k) => !(sale.three && k === '1')) && testState(row as WorkTest) !== 'passed' && testState(before as WorkTest) === 'passed') throw new Refused('Their tests are recorded as passed, and the invoice followed. Take that back on the card first.');
     }
     if (list === 'changes') { if (row.round !== 'extra') { delete row.price; delete row.yes; } else if (row.done && !row.yes) throw new Refused('Work outside the proposal starts only with their written yes. Write the day they said it first.'); if (row.yes && !before.yes) log(lead, 'reply', `They said yes in writing to an extra: ${row.what}${row.price ? `, ${money(row.price, deal.currency ?? 'USD')}` : ''}`, iso(now)); }
     if (list === 'fixes') { if (row.began && row.began < row.on) throw new Refused('You can’t have started before they told you.'); if (row.fixed && !row.began) row.began = row.fixed; if (row.fixed && row.fixed < row.began) throw new Refused('It can’t be fixed before you started.'); if (fresh) log(lead, 'reply', `They told you something needs fixing: ${row.what}`, iso(now)); }

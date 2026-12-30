@@ -10,6 +10,7 @@ import { SITE, env } from './config.ts';
 import { deliver } from './email.ts';
 import { calendlyKey, cleanPhone, validEmail } from './guard.ts';
 import { iso, log, move, refresh } from './card.ts';
+import { CARE_ACTIONS, careStep } from './care.ts';
 import { WORK_ACTIONS, workStep } from './work.ts';
 import { DEAL_ACTIONS, Refused, dealStep, wroteBack, wroteTo } from './deal.ts';
 import { checkPayments, officialRate, paymentsReady, testKey } from './pay.ts';
@@ -131,6 +132,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     if (other.deal?.payments.length) throw new Refused(`${other.name}’s other card has payments on it. Open that card, and join this one into it.`);
     if ([other.deal, ...(other.deal?.past ?? [])].some((s) => refsOf(s).length)) throw new Refused(`${other.name}’s other card has proposals or agreements on it, and their links belong to that card. Open it, and join this one into it.`);
     if ([other.deal, ...(other.deal?.past ?? [])].some((s) => s?.work)) throw new Refused(`${other.name}’s other card has a project on it. Open that card, and join this one into it.`);
+    if ([other.deal, ...(other.deal?.past ?? [])].some((s) => s?.care)) throw new Refused(`${other.name}’s other card has Monthly Care on it. Open that card, and join this one into it.`);
     if (other.deal?.sentAt && (await getLead(b.id))?.deal?.sentAt) throw new Refused('Both cards have a sale on them. Copy what you need into a note first, then finish one of them as Not a fit.');
     const joined = need(await changeLead(b.id, (lead) => {
       lead.email ||= other.email; lead.phone ||= other.phone; lead.role ||= other.role; lead.language ||= other.language;
@@ -167,6 +169,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     if (lead.deal?.payments.some((p) => p.bill)) throw new Refused('This client has invoices, and you need to keep those. Move the card to Closed or Do not contact instead.');
     if (papers.some((p) => p.signed || (p.yes && p.kind === 'quotation'))) throw new Refused('This client agreed to something in writing, and you need to keep that. Move the card to Closed or Do not contact instead.');
     if ([lead.deal, ...(lead.deal?.past ?? [])].some((s) => s?.work)) throw new Refused('This client has a project, and you may need its record. Move the card to Closed or Do not contact instead.');
+    if ([lead.deal, ...(lead.deal?.past ?? [])].some((s) => s?.care)) throw new Refused('This client has a record of Monthly Care, and you may need it. Move the card to Closed or Do not contact instead.');
     for (const p of papers) if (p.pen) await dropScans(p.id);
     await deleteLead(b.id, papers.map((p) => p.id)); return { gone: b.id };
   },
@@ -209,6 +212,21 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
   ...Object.fromEntries(Object.keys(WORK_ACTIONS).map((name) => [name, async (b: Body) => {
     if (!(await getSettings()).sales) throw new Refused('Turn on the sales steps in Settings first.');
     return need(await changeLead(b.id, (card) => { workStep(card, name, b); }));
+  }])),
+  // ---------- Module 7: Monthly Care. A step only sends what its invoices were waiting for ----------
+  ...Object.fromEntries(Object.keys(CARE_ACTIONS).map((name) => [name, async (b: Body) => {
+    if (!(await getSettings()).sales) throw new Refused('Turn on the sales steps in Settings first.');
+    let cancelled: string[] = [];
+    const lead = need(await changeLead(b.id, (card) => {
+      const open = new Set((card.deal?.payments ?? []).filter((p) => p.status === 'open').map((p) => p.id));
+      careStep(card, name, b);
+      cancelled = (card.deal?.payments ?? []).filter((p) => p.bill && p.status === 'cancelled' && open.has(p.id)).map((p) => p.id);
+    }));
+    const said: string[] = [];
+    // They hold an invoice they no longer owe, so they are always told.
+    for (const id of cancelled) said.push(...await tellCancelled(lead, id));
+    if (['careRestart', 'careStay'].includes(name)) said.push(...await sendDue(b.id, Date.now(), true));
+    return said.length ? { lead: need(await getLead(b.id)), said: said.join(' ') } : lead;
   }])),
   ...PAPER_ACTIONS,
   /** Asks Paystack now, for when a client says they have paid. */

@@ -5,9 +5,10 @@ import { Check, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { EIGHT, LOST, PROPOSAL_DAYS, SERVICES, TO_BUILD, isBuild, isPackage, proposalFollowUps } from '@/content/sales';
+import { EIGHT, LOST, PROPOSAL_DAYS, SERVICES, TO_BUILD, canThree, isBuild, isPackage, proposalFollowUps } from '@/content/sales';
 import { SITE_OFF, SITE_PRICES, isSite } from '@/content/websites';
 import { BOUGHT, boughtHere, clientNote, dateText, dollars, floorOf, messagesFor, money, nairaText, needsPaper, nextPart, paidFirst, priceOf, proposalNotes, saleWords, split, valueCheck, valueWords } from '@/lib/leads/deal';
+import { STATES, careLooks, caresOf, stateOf } from '@/lib/leads/care-plan';
 import { lineUp } from '@/lib/leads/invoice';
 import { paperState, refsOf } from '@/lib/leads/papers';
 import { lagosDay } from '@/lib/leads/score';
@@ -130,6 +131,7 @@ function Sale({ card, act, deal, billing, papersOn }: { card: Card; act: Act; de
         {!deal.agreedAt && <Button size="sm" variant={priceOf(deal) === undefined ? 'default' : 'outline'} className="mt-3" onClick={() => void act('naira', { id })}>{priceOf(deal) === undefined ? 'Work out the naira price' : 'Work it out again'}</Button>}
       </div>}
       {isPackage(deal.service) && <label className="mt-3 flex items-center gap-3 text-sm"><Checkbox checked={Boolean(deal.auditOff)} onCheckedChange={(v) => void change({ auditPaid: v === true })} />They paid for an audit in the last 60 days, so take {money(deal.auditOff ?? 499, deal.auditOff && deal.currency === 'NGN' ? 'NGN' : 'USD')} off</label>}
+      {canThree(deal.service) && <label className="mt-3 flex items-center gap-3 text-sm"><Checkbox checked={Boolean(deal.three)} onCheckedChange={(v) => void change({ three: v === true })} />They pay in three parts: 40% to start, 30% when stage 2 is finished, 30% when it passes their tests. The total stays the same</label>}
       {parts.length > 0 && <p className="mt-3 text-sm text-muted-foreground">{parts.map((p) => `${p.what}: ${money(p.amount, deal.currency ?? 'USD')}`).join('. ')}.{deal.leftOut ? ` Left out: ${deal.leftOut}.` : ''}</p>}
 
       <div className="mt-4 flex flex-wrap items-end gap-2">
@@ -252,6 +254,17 @@ function ProjectLink({ card, act }: { card: Card; act: Act }) {
   );
 }
 
+/** Their Monthly Care, once they've said yes to it. It has its own page too. */
+function CareLink({ card }: { card: Card }) {
+  const all = caresOf(card as Lead), today = lagosDay(Date.now());
+  if (!all.length) return null;
+  return (
+    <Part title="Monthly Care">
+      <ul className="space-y-3 text-sm">{all.map((c) => { const mine = careLooks(c).filter((l) => l.now); return <li key={c.sale.sale} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/60 p-4"><span className="min-w-0 flex-1"><span className="font-medium">{c.name}: {STATES[stateOf(c, today)].toLowerCase()}</span><span className="block text-muted-foreground">{mine[0]?.text ?? 'Nothing waits for you'}</span></span><Button asChild size="sm" variant="outline"><a href={`/admin-olaiya/care?open=${card.id}`}>Open their care</a></Button></li>; })}</ul>
+    </Part>
+  );
+}
+
 export function SalesPanel({ card, act: send, payOn, billing, papersOn }: { card: Card; act: Act; payOn: boolean; billing?: Billing; papersOn?: boolean }) {
   const deal = card.deal ?? empty;
   // One at a time, so a box he just left is saved before the button he pressed next.
@@ -272,6 +285,7 @@ export function SalesPanel({ card, act: send, payOn, billing, papersOn }: { card
       {calling && <CallSheet {...props} />}
       <Sale {...props} billing={billing} papersOn={papersOn} />
       <ProjectLink card={card} act={act} />
+      <CareLink card={card} />
       {papers}
       {!['won', 'lost', 'notfit'].includes(card.stage) && <Doubts {...props} />}
       {card.stage !== 'booked' && <SaleMessages {...props} payOn={payOn} billing={billing} papersOn={papersOn} />}

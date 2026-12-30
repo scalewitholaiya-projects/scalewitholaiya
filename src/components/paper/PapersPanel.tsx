@@ -7,7 +7,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { CARE, OUR_AGREE, SIGNER, SMALL } from '@/content/papers';
+import { CARE, OUR_AGREE, SIGNER, SMALL, careFits, careRange } from '@/content/papers';
 import { isBuild } from '@/content/sales';
 import { dateText } from '@/lib/leads/deal';
 import { unsure } from '@/lib/leads/invoice';
@@ -82,8 +82,8 @@ function Details({ card, act }: { card: Card; act: Act }) {
         <Box label="What you need access to" value={p.access ?? ''} save={plan('access')} />
         <Box label="Who will look after the system" value={p.keeper ?? ''} save={plan('keeper')} hint={PLACE.keeper} />
         <Box area className="sm:col-span-2" label="Services that hold their customers’ details, with the country each one keeps them in" value={p.holders ?? ''} save={plan('holders')} />
-        <Pick label="Offer Monthly Care in the agreement?" value={p.care ?? ''} onChange={(v) => void plan('care')(v)} options={[['', 'No'], ...Object.entries(CARE).map(([k, v]): [string, string] => [k, v.name])]} />
-        {p.care && <Box type="number" label={`Its price in dollars a month${naira ? '. They see naira' : ''}`} value={p.carePrice === undefined ? '' : String(p.carePrice)} save={plan('carePrice')} hint={`From ${CARE[p.care].low}${CARE[p.care].high ? ` to ${CARE[p.care].high}` : ''}`} />}
+        <Pick label="Offer Monthly Care in the agreement?" value={p.care ?? ''} onChange={(v) => void plan('care')(v)} options={[['', 'No'], ...Object.entries(CARE).filter(([k]) => careFits(k, service)).map(([k, v]): [string, string] => [k, `${v.name}, ${careRange(k)} a month`])]} />
+        {p.care && <Box type="number" label={`Its price in dollars a month${naira ? '. They see naira' : ''}`} value={p.carePrice === undefined ? '' : String(p.carePrice)} save={plan('carePrice')} hint={String(CARE[p.care].low)} />}
       </>}
       {small && <>
         <p className={cn(h, 'mt-3')}>What the quotation says</p>
@@ -96,7 +96,7 @@ function Details({ card, act }: { card: Card; act: Act }) {
         <Box className="sm:col-span-2" label="Software they need to pay for, with what it costs. Leave it empty if there’s none, and the quotation says so" value={p.buy ?? ''} save={plan('buy')} hint="ChatGPT Plus, $20 a month for each person" />
         <Box area className="sm:col-span-2" label="What isn’t included" value={p.not ?? ''} save={plan('not')} />
       </>}
-      {service === 'care' && <Pick label="Which plan" value={p.care ?? ''} onChange={(v) => void plan('care')(v)} options={[['', 'Choose one'], ...Object.entries(CARE).map(([k, v]): [string, string] => [k, `${v.name}, from $${v.low.toLocaleString('en-US')}`])]} />}
+      {service === 'care' && <Pick label="Which plan" value={p.care ?? ''} onChange={(v) => void plan('care')(v)} options={[['', 'Choose one'], ...Object.entries(CARE).map(([k, v]): [string, string] => [k, `${v.name}, ${careRange(k)} a month`])]} />}
     </div>
   );
 }

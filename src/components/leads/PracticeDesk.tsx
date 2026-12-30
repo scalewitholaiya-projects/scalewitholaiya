@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { InvoiceDesk } from '@/components/invoice/InvoiceDesk';
 import { PapersDesk } from '@/components/paper/PapersDesk';
+import { CareDesk } from '@/components/care/CareDesk';
 import { ProjectsDesk } from '@/components/project/ProjectsDesk';
 import { LeadDesk } from './LeadDesk';
 import type { Act } from './shared';
@@ -14,6 +15,8 @@ import { PRACTICE_RATE, practiceLeads } from '@/lib/leads/practice';
 import { PRACTICE_BILLING, PRACTICE_STEPS, practiceClients, practiceDue, practiceSee, takeFrom, type Counters } from '@/lib/leads/practice-invoices';
 import { PRACTICE_PAPER_STEPS, practicePaperClients, practiceClientsAnswer, practicePaperSee, practiceScan } from '@/lib/leads/practice-papers';
 import { byHand } from '@/lib/leads/papers';
+import { CARE_ACTIONS, careStep } from '@/lib/leads/care';
+import { practiceCare } from '@/lib/leads/practice-care';
 import { practiceProjects } from '@/lib/leads/practice-projects';
 import { WORK_ACTIONS, workStep } from '@/lib/leads/work';
 import { DEFAULT_BILLING, DEFAULT_SETTINGS, SALES, type Billing, type Lead } from '@/lib/leads/types';
@@ -37,13 +40,13 @@ const blank = (name: string, business: string, days: number) => {
 };
 
 /** The made-up cards live in this browser tab only. The sales steps really work on them, and a reload starts again. */
-function practiceAsk(sales: boolean, bills = false, everyone = true, projects = false): Act {
+function practiceAsk(sales: boolean, bills = false, everyone = true, only?: typeof practiceProjects): Act {
   let leads: Omit<Lead, 'stopKey'>[] | undefined;
   let billing: Billing = bills ? PRACTICE_BILLING() : DEFAULT_BILLING;
   let papers = true;
   const numbers: Counters = {}, take = takeFrom(numbers);
   return async (action, body = {}) => {
-    leads ??= projects ? practiceProjects(blank, billing, take) : [...(bills ? [...practicePaperClients(blank, billing, take), ...practiceClients(blank, billing, take)] : []), ...(everyone ? [...mine(), ...practiceLeads()].filter((l) => sales || !SALES.includes(l.stage)) : [])];
+    leads ??= only ? only(blank, billing, take) : [...(bills ? [...practicePaperClients(blank, billing, take), ...practiceClients(blank, billing, take)] : []), ...(everyone ? [...mine(), ...practiceLeads()].filter((l) => sales || !SALES.includes(l.stage)) : [])];
     const settings = { ...DEFAULT_SETTINGS, sales, ...(bills && { sending: 'on' as const, papers }) };
     if (bills && action === 'settings' && typeof body.papers === 'boolean') { papers = body.papers; return { settings: { ...settings, papers } }; }
     if (action === 'load') return { settings, billing: maskBilling(billing), numbers, leads, ready: { email: bills, takeBack: false, calendly: false, pay: '' } };
@@ -54,6 +57,13 @@ function practiceAsk(sales: boolean, bills = false, everyone = true, projects = 
     if (bills && action === 'billing') { const { on, start } = body as Partial<Billing>; billing = { ...billing, ...(on !== undefined && { on }), ...(start && { start }) }; return { billing: maskBilling(billing) }; }
     const steps: Record<string, (lead: Lead) => void> = { ...Object.fromEntries(Object.keys(DEAL_ACTIONS).map((name) => [name, (lead: Lead) => dealStep(lead, name, name === 'naira' ? PRACTICE_RATE() : body)])), wrote: (lead) => wroteTo(lead, body), replied: (lead) => wroteBack(lead, body) };
     if (sales && found && Object.hasOwn(WORK_ACTIONS, action)) { const lead = structuredClone(found) as Lead; workStep(lead, action, body); leads = leads.map((l) => (l.id === lead.id ? lead : l)); return lead; }
+    if (sales && found && Object.hasOwn(CARE_ACTIONS, action)) {
+      const lead = structuredClone(found) as Lead, open = (lead.deal?.payments ?? []).filter((p) => p.status === 'open');
+      careStep(lead, action, body);
+      const said = [...open.filter((p) => p.bill && (p.status as string) === 'cancelled').map((p) => `${p.bill!.to.email} would now be told that invoice ${p.bill!.no} is cancelled.`), ...(bills && ['careRestart', 'careStay'].includes(action) ? practiceDue(lead, billing, take) : [])];
+      leads = leads.map((l) => (l.id === lead.id ? lead : l));
+      return said.length ? { lead, said: `${said.join(' ')} Nothing really left this page.` } : lead;
+    }
     const press = bills ? PRACTICE_STEPS[action] ?? PRACTICE_PAPER_STEPS[action] : undefined;
     if (!sales || !found || !(press || Object.hasOwn(steps, action))) throw new Error('This is a practice page, so nothing is saved or sent.');
     const lead = structuredClone(found) as Lead;
@@ -79,6 +89,11 @@ export function PracticePapers() {
 }
 
 export function PracticeProjects() {
-  const ask = useMemo(() => practiceAsk(true, true, false, true), []);
+  const ask = useMemo(() => practiceAsk(true, true, false, practiceProjects), []);
   return <ProjectsDesk ask={ask} banner="Practice page. Every business here is made up, and nothing is saved or sent. A reload starts again." />;
+}
+
+export function PracticeCare() {
+  const ask = useMemo(() => practiceAsk(true, true, false, practiceCare), []);
+  return <CareDesk ask={ask} banner="Practice page. Every business here is made up, and nothing is saved or sent. A reload starts again." />;
 }

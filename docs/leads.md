@@ -45,3 +45,17 @@ One page for each signed build, from the signature to thirty days after handover
 - **A stage counts as finished** only with a date in "told them in writing", because refunds go by finished stage.
 - **Data.** `work` on the sale, inside the lead card in `crmLeads`. No new collection. A card with a project can't be deleted. Text that looks like a password or a key is refused.
 - **Where things are.** Words and usual days: `src/content/project.ts`. Dates and what waits: `src/lib/leads/work-plan.ts`. Steps: `src/lib/leads/work.ts`. Tests: `tests/leads/projects.test.ts`.
+
+## Monthly Care (Module 7)
+
+`/admin-olaiya/care` shows every client on Monthly Care. It has no switch and no collection of its own: everything sits on the sale (`deal.care`), and `/practice/care` runs the same steps on made-up clients.
+
+- `src/content/care.ts` holds the limits that are counted, the check list, the six signs, the closing list and the messages. The limits in the papers are in `CARE` in `src/content/papers.ts`. A test keeps the two the same.
+- `src/lib/leads/care-plan.ts` works out months, states, what is due, how a client is doing and the monthly report. `src/lib/leads/care.ts` holds the steps.
+- **An unpaid month** holds back the next invoice. Care reads Paused from the day after the month begins. Recording the payment carries it on, and “Start again” moves that month to a new day with a new invoice.
+- **Ending care** offers only last days that make sense. Invoices for later months are cancelled and the client is emailed. Money for a month that won't happen stays on the list until it has been sent back. Care closes when the last day has passed and the closing list is done.
+- **A new price** starts only with a month that begins at least 30 days after they were told, and that hasn't been billed.
+- Nothing on the page writes to a client by itself, except the email that says an invoice is cancelled. The report is saved as a PDF from the browser and sent from Ismail's own email.
+- While care runs, the project no longer asks him to remove his access.
+
+Offers added with it: Light Care (`CARE.light`, $100, only for a Starter), the Starter without the AI assistant (service `smaller`, $2,450) and the Starter in three parts (`deal.three`, 40, 30 and 30, the same total). The second part goes when stage 2 is finished and told in writing.
