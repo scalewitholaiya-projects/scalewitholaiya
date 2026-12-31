@@ -1,5 +1,5 @@
 // The calculator's moving pictures and its one chart.
-import { EMERALD, GOLD, IVORY, MINT, MIST, NAVY, beforeAfter, card, fade, move, person, text, tick } from '../art.ts';
+import { EMERALD, GOLD, GOLD_INK, IVORY, LINE, MINT, MIST, NAVY, PAPER, SOFT, beforeAfter, card, fade, move, person, text, tick } from '../art.ts';
 import type { Pose } from '../art.ts';
 import { h, s } from '../dom.ts';
 
@@ -15,7 +15,7 @@ const SCENES: Record<SceneName, { today: string; after: string; labels?: [string
       const away: Pose[] = [[60, 40, -12, 0.4], [118, 26, 8, 0.3], [176, 44, 14, 0.4], [34, 104, -16, 0.35], [92, 92, 0, 0.45], [150, 104, 10, 0.35], [58, 166, -8, 0.3], [122, 164, 12, 0.4]];
       return [
         // The shop
-        s('path', { d: 'M232 76h104v112H232z', fill: IVORY }), s('path', { d: 'M224 52h120l8 28H216z', fill: EMERALD }), s('path', { d: 'M270 188v-44h28v44z', fill: NAVY }),
+        s('path', { d: 'M232 76h104v112H232z', ...PAPER }), s('path', { d: 'M224 52h120l8 28H216z', fill: EMERALD }), s('path', { d: 'M270 188v-44h28v44z', fill: NAVY }),
         text(284, 72, 'You', IVORY, 13, 'middle'),
         ...away.map((from, i) => move(from, i < 2 ? [248 + i * 72, 176] : [32 + ((i - 2) % 3) * 50, 76 + Math.floor((i - 2) / 3) * 60, 0, 0.9], dot(i < 2 ? GOLD : MIST), fade(0, i < 2 ? 0 : 1, s('circle', { cx: 13, cy: -17, r: 5, fill: MINT })))),
         ...[0, 1].map((i) => move([260 + i * 48, 176], [271 + i * 26, 206], dot(GOLD))),
@@ -31,7 +31,7 @@ const SCENES: Record<SceneName, { today: string; after: string; labels?: [string
       return [
         person(56, 120, '#8D5B3E', GOLD),
         ...words.map((w, i) => move([106 + (i % 2) * 24, 14 + i * 39], [120, 90, 0, i ? 0 : 1], card(150, 32), fade(1, i ? 1 : 0, text(14, 21, w)), ...(i ? [] : [fade(0, 1, text(14, 21, 'Maryam'))]))),
-        fade(1, 0, text(318, 116, '5?', MIST, 30, 'middle')), fade(0, 1, text(318, 116, '1', GOLD, 38, 'middle')),
+        fade(1, 0, text(318, 116, '5?', SOFT, 30, 'middle')), fade(0, 1, text(318, 116, '1', GOLD_INK, 38, 'middle')),
       ];
     },
   },
@@ -49,16 +49,16 @@ const SCENES: Record<SceneName, { today: string; after: string; labels?: [string
     today: 'You send the price once. Then life gets busy.',
     after: 'Two friendly reminders go out, and the customer says yes.',
     draw: () => {
-      const line = (y: number, day: string, words: string, from: number, fill = IVORY, ink = NAVY) =>
-        s('g', {}, fade(from || 0.35, 1, text(20, y + 25, day, MIST, 13)), move([100, y + (from ? 0 : 14), 0, from], [100, y], card(236, 40, fill), text(14, 25, words, ink)));
+      const line = (y: number, day: string, words: string, from: number, fill = '', ink = NAVY) =>
+        s('g', {}, fade(from || 0.35, 1, text(20, y + 25, day, SOFT, 13)), move([100, y + (from ? 0 : 14), 0, from], [100, y], card(236, 40, fill), text(14, 25, words, ink)));
       return [
-        s('path', { d: 'M86 24v172', stroke: '#33465f', 'stroke-width': 3 }),
+        s('path', { d: 'M86 24v172', stroke: LINE, 'stroke-width': 3 }),
         line(16, 'Monday', 'Here is the price.', 1),
         line(66, 'Thursday', 'Any questions I can help with?', 0),
         line(116, 'Monday', 'Shall I keep your place?', 0),
         line(166, 'Tuesday', 'Yes please! How do I pay?', 0, EMERALD, IVORY),
         fade(0, 1, tick(334, 166)),
-        fade(1, 0, text(218, 130, 'No reply. No reminder.', MIST, 14, 'middle')),
+        fade(1, 0, text(218, 130, 'No reply. No reminder.', SOFT, 14, 'middle')),
       ];
     },
   },

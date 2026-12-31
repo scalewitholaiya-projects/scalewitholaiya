@@ -8,17 +8,22 @@ export const EMERALD = '#0E7C66';
 export const GOLD = '#C9A227';
 export const IVORY = '#FAF8F3';
 export const MINT = '#7FD8BE';
-export const MIST = '#8FA0B3';
+export const MIST = '#A9BDB8';
+/** Words and lines drawn straight on the pale panel behind each picture. */
+export const SOFT = '#536273';
+export const GOLD_INK = '#7D630D';
+export const LINE = '#B9D0CA';
+/** White paper with a thin edge, so it shows on the pale panel. */
+export const PAPER = { fill: '#fff', stroke: '#C3D8D2' };
 
 let unique = 0;
 
-/** Primary logo in an approved colourway: primary on ivory, reverse on navy. */
-export function logo(reverse = false): SVGElement {
-  const accent = reverse ? GOLD : EMERALD;
+/** Primary logo, for white and pale backgrounds. */
+export function logo(): SVGElement {
   return s('svg', { viewBox: `0 0 ${LOGO.width} ${LOGO.height}`, class: 'logo', role: 'img', 'aria-label': 'Scale with Olaiya' },
-    LOGO.small.map((d) => s('path', { d, fill: accent })),
-    s('path', { d: LOGO.word, fill: reverse ? IVORY : NAVY, 'fill-rule': 'evenodd' }),
-    s('path', { d: LOGO.arrow, fill: accent, 'fill-rule': 'evenodd' }));
+    LOGO.small.map((d) => s('path', { d, fill: EMERALD })),
+    s('path', { d: LOGO.word, fill: NAVY, 'fill-rule': 'evenodd' }),
+    s('path', { d: LOGO.arrow, fill: EMERALD, 'fill-rule': 'evenodd' }));
 }
 
 const ICONS: Record<string, string> = {
@@ -70,7 +75,7 @@ export function move(from: Pose, to: Pose, ...children: SVGElement[]): SVGElemen
 export const fade = (from: number, to: number, ...children: SVGElement[]) => move([0, 0, 0, from], [0, 0, 0, to], ...children);
 export const text = (x: number, y: number, value: string, fill = NAVY, size = 13, anchor = 'start') =>
   s('text', { x, y, fill, 'font-size': size, 'font-weight': 600, 'text-anchor': anchor }, value);
-export const card = (w: number, hh: number, fill = IVORY) => s('rect', { width: w, height: hh, rx: 8, fill });
+export const card = (w: number, hh: number, fill = '') => s('rect', { width: w, height: hh, rx: 8, ...(fill ? { fill } : PAPER) });
 export const tick = (x: number, y: number) => s('g', {}, s('circle', { cx: x, cy: y, r: 9, fill: MINT }),
   s('path', { d: `M${x - 4} ${y}l3 3 5-6`, fill: 'none', stroke: NAVY, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
 export const person = (x: number, y: number, fill: string, shirt: string) => s('g', {},

@@ -1,5 +1,5 @@
 // The growth plan's moving pictures. All stories in them are made up.
-import { EMERALD, GOLD, IVORY, MINT, MIST, NAVY, beforeAfter, card, fade, move, person, text, tick } from '../art.ts';
+import { EMERALD, GOLD, GOLD_INK, MINT, MIST, NAVY, PAPER, beforeAfter, card, fade, move, person, text, tick } from '../art.ts';
 import type { Pose } from '../art.ts';
 import { s } from '../dom.ts';
 
@@ -34,7 +34,7 @@ const SCENES: Record<SceneName, { today: string; after: string; labels: [string,
         ['Your time', MIST, [96, 150, -4], [82, 132]],
       ];
       return [
-        fade(0, 1, s('rect', { x: 62, y: 10, width: 236, height: 200, rx: 14, fill: IVORY }), text(82, 38, 'Your plan', NAVY, 16)),
+        fade(0, 1, s('rect', { x: 62, y: 10, width: 236, height: 200, rx: 14, ...PAPER }), text(82, 38, 'Your plan', NAVY, 16)),
         ...parts.map(([name, fill, from, to]) => move(from, to, s('rect', { width: 156, height: 32, rx: 8, fill }), text(14, 21, name, NAVY, 14), fade(0, 1, tick(180, 16)))),
         fade(0, 1, text(82, 194, 'First step: Monday', EMERALD, 14)),
       ];
@@ -46,9 +46,9 @@ const SCENES: Record<SceneName, { today: string; after: string; labels: [string,
     labels: ['Nobody’s job', 'One name on it'],
     draw: () => [
       fade(1, 0.3, person(70, 118, '#8D5B3E', GOLD)), person(180, 118, '#D9A77F', EMERALD), fade(1, 0.3, person(290, 118, '#C68A5E', MIST)),
-      fade(1, 0, ...[70, 180, 290].map((x) => text(x, 92, '?', IVORY, 22, 'middle'))),
+      fade(1, 0, ...[70, 180, 290].map((x) => text(x, 92, '?', NAVY, 22, 'middle'))),
       move([108, 16, -4, 0.7], [108, 34], card(144, 40), text(14, 25, 'Call customers'), fade(0, 1, tick(126, 20))),
-      fade(0, 1, text(180, 196, 'Amina', GOLD, 15, 'middle')),
+      fade(0, 1, text(180, 196, 'Amina', GOLD_INK, 15, 'middle')),
     ],
   },
 };

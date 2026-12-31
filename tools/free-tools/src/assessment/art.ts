@@ -1,6 +1,6 @@
 // The pictures used only by the business check.
 import { h, s } from '../dom.ts';
-import { EMERALD, GOLD, IVORY, MINT, MIST, NAVY, beforeAfter, card, fade, move, person, text, tick } from '../art.ts';
+import { EMERALD, GOLD, IVORY, MINT, MIST, NAVY, SOFT, beforeAfter, card, fade, move, person, text, tick } from '../art.ts';
 import type { Pose } from '../art.ts';
 import { AREA_INFO } from './data.v1.ts';
 import type { Answer, Area } from './data.v1.ts';
@@ -21,7 +21,7 @@ const SCENES: Record<Area, () => SVGElement[]> = {
       s('path', { d: 'M318 52v92', stroke: MIST, 'stroke-width': 4, 'stroke-linecap': 'round' }),
       fade(0.25, 1, s('path', { d: 'M318 50l-42 14 42 14z', fill: GOLD })),
       ...scattered.map((from, i) => move(from, [92 + i * 28, 168 - i * 12, -23],
-        s('path', { d: 'M-12 0H8M2-6l7 6-7 6', fill: 'none', stroke: i % 3 ? IVORY : MINT, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }))),
+        s('path', { d: 'M-12 0H8M2-6l7 6-7 6', fill: 'none', stroke: i % 3 ? NAVY : EMERALD, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }))),
     ];
   },
   Marketing: () => {
@@ -29,7 +29,7 @@ const SCENES: Record<Area, () => SVGElement[]> = {
     // Column (0 to 2), height in the column, and whether that person paid.
     const end: [number, number, boolean][] = [[0, 0, true], [0, 1, false], [0, 2, false], [0, 3, false], [0, 4, false], [1, 0, true], [1, 1, true], [1, 2, true], [2, 0, true], [2, 1, true], [2, 2, false], [2, 3, false]];
     return [
-      ...['Instagram', 'Friends', 'Google'].map((name, i) => fade(0.35, 1, text(80 + i * 100, 202, name, IVORY, 13, 'middle'))),
+      ...['Instagram', 'Friends', 'Google'].map((name, i) => fade(0.35, 1, text(80 + i * 100, 202, name, NAVY, 13, 'middle'))),
       s('path', { d: 'M35 182h290', stroke: MIST, 'stroke-width': 2 }),
       ...start.map(([x, y], i) => {
         const [col, row, paid] = end[i];
@@ -53,7 +53,7 @@ const SCENES: Record<Area, () => SVGElement[]> = {
       move([100, 24], [100, 50], ...ask()),
       move([112, 74], [100, 50, 0, 0], ...ask()),
       move([124, 124], [100, 50, 0, 0], ...ask()),
-      fade(1, 0, text(222, 186, 'No reply yet', MIST, 13, 'middle')),
+      fade(1, 0, text(222, 186, 'No reply yet', SOFT, 13, 'middle')),
       move([150, 150, 0, 0], [130, 104], card(200, 52, EMERALD), text(14, 22, 'It’s on the way. It', IVORY), text(14, 40, 'arrives on Tuesday.', IVORY)),
       fade(0, 1, tick(330, 104)),
     ];
@@ -62,7 +62,7 @@ const SCENES: Record<Area, () => SVGElement[]> = {
     const from: Pose[] = [[24, 20, 9], [112, 92, -8], [14, 130, -5], [110, 150, 7]];
     const steps = ['Order in', 'Prepare', 'Check', 'Deliver'];
     return [
-      fade(0, 1, s('path', { d: 'M62 40v150', stroke: MINT, 'stroke-width': 3, 'stroke-dasharray': '4 6' })),
+      fade(0, 1, s('path', { d: 'M62 40v150', stroke: EMERALD, 'stroke-width': 3, 'stroke-dasharray': '4 6' })),
       ...[2, 0, 3, 1].map((step, i) => move(from[i], [44, 16 + step * 49],
         card(236, 38), s('circle', { cx: 18, cy: 19, r: 12, fill: NAVY }),
         fade(1, 0, text(18, 24, '?', IVORY, 13, 'middle')), fade(0, 1, text(18, 24, String(step + 1), GOLD, 13, 'middle'), tick(214, 19)),
@@ -74,9 +74,9 @@ const SCENES: Record<Area, () => SVGElement[]> = {
     // The AI helper
     s('path', { d: 'M46 96v-12', stroke: MINT, 'stroke-width': 3 }), s('circle', { cx: 46, cy: 81, r: 4, fill: MINT }),
     s('rect', { x: 20, y: 96, width: 52, height: 42, rx: 10, fill: MINT }), s('circle', { cx: 37, cy: 115, r: 4, fill: NAVY }), s('circle', { cx: 55, cy: 115, r: 4, fill: NAVY }),
-    text(46, 176, 'AI', IVORY, 13, 'middle'),
-    fade(0.12, 1, person(180, 104, '#D9A77F', EMERALD), text(180, 176, 'You check', IVORY, 13, 'middle')),
-    person(314, 104, '#8D5B3E', GOLD), text(314, 176, 'Customer', IVORY, 13, 'middle'),
+    text(46, 176, 'AI', NAVY, 13, 'middle'),
+    fade(0.12, 1, person(180, 104, '#D9A77F', EMERALD), text(180, 176, 'You check', NAVY, 13, 'middle')),
+    person(314, 104, '#8D5B3E', GOLD), text(314, 176, 'Customer', NAVY, 13, 'middle'),
     move([196, 22], [196, 22], card(144, 40),
       fade(1, 0, text(12, 25, 'Price: 50'), s('circle', { cx: 122, cy: 20, r: 10, fill: '#B3401F' }), text(122, 25, '!', '#fff', 14, 'middle')),
       fade(0, 1, text(12, 25, 'Price: 500'), tick(122, 20))),
@@ -110,9 +110,9 @@ export function phone(): HTMLElement {
 /** Score ring. The number beside it carries the meaning. */
 export function ring(percent: number | null): SVGElement {
   const length = 2 * Math.PI * 52;
-  const arc = s('circle', { cx: 60, cy: 60, r: 52, fill: 'none', stroke: GOLD, 'stroke-width': 10, 'stroke-linecap': 'round', transform: 'rotate(-90 60 60)', 'stroke-dasharray': length, class: 'arc' });
+  const arc = s('circle', { cx: 60, cy: 60, r: 52, fill: 'none', stroke: EMERALD, 'stroke-width': 10, 'stroke-linecap': 'round', transform: 'rotate(-90 60 60)', 'stroke-dasharray': length, class: 'arc' });
   arc.style.setProperty('--full', String(length));
   arc.style.strokeDashoffset = String(length * (1 - (percent ?? 0) / 100));
   return s('svg', { viewBox: '0 0 120 120', class: 'ring', 'aria-hidden': 'true' },
-    s('circle', { cx: 60, cy: 60, r: 52, fill: 'none', stroke: '#1B2C43', 'stroke-width': 10 }), percent ? arc : null);
+    s('circle', { cx: 60, cy: 60, r: 52, fill: 'none', stroke: '#D3E4DF', 'stroke-width': 10 }), percent ? arc : null);
 }
