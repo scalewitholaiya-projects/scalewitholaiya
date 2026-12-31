@@ -13,29 +13,15 @@ const About = () => {
           <div className="max-w-7xl mx-auto">
             <article className="grid lg:grid-cols-2 gap-16 items-start">
               <div className="anim d-1">
-                <div className="relative">
-                  <div className="relative overflow-hidden h-96 md:h-[500px] ring-1 ring-white/10">
-                    <Image
-                      src="/images/about-portrait.jpg"
-                      alt="Ismail Olaiya, AI business growth strategist, sitting in the office"
-                      fill
-                      className="absolute inset-0 w-full h-full object-cover object-top"
-                      sizes="(max-width: 1024px) 100vw, 50vw"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-background/30 to-transparent"></div>
-                  </div>
-                  <div className="absolute -bottom-6 -right-6 glass-card p-4 shadow-2xl bg-secondary/80 dark:bg-secondary/80">
-                    <div className="text-center">
-                      <div className="text-2xl font-semibold text-foreground mb-1">5+</div>
-                      <div className="text-xs text-muted-foreground">Years Experience</div>
-                    </div>
-                  </div>
-                  <div className="absolute -top-6 -left-6 glass-card p-4 shadow-2xl bg-secondary/80 dark:bg-secondary/80">
-                    <div className="text-center">
-                      <div className="text-2xl font-semibold text-foreground mb-1">{numbers.brands}</div>
-                      <div className="text-xs text-muted-foreground">Brands Guided</div>
-                    </div>
-                  </div>
+                {/* A free stock photo by Pavel Danilyuk (pexels.com, 6812480), not a client’s practice. */}
+                <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-secondary shadow-2xl ring-1 ring-white/10">
+                  <Image
+                    src="https://images.pexels.com/photos/6812480/pexels-photo-6812480.jpeg?cs=tinysrgb&w=1600&fit=max"
+                    alt="A dental chair and equipment in a modern treatment room"
+                    fill
+                    className="object-cover object-bottom"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                  />
                 </div>
               </div>
 
@@ -45,20 +31,23 @@ const About = () => {
                   About Your AI Growth Strategist
                 </span>
                 <h2 className="text-4xl md:text-5xl font-semibold tracking-tight mb-8 text-foreground" style={{ letterSpacing: '-0.03em' }}>
-                  I’m Ismail Olaiya. I make AI practical and profitable for businesses.
+                  I’m Ismail Olaiya. I make AI simple for practice owners.
                 </h2>
                 <div className="space-y-6 text-muted-foreground leading-relaxed mb-10">
                   <p className="text-lg">
                     For over five years I’ve helped businesses get clear on their offer, find the right customers and turn interest into sales, working with {numbers.brands} brands so far.
                   </p>
                   <p>
-                    The same problem kept coming up: businesses weren’t short of interest, they were losing it through slow replies, forgotten follow-ups and manual work. Today I teach business owners how AI can fix that, and my team designs, builds and runs the AI systems for businesses that want it done.
+                    The same problem kept coming up: businesses weren’t short of interest, they were losing it through slow replies, forgotten follow-ups and manual work. My team and I design, build and run AI systems that fix that.
                   </p>
                   <p>
-                    I keep learning from people who have done it: Alex Hormozi on offers and sales, Vusi Thembekwayo on thinking bigger from Africa, and Nick Saraev and Iman Gadzhi on AI. <a href="/about#thinking" className="text-primary hover:underline">See what I took from each of them</a>.
+                    Now I’m putting that work into one kind of business: private dental practices in Dubai, the UAE and Saudi Arabia. Someone asking about braces, aligners or implants is making a big decision, so a slow reply or a missed follow-up can cost you the whole treatment.
                   </p>
                   <p>
-                    I’m a practising Muslim, and Islam is the code I run my business by: be trustworthy, tell the truth, deal fairly and do excellent work. I serve businesses of every background. Read more about <a href="/about" className="text-primary hover:underline">my story and how I work</a>.
+                    I keep learning from people who have done it: Alex Hormozi on offers and sales, Vusi Thembekwayo on thinking bigger, and Nick Saraev and Iman Gadzhi on AI. <a href="/about#thinking" className="text-primary hover:underline">See what I took from each of them</a>.
+                  </p>
+                  <p>
+                    I’m a practising Muslim, and Islam is the code I run my business by: be trustworthy, tell the truth, deal fairly and do excellent work. I work with owners of every background. Read more about <a href="/about" className="text-primary hover:underline">my story and how I work</a>.
                   </p>
                 </div>
               </div>

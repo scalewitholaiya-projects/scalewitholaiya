@@ -9,28 +9,40 @@ import MotionWrap from "./MotionWrap";
 
 const faqs = [
     {
-        question: "What kind of businesses do you work with?",
-        answer: "Small and medium businesses, usually with 3 to 50 staff, that already sell but lose enquiries to slow replies and manual follow-up. That includes real estate, clinics, schools, beauty, shops and professional firms, whether you sell a service, a product or both. I work with businesses of every background."
+        question: "Who is this for?",
+        answer: "Owners of private dental practices in Dubai, the UAE and Saudi Arabia that sell braces, aligners or implants, usually with 20 or more enquiries a month, and lose some of them to slow replies or no follow-up. I work with owners of every background."
     },
     {
-        question: "What does 'principled growth' mean for my business?",
-        answer: "My faith as a Muslim shapes how I work: your data and money are handled with care, results are reported honestly, scope and prices are clear, and every system is tested and handed over properly. I also turn down work that conflicts with these principles, such as gambling or deceptive products."
+        question: "Which enquiries does the system answer?",
+        answer: "The ones that come through the channels we agree in writing before we start, such as a form on your website. How many channels are covered depends on the package you choose. We can talk it through on the free call."
+    },
+    {
+        question: "Will the AI give patients dental advice?",
+        answer: "No. It only uses answers you’ve approved, such as opening hours, how a first visit works and any prices you choose to share. Questions that need a dentist go to your team, and you decide when a person steps in."
+    },
+    {
+        question: "Do you guarantee more patients?",
+        answer: "No. We commit to building and testing the system we agree with you. How many people book also depends on your prices, your diary and your team, so we don’t promise a number."
+    },
+    {
+        question: "Will AI replace my front desk?",
+        answer: "That isn’t the aim. AI handles the repeated work, such as first replies, reminders and keeping records. Your front desk handles the conversations and decisions that need a person."
     },
     {
         question: "Do I need to understand AI before we start?",
-        answer: "No. You bring what you know about your business and your customers. We choose the tools, set them up, train your team in plain language and write down how everything works."
-    },
-    {
-        question: "Will AI replace my staff?",
-        answer: "That isn’t the aim. AI handles the repeated work, such as first replies, reminders and keeping records. Your team handles the conversations and decisions that need a person."
+        answer: "No. You bring what you know about your treatments and your patients. We choose the tools, set them up, train your team in plain language and write down how everything works."
     },
     {
         question: "How do I prepare for the free 20-minute growth call?",
-        answer: "Think about how enquiries reach you, who answers them and what happens next. A rough idea is enough. We’ll look at where enquiries slip away and whether AI is the right fix."
+        answer: "Think about how braces, aligner and implant enquiries reach you, who answers them and what happens next. A rough idea is enough. We’ll look at where they slip away and whether AI is the right fix."
+    },
+    {
+        question: "What does ‘principled growth’ mean for my practice?",
+        answer: "My faith as a Muslim shapes how I work: your data and money are handled with care, results are reported honestly, scope and prices are clear, and every system is tested and handed over properly. I also turn down work that conflicts with these principles, such as gambling or deceptive products."
     },
     {
         question: "What makes your approach different from other AI agencies?",
-        answer: "Most AI agencies sell tools. I start from the business problem, teach before I sell, and only then build. Every engagement follows the GROWTH Framework: Generate, Receive, Organize, Win, Transform and Harvest."
+        answer: "Most AI agencies sell tools. I start from the problem in your practice, and only then build. Every engagement follows the GROWTH Framework: Generate, Receive, Organize, Win, Transform and Harvest."
     },
 ]
 
