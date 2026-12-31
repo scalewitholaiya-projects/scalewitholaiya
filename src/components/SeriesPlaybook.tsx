@@ -7,7 +7,7 @@ import { seriesList } from '@/content/series';
 import { cn } from '@/lib/utils';
 import SeriesArt from './SeriesArt';
 
-/** The four series, one at a time. It moves on by itself until the visitor picks one. */
+/** The three series, one at a time. It moves on by itself until the visitor picks one. */
 const SeriesPlaybook = () => {
   const [active, setActive] = useState(0);
   const [picked, setPicked] = useState(false);
@@ -23,8 +23,8 @@ const SeriesPlaybook = () => {
   return (
     <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
       <div>
-        <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">A Strategist’s Playbook for Growing Businesses</h2>
-        <p className="mt-5 text-lg text-muted-foreground">Four new series on using AI in a real business. Pick one to see what it’s about.</p>
+        <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">Every Lost Patient Has a Story</h2>
+        <p className="mt-5 text-lg text-muted-foreground">One series teaches you, one shows the change, and one lets you watch it being built. Pick one to see what it’s about.</p>
         <div className="mt-8 space-y-2">
           {seriesList.map((s, i) => (
             <button key={s.slug} type="button" aria-pressed={active === i} onClick={() => { setActive(i); setPicked(true); }} className={cn('flex w-full items-center gap-4 rounded-xl px-4 py-3 text-left transition-colors', active === i ? 'bg-primary/10' : 'hover:bg-muted')}>
