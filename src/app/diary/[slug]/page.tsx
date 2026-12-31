@@ -6,7 +6,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import SeriesArt from '@/components/SeriesArt';
 import { Button } from '@/components/ui/button';
-import { channels, seriesList } from '@/content/series';
+import { channels, diaryLinks, seriesList } from '@/content/series';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -125,10 +125,10 @@ const SeriesPage = async ({ params }: Props) => {
         <section className="container mx-auto max-w-6xl px-6 py-16 md:py-20">
           <h2 className="text-3xl font-semibold tracking-tight">More From the Diary</h2>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {seriesList.filter((s) => s !== series).map((s) => (
-              <Link key={s.slug} href={`/diary/${s.slug}`} className="group overflow-hidden rounded-2xl border border-border bg-card transition hover:border-primary/50 hover:shadow-xl">
-                <SeriesArt name={s.slug} className="aspect-[8/5] w-full" />
-                <div className="p-5"><h3 className="text-xl font-semibold">{s.title}</h3><p className="mt-1 text-sm text-muted-foreground">{s.short}</p><span className="mt-3 inline-flex items-center text-sm font-medium text-primary">About this series<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></span></div>
+            {diaryLinks.filter((item) => item.art !== series.slug).map((item) => (
+              <Link key={item.href} href={item.href} className="group overflow-hidden rounded-2xl border border-border bg-card transition hover:border-primary/50 hover:shadow-xl">
+                <SeriesArt name={item.art} className="aspect-[8/5] w-full" />
+                <div className="p-5"><h3 className="text-xl font-semibold">{item.label}</h3><p className="mt-1 text-sm text-muted-foreground">{item.description}</p><span className="mt-3 inline-flex items-center text-sm font-medium text-primary">{item.action}<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></span></div>
               </Link>
             ))}
           </div>

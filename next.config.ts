@@ -72,6 +72,8 @@ const nextConfig: NextConfig = {
         destination: '/diary',
         permanent: false,
       })),
+      // AI on the Streets is resting for now. Remove this line if it comes back.
+      { source: '/diary/ai-on-the-streets', destination: '/diary', permanent: false },
       // These pages only say "Coming soon". Remove a line here once its page has content.
       ...['podcast', 'interviews', 'news', 'underdogs', 'gallery', 'resource-library'].map((page) => ({
         source: `/diary/${page}`,

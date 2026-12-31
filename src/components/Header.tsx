@@ -150,13 +150,13 @@ const Header = () => {
                     <Link href="/diary" className={cn(pathname.startsWith('/diary') ? "text-primary" : "")}>Diary</Link>
                 </NavigationMenuTrigger>
                 <NavigationMenuContent>
-                  <div className="flex w-[600px] flex-wrap justify-center gap-4 p-4 md:w-[680px] lg:w-[760px]">
+                  <div className="grid w-[580px] grid-cols-2 gap-4 p-4">
                     {diaryLinks.map((component) => {
                        return (
                          <Link
                           key={component.label}
                           href={component.href}
-                          className="dark group relative flex flex-col justify-end overflow-hidden rounded-lg bg-background h-48 w-[calc((100%-2rem)/3)] p-4 text-white no-underline transition-all duration-300 ease-in-out hover:scale-[1.03] hover:shadow-2xl"
+                          className="dark group relative flex flex-col justify-end overflow-hidden rounded-lg bg-background h-48 p-4 text-white no-underline transition-all duration-300 ease-in-out hover:scale-[1.03] hover:shadow-2xl"
                         >
                           <SeriesArt name={component.art} className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105" />
                            <div className="absolute inset-0 bg-gradient-to-t from-[#0F1B2D] via-[#0F1B2D]/90 via-45% to-transparent"></div>
