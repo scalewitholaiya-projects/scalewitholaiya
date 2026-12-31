@@ -1,5 +1,5 @@
 // The offer builder's moving pictures. All stories in them are made up.
-import { EMERALD, GOLD, IVORY, MIST, NAVY, beforeAfter, card, fade, move, person, text, tick } from '../art.ts';
+import { EMERALD, GOLD, GOLD_INK, IVORY, MIST, NAVY, beforeAfter, card, fade, move, person, text, tick } from '../art.ts';
 import { s } from '../dom.ts';
 
 export type SceneName = 'first' | 'paste' | 'who' | 'after' | 'clear' | 'proof' | 'soon' | 'next' | 'deep' | 'crowd' | 'bricks' | 'boost' | 'name' | 'levels';
@@ -50,7 +50,7 @@ const SCENES: Record<SceneName, { today: string; after: string; labels: [string,
     after: 'They see what they get and what it costs. They can decide.',
     labels: ['Unclear', 'Clear'],
     draw: () => [at(60, 14, card(240, 192), text(20, 34, 'What you get', NAVY, 16),
-      ...['Two cakes', 'A name on top', 'Free delivery'].map((t, i) => s('g', {}, fade(1, 0, line(46, 54 + i * 30, 120 - i * 14, '#d9d4c6')), fade(0, 1, tick(28, 58 + i * 30), text(46, 63 + i * 30, t, NAVY, 14)))),
+      ...['Two cakes', 'A name on top', 'Free delivery'].map((t, i) => s('g', {}, fade(1, 0, line(46, 54 + i * 30, 120 - i * 14, '#D3E4DF')), fade(0, 1, tick(28, 58 + i * 30), text(46, 63 + i * 30, t, NAVY, 14)))),
       fade(1, 0, text(20, 170, 'Price: it depends', '#96330f', 15)), fade(0, 1, text(20, 170, '45 in all', EMERALD, 17)))],
   },
   proof: {
@@ -65,8 +65,8 @@ const SCENES: Record<SceneName, { today: string; after: string; labels: [string,
     today: 'They pay, then hear nothing for weeks. They start to worry.',
     after: 'They hold something useful in two days. They relax.',
     labels: ['Long wait', 'Early win'],
-    draw: () => [s('rect', { x: 30, y: 116, width: 300, height: 8, rx: 4, fill: MIST }), text(30, 150, 'Day 1', IVORY, 13), text(330, 150, 'Day 10', IVORY, 13, 'end'),
-      s('circle', { cx: 324, cy: 120, r: 12, fill: EMERALD }), fade(1, 0, text(180, 90, '? ? ?', GOLD, 24, 'middle')),
+    draw: () => [s('rect', { x: 30, y: 116, width: 300, height: 8, rx: 4, fill: MIST }), text(30, 150, 'Day 1', NAVY, 13), text(330, 150, 'Day 10', NAVY, 13, 'end'),
+      s('circle', { cx: 324, cy: 120, r: 12, fill: EMERALD }), fade(1, 0, text(180, 90, '? ? ?', GOLD_INK, 24, 'middle')),
       fade(0, 1, s('circle', { cx: 92, cy: 120, r: 12, fill: GOLD }), at(40, 40, card(130, 52), text(65, 23, 'Day 2', EMERALD, 13, 'middle'), text(65, 41, 'First design', NAVY, 14, 'middle')))],
   },
   next: {
@@ -89,7 +89,7 @@ const SCENES: Record<SceneName, { today: string; after: string; labels: [string,
     after: 'The same bricks: a step, a bench, a plant pot. Keep thinking.',
     labels: ['One idea', 'Many ideas'],
     draw: () => [...[0, 1, 2, 3, 4, 5].map((i) => { const from: [number, number] = [96 + (i % 3) * 58, 150 - Math.floor(i / 3) * 34], to: [number, number] = [[30, 170], [30, 136], [140, 170], [262, 170], [200, 136], [290, 100]][i] as [number, number]; return move([...from], [...to], s('rect', { width: 52, height: 28, rx: 4, fill: '#C8643C' }), s('rect', { x: 6, y: 6, width: 40, height: 3, rx: 1.5, fill: '#E39A78' })); }),
-      fade(1, 0, text(180, 60, 'A wall', IVORY, 17, 'middle')), fade(0, 1, text(56, 122, 'A step', IVORY, 13, 'middle'), text(226, 122, 'A bench', IVORY, 13, 'middle'), text(316, 90, 'A plant pot', IVORY, 13, 'middle'), text(180, 40, 'What else?', GOLD, 19, 'middle'))],
+      fade(1, 0, text(180, 60, 'A wall', NAVY, 17, 'middle')), fade(0, 1, text(56, 122, 'A step', NAVY, 13, 'middle'), text(226, 122, 'A bench', NAVY, 13, 'middle'), text(316, 90, 'A plant pot', NAVY, 13, 'middle'), text(180, 40, 'What else?', GOLD_INK, 19, 'middle'))],
   },
   boost: {
     today: '“It sounds nice. I’ll think about it.”',
@@ -118,7 +118,7 @@ const SCENES: Record<SceneName, { today: string; after: string; labels: [string,
     after: 'Fix one worry at a time, and the way gets clear.',
     labels: ['Now', 'Stronger'],
     draw: () => [person(48, 118, '#8D5B3E', GOLD), ...['Will it work?', 'How long?', 'Is it hard?'].map((t, i) => move([96 + i * 78, 126 - i * 40], [96 + i * 78, 178, 0, 0], card(96, 34, MIST), text(48, 22, t, NAVY, 12, 'middle'))),
-      fade(0, 1, s('path', { d: 'M96 150H288', stroke: GOLD, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-dasharray': '2 12' }), tick(314, 150), text(200, 128, 'A clear way to yes', IVORY, 15, 'middle'))],
+      fade(0, 1, s('path', { d: 'M96 150H288', stroke: GOLD, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-dasharray': '2 12' }), tick(314, 150), text(200, 128, 'A clear way to yes', NAVY, 15, 'middle'))],
   },
 };
 export function scene(name: string): HTMLElement {

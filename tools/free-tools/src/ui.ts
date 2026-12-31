@@ -7,7 +7,7 @@ import { CONTACT, whatsappLink } from './contact.ts';
 export const heading = (...parts: (Node | string)[]) => h('h1', { tabindex: '-1' }, parts);
 export const button = (label: string, onclick: () => void, kind = 'secondary') => h('button', { type: 'button', class: kind, onclick }, label);
 export type Part = Node | string | null | false | undefined;
-/** Navy section across the full width. */
+/** White section with a soft gradient, across the full width. */
 export const band = (...parts: (Part | Part[])[]) => h('div', { class: 'band' }, h('div', { class: 'wrap' }, parts));
 export const body = (...parts: (Part | Part[])[]) => h('div', { class: 'wrap body' }, parts);
 
@@ -171,5 +171,5 @@ export function setUpPage(): void {
   window.addEventListener('afterprint', () => { for (const d of opened) d.open = false; opened = []; });
 
   document.getElementById('brand')!.replaceChildren(logo());
-  document.getElementById('brand-foot')!.replaceChildren(logo(true));
+  document.getElementById('brand-foot')!.replaceChildren(logo());
 }

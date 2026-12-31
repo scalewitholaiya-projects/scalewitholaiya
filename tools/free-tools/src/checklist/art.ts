@@ -1,5 +1,5 @@
 // The checklist's moving pictures. All stories in them are made up.
-import { EMERALD, GOLD, IVORY, MINT, MIST, NAVY, beforeAfter, card, fade, move, person, text, tick } from '../art.ts';
+import { EMERALD, GOLD, IVORY, LINE, MIST, NAVY, SOFT, beforeAfter, card, fade, move, person, text, tick } from '../art.ts';
 import type { Pose } from '../art.ts';
 import { s } from '../dom.ts';
 
@@ -25,7 +25,7 @@ const SCENES: Record<SceneName, { today: string; after: string; labels?: [string
         ['Price reminders', [92, 82, 4], [60, 84]],
         ['Paying bills', [36, 142, 3], [60, 152]],
       ];
-      return jobs.map(([name, from, to], i) => move(from, to, card(250, 52, i === 0 ? IVORY : i === 1 ? MIST : IVORY), text(16, 31, name, NAVY, 15),
+      return jobs.map(([name, from, to], i) => move(from, to, card(250, 52, i === 1 ? '#DCE9E5' : ''), text(16, 31, name, NAVY, 15),
         fade(0, 1, i === 2
           ? s('g', {}, s('rect', { x: 146, y: 12, width: 92, height: 28, rx: 14, fill: NAVY }), text(192, 31, 'You do this', GOLD, 13, 'middle'))
           : s('g', {}, s('circle', { cx: 220, cy: 26, r: 14, fill: i ? NAVY : EMERALD }), text(220, 31, String(i + 1), IVORY, 14, 'middle')))));
@@ -41,7 +41,7 @@ const SCENES: Record<SceneName, { today: string; after: string; labels?: [string
         const x = 24 + (i % 8) * 40, y = 26 + Math.floor(i / 8) * 44;
         return move([x, y], [x, y, 0, i < 8 ? 1 : 0.12], s('rect', { width: 32, height: 34, rx: 6, fill: i < 8 ? GOLD : MIST }));
       }),
-      fade(1, 0, text(180, 192, '4 hours a week', IVORY, 18, 'middle')), fade(0, 1, text(180, 192, '1 hour 20 minutes a week', IVORY, 18, 'middle')),
+      fade(1, 0, text(180, 192, '4 hours a week', NAVY, 18, 'middle')), fade(0, 1, text(180, 192, '1 hour 20 minutes a week', NAVY, 18, 'middle')),
     ],
   },
   check: {
@@ -49,12 +49,12 @@ const SCENES: Record<SceneName, { today: string; after: string; labels?: [string
     after: 'A person reads it first and puts the price right.',
     labels: ['No check', 'With a check'],
     draw: () => [
-      s('path', { d: 'M30 150h300', stroke: '#33465f', 'stroke-width': 3 }),
+      s('path', { d: 'M30 150h300', stroke: LINE, 'stroke-width': 3 }),
       person(180, 96, '#8D5B3E', EMERALD), person(316, 96, '#C68A5E', GOLD),
-      text(180, 172, 'You', MIST, 13, 'middle'), text(316, 172, 'Customer', MIST, 13, 'middle'),
-      fade(1, 0, s('rect', { x: 150, y: 74, width: 60, height: 78, fill: '#1c2c43' })), fade(1, 0, text(180, 112, 'Skipped', MIST, 13, 'middle')),
+      text(180, 172, 'You', SOFT, 13, 'middle'), text(316, 172, 'Customer', SOFT, 13, 'middle'),
+      fade(1, 0, s('rect', { x: 150, y: 74, width: 60, height: 78, fill: '#EEF6F3' })), fade(1, 0, text(180, 112, 'Skipped', SOFT, 13, 'middle')),
       move([232, 20], [96, 20], card(116, 40), fade(1, 0, text(14, 25, 'Price: 50')), fade(0, 1, text(14, 25, 'Price: 65'), tick(98, 20))),
-      fade(1, 0, text(28, 45, 'Old price sent', IVORY, 14)), fade(0, 1, s('circle', { cx: 226, cy: 40, r: 5, fill: MINT }), text(240, 45, 'Fixed first', IVORY, 14)),
+      fade(1, 0, text(28, 45, 'Old price sent', NAVY, 14)), fade(0, 1, s('circle', { cx: 226, cy: 40, r: 5, fill: EMERALD }), text(240, 45, 'Fixed first', NAVY, 14)),
     ],
   },
 };
