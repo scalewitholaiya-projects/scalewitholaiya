@@ -102,7 +102,7 @@ describe('from the page to the lead card', () => {
     assert.ok(lead.brands![0].doneAt);
     const s = score(lead);
     assert.deepEqual([s.points, s.group], [70, 'hot'], '20 timing, 15 decides, 15 asked us to build, 20 finished');
-    assert.equal(service(lead), 'Brand identity, price to agree');
+    assert.equal(service(lead), 'Brand kit, $350 or $950');
     assert.equal(lead.next!.what, 'Read their brand answers and reply');
     assert.equal(world.sent.length, 1);
     assert.deepEqual(world.sent[0].to, ['info@scalewitholaiya.com']);

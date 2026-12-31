@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
+import { giftFrom } from '@/content/brand-kits';
 import { BOOKING_LINK } from '@/content/booking';
 import { clientPrices, discountRule, offers, steps, websiteFaqs, websites } from '@/content/websites';
 import { cn } from '@/lib/utils';
@@ -99,7 +100,7 @@ const WebsitesPage = () => (
           <article className="glow mt-6 flex flex-col items-start gap-5 rounded-3xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:p-8">
             <div className="flex-grow">
               <h3 className="text-2xl font-semibold">Free with a package or workshop</h3>
-              <p className="mt-2 max-w-3xl text-muted-foreground">Any package or workshop above $1,000 comes with a one-page website as our gift, like the Landing Page. One for each business.</p>
+              <p className="mt-2 max-w-3xl text-muted-foreground">Any package or workshop of {giftFrom} comes with a one-page website as our gift, like the Landing Page. One for each business.</p>
             </div>
             <Button asChild size="lg" variant="outline" className="flex-shrink-0"><Link href="/pricing">See the Packages</Link></Button>
           </article>

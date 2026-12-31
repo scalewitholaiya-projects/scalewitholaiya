@@ -1,5 +1,6 @@
 // Prices shown on the Services page. Change them here and the cards, table and questions all follow.
 
+import { freeBrandingAnswer, giftFrom, kits, smallKit, fullKit } from './brand-kits.ts';
 import { SITE_OFF, freeWebsiteAnswer, offers } from './websites.ts';
 
 /** The audit, in dollars. The sales steps use this same number. */
@@ -16,6 +17,7 @@ export const packages: Package[] = [
     time: '3 weeks',
     includes: [
       'A free one-page website',
+      'Free branding, if yours needs fixing',
       'AI business audit',
       'One place to see and manage every lead',
       'One page or form that captures enquiries',
@@ -115,7 +117,14 @@ export const startSmall: { name: string; summary: string; prices: { label: strin
     name: 'AI Workshop for Teams',
     summary: 'Practical training that shows your team how to use AI safely in their daily work.',
     prices: [{ label: 'Online, 2 to 3 hours', price: '$1,299.99' }, { label: 'In person, half a day', price: '$1,799.99' }],
-    includes: ['A free one-page website for your business', 'For 2 to 10 people', 'Examples from your own business', '2 weeks of follow-up support'],
+    includes: ['A free one-page website for your business', 'Free branding, if yours needs fixing', 'For 2 to 10 people', 'Examples from your own business', '2 weeks of follow-up support'],
+  },
+  {
+    name: 'Brand Kits',
+    summary: 'A look people recognise, on your phone, your posts and your prints.',
+    prices: kits.map((kit) => ({ label: kit.name, price: kit.price })),
+    includes: [`Small: ${smallKit}`, `Full: ${fullKit}`, `The small kit is free if you pay ${giftFrom} at once for another service and your branding needs fixing`],
+    link: { href: '/build-my-brand', label: 'Build My Brand' },
   },
   {
     name: 'Websites',
@@ -141,6 +150,7 @@ export const comparison: { title: string; rows: Row[] }[] = [
     title: 'Getting enquiries',
     rows: [
       ['A free one-page website', true, true, true],
+      ['Free branding, if yours needs fixing', true, true, true],
       ['A page or form that captures enquiries', true, true, true],
       ['Help to sharpen your offer', false, true, true],
       ['AI content system', false, true, true],
@@ -187,6 +197,10 @@ export const pricingFaqs = [
   {
     question: 'Do I get a website too?',
     answer: freeWebsiteAnswer,
+  },
+  {
+    question: 'Do I get free branding too?',
+    answer: freeBrandingAnswer,
   },
   {
     question: 'I’m not ready for a full system. Can I start smaller?',

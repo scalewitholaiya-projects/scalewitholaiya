@@ -1,6 +1,7 @@
 // Proposals, quotations and agreements: what they say, when each one goes, and what happens on a yes or a signature.
 // No secrets and no internet here, so the practice page runs exactly the same steps as the real one.
 import { CARE, careFits, careRange, OUR_AGREE, PEN_YES, SIGNER, SIGN_LINE, SMALL, agreement, paperKind, proposal, quotation, yesNote, type Block, type Build, type Facts, type QuoteFacts } from '../../content/papers.ts';
+import { bringsBranding } from '../../content/brand-kits.ts';
 import { SERVICES, canThree, isBuild } from '../../content/sales.ts';
 import { iso, log, move } from './card.ts';
 import { Refused, dateText, dealOf, dealStep, isDay, live, nairaText, offOf, priceOf, saleName, split, stageValues, toNaira, valueCheck } from './deal.ts';
@@ -81,7 +82,7 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
     const extra = SMALL[service]?.travel && p.extraFor && p.extraCost ? { what: p.extraFor, amount: m(p.extraCost) } : undefined;
     const n = no('quotation');
     const f: QuoteFacts = {
-      no: n, date, service, serviceName: saleName({ service, plan: p }), naira, client, price: m(price ?? 0), ...(travel && { travel }), ...(extra && { extra }), total: m(smallTotal(d, price ?? 0, p)), holds, ...(p.buy && { tools: p.buy.replace(/\.$/, '') }), hosting: p.hosting ? m(p.hosting) : '…',
+      no: n, date, service, serviceName: saleName({ service, plan: p }), naira, client, price: m(price ?? 0), ...(travel && { travel }), ...(extra && { extra }), total: m(smallTotal(d, price ?? 0, p)), holds, ...(p.buy && { tools: p.buy.replace(/\.$/, '') }), hosting: p.hosting ? m(p.hosting) : '…', ...(bringsBranding(service, d.price, p.job) && { brand: true }),
       ...(SMALL[service]?.job && { done: (p.done ?? '…').replace(/\.$/, ''), ...(under?.signedAt && { after: dateText(lagosDay(under.signedAt)) }) }),
       work: p.work ?? '', ...(offer && { offer }), ...(SMALL[service]?.own && d.leftOut && { out: d.leftOut.replace(/\.$/, '') }), ...(service === 'site-full' && price !== undefined && { parts: split(d).map((x, i): [string, string, string] => [['First half', 'Second half'][i], ['Before the work starts', 'When you’ve checked your website, before we hand it over'][i], m(x.amount)]) }),
       ready: isDay(p.ready) ? dateText(p.ready) : p.ready ?? '', not: (p.not ?? '').replace(/\.$/, ''), ...(p.siteBy && isDay(p.siteBy) && { siteBy: dateText(p.siteBy) }),
@@ -107,7 +108,7 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
   const first = no('proposal');
   const f: Facts = {
     no: first, date, service, serviceName: SERVICES[service].name, naira, client, total: m(price ?? 0), ...(off && { off: m(off), left: m(Math.round(((price ?? 0) - off) * 100) / 100) }), ...(d.leftOut && { out: d.leftOut.replace(/\.$/, '') }), ...(offer && { offer }),
-    ...(three && { three }), parts: split(d).map((x, i) => [`${names[i]}${i === 0 && off ? ', less the audit' : ''}`, when[i], m(x.amount)]), stages: stageValues(d).map(m),
+    ...(three && { three }), ...(bringsBranding(service, d.price) && { brand: true }), parts: split(d).map((x, i) => [`${names[i]}${i === 0 && off ? ', less the audit' : ''}`, when[i], m(x.amount)]), stages: stageValues(d).map(m),
     priced: d.naira ? dateText(d.naira.on) : date, holds, start: d.startOn ? dateText(d.startOn) : '…', handover: p.handover ? dateText(p.handover) : '…', told: p.told ?? '…', ...(p.fit && { fit: p.fit }),
     numbers: v ? [['Enquiries in a month', `About ${num(s.enquiries!)}`], ['People who never hear from you a second time', `About ${num(s.missed!)}`], ['How many buy when you do follow up', cap(share(v.rate))], ['What an average customer is worth', m(s.worth!)],
       ['What slips away in a month', `About ${m(Math.round(v.month))}: ${num(s.missed!)} people, ${share(v.rate)} buys, so about ${num(v.jobs)} ${v.jobs === 1 ? 'sale' : 'sales'} at ${m(s.worth!)}`]] : [],

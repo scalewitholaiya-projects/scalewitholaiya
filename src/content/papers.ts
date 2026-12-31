@@ -1,5 +1,6 @@
 // The words of every proposal, quotation and agreement. The lead card fills in the client's own details.
 // Changing a word here changes only papers made after that. One that has gone keeps the words it went with.
+import { KIT_DIFFERENCE, smallKit } from './brand-kits.ts';
 import { isBuild, isStarter } from './sales.ts';
 
 /** One piece of a paper. The page and the PDF both draw from these. **Two stars** make words bold. */
@@ -214,6 +215,8 @@ export interface Facts {
   total: string; parts: [string, string, string][]; stages: string[]; off?: string; left?: string; out?: string; offer?: OfferWords;
   /** Paid in three parts instead of two halves. */
   three?: boolean;
+  /** The price is $1,000 or more, so the free branding comes with it. */
+  brand?: boolean;
   priced: string; holds: string; start: string; handover: string;
   told: string; numbers: [string, string][]; guess?: boolean; fit?: string; back?: string;
   software: string; tools: string; access: string; keeper: string; holders: string;
@@ -224,6 +227,9 @@ export interface Facts {
 /** The client price of a website, in words: the usual price, what comes off, and why. */
 export interface OfferWords { list: string; saved: string; why: string }
 const offerRows = (name: string, o: OfferWords): string[][] => [[name, o.list], [o.why, `−${o.saved}`]];
+
+/** The free branding, agreed on Dec 31. It follows the free website: a gift, so no price, stage, payment or refund counts it. */
+const branding = (naira: boolean, build: boolean): Block => ({ t: 'p', text: `**Free branding.** If we agree that your branding needs fixing, you also get our Small Brand Kit as a gift from us: ${smallKit}, with one round of changes. We start it after your first payment. It adds nothing to the total${build ? ' or to what a stage costs' : ''}, and none of your payments depend on it. If you’re ever due a refund, the branding doesn’t change the amount. If you’d like the Full Brand Kit instead, you pay the ${naira ? 'difference between their prices' : `$${KIT_DIFFERENCE} difference`}, and we send you a quotation first. It’s one for each business, so it doesn’t come again if you buy something else from us.` });
 
 const fill = (words: string, f: Facts) => words.replace(/\{(departments|assistants|systems|app)\}/g, (_, k: 'app') => f[k] ?? '');
 const YOU = ['Ismail Olaiya, Scale with Olaiya Limited (RC 8910856)  ·  info@scalewitholaiya.com'];
@@ -248,6 +254,7 @@ export function proposal(f: Facts, inside = false): Block[] {
     { t: 'table', cols: [6.6, 10.2], head: true, rows: [['Included', 'Limit'], ...SCOPE[k].map(([a, b]) => [a, fill(b, f)])] },
     ...(f.out ? [p(`**Left out, to bring the price down:** ${f.out}. This comes before the table above.`)] : []),
     p(site ? '**About your website and CRM.** They live in accounts in your own name: the web address, the hosting, the database and the email service. If you have a free one-page website from us, this one takes its place. If your web address isn’t ready, we show your website on a temporary one.' : '**About the free website.** It’s a gift from us, one for each business, and not part of what you’re paying for. It has no price, so it doesn’t change the total or what a stage costs, and none of your payments depend on it. If you’re ever due a refund, the website doesn’t change the amount. The form for enquiries goes on it, or on a website you already have. It isn’t a second website. We agree what goes on the free website in writing before we build it, and if your web address isn’t ready, we show it on a temporary one. We plan to show it to you during stage 2. It’s finished when it opens on your phone, and its WhatsApp button and contact details work.'),
+    ...(f.brand ? [branding(f.naira, true)] : []),
     h('Price and payment'),
     ...(f.offer ? [{ t: 'table', cols: [12.4, 4.4], head: true, right: 1, total: true, rows: [['Your client price', 'Amount'], ...offerRows(f.serviceName, f.offer), ['Your price', f.total]] } as Block] : []),
     { t: 'table', cols: [4.6, 8.4, 3.8], head: true, right: 2, total: true, rows: [['What you pay', 'When', 'Amount'], ...f.parts.map((x) => [...x]), ['Total', '', f.left ?? f.total]] },
@@ -487,6 +494,8 @@ export interface QuoteFacts {
   /** What else could cost them money: a room or anything else we charge for, software, and what a web address and hosting cost a year. */
   extra?: { what: string; amount: string }; tools?: string; hosting?: string;
   no: string; date: string; service: string; serviceName: string; naira: boolean; client: Facts['client'];
+  /** The price is $1,000 or more, so the free branding comes with it. */
+  brand?: boolean;
   /** What was taken out of a website for a lower price. */
   out?: string;
   /** For a small job: how both sides know it's finished, and the day of the agreement it comes after, if there is one. */
@@ -531,7 +540,8 @@ export function quotation(f: QuoteFacts): Block[] {
       ...(s.travel ? [...(f.travel ? [] : [['Our travel', 'Nothing. It’s included']]), ['A room, food or anything else for the day', f.extra ? 'We charge only what’s in the price above. Anything you arrange yourself is yours to pay' : 'We don’t charge for any. Anything you arrange yourself is yours to pay']] : []),
       BANK, ['Anything else', 'Nothing. If you ask for more, we send you a price first, and it starts only when you’ve said yes in writing']]),
     ...(s.site ? [{ t: 'p', text: `**Free website.** This workshop comes with a free website, as a gift from us: one page that says what you do and who it’s for, with a WhatsApp button, your contact details, a place for reviews and one round of changes. It has no price, so it adds nothing to the total. If you’re ever due a refund, the website doesn’t change the amount. You pay for the web address and hosting. We start it after the workshop, and it’s ready by ${f.siteBy}. It’s finished when it opens on your phone, and its WhatsApp button and contact details work. It’s one for each business, so if you also buy a package, it’s the same website and not a second one.` } as Block] : []),
-    { t: 'p', text: `**Ready by:** ${f.service === 'audit' ? `Report by ${f.ready}, within 10 working days of our first working call` : s.own ? `${f.ready}, if we have your logo, pictures and facts when we start` : s.job ? `${f.ready}, if we have what we need from you when we start` : f.ready}.` }, ...(done ? [{ t: 'p', text: `**How we’ll know it’s finished:** ${done}` } as Block] : []), ...(f.service === 'site-full' ? [{ t: 'p', text: '**If you have a free one-page website from us,** this one takes its place.' } as Block] : []), { t: 'p', text: `**Not included:** ${f.not}.` },
+    ...(f.brand ? [branding(f.naira, false)] : []),
+    { t: 'p', text: `**Ready by:** ${f.service === 'audit' ? `Report by ${f.ready}, within 10 working days of our first working call` : s.own ? `${f.ready}, if we have your logo, pictures and facts when we start` : s.job ? `${f.ready}, if we have what we need from you when we start` : f.ready}.` }, ...(done ? [{ t: 'p', text: `**How we’ll know it’s finished:** ${done}` } as Block] : []), ...(f.service === 'site-full' ? [{ t: 'p', text: '**If you have a free one-page website from us,** this one takes its place.' } as Block] : []), { t: 'p', text: `**Not included:** ${f.not}.${f.brand && s.own ? ' The only logo we make is the one in the free branding, if you get it.' : ''}` },
     { t: 'h2', text: 'If things change' }, s.cancel.length > 1 ? { t: 'ul', items: s.cancel } : { t: 'p', text: s.cancel[0] },
     { t: 'box', title: 'To say yes', lines: [`Press “Yes, go ahead” on this page by **${f.holds}**, and the ${f.parts ? 'first ' : ''}invoice with the bank details comes to you by email. Our Terms of Service, at scalewitholaiya.com/terms, apply to anything this page doesn’t cover.`, ...YOU] },
   ];

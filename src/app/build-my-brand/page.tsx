@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, Check } from 'lucide-react';
 import { BriefForm } from '@/components/brand-brief/BriefForm';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import NetField from '@/components/NetField';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
+import { freeBrandingAnswer, giftFrom, kitCostAnswer, kits } from '@/content/brand-kits';
 
 const description = 'Register your brand and answer six short steps about your business. We use your answers to design your logo, colours, fonts and everything you print or post.';
 export const metadata: Metadata = {
@@ -28,7 +29,8 @@ const kit = [
   ['Packaging', 'Labels, bags, boxes and tags, if you sell products.'], ['Signs and prints', 'Flyers, banners, menus and shop signs.'],
 ];
 const faqs = [
-  ['What does it cost?', 'That depends on what you need made. We agree the list and the price with you in writing before any work starts. Answering these questions costs nothing.'],
+  ['What does it cost?', kitCostAnswer],
+  ['Can I get a brand kit for free?', freeBrandingAnswer],
   ['I don’t know what I want it to look like. Is that a problem?', 'No. Tell us about your customers and how you’d like to be described, and leave the design questions empty. Choosing the look is our job.'],
   ['I already have a logo. Can you work with it?', 'Yes. Choose “I have a brand and want a new look” or “I like my brand and need more made from it”, and tell us what should stay.'],
   ['Will you check that my name is free to use?', 'We search the web for brands that could be confused with yours. That isn’t a company or trademark search, so please have one done before you print in large numbers.'],
@@ -70,8 +72,27 @@ const BuildMyBrandPage = () => (
       <section className="py-16 sm:py-20">
         <div className="container mx-auto px-6">
           <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[20rem_1fr] lg:gap-16">
-            <div><h2 className="text-3xl font-semibold sm:text-4xl">What a brand kit can hold</h2><p className="mt-4 leading-relaxed text-muted-foreground">A teacher and a food seller need different things. We agree on yours before we start.</p></div>
+            <div><h2 className="text-3xl font-semibold sm:text-4xl">What a brand kit can hold</h2><p className="mt-4 leading-relaxed text-muted-foreground">The full kit has the first four, and either packaging or signs. The small kit has a logo and the parts you need every day.</p></div>
             <dl className="grid gap-x-10 sm:grid-cols-2">{kit.map(([name, text]) => <div key={name} className="border-t border-border py-5"><dt className="font-display text-2xl font-semibold">{name}</dt><dd className="mt-1 leading-relaxed text-muted-foreground">{text}</dd></div>)}</dl>
+          </div>
+        </div>
+      </section>
+
+      <section id="prices" className="scroll-mt-16 border-t border-border py-16 sm:py-20">
+        <div className="container mx-auto px-6">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="text-3xl font-semibold sm:text-4xl">Two kits, two prices</h2>
+            <div className="mt-8 grid gap-6 md:grid-cols-2">
+              {kits.map((k) => (
+                <article key={k.name} className="glow rounded-2xl border border-border bg-card p-6 sm:p-8">
+                  <h3 className="text-2xl font-semibold">{k.name}</h3>
+                  <p className="mt-2 text-muted-foreground">{k.bestFor}</p>
+                  <p className="mt-5 font-display text-5xl font-semibold lining-nums leading-none">{k.price}</p>
+                  <ul className="mt-6 space-y-3 border-t border-border pt-6">{k.includes.map((item) => <li key={item} className="flex items-start gap-3"><Check className="mt-1 h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" /><span>{item}</span></li>)}</ul>
+                </article>
+              ))}
+            </div>
+            <p className="mt-6 max-w-3xl leading-relaxed text-muted-foreground">Paying {giftFrom} at once for another service? If your branding needs fixing, the Small Brand Kit is free. One for each business.</p>
           </div>
         </div>
       </section>

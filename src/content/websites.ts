@@ -1,6 +1,8 @@
 // Everything about the websites we sell that is likely to change: the three offers, their prices and the client discounts.
 // The Websites and Services pages, the admin and the papers all read them from here.
 
+import { freeBrandingAnswer, giftFrom } from './brand-kits.ts';
+
 export type SiteKey = 'site-page' | 'site-full' | 'site-crm';
 /** What a client may have bought from us before. A session, an audit or Monthly Care on its own brings no discount. */
 export type Bought = 'workshop' | 'starter' | 'accelerator' | 'transformation';
@@ -60,7 +62,7 @@ export const websites: Website[] = [
   },
 ];
 
-export const freeWebsiteAnswer = 'Yes. Any package or workshop above $1,000 comes with a free one-page website, one for each business. It’s a gift, so it adds nothing to the price, and it doesn’t change any refund. It’s the same kind of page as our Landing Page, and if your package includes an enquiry form, the form can go on it. We agree what goes on it with you in writing before we start. Your web address, hosting and later changes are separate. Monthly care plans and the websites we sell don’t come with one.';
+export const freeWebsiteAnswer = `Yes. Any package or workshop of ${giftFrom} comes with a free one-page website, one for each business. It’s a gift, so it adds nothing to the price, and it doesn’t change any refund. It’s the same kind of page as our Landing Page, and if your package includes an enquiry form, the form can go on it. We agree what goes on it with you in writing before we start. Your web address, hosting and later changes are separate. Monthly care plans and the websites we sell don’t come with one.`;
 
 export const steps = [
   { title: 'Tell us about your business', text: 'Send a WhatsApp message or book a free 20-minute call.' },
@@ -71,6 +73,7 @@ export const steps = [
 
 export const websiteFaqs = [
   { question: 'Is the website really free with a package?', answer: freeWebsiteAnswer },
+  { question: 'Do I get free branding too?', answer: freeBrandingAnswer },
   { question: 'Do your clients pay less?', answer: discountAnswer },
   { question: 'Is the price different in Nigeria?', answer: 'No. Everyone pays the same price, wherever they live. If your business is in Nigeria, we work out the same dollar price in naira on the day we send it to you, and it doesn’t change once you’ve said yes.' },
   { question: 'How do I pay?', answer: 'By bank transfer. You pay for the Landing Page before we start. For the Full Website and the Website with CRM, you pay half before we start and half when you’ve checked the finished work, before we hand it over.' },
