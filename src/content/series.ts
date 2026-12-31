@@ -66,7 +66,7 @@ export const seriesList: Series[] = [
       'The missed call nobody called back',
       'The patient who said “let me think about it”',
     ],
-    tool: { href: '/lost-patient-check', title: 'The 2-Minute Lost Patient Check', text: 'Patients ask, then go quiet. Seven quick questions show you what that cost your practice last month, and what to send today.', button: 'See What Last Month Cost' },
+    tool: { href: '/calculator', title: 'Follow-Up Calculator', text: 'Patients ask, then go quiet. Type in a few numbers and see what better follow-up could be worth to your practice each month.', button: 'Work Out My Numbers' },
   },
   {
     slug: 'ai-business-makeover',
