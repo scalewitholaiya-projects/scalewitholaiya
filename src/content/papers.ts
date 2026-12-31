@@ -1,7 +1,7 @@
 // The words of every proposal, quotation and agreement. The lead card fills in the client's own details.
 // Changing a word here changes only papers made after that. One that has gone keeps the words it went with.
 import { KIT_DIFFERENCE, smallKit } from './brand-kits.ts';
-import { isBuild, isStarter } from './sales.ts';
+import { checkedFirst, isBuild, isStarter } from './sales.ts';
 
 /** One piece of a paper. The page and the PDF both draw from these. **Two stars** make words bold. */
 export type Block =
@@ -458,9 +458,16 @@ const careRows = (f: Pick<Facts, 'care'>): Rows => [
 
 /** "site": a free website comes with it. "own": it is a website. "done": how we both know it's finished. */
 /** "job": he names it himself, and writes how both sides know it's finished. */
-interface Small { work: string; what?: Rows; not: string; cancel: string[]; late: string; ready: string; site?: boolean; own?: boolean; travel?: boolean; done?: string; job?: boolean }
+interface Small { work: string; what?: Rows; not: string; cancel: string[]; late: string; ready: string; site?: boolean; own?: boolean; kit?: boolean; travel?: boolean; done?: string; job?: boolean }
 const NOTICE = 'With less notice there’s normally no refund, but you can';
 const SESSION = `Cancel at least 48 hours before and you get a full refund. ${NOTICE} move it once at no extra cost.`;
+const KIT_LOGO: Rows[number] = ['Logo', 'We show you different ideas, and you pick one. You get it in versions for light and dark backgrounds, and for small and large sizes'];
+const KIT = {
+  kit: true, not: 'Printing, photography, a website, registering your name or trademark, and changes after it’s finished', ready: 'the day the kit is ready',
+  done: 'Everything in the table above is ready, and you’ve checked it.',
+  late: 'Once we’ve shown you the first logo ideas, there’s normally no refund of the first half.',
+  cancel: ['Cancel before we’ve shown you the first logo ideas and you get everything back.', 'After that, we keep the first half and you owe nothing more. We give you what we’ve made so far.', 'If the kit leaves out something promised above, we’ll add it at no extra cost.', 'If we’re waiting for something from you, the date moves by the same number of days.'],
+};
 const LATE = 'If you cancel with less than 48 hours to go, there’s normally no refund.', LATE_WEEK = 'If you cancel with less than 7 days to go, there’s normally no refund.';
 /** The services with no long agreement: what goes on their quotation, before Ismail changes anything. */
 export const SMALL: Record<string, Small> = {
@@ -480,6 +487,12 @@ export const SMALL: Record<string, Small> = {
     done: 'Every page opens on your phone and on a computer, every button works, a test enquiry reaches your email, and you’ve changed an article yourself.',
     late: 'Once we’ve shown you the first version, there’s normally no refund of the first half.',
     cancel: ['Cancel before we’ve shown you the first version and you get everything back.', 'After that, we keep the first half and you owe nothing more. We give you what we’ve built so far.', 'If the website leaves out something promised above, we’ll add it at no extra cost.', 'If we’re waiting for something from you, the date moves by the same number of days.'] },
+  'brand-small': { ...KIT, work: 'What your business needs to look the same everywhere.',
+    what: [KIT_LOGO, ['Colours and fonts', 'Chosen to go with your logo'], ['A short guide', 'How to use your logo, colours and fonts'], ['A profile picture', 'One'], ['Post designs', 'Five'],
+      ['Time', 'One week, once your first payment and the things we need from you have arrived'], ['Changes', 'One round. A round is one list of changes, sent together']] },
+  'brand-full': { ...KIT, work: 'A complete brand for your business, on screen and in print.',
+    what: [KIT_LOGO, ['Brand guide', 'How to use your logo, colours, fonts and words'], ['Social media designs', 'Profile pictures, covers and post designs to reuse'], ['Stationery', 'Business cards, letterhead, invoices and email signature'], ['Packaging or signs', 'One of the two, whichever you choose. Packaging is labels, bags, boxes and tags. Signs are flyers, banners, menus and shop signs'],
+      ['Time', 'Three weeks, once your first payment and the things we need from you have arrived'], ['Changes', 'Two rounds. A round is one list of changes, sent together']] },
   small: { work: '', job: true,
     what: [['Changes before it’s finished', 'One round. A round is one list of changes, sent together'], ['Fixes after that', 'Free for 7 days, on anything this page promises']],
     not: '', ready: 'the day it’s ready',
@@ -510,7 +523,7 @@ export interface QuoteFacts {
 export const yesNote = (f: QuoteFacts): string[] => [
   'Your yes makes a firm agreement between you and Scale with Olaiya Limited.',
   ...(f.care ? [`You’ll owe ${f.care.price} every month. The first month begins on ${f.care.start}, and it carries on month by month until you stop. Each invoice comes by email before its month begins.`, 'You can stop on any day before a new month begins, with no fee. We don’t normally refund a month that has started.']
-    : [f.parts ? `You’ll owe ${f.total}, in two halves. The first invoice, for ${f.parts[0][2]}, comes by email now. The second, for ${f.parts[1][2]}, comes when you’ve checked your website.` : `You’ll owe ${f.total}, and the invoice comes by email.`, SMALL[f.service].late]),
+    : [f.parts ? `You’ll owe ${f.total}, in two halves. The first invoice, for ${f.parts[0][2]}, comes by email now. The second, for ${f.parts[1][2]}, comes when you’ve checked your ${checkedFirst(f.service)}.` : `You’ll owe ${f.total}, and the invoice comes by email.`, SMALL[f.service].late]),
   `If you’re not sure yet, ask Ismail before you answer. The price holds until ${f.holds}.`,
 ];
 const BANK = ['Your own bank', 'It may charge you for sending the transfer. That goes to your bank, not to us'];
@@ -541,7 +554,7 @@ export function quotation(f: QuoteFacts): Block[] {
       BANK, ['Anything else', 'Nothing. If you ask for more, we send you a price first, and it starts only when you’ve said yes in writing']]),
     ...(s.site ? [{ t: 'p', text: `**Free website.** This workshop comes with a free website, as a gift from us: one page that says what you do and who it’s for, with a WhatsApp button, your contact details, a place for reviews and one round of changes. It has no price, so it adds nothing to the total. If you’re ever due a refund, the website doesn’t change the amount. You pay for the web address and hosting. We start it after the workshop, and it’s ready by ${f.siteBy}. It’s finished when it opens on your phone, and its WhatsApp button and contact details work. It’s one for each business, so if you also buy a package, it’s the same website and not a second one.` } as Block] : []),
     ...(f.brand ? [branding(f.naira, false)] : []),
-    { t: 'p', text: `**Ready by:** ${f.service === 'audit' ? `Report by ${f.ready}, within 10 working days of our first working call` : s.own ? `${f.ready}, if we have your logo, pictures and facts when we start` : s.job ? `${f.ready}, if we have what we need from you when we start` : f.ready}.` }, ...(done ? [{ t: 'p', text: `**How we’ll know it’s finished:** ${done}` } as Block] : []), ...(f.service === 'site-full' ? [{ t: 'p', text: '**If you have a free one-page website from us,** this one takes its place.' } as Block] : []), { t: 'p', text: `**Not included:** ${f.not}.${f.brand && s.own ? ' The only logo we make is the one in the free branding, if you get it.' : ''}` },
+    { t: 'p', text: `**Ready by:** ${f.service === 'audit' ? `Report by ${f.ready}, within 10 working days of our first working call` : s.own ? `${f.ready}, if we have your logo, pictures and facts when we start` : s.job || s.kit ? `${f.ready}, if we have what we need from you when we start` : f.ready}.` }, ...(done ? [{ t: 'p', text: `**How we’ll know it’s finished:** ${done}` } as Block] : []), ...(f.service === 'site-full' ? [{ t: 'p', text: '**If you have a free one-page website from us,** this one takes its place.' } as Block] : []), { t: 'p', text: `**Not included:** ${f.not}.${f.brand && s.own ? ' The only logo we make is the one in the free branding, if you get it.' : ''}` },
     { t: 'h2', text: 'If things change' }, s.cancel.length > 1 ? { t: 'ul', items: s.cancel } : { t: 'p', text: s.cancel[0] },
     { t: 'box', title: 'To say yes', lines: [`Press “Yes, go ahead” on this page by **${f.holds}**, and the ${f.parts ? 'first ' : ''}invoice with the bank details comes to you by email. Our Terms of Service, at scalewitholaiya.com/terms, apply to anything this page doesn’t cover.`, ...YOU] },
   ];

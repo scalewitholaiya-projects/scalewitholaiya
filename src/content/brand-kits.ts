@@ -3,6 +3,11 @@
 
 /** In dollars. */
 export const KIT_PRICES = { small: 350, full: 950 };
+/** What the sales steps call them. */
+export type KitKey = 'brand-small' | 'brand-full';
+export const isKit = (service?: string): service is KitKey => service === 'brand-small' || service === 'brand-full';
+/** Days to make each one, from the day the work starts: one week and three weeks, agreed on Dec 31. */
+export const KIT_DAYS: Record<KitKey, number> = { 'brand-small': 7, 'brand-full': 21 };
 /** What someone with the free small kit pays for the full one instead. */
 export const KIT_DIFFERENCE = KIT_PRICES.full - KIT_PRICES.small;
 /** From this price, in dollars, one purchase brings the free branding. A package or workshop from this price also brings the free website. */
@@ -20,5 +25,5 @@ export const fullKit = 'a logo, a brand guide, social media designs, stationery,
 export const kitCostAnswer = `The Small Brand Kit is $${KIT_PRICES.small}. It has ${smallKit}. The Full Brand Kit is $${KIT_PRICES.full}. It has ${fullKit}. If you need something that isn’t in a kit, we agree its price with you first. You get the list and the price in writing before any work starts, and answering these questions costs nothing.`;
 export const freeBrandingAnswer = `Yes, if you pay ${giftFrom} at once for any of our services and we agree that your branding needs fixing. You get our Small Brand Kit: ${smallKit}. We start it after your first payment, and it comes with one round of changes. It’s one for each business. The price of one purchase is what counts, even if you pay it in parts, so Monthly Care doesn’t count. If you’d like the Full Brand Kit instead, you pay the $${KIT_DIFFERENCE} difference. Packages and workshops still come with their free one-page website too.`;
 
-/** Whether a sale brings the free branding. "price" is in dollars. Work on a brand never does. */
-export const bringsBranding = (service: string | undefined, price: number | undefined, job = '') => Boolean(service) && service !== 'care' && (price ?? 0) >= GIFT_FROM && !/\b(brand|logo)/i.test(job);
+/** Whether a sale brings the free branding. "price" is in dollars. Work on a brand never does, whatever it costs. */
+export const bringsBranding = (service: string | undefined, price: number | undefined, job = '') => Boolean(service) && service !== 'care' && !isKit(service) && (price ?? 0) >= GIFT_FROM && !/\b(brand|logo)/i.test(job);

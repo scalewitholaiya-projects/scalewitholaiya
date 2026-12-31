@@ -2,6 +2,7 @@
 // The lead card fills in what it knows. [Square brackets] are for him to fill in before he sends.
 import type { Message } from './lead-messages.ts';
 import { AUDIT_PRICE as AUDIT } from './pricing.ts';
+import { KIT_PRICES, isKit } from './brand-kits.ts';
 import { SITE_PRICES, type Bought } from './websites.ts';
 
 export const auditCredit = AUDIT;
@@ -24,6 +25,9 @@ export const SERVICES: Record<string, Service> = {
   'site-page': { name: 'Landing Page', price: SITE_PRICES['site-page'], paper: false, parts: [100] },
   'site-full': { name: 'Full Website', price: SITE_PRICES['site-full'], paper: false, parts: [50, 50] },
   'site-crm': { name: 'Website with CRM', price: SITE_PRICES['site-crm'], paper: true, parts: [50, 50] },
+  // The paid brand kits. The free one that comes with a bigger purchase isn't a sale, so it isn't here.
+  'brand-small': { name: 'Small Brand Kit', price: KIT_PRICES.small, paper: false, parts: [50, 50] },
+  'brand-full': { name: 'Full Brand Kit', price: KIT_PRICES.full, paper: false, parts: [50, 50] },
   // Extra work after a build, or one small thing for anybody.
   small: { name: 'Small Job', price: 0, paper: false, parts: [100], open: true },
   care: { name: 'Monthly Care', price: 100, paper: true, parts: [100], from: true, monthly: true, template: 'Quotation, any small job' },
@@ -38,6 +42,8 @@ export const partsOf = (d: { service?: string; three?: boolean }): number[] => (
 export const isPackage = (service?: string): service is 'starter' | 'smaller' | 'accelerator' | 'transformation' => isStarter(service) || service === 'accelerator' || service === 'transformation';
 /** Work with a proposal, a signed agreement, stages, tests and a project. The Website with CRM is one, but it isn't a package. */
 export const isBuild = (service?: string) => isPackage(service) || service === 'site-crm';
+/** Work with a quotation that is paid in two halves. The second half is due once the client has checked this. */
+export const checkedFirst = (service?: string) => (service === 'site-full' ? 'website' : isKit(service) ? 'brand kit' : undefined);
 /** What a sale counts as for the client price of a website. */
 export const boughtAs = (service?: string): Bought | undefined => (isStarter(service) ? 'starter' : isPackage(service) ? (service as Bought) : service?.startsWith('workshop-') ? 'workshop' : undefined);
 /** What the copy we give clients doesn't have yet. Empty a list once it does, and the note on the card goes away. */

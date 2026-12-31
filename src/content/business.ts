@@ -33,7 +33,7 @@ export const BUILDS_AT_ONCE = 2;
 
 /** His guesses from the plans, used until three finished jobs of a kind have real hours. */
 export const GUESS: Record<string, number> = {
-  'session-online': 3, 'session-person': 5, 'workshop-online': 12, 'workshop-person': 16, audit: 10, starter: 55, smaller: 42, 'site-page': 5, 'site-full': 30, 'site-crm': 90,
+  'session-online': 3, 'session-person': 5, 'workshop-online': 12, 'workshop-person': 16, audit: 10, starter: 55, smaller: 42, 'site-page': 5, 'site-full': 30, 'site-crm': 90, 'brand-small': 6, 'brand-full': 16,
 };
 export const CARE_GUESS: Record<CareKey, number> = { light: 2, essential: 5, growth: 12, managed: 24 };
 export const REAL_AFTER = 3;

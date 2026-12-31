@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { EIGHT, HOUR, LOST, PROPOSAL_DAYS, SERVICES, TO_BUILD, canThree, isBuild, isPackage, proposalFollowUps } from '@/content/sales';
+import { KIT_DIFFERENCE } from '@/content/brand-kits';
 import { SITE_OFF, SITE_PRICES, isSite } from '@/content/websites';
 import { BOUGHT, boughtHere, clientNote, dateText, dollars, floorOf, messagesFor, money, nairaText, needsPaper, nextPart, paidFirst, priceOf, proposalNotes, saleWords, saleName, split, valueCheck, valueWords } from '@/lib/leads/deal';
 import { STATES, careLooks, caresOf, stateOf } from '@/lib/leads/care-plan';
@@ -122,6 +123,7 @@ function Sale({ card, act, deal, billing, papersOn }: { card: Card; act: Act; de
         <Box type="date" label="Work can start on" value={deal.startOn ?? ''} save={(startOn) => change({ startOn })} />
       </div>
       {site && <p className="mt-3 rounded-lg bg-muted/60 p-4 text-sm">{deal.offer ? <><span className="font-semibold">{deal.offer.share}% off,</span> because they’ve bought {BOUGHT[deal.offer.had]}. That takes {dollars(deal.offer.saved)} off the usual {dollars(SITE_PRICES[deal.service as 'site-full'])}, and the price above already has it.</> : deal.service === 'site-full' ? `The usual price. It’s ${SITE_OFF['site-full'].workshop}% less for a business that has bought a workshop or a package. A session or an audit alone doesn’t count.` : `The usual price. It’s ${SITE_OFF['site-crm'].starter}% less with Starter or Accelerator, and ${SITE_OFF['site-crm'].transformation}% less with Transformation. A workshop, a session or an audit alone doesn’t count.`}</p>}
+      {!over && deal.service === 'brand-full' && <p className="mt-3 rounded-lg bg-muted/60 p-4 text-sm">If they have the free Small Brand Kit, they pay the {dollars(KIT_DIFFERENCE)} difference. Type {KIT_DIFFERENCE} as the price, and write “The Small Brand Kit, which is your gift” as what you took out.</p>}
       {!over && TO_BUILD[deal.service ?? '']?.length > 0 && <p className="mt-3 rounded-lg border border-amber-500/60 p-4 text-sm">Before you send this, choose a start date that leaves time to build. The copy we give clients doesn’t have these yet: {TO_BUILD[deal.service!].join(', ')}.</p>}
       {less && service && <form className="mt-3 rounded-lg border border-amber-500/60 p-4 text-sm" onSubmit={async (e) => { e.preventDefault(); if (await change({ price: less.price, why: less.why })) setLess(null); }}>
         <label className="font-medium">{dollars(Number(less.price))} is below your price of {dollars(floor)}{deal.offer ? ' for this client' : ''}. What did you take out?<Input className="mt-1 font-normal" value={less.why} onChange={(e) => setLess({ ...less, why: e.target.value })} placeholder="No booking calendar" /></label>

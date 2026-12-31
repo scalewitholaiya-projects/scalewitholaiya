@@ -1,7 +1,7 @@
 // Everything that happens to a sale, from the Growth Call to the first payment. No secrets and no internet here,
 // so the practice page runs exactly the same steps as the real one.
 import { STAGES_OF, type Build } from '../../content/papers.ts';
-import { EIGHT, LOST, SERVICES, auditCredit, boughtAs, canThree, isBuild, isPackage, partsOf, saleMessages, type SaleWords } from '../../content/sales.ts';
+import { EIGHT, LOST, SERVICES, auditCredit, boughtAs, canThree, checkedFirst, isBuild, isPackage, partsOf, saleMessages, type SaleWords } from '../../content/sales.ts';
 import { SITE_PRICES, isSite, siteOff, sitePrice, type Bought } from '../../content/websites.ts';
 import { iso, log, move, refresh } from './card.ts';
 import { lagosDay, workingDay } from './score.ts';
@@ -342,7 +342,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
     const left = d.work && isBuild(d.service) && notPassed(d.work, d.service as Build, b.part, d.three);
     if (left) throw new Refused(left);
     d.reached = { ...d.reached, [b.part]: iso(now) };
-    log(lead, 'change', d.service === 'site-full' ? 'They checked their website' : stage ? 'Stage 2 is finished, and they’ve been told' : b.part === parts.length - 1 ? 'The system passed their tests' : 'The first department passed its tests', iso(now));
+    log(lead, 'change', checkedFirst(d.service) ? `They checked their ${checkedFirst(d.service)}` : stage ? 'Stage 2 is finished, and they’ve been told' : b.part === parts.length - 1 ? 'The system passed their tests' : 'The first department passed its tests', iso(now));
   },
   /** Who the invoices are for, where that isn't simply the person on the card. An empty box goes back to the card. */
   billTo(lead, deal, b, now) {
@@ -486,7 +486,7 @@ export function saleWords(lead: Lead, more: Partial<SaleWords> = {}): SaleWords 
   const last = d?.doubts.at(-1);
   return {
     first: lead.name.split(/\s+/)[0], ...(d?.startOn && { start: dateText(d.startOn) }), ...(d?.holdsUntil && { holds: dateText(d.holdsUntil) }),
-    ...(last && { doubt: EIGHT.find((x) => x.key === last.key)?.about }), ...(d?.service && { service: saleName(d) }), ...(d?.plan?.ready && { ready: isDay(d.plan.ready) ? dateText(d.plan.ready) : d.plan.ready }), ...(d?.plan?.not && { not: d.plan.not }), ...(d?.service === 'site-full' && { halves: true }), ...(d && priceText(d) && { price: priceText(d) }), ...more,
+    ...(last && { doubt: EIGHT.find((x) => x.key === last.key)?.about }), ...(d?.service && { service: saleName(d) }), ...(d?.plan?.ready && { ready: isDay(d.plan.ready) ? dateText(d.plan.ready) : d.plan.ready }), ...(d?.plan?.not && { not: d.plan.not }), ...(checkedFirst(d?.service) && { halves: true }), ...(d && priceText(d) && { price: priceText(d) }), ...more,
   };
 }
 export const messagesFor = (lead: Lead, more?: Partial<SaleWords>) => saleMessages(saleWords(lead, more));
