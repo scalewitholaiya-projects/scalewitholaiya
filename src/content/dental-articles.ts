@@ -60,7 +60,7 @@ export const dentalArticles: BlogPost[] = [
 <p>Offer only what’s true for your practice. No false deadlines, and no frightening people about their teeth. If someone says no, thank them and stop straight away.</p>
 <h3>Once they book, remind them</h3>
 <p>A <a href="https://www.cochrane.org/evidence/CD007458_mobile-phone-messaging-reminders-attendance-healthcare-appointments" ${out}>2013 Cochrane review</a> of healthcare appointments found that 67.8% of people came without a reminder, and 78.6% came when they got a text. The evidence was low to moderate in quality, but a text costs very little to try.</p>
-<p><strong>Try this:</strong> find everyone who asked about implants, braces or aligners in the last 30 days and never booked. Send each one the first message, by hand, today.</p>
+<p><strong>Try this:</strong> find everyone who asked about implants, braces or aligners in the last 30 days and never booked. Send the first message, by hand, today, but only to those who agreed to hear from your practice.</p>
 <h3>Where AI fits</h3>
 <p>The messages are easy. Remembering them on a full day is hard. A follow-up system sends each one on its day, stops when the person replies, and passes them to your front desk.</p>
 <p><strong>Read next:</strong> <a href="/blog/what-ai-should-and-should-not-say-to-your-patients">What AI Should and Shouldn’t Say to Your Patients</a></p>
