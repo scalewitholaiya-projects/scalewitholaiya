@@ -69,6 +69,14 @@ describe('the plan’s dates', () => {
 });
 
 describe('starting a project', () => {
+  test('nobody here reads a client’s real chats, and a project saved under the old words still opens', async () => {
+    assert.doesNotMatch(JSON.stringify(STEPS), /read (ten|the first)|assistant chats|check ten enquiries/i);
+    for (const service of ['starter', 'smaller', 'accelerator', 'transformation'] as const) assert.match(STEPS[service].find((s) => s.key === 'chats')!.name, /made-up .*front desk .*without patient names/);
+    // Saved projects keep only the step’s key and dates, so an old date shows beside the new words.
+    const c = await client(); await changeLead(c.id, (l) => { l.deal!.work!.dates = { ...l.deal!.work!.dates, chats: { plan: '2027-03-04', done: today } }; });
+    const step = planOfWork(await c.work(), 'starter').find((s) => s.key === 'chats')!;
+    assert.deepEqual([step.planned, step.done], ['2027-03-04', today]); assert.equal(step.name, STEPS.starter.find((s) => s.key === 'chats')!.name);
+  });
   test('it needs a signature, and then fills itself in from the papers', async () => {
     const c = await client('starter', { sign: false, pay: false });
     await assert.rejects(c.press('workStart'), /isn’t signed yet/);
