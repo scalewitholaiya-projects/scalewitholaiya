@@ -1,5 +1,5 @@
 // The prompt library's moving pictures. All stories in them are made up.
-import { EMERALD, GOLD, IVORY, MIST, NAVY, beforeAfter, card, fade, move, person, text, tick } from '../art.ts';
+import { EMERALD, GOLD, IVORY, MIST, NAVY, PAPER, beforeAfter, card, fade, move, person, text, tick } from '../art.ts';
 import type { Pose } from '../art.ts';
 import { s } from '../dom.ts';
 
@@ -34,7 +34,7 @@ const SCENES: Record<SceneName, { today: string; after: string; labels: [string,
         text(16, 25, 'You', '#cfe9e1', 12),
         fade(1, 0, text(16, 50, 'Write a reply about the price.', IVORY, 14)),
         fade(0, 1, text(16, 46, 'Use only this price: 120.', IVORY, 14), text(16, 64, 'Under 65 words. Don’t guess.', IVORY, 14))),
-      s('g', { transform: 'translate(90 112)' }, s('rect', { width: 250, height: 86, rx: 14, fill: IVORY }),
+      s('g', { transform: 'translate(90 112)' }, s('rect', { width: 250, height: 86, rx: 14, ...PAPER }),
         text(16, 25, 'AI tool', '#5B6B7C', 12),
         fade(1, 0, text(16, 50, '“It’s 85, with free delivery!”', NAVY, 14), text(16, 71, 'Made up', '#96330f', 13)),
         fade(0, 1, text(16, 50, '“It costs 120.”', NAVY, 14), text(16, 71, 'Your real price', EMERALD, 13), tick(224, 45))),
@@ -50,7 +50,7 @@ const SCENES: Record<SceneName, { today: string; after: string; labels: [string,
         ['Teach something', [134, 78, 4], [70, 142, 0, 0.25]],
         ['Reply about a price', [40, 138, 3], [70, 12]],
       ];
-      return cards.map(([name, from, to], i) => move(from, to, card(200, 52, i === 1 ? MIST : IVORY), text(16, 31, name, NAVY, 14), i === 2 && fade(0, 1, tick(178, 26)) || s('g')));
+      return cards.map(([name, from, to], i) => move(from, to, card(200, 52, i === 1 ? '#DCE9E5' : ''), text(16, 31, name, NAVY, 14), i === 2 && fade(0, 1, tick(178, 26)) || s('g')));
     },
   },
   fill: {
@@ -63,7 +63,7 @@ const SCENES: Record<SceneName, { today: string; after: string; labels: [string,
         ...gap(206, 22, 92, 'price', '45'),
         text(18, 87, 'and includes', NAVY, 14), ...gap(118, 69, 180, 'what they get', 'a name and candles'),
         text(18, 134, 'Does that fit what you need?', NAVY, 14),
-        line(18, 158, 120, '#e3dfd4')),
+        line(18, 158, 120, '#D3E4DF')),
       fade(0, 1, tick(318, 184)),
     ],
   },
