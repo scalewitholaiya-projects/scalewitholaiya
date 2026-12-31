@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { BOOKING_LINK } from '@/content/booking';
 import { numbers } from '@/content/numbers';
 import Link from 'next/link';
@@ -10,9 +11,19 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { GoogleIcon } from '@/components/ui/icons';
-import { carePlans, comparison, packages, paying, pricingFaqs, startSmall } from '@/content/pricing';
+import { AUDIT_PRICE, carePlans, comparison, packages, paying, pricingFaqs, startSmall } from '@/content/pricing';
 import { cn } from '@/lib/utils';
 
+const title = 'Services and Prices for Dental Practices | Scale with Olaiya';
+const description = 'What it costs to have every braces, aligner and implant enquiry answered quickly and followed up. For owners of private dental practices in Dubai, the UAE and Saudi Arabia.';
+const images = [{ url: 'https://www.scalewitholaiya.com/share.png', width: 1200, height: 630, alt: 'Scale with Olaiya. Practical AI. Principled growth.' }];
+
+export const metadata: Metadata = {
+  title,
+  description,
+  openGraph: { title, description, type: 'website', url: 'https://www.scalewitholaiya.com/pricing', images },
+  twitter: { card: 'summary_large_image', title, description, images: ['https://www.scalewitholaiya.com/share.png'] },
+};
 
 const CallButton = ({ children = 'Book a Growth Call', ...props }: React.ComponentProps<typeof Button>) => (
   <Button asChild {...props}><a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">{children}</a></Button>
@@ -46,9 +57,9 @@ const Cell = ({ value }: { value: boolean | string }) => {
 };
 
 const paths = [
-  { href: '#growth-engine', title: 'Build it for me', text: 'We set up the full system.' },
+  { href: '#growth-engine', title: 'Build it for me', text: 'We set up the full system in your practice.' },
   { href: '#monthly-care', title: 'Look after it for me', text: 'Monthly care once it’s running.' },
-  { href: '#start-small', title: 'Let me start small', text: 'An audit, a workshop or a website.' },
+  { href: '#start-small', title: 'Let me start small', text: `The $${AUDIT_PRICE} audit, a workshop or a website.` },
 ];
 
 const PricingPage = () => {
@@ -66,8 +77,9 @@ const PricingPage = () => {
           <div className="hero-glow" aria-hidden="true" />
           <NetField />
           <div className="container relative mx-auto px-6 py-14 text-center md:py-20">
-            <h1 className="mx-auto max-w-4xl text-4xl font-semibold tracking-tight md:text-6xl">Find a Plan to <span className="text-primary">Power Your Growth</span></h1>
-            <p className="mx-auto mt-5 max-w-2xl text-lg text-[#B9C4D0]">Start small or go all in. Every engagement begins with understanding your business before recommending any AI.</p>
+            <h1 className="mx-auto max-w-4xl text-4xl font-semibold tracking-tight md:text-6xl">Services and Prices for <span className="text-primary">Your Dental Practice</span></h1>
+            <p className="mx-auto mt-5 max-w-2xl text-lg text-[#B9C4D0]">We set up a system in your practice that answers every braces, aligner and implant enquiry quickly, and follows up until they book or say no.</p>
+            <p className="mx-auto mt-4 max-w-2xl text-[#B9C4D0]">Not sure where to start? <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">Book the free 20-minute Growth Call</a>. If we’re a good fit, the ${AUDIT_PRICE} audit comes next.</p>
             <nav aria-label="Ways to work with me" className="mx-auto mt-10 grid max-w-4xl gap-4 text-left sm:grid-cols-3">
               {paths.map((p) => (
                 <a key={p.href} href={p.href} className="glow group flex items-start justify-between gap-3 rounded-2xl border border-white/15 bg-[#1B2C43]/80 p-5 transition hover:border-primary">
@@ -81,7 +93,7 @@ const PricingPage = () => {
 
         <section id="growth-engine" className="scroll-mt-16 py-20">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionHead step="Build it for me" title="The AI Business Growth Engine" text="We build the system that captures your enquiries, follows them up and helps you win more of them. Choose how much you need now. You can add more later." />
+            <SectionHead step="Build it for me" title="The AI Business Growth Engine" text="This is the system that answers your enquiries, follows them up and helps people book. Each package covers a set number of channels, which we agree in writing. You can add more later." />
             <div className="mx-auto grid max-w-6xl items-stretch gap-8 lg:grid-cols-3 lg:gap-6">
               {packages.map((pkg) => (
                 <article key={pkg.name} className={cn('glow relative flex flex-col rounded-2xl border bg-card p-6 sm:p-8', pkg.main ? 'border-2 border-primary shadow-xl' : 'border-border')}>
@@ -108,7 +120,7 @@ const PricingPage = () => {
             </p>
             <div className="glow mx-auto mt-10 flex max-w-4xl flex-col items-center gap-5 rounded-2xl border-2 border-[#C9A227] bg-card p-6 text-center sm:flex-row sm:p-8 sm:text-left">
               <Globe className="h-10 w-10 flex-shrink-0 text-primary" aria-hidden="true" />
-              <p className="flex-grow"><span className="block font-display text-2xl font-semibold">A free one-page website with every package</span><span className="mt-1 block text-muted-foreground">It works well on every phone and makes it easy for people to contact you. Need more pages? Clients pay less for our bigger websites. If your branding needs fixing, you also get our Small Brand Kit free.</span></p>
+              <p className="flex-grow"><span className="block font-display text-2xl font-semibold">A free one-page website with every package</span><span className="mt-1 block text-muted-foreground">It works well on every phone and makes it easy for patients to contact you. Need more pages? Clients pay less for our bigger websites. If your branding needs fixing, you also get our Small Brand Kit free.</span></p>
               <Button asChild variant="outline" className="flex-shrink-0"><Link href="/websites">See Our Websites</Link></Button>
             </div>
             <div className="mt-6 text-center"><Button asChild variant="link"><a href="#comparison">Compare all plans</a></Button></div>
@@ -117,7 +129,7 @@ const PricingPage = () => {
 
         <section id="monthly-care" className="scroll-mt-16 bg-secondary/30 py-20">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionHead step="Look after it for me" title="Monthly Care" text="Optional support after your system is live, so it keeps working and improving as your business changes." />
+            <SectionHead step="Look after it for me" title="Monthly Care" text="Optional support after your system is live, so it keeps working as your treatments, prices and team change." />
             <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2 xl:grid-cols-4">
               {carePlans.map((plan) => (
                 <article key={plan.name} className="glow flex flex-col rounded-2xl border border-border bg-card p-6">
@@ -134,7 +146,7 @@ const PricingPage = () => {
 
         <section id="start-small" className="scroll-mt-16 py-20">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionHead step="Let me start small" title="Not Ready for a Full System?" text="Get clear on what your business needs first, or teach your team to use AI themselves." />
+            <SectionHead step="Let me start small" title="Not Ready for a Full System?" text="Start with the audit and get clear on what your practice needs, or teach your team to use AI themselves." />
             <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2">
               {startSmall.map((item) => (
                 <article key={item.name} className="glow flex flex-col rounded-2xl border border-border bg-card p-6 md:last:odd:col-span-2">
@@ -191,9 +203,9 @@ const PricingPage = () => {
         {/* Social Proof Section */}
         <section className="py-20 bg-background">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">Business Owners I’ve Worked With</h2>
+                <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">Businesses I’ve Worked With</h2>
                 <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-                    Work with a strategist trusted by {numbers.brands} brands.
+                    Work with a strategist trusted by {numbers.brands} brands, who now focuses on private dental practices.
                 </p>
 
                 <BrandLogos className="mt-12" />
