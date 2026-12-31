@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, MessageCircleQuestion, Star } from 'lucide-react';
-import { siteReviews, topics, type Review, type Topic } from '@/content/reviews';
+import { onHomepage, siteReviews, topics, type Review, type Topic } from '@/content/reviews';
 import { loadReviews } from '@/lib/reviews';
 import { useAutoStep } from '@/hooks/use-auto-step';
 import { cn } from '@/lib/utils';
@@ -29,8 +29,10 @@ export const Quote = ({ review, className }: { review: Review; className?: strin
   return <p className={className}>“{review.quote.slice(0, at)}<mark className="review-mark">{review.quote.slice(at, end)}</mark>{review.quote.slice(end)}”</p>;
 };
 
-const ReviewWall = () => {
-  const reviews = useReviews();
+/** The Reviews page shows everything. The homepage shows a few, plus any the owner adds later. */
+const ReviewWall = ({ home = false }: { home?: boolean }) => {
+  const every = useReviews();
+  const reviews = home ? every.filter(onHomepage) : every;
   const calm = useReducedMotion();
   const [topic, setTopic] = useState<Topic | null>(null);
   const { ref, step, choose } = useAutoStep<HTMLDivElement>(8000);

@@ -26,7 +26,7 @@ const Panel = ({ title, onReset, children }: { title: string; onReset?: () => vo
   );
 };
 
-const leaks = [{ x: 32, before: 'Slow reply', after: 'Fast reply' }, { x: 68, before: 'No follow-up', after: 'Followed up' }];
+const leaks = [{ x: 25, before: 'Slow reply', after: 'Fast reply' }, { x: 75, before: 'No follow-up', after: 'Followed up' }];
 
 /** Enquiries run along a pipe. Tapping a leak closes it. */
 export const FindLeaks = () => {
@@ -34,7 +34,7 @@ export const FindLeaks = () => {
   const left = leaks.length - fixed.length;
   return (
     <Panel title={left ? `Try it: tap ${left === 2 ? 'the two leaks' : 'the last leak'}` : 'Both leaks are fixed'} onReset={fixed.length ? () => setFixed([]) : undefined}>
-      <div className="mt-3 flex justify-between text-sm font-semibold text-[#B9C4D0]"><span>Enquiries</span><span>Customers</span></div>
+      <div className="mt-3 flex justify-between text-sm font-semibold text-[#B9C4D0]"><span>Enquiries</span><span>Booked visits</span></div>
       <div className="relative mt-3 h-56">
         <div className="play-3d-pipe" aria-hidden="true">
           {[0, 1, 2, 3, 4].map((i) => <span key={i} className="play-flow" style={{ animationDelay: `${i * -1.2}s` }} />)}
@@ -57,8 +57,8 @@ export const FindLeaks = () => {
 };
 
 const samples = [
-  { ask: 'How much is a deep clean?', reply: 'Hello! It depends on the size of your home. How many rooms do you have?' },
-  { ask: 'Are you open on Saturday?', reply: 'Hello! Let me check that for you. What time would suit you best?' },
+  { ask: 'How much are clear aligners?', reply: 'Hello! It depends on your teeth, so the dentist checks first. Would a morning or an evening visit suit you?' },
+  { ask: 'Are you open on Saturday for implants?', reply: 'Hello! Let me check Saturday’s times for you. What time would suit you best?' },
 ];
 
 /** Visitors send a test enquiry and watch the example reply arrive. */
@@ -72,7 +72,7 @@ export const BuildTest = () => {
     return () => timers.forEach(clearTimeout);
   }, [sent]);
   return (
-    <Panel title={sent === null ? 'Try it: send a test enquiry' : stage < 2 ? 'Watch the reply' : 'Tested before customers see it'} onReset={sent !== null ? () => setSent(null) : undefined}>
+    <Panel title={sent === null ? 'Try it: send a test enquiry' : stage < 2 ? 'Watch the reply' : 'Tested before patients see it'} onReset={sent !== null ? () => setSent(null) : undefined}>
       <div className="mt-3 flex h-[15.5rem] flex-col justify-end gap-3" aria-live="polite">
         {sent === null ? (
           <div className="play-3d-pop my-auto flex flex-col gap-3">

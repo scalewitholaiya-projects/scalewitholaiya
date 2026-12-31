@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import { BadgeCheck, CalendarCheck, Clock, MessageCircle, UserPlus } from 'lucide-react';
+import { CalendarCheck, ClipboardList, Clock, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BOOKING_LINK } from '@/content/booking';
 import { useAutoStep } from '@/hooks/use-auto-step';
@@ -14,17 +14,17 @@ import { BrandMark, BrandWord } from './brand/BrandMark';
 const HeroScene = dynamic(() => import('./HeroScene'), { ssr: false });
 
 const jobs = [
-  { name: 'Attract', icon: UserPlus, title: 'Attract more customers', text: 'A clear offer and a simple way for people to reach you.' },
-  { name: 'Reply', icon: MessageCircle, title: 'Answer every enquiry', text: 'AI helps you reply fast, in your own voice, even after hours.' },
-  { name: 'Follow up', icon: Clock, title: 'Follow up on time', text: 'Reminders and messages go out, so nobody is forgotten.' },
-  { name: 'Close', icon: BadgeCheck, title: 'Close more sales', text: 'You step in when a customer is ready to talk or buy.' },
+  { name: 'Answer', icon: MessageCircle, title: 'Answer quickly', text: 'AI replies with answers you’ve approved, even after hours.' },
+  { name: 'Track', icon: ClipboardList, title: 'Track every enquiry', text: 'Names, treatments and next steps sit in one place.' },
+  { name: 'Follow up', icon: Clock, title: 'Follow up on time', text: 'Messages go out until people book or say no.' },
+  { name: 'Book', icon: CalendarCheck, title: 'Book the visit', text: 'Your team steps in when someone is ready to come in.' },
 ];
 const COUNT = jobs.length;
 const icons = [
-  'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M19 8v6M22 11h-6',
   'M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5zM8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01',
+  'M9 3h6v4H9zM15 5h4v16H5V5h4M9 12h6M9 16h6',
   'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3.5 2',
-  'M20 6 9 17l-5-5',
+  'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',
 ];
 
 const Hero = () => {
@@ -45,21 +45,21 @@ const Hero = () => {
       <BrandWord className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 mx-auto w-[96vw] translate-y-[12%] text-[rgba(250,248,243,0.035)]" />
       <div className="container mx-auto grid items-center gap-4 px-6 pb-14 pt-28 lg:min-h-[max(100svh,46rem)] lg:grid-cols-[1fr_1.1fr] lg:pb-16 lg:pt-24">
         <div className="hero-3d-words relative z-10 min-w-0">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/5 px-4 py-1 text-sm font-medium ring-1 ring-inset ring-white/15">
-            <span className="h-2 w-2 rounded-full bg-[#C9A227]" />AI Business Growth Strategist &amp; Educator
+          <span className="inline-flex max-w-[17.5rem] items-center gap-2.5 rounded-3xl bg-white/5 px-4 py-1.5 text-[0.8rem] font-medium sm:max-w-none sm:text-sm ring-1 ring-inset ring-white/15">
+            <span className="h-2 w-2 flex-none rounded-full bg-[#C9A227]" />For dental practice owners in Dubai, the UAE and Saudi Arabia
           </span>
-          <h1 className="mt-6 text-6xl font-semibold leading-[0.95] sm:text-7xl lg:text-6xl xl:text-7xl 2xl:text-8xl">
-            Practical AI.
-            <span className="mt-2 block font-accent font-medium italic text-[#C9A227]">Principled growth.</span>
+          <h1 className="mt-6 text-[2.9rem] font-semibold leading-[0.98] sm:text-6xl xl:text-7xl">
+            Stop losing <span className="font-accent font-medium italic text-[#C9A227]">braces, aligner and implant</span> enquiries.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#D5DCE4]">
-            I help small and medium businesses use AI to attract more customers, answer every enquiry, follow up automatically and close more sales, without you becoming an AI expert.
+            We set up a system in your practice that answers every braces, aligner and implant enquiry quickly, and follows up until they book or say no.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg" className="h-14 px-7 text-base font-semibold" onClick={() => trackClick('hero_growth_call')}>
               <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer"><CalendarCheck className="h-5 w-5" aria-hidden="true" />Book a Growth Call</a>
             </Button>
           </div>
+          <p className="mt-8 font-display text-2xl font-semibold">Practical AI. <span className="font-accent font-medium italic text-[#C9A227]">Principled growth.</span></p>
         </div>
 
         <div ref={ref} className="relative min-w-0">

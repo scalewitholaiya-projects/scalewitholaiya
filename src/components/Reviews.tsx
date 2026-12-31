@@ -12,7 +12,7 @@ const Reviews = () => (
           <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Ask the People I’ve Worked With</h2>
           <p className="mt-4 text-lg text-muted-foreground">Pick a question. They’ll answer it in their own words.</p>
         </header>
-        <ReviewWall />
+        <ReviewWall home />
         <div className="mt-12 text-center">
           <Button asChild size="lg" variant="outline"><Link href="/diary/reviews">Read every review <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
           <p className="mt-5 text-sm text-muted-foreground">We built this review wall ourselves, like every free tool on this website.</p>

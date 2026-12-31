@@ -41,3 +41,9 @@ export const siteReviews: Review[] = [
   {"id": "site-kelani-monsuroh", "name": "Kelani Monsuroh", "title": "", "quote": "When I first heard about his business strategy, which focused primarily on Muslims, I was quite skeptical. But he has shown us that, as Muslims, we can actually achieve far beyond that. His brand is not just a business; it is also a means of elevating the Ummah.", "highlight": "we can actually achieve far beyond that", "topics": ["trust"], "rating": 5, "order": 150},
   {"id": "site-toriqatullah-sanni", "name": "Toriqatullah Sanni", "title": "Team Member", "quote": "Scale with Olaiya is the definition of exceptional. As a team member, I used to view visibility and growing of brand as a thing of luck but with Olaiya’s marketing strategy, focus, and Allah's will, positioning your brand exceptionally will become exceptionally easier.", "highlight": "the definition of exceptional", "topics": ["work"], "rating": null, "order": 160},
 ];
+
+/** The website's own reviews that also show on the homepage, chosen because any business owner can relate to them. */
+const homepageReviews = ['site-peritus-engineering', 'site-plushsteaddecor', 'site-oyebode-ismatu-llah-titilope', 'site-kaosarat-azeez', 'site-zainab-abdulakeem', 'site-alaan-digitals'];
+
+/** A review added in the admin has no "site-" at the start of its id, so new ones always show on the homepage. */
+export const onHomepage = (review: Review) => !review.id.startsWith('site-') || homepageReviews.includes(review.id);

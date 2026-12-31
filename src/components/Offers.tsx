@@ -11,20 +11,20 @@ import { auditBack, carePlans, packages, startSmall } from "@/content/pricing";
 const training = {
     icon: GraduationCap,
     title: 'AI Training & Workshops',
-    summary: 'Practical sessions that show you and your team how to use AI safely in your daily work.',
+    summary: 'Practical sessions that show you and your front desk how to use AI safely in daily work.',
     includes: [
-        'Examples from your own business',
+        'Examples from your own practice',
         'Ready-to-use prompts and simple guides',
-        'Online or in person',
+        'Online, or in person with travel agreed first',
     ],
-    bestFor: 'Owners and teams who want to use AI themselves.',
+    bestFor: 'Practice teams who want to use AI themselves.',
 };
 
 const [audit, engine, managed] = services;
 // The prices come from the Services page, so the two always match.
 const workshop = startSmall.find((item) => item.name === 'AI Workshop for Teams')!;
 const offers = [
-    { ...audit, includes: [...audit.includes, auditBack], price: startSmall.find((item) => item.name === audit.title)!.prices[0].price, unit: 'for one business', fixed: true },
+    { ...audit, includes: [...audit.includes, auditBack], price: startSmall.find((item) => item.name === audit.title)!.prices[0].price, unit: 'for one practice', fixed: true },
     { ...engine, price: packages[0].price, unit: 'to set up', fixed: false },
     { ...training, price: workshop.prices[0].price, unit: 'for a team of 2 to 10', fixed: false },
     { ...managed, price: carePlans.find((p) => p.name === 'Essential Care')!.price.split(' to ')[0], unit: 'a month', fixed: false },
@@ -35,8 +35,8 @@ const Offers = () => (
         <section id="services" className="ambient scroll-mt-24 py-20" style={{ '--animation-delay': '0.6s' } as React.CSSProperties}>
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 <header className="text-center mb-12 max-w-3xl mx-auto">
-                    <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">AI Solutions for Your Business</h2>
-                    <p className="mt-4 text-lg text-muted-foreground">Four ways to put AI to work, from finding what to fix first to running it for you.</p>
+                    <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">AI Services for Your Practice</h2>
+                    <p className="mt-4 text-lg text-muted-foreground">Four ways to stop enquiries slipping away, from finding what to fix first to running the system for you.</p>
                 </header>
 
                 <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2">

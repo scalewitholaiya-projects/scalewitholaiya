@@ -8,7 +8,7 @@ const processSteps = [
     {
         phase: 1,
         title: "Find the leaks",
-        description: "We start with your business, not the tools. Together we look at how customers find you, how fast enquiries are answered and where sales slip away, then agree what to fix first.",
+        description: "We start with your practice, not the tools. Together we look at where braces, aligner and implant enquiries come in, how fast they’re answered and where people go quiet, then agree what to fix first.",
         details: [
             "Review of your enquiries and follow-up",
             "A clear list of what to fix first",
@@ -20,10 +20,10 @@ const processSteps = [
     {
         phase: 2,
         title: "Build and test",
-        description: "We set up the AI and automation your plan calls for, such as faster replies, follow-up messages and one place to track every lead. You see it working and give feedback before customers do.",
+        description: "We set up what your plan calls for: quick replies, follow-up messages and one place to track every enquiry. You and your front desk see it working and give feedback before any patient does.",
         details: [
             "Scope and price agreed before we start",
-            "Replies written in your own voice",
+            "Replies written in your practice’s voice",
             "Tested with you before launch"
         ],
         icon: Wrench,
@@ -32,7 +32,7 @@ const processSteps = [
     {
         phase: 3,
         title: "Hand over and improve",
-        description: "We launch, train your team and write down how everything works, so you are never left guessing. If you want ongoing help, we can manage and improve the system with you.",
+        description: "We launch, train your front desk and write down how everything works, so you are never left guessing. If you want ongoing help, we can manage and improve the system with you.",
         details: [
             "Training for you and your team",
             "Simple written guides",

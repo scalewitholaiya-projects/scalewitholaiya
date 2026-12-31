@@ -80,7 +80,7 @@ export default function Contact() {
                 Get Practical AI Ideas in Your <span className="font-semibold text-primary">Inbox</span>
               </h2>
               <p className="text-xl text-muted-foreground leading-relaxed mb-8">
-                Simple ways to use AI to win customers, follow up and save time. No spam.
+                Simple ways to answer enquiries faster, follow up and save your team time. No spam.
               </p>
               
               <div className="space-y-4 mb-8">
@@ -90,8 +90,9 @@ export default function Contact() {
                     </div>
                     <div>
                       <h4 className="font-semibold text-lg">WhatsApp</h4>
-                      <a href="https://wa.me/2348100985574" target="_blank" rel="noopener noreferrer" className="text-primary font-medium hover:underline">08100985574</a>
-                      <div className="text-muted-foreground text-sm">Mon to Thu 9am to 6pm, Fri 9am to 11am (Lagos time)</div>
+                      <a href="https://wa.me/2348100985574" target="_blank" rel="noopener noreferrer" className="text-primary font-medium hover:underline">+234 810 098 5574</a>
+                      <div className="text-muted-foreground text-sm">UAE time: Mon to Thu 12 noon to 9pm, Fri 12 noon to 2pm</div>
+                      <div className="text-muted-foreground text-sm">Saudi time: Mon to Thu 11am to 8pm, Fri 11am to 1pm</div>
                     </div>
                   </div>
                   
@@ -111,9 +112,9 @@ export default function Contact() {
                       <MapPin className="w-7 h-7" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-lg">Based In</h4>
-                      <p className="font-medium text-primary">Lagos, Nigeria</p>
-                      <div className="text-muted-foreground text-sm">Available for consultations worldwide</div>
+                      <h4 className="font-semibold text-lg">Who I Serve</h4>
+                      <p className="font-medium text-primary">Private dental practices in Dubai, the UAE and Saudi Arabia</p>
+                      <div className="text-muted-foreground text-sm">Online, from Lagos</div>
                     </div>
                   </div>
               </div>
@@ -123,7 +124,7 @@ export default function Contact() {
             <div className="anim d-3 dark:glass-card rounded-3xl p-8">
               <div className="mb-8">
                 <h3 className="text-2xl font-semibold mb-2">Subscribe to the Newsletter</h3>
-                <p className="text-muted-foreground">Join business owners learning to grow with practical AI.</p>
+                <p className="text-muted-foreground">Practical AI for owners who want more enquiries to become visits.</p>
               </div>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">

@@ -63,7 +63,7 @@ const Events = ({ onEventsPage = false }: { onEventsPage?: boolean }) => {
                         </div>
                         <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">{onEventsPage ? 'Upcoming events' : 'Learn AI Live With Me'}</h2>
                         <p className="mt-4 text-lg text-muted-foreground">
-                            {onEventsPage ? 'New dates appear here as they are booked. Tap a highlighted day to see what’s on.' : 'AI webinars, workshops and open Q&A for business owners and teams. New dates appear here as they are booked.'}
+                            {onEventsPage ? 'New dates appear here as they are booked. Tap a highlighted day to see what’s on.' : 'AI webinars, workshops and open Q&A for practice owners and their teams. New dates appear here as they are booked.'}
                         </p>
                     </header>
 
