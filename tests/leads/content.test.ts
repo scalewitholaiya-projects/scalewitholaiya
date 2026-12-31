@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import { GOES, KINDS, START_HERE, TOOL_WORDS, WEEKS } from '../../src/content/calendar.ts';
 import { PAGES } from '../../src/content/business.ts';
+import { INSTEAD, ON_HOLD, PUBLIC, isPublic, openTool, type ToolId } from '../../src/content/tool-state.ts';
 import { businessStep, numbersOf, recordsOf, type Docs } from '../../src/lib/leads/business.ts';
 import { mayGoOut, peopleIn, toTakeDown, toolOfWeek, weekToShow } from '../../src/lib/leads/content-plan.ts';
 import { add, weekdayOf } from '../../src/lib/leads/days.ts';
@@ -16,7 +17,7 @@ const FIRST = '2027-01-04_1', STREET = '2027-01-11_2';
 describe('the thirteen weeks', () => {
   test('thirteen Mondays in a row, and every tool has a week', () => {
     assert.equal(WEEKS.length, 13); WEEKS.forEach((w, i) => { assert.equal(weekdayOf(w.monday), 1); if (i) assert.equal(w.monday, add(WEEKS[i - 1].monday, 7)); assert.ok(w.tool || w.about); });
-    const tools = WEEKS.flatMap((w) => w.tool ?? []); assert.equal(new Set(tools).size, 7); assert.equal(tools.length, 7); assert.deepEqual(new Set(Object.keys(TOOL_WORDS)), new Set(tools)); for (const t of tools) assert.ok(PAGES.some(([p]) => p === t));
+    const tools = WEEKS.flatMap((w) => w.tool ?? []); assert.equal(new Set(tools).size, 7); assert.equal(tools.length, 7); assert.deepEqual(new Set(Object.keys(TOOL_WORDS)), new Set(tools)); for (const t of tools) assert.ok(isPublic(openTool(t)) && PAGES.some(([p]) => p === openTool(t)));
   });
   test('it adds up to the plan: videos, lessons, interviews, pictures and newsletters', () => {
     const n = (...kinds: string[]) => WEEKS.flatMap((w) => w.posts).filter((p) => kinds.includes(p.kind)).length;
@@ -24,7 +25,7 @@ describe('the thirteen weeks', () => {
     for (const w of WEEKS) { assert.ok(w.min <= 345); for (const p of w.posts) { assert.ok(p.day >= 0 && p.day < 7 && p.kind in KINDS && p.kind in GOES); if (!w.tool && p.words) assert.equal(p.words, 'video'); } }
   });
   test('the words are plain, honest and point to one tool', () => {
-    for (const t of Object.values(TOOL_WORDS)) { assert.ok(t.post.includes(t.name) || t.name === 'Ready-Made Prompts'); assert.match(t.script, /scalewitholaiya\.com/); assert.equal(t.gives.length, 3); }
+    for (const [id, t] of Object.entries(TOOL_WORDS)) { const leads = TOOL_WORDS[openTool(id as ToolId)].name; assert.ok(t.post.includes(leads) || leads === 'Ready-Made Prompts'); if (INSTEAD[id as ToolId]) assert.ok(![t.post, t.video, t.status, t.script].join(' ').includes(t.name), id); assert.match(t.script, /scalewitholaiya\.com/); assert.equal(t.gives.length, 3); }
     for (const f of ['src/content/calendar.ts', 'src/lib/leads/content-plan.ts', 'src/components/business/ContentDesk.tsx']) { const words = readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'); assert.doesNotMatch(words, /[—–]/, f); assert.doesNotMatch(words, /guaranteed results|free audit/i, f); }
     assert.match(START_HERE, /first call is free/);
   });
@@ -32,14 +33,14 @@ describe('the thirteen weeks', () => {
 
 describe('the tool of the week', () => {
   test('it changes at midnight in Lagos, and stops outside the plan', () => {
-    assert.equal(toolOfWeek({}, at('2026-12-30')), undefined); assert.equal(toolOfWeek({}, Date.parse('2027-01-03T22:59:00Z')), undefined); assert.equal(toolOfWeek({}, Date.parse('2027-01-03T23:00:00Z')), 'diagnostic');
-    assert.equal(toolOfWeek({}, at('2027-01-10')), 'diagnostic'); assert.equal(toolOfWeek({}, at('2027-01-11')), 'assessment'); assert.equal(toolOfWeek({}, at('2027-03-02')), undefined); assert.equal(toolOfWeek({}, at('2027-05-01')), undefined);
+    assert.equal(toolOfWeek({}, at('2026-12-30')), undefined); assert.equal(toolOfWeek({}, Date.parse('2027-01-03T22:59:00Z')), undefined); assert.equal(toolOfWeek({}, Date.parse('2027-01-03T23:00:00Z')), 'calculator');
+    assert.equal(toolOfWeek({}, at('2027-01-10')), 'calculator'); assert.equal(toolOfWeek({}, at('2027-01-18')), openTool(WEEKS[2].tool!)); assert.equal(toolOfWeek({}, at('2027-03-02')), undefined); assert.equal(toolOfWeek({}, at('2027-05-01')), undefined);
   });
   test('he chooses it only for a week the plan leaves open', () => {
     const d: Docs = {}, w = press(d, 'weekTool', { week: '2027-03-01', tool: 'calculator' }).weeks.find((x) => x.monday === '2027-03-01')!;
     assert.equal(w.tool, 'calculator'); assert.equal(w.chosen, true); assert.equal(toolOfWeek(d, at('2027-03-02')), 'calculator'); assert.equal(w.posts.find((p) => p.kind === 'short')!.words, TOOL_WORDS.calculator.video);
     press(d, 'weekTool', { week: '2027-03-01', tool: '' }); assert.equal(toolOfWeek(d, at('2027-03-02')), undefined);
-    assert.throws(() => press(d, 'weekTool', { week: '2027-01-04', tool: 'offer' }), /already/); assert.throws(() => press(d, 'weekTool', { week: '2027-03-01', tool: 'constructor' }), /list/); assert.throws(() => press(d, 'weekTool', { week: '2027-03-02', tool: 'offer' }), /week/);
+    assert.throws(() => press(d, 'weekTool', { week: '2027-01-04', tool: 'offer' }), /already/); assert.throws(() => press(d, 'weekTool', { week: '2027-03-01', tool: 'constructor' }), /list/); for (const tool of [...ON_HOLD, 'assessment']) assert.throws(() => press(d, 'weekTool', { week: '2027-03-01', tool }), /list/); assert.throws(() => press(d, 'weekTool', { week: '2027-03-02', tool: 'offer' }), /week/);
   });
   test('a broken record never breaks the free tools page', () => { assert.equal(toolOfWeek({ content: { tools: { '2027-03-01': 'nonsense' } } }, at('2027-03-02')), undefined); assert.equal(toolOfWeek({ content: {} }, at('2027-03-02')), undefined); });
 });
@@ -80,6 +81,15 @@ describe('people who were filmed', () => {
   });
 });
 
-test('the short addresses lead to the right tools', () => { const c = readFileSync(new URL('../../next.config.ts', import.meta.url), 'utf8'); assert.match(c, /'\/plan', destination: '\/diagnostic'/); assert.match(c, /'\/check', destination: '\/assessment'/); });
+test('the short addresses lead to the right tools', () => { const c = readFileSync(new URL('../../next.config.ts', import.meta.url), 'utf8'); assert.match(c, /'\/plan', destination: '\/shop'/); assert.match(c, /'\/check', destination: '\/assessment'/); });
+
+describe('free tools on hold', () => {
+  test('three are public, the Business Check needs its link, and three wait', () => { assert.deepEqual([[...PUBLIC].sort(), [...ON_HOLD].sort(), isPublic('assessment')], [['calculator', 'prompts', 'website-check'], ['checklist', 'diagnostic', 'offer'], false]); });
+  test('nothing people read sends them to a tool that waits', () => {
+    const files = ['src/components/AiNews.tsx', 'src/components/Footer.tsx', 'src/content/ai-in-business.ts', 'src/content/series.ts', 'src/content/lead-emails.ts', 'src/content/business.ts', 'src/app/sitemap.ts', ...['assessment', 'calculator', 'prompts', 'website-check'].map((t) => `tools/free-tools/src/${t}/app.ts`)];
+    const map = readFileSync(new URL('../../src/app/sitemap.ts', import.meta.url), 'utf8'); for (const t of [...ON_HOLD, 'assessment']) assert.ok(!map.includes(`'${t}'`), t);
+    for (const f of files) assert.doesNotMatch(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'), /(href(=|: ?)["']|\/\/www\.scalewitholaiya\.com|LINKS\.|\[')\/?(offer|checklist|diagnostic)\b/, f);
+  });
+});
 
 test('his choice of tool is kept for five minutes, because reading it fresh stops the free tools page from refreshing', () => { assert.match(readFileSync(new URL('../../src/lib/this-week.ts', import.meta.url), 'utf8'), /unstable_cache\(.*revalidate: 300/); });

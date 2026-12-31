@@ -62,8 +62,8 @@ describe('the score', () => {
   test('a lead moved by hand keeps its group', () => assert.equal(score(lead({}, { manual: { group: 'hot', reason: 'Met at an event', at: '' } })).group, 'hot'));
   test('the service follows the table in the plan', () => {
     const s = (a: object) => service(lead(a));
-    assert.match(s({ help: 'self' }), /Free tools/); assert.match(s({ help: 'teach', team: '1' }), /Strategy Session/); assert.match(s({ help: 'teach', team: '3-10' }), /workshop/);
-    assert.match(s({ help: 'unsure' }), /Audit/); assert.match(s({ help: 'build', problem: 'replies' }), /Starter/); assert.match(s({ help: 'build', problem: 'enquiries' }), /Accelerator/); assert.match(s({ help: 'build', team: '50+' }), /Transformation/);
+    assert.match(s({ help: 'self' }), /Free tools/); assert.match(s({ help: 'teach', team: '1' }), /One-Sitting Practice Plan/); assert.match(s({ help: 'teach', team: '3-10' }), /AI-Ready Practice Workshop/);
+    assert.match(s({ help: 'unsure' }), /Audit/); assert.match(s({ help: 'build', problem: 'replies' }), /Never-Closed Front Desk, from \$3,214/); assert.match(s({ help: 'build', problem: 'enquiries' }), /Never-Forget Follow-Up System, from \$4,999/); assert.match(s({ help: 'build', team: '50+' }), /Self-Running Front Office, from \$10,000/);
   });
   test('prices in the form, the services and the Services page agree', () => {
     const help = QUESTIONS.find((q) => q.id === 'help')!.options.map((o) => o.label).join(' ');
@@ -253,8 +253,13 @@ describe('Grace: not known yet, and treated well', () => {
 
   test('an unfinished tool gets one reminder', async () => {
     await saveSettings({ sending: 'on' });
+    await run.toolStarted({ name: 'Grace', email: 'grace@example.com', tool: 'calculator', tips: false });
+    assert.deepEqual(await days('Grace', 30), ['1: Your Follow-Up Calculator is still open to you']);
+  });
+  test('a tool on hold gets no reminder, because it can’t be opened', async () => {
+    await saveSettings({ sending: 'on' });
     await run.toolStarted({ name: 'Grace', email: 'grace@example.com', tool: 'offer', tips: false });
-    assert.deepEqual(await days('Grace', 30), ['1: Your Offer Builder is still open to you']);
+    assert.deepEqual(await days('Grace', 30), []);
   });
   test('two blanks get one question', async () => {
     await saveSettings({ sending: 'on' });

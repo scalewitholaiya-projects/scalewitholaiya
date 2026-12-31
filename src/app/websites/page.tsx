@@ -10,6 +10,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Button } from '@/components/ui/button';
 import { giftFrom } from '@/content/brand-kits';
 import { BOOKING_LINK } from '@/content/booking';
+import { bare, mid } from '@/content/names';
 import { clientPrices, compareSites, discountRule, offers, quietLosses, steps, websiteFaqs, websites } from '@/content/websites';
 import { cn } from '@/lib/utils';
 
@@ -103,10 +104,10 @@ const WebsitesPage = () => (
           <div className="mt-10 grid gap-6 lg:grid-cols-3 lg:grid-rows-[repeat(5,auto)] lg:gap-y-0">
             {offers.map((offer) => (
               <article key={offer.key} className={cn('glow flex flex-col rounded-3xl bg-card p-6 sm:p-8 lg:row-span-5 lg:grid lg:grid-rows-subgrid', offer.main ? 'border-2 border-[#C9A227]' : 'border border-border')}>
-                <h3 className="font-sans text-base font-semibold text-primary">{offer.name}</h3>
-                <div className="mt-3">
-                  <p className="font-display text-3xl font-semibold leading-tight">{offer.hook}</p>
-                  <p className="mt-3 text-muted-foreground">{offer.bestFor}</p>
+                <p className="font-accent text-xl italic leading-snug text-primary">{offer.hook}</p>
+                <div className="mt-5">
+                  <h3 className="font-display text-3xl font-semibold leading-tight">{offer.name}</h3>
+                  <p className="mt-4 text-muted-foreground">{offer.bestFor}</p>
                 </div>
                 <div className="mt-6">
                   <p className="font-display text-5xl font-semibold lining-nums leading-none">{offer.price}</p>
@@ -127,7 +128,7 @@ const WebsitesPage = () => (
           <article className="glow mt-8 flex flex-col items-start gap-5 rounded-3xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:p-8">
             <div className="flex-grow">
               <h3 className="text-2xl font-semibold">Free with a package or workshop</h3>
-              <p className="mt-2 max-w-3xl text-muted-foreground">Any package or workshop of {giftFrom} comes with a one-page website as our gift, like the Landing Page. Patients see your smiles before they ever call. One for each practice.</p>
+              <p className="mt-2 max-w-3xl text-muted-foreground">Any package or workshop of {giftFrom} comes with a one-page website as our gift, like {mid(offers[0].name)}. Patients see your smiles before they ever call. One for each practice.</p>
             </div>
             <Button asChild size="lg" variant="outline" className="flex-shrink-0"><Link href="/pricing">See the Packages</Link></Button>
           </article>
@@ -137,7 +138,7 @@ const WebsitesPage = () => (
             <p className="mt-3 max-w-2xl text-lg text-muted-foreground">The exact limits, side by side, so you know what you’re paying for.</p>
             <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
               <table className="w-full table-fixed border-collapse text-xs sm:text-sm md:text-base">
-                <thead><tr className="border-b border-border"><th scope="col" className="w-[34%] p-3 text-left font-semibold sm:p-4">What you get</th>{offers.map((offer) => <th key={offer.key} scope="col" className={cn('px-1.5 py-4 text-center font-semibold sm:px-4', offer.main && 'bg-primary/10 text-primary')}>{offer.name}</th>)}</tr></thead>
+                <thead><tr className="border-b border-border"><th scope="col" className="w-[34%] p-3 text-left font-semibold sm:p-4">What you get</th>{offers.map((offer) => <th key={offer.key} scope="col" className={cn('px-1.5 py-4 text-center font-semibold max-[359px]:px-0.5 max-[359px]:text-[0.65rem] sm:px-4', offer.main && 'bg-primary/10 text-primary')}>{bare(offer.name)}</th>)}</tr></thead>
                 <tbody>
                   {compareSites.map(([name, ...values]) => (
                     <tr key={name} className="border-b border-border last:border-0">
@@ -155,7 +156,7 @@ const WebsitesPage = () => (
             <p className="mt-3 max-w-2xl text-lg text-muted-foreground">Bought a workshop or a package from us? You don’t pay the full price for a bigger website.</p>
             <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
               <table className="w-full table-fixed border-collapse text-sm sm:text-base">
-                <thead><tr className="border-b border-border"><th scope="col" className="w-[38%] p-3 sm:w-[42%] text-left font-semibold sm:p-4">Who it’s for</th>{(['site-full', 'site-crm'] as const).map((key) => <th key={key} scope="col" className="p-3 text-right font-semibold sm:p-4">{offers.find((offer) => offer.key === key)!.name}</th>)}</tr></thead>
+                <thead><tr className="border-b border-border"><th scope="col" className="w-[38%] p-3 sm:w-[42%] text-left font-semibold sm:p-4">Who it’s for</th>{(['site-full', 'site-crm'] as const).map((key) => <th key={key} scope="col" className="p-3 text-right font-semibold max-[359px]:px-1.5 sm:p-4">{offers.find((offer) => offer.key === key)!.name}</th>)}</tr></thead>
                 <tbody>
                   {clientPrices.map((row) => (
                     <tr key={row.who} className="border-b border-border last:border-0">

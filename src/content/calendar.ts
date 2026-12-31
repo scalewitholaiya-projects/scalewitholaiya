@@ -1,21 +1,22 @@
 // Module 2: thirteen weeks of content, one free tool at a time. Ismail can change every title, day and word in his admin, and his words win.
-import type { ToolId } from './free-tools.ts';
+import type { ToolId } from './tool-state.ts';
 
+/** The four tools that aren't public keep their weeks and ideas. Their words lead to the tool in INSTEAD (tool-state.ts), so nobody is sent to a page that isn't there. */
 /** The words that go out with a tool's picture post, its short videos and its WhatsApp status, and what each tool gives someone. */
 export const TOOL_WORDS: Record<ToolId, { name: string; post: string; video: string; status: string; /** What to say in the desk video, about 45 seconds. */ script: string; gives: [string, string, string] }> = {
   diagnostic: {
     name: '30-Day Growth Plan', gives: ['One thing to do first', 'A simple plan for 30 days', 'A number that shows if it worked'],
-    post: 'You don’t need ten goals for January. You need one that you finish.\n\nSwipe for a simple way to choose it. If you’re stuck between two, start with the place where customers slip away.\n\nWhat’s your one thing this month? Tell me below.\n\nThe free 30-Day Growth Plan is at the link in my profile.\n\n#SmallBusinessNigeria #BusinessGrowth #ScaleWithOlaiya',
-    video: 'Pick one thing and give it 30 days. The free 30-Day Growth Plan helps you choose. Link in my profile.',
-    status: 'Trying to fix everything this January? Pick one thing. This free plan helps you choose it:',
-    script: 'Don’t try to fix your whole business this January.\n\nIf you write down ten goals, you’ll start ten things. Pick one.\n\nAsk yourself where customers slip away first. Do too few people ask? Do you reply late? Or do they ask the price, then go quiet?\n\nFix that one for 30 days. Write down one number to watch, such as how many people got a reply the same day.\n\nI made a free tool that helps you choose. You answer some questions, and it gives you one plan: what to do first, and how to tell if it worked. It’s the 30-Day Growth Plan, on scalewitholaiya.com.',
+    post: 'You don’t need ten goals for January. You need one that you finish.\n\nSwipe for a simple way to choose it. If you’re stuck between two, start with the place where customers slip away.\n\nWhat’s your one thing this month? Tell me below.\n\nThe free Follow-Up Calculator can help you choose. It’s at the link in my profile.\n\n#SmallBusinessNigeria #BusinessGrowth #ScaleWithOlaiya',
+    video: 'Pick one thing and give it 30 days. The free Follow-Up Calculator shows what one of them could be worth. Link in my profile.',
+    status: 'Trying to fix everything this January? Pick one thing. See what following up could be worth:',
+    script: 'Don’t try to fix your whole business this January.\n\nIf you write down ten goals, you’ll start ten things. Pick one.\n\nAsk yourself where customers slip away first. Do too few people ask? Do you reply late? Or do they ask the price, then go quiet?\n\nFix that one for 30 days. Write down one number to watch, such as how many people got a reply the same day.\n\nIf you can’t choose, begin with the people who already asked. I made a free Follow-Up Calculator. Type in a few numbers, and it shows what a second message could be worth each month. It’s on scalewitholaiya.com.',
   },
   assessment: {
     name: 'Business Check', gives: ['Where customers may be slipping away', 'The first thing to fix', 'What to do for the next 30 days'],
-    post: 'Before you pay for an advert, look at your last five enquiries.\n\nDid you answer the same day? Did you write a second time? The empty box tells you what to fix first.\n\nTry it now and tell me which box was empty.\n\nThe free Business Check goes further. It’s 24 simple questions, at the link in my profile.\n\n#SmallBusinessNigeria #CustomerService #ScaleWithOlaiya',
-    video: 'How many customers are you losing without knowing it? The free Business Check shows you the first thing to fix. Link in my profile.',
-    status: 'Where did your last five enquiries go? This free check shows you what to fix first:',
-    script: 'Where did your last five enquiries go?\n\nNot the ones who bought. The others.\n\nDid you answer them the same day? Did you write a second time? Or did you mean to, and forget?\n\nBefore you look for more customers, keep the people who already asked.\n\nSo check your own business. It’s 24 simple questions, it’s free, and it shows you the first thing to fix. It’s the Business Check, on scalewitholaiya.com.',
+    post: 'Before you pay for an advert, look at your last five enquiries.\n\nDid you answer the same day? Did you write a second time? The empty box tells you what to fix first.\n\nTry it now and tell me which box was empty.\n\nThe free Follow-Up Calculator goes further. It shows what the quiet ones could be worth, at the link in my profile.\n\n#SmallBusinessNigeria #CustomerService #ScaleWithOlaiya',
+    video: 'How many customers are you losing without knowing it? The free Follow-Up Calculator shows what they could be worth. Link in my profile.',
+    status: 'Where did your last five enquiries go? See what following up could be worth:',
+    script: 'Where did your last five enquiries go?\n\nNot the ones who bought. The others.\n\nDid you answer them the same day? Did you write a second time? Or did you mean to, and forget?\n\nBefore you look for more customers, keep the people who already asked.\n\nSo look at your own numbers. The Follow-Up Calculator is free, and it shows what a second message could be worth each month. It’s on scalewitholaiya.com.',
   },
   calculator: {
     name: 'Follow-Up Calculator', gives: ['A picture of what slips away each month', 'What better follow-up could be worth', 'A sum you can test with your own numbers'],
@@ -40,17 +41,17 @@ export const TOOL_WORDS: Record<ToolId, { name: string; post: string; video: str
   },
   checklist: {
     name: 'Time Back Checklist', gives: ['The repeat job to hand over first', 'How much time you could get back', 'The parts a person should keep'],
-    post: 'Before you buy a tool, write down the job.\n\nOne page is enough: when it starts, the steps, and what finished looks like. Put a star beside the parts that need you, and hand over the rest.\n\nWhich job would you hand over first?\n\nThe free Time Back Checklist helps you choose. It’s at the link in my profile.\n\n#Productivity #SmallBusinessNigeria #ScaleWithOlaiya',
-    video: 'What job did you do five times today? Find the first one to hand over. Free checklist, link in my profile.',
-    status: 'What job did you do five times today? Find the first one to hand over:',
-    script: 'What job did you do five times today?\n\nThe same answer. The same invoice. The same reminder.\n\nBefore you buy any AI tool, do that job once more and write down each step. If a step needs your judgement, put a star beside it. Keep the stars, and hand over the rest.\n\nThe Time Back Checklist helps you find which job to hand over first, and how much time you could get back. It’s free, at scalewitholaiya.com/checklist.',
+    post: 'Before you buy a tool, write down the job.\n\nOne page is enough: when it starts, the steps, and what finished looks like. Put a star beside the parts that need you, and hand over the rest.\n\nWhich job would you hand over first?\n\nIf it’s typing the same answers, the free Ready-Made Prompts give you the words. They’re at the link in my profile.\n\n#Productivity #SmallBusinessNigeria #ScaleWithOlaiya',
+    video: 'What job did you do five times today? If it’s typing the same answers, start with words that are already written. Free, link in my profile.',
+    status: 'What job did you do five times today? If it’s typing the same answers, here are 24 ready-made ones, free:',
+    script: 'What job did you do five times today?\n\nThe same answer. The same invoice. The same reminder.\n\nBefore you buy any AI tool, do that job once more and write down each step. If a step needs your judgement, put a star beside it. Keep the stars, and hand over the rest.\n\nIf your job is typing the same answers, I’ve put 24 ready-made pieces of writing on my website. Pick one, add your details, and copy. They’re free, at scalewitholaiya.com/prompts.',
   },
   offer: {
     name: 'Offer Builder', gives: ['A clear promise your customers understand', 'A name, extras and a fair guarantee', 'Words ready to send today'],
-    post: '“Quality service at affordable prices” could be anybody’s business.\n\nSay who it’s for, what they get, and what to do next. The cleaner in these pictures is made up, but the idea works for any trade.\n\nWrite your new line below, and I’ll read it.\n\nThe free Offer Builder is at the link in my profile.\n\n#Marketing #SmallBusinessNigeria #ScaleWithOlaiya',
-    video: 'What makes you different? Say it so people can picture it. Free Offer Builder, link in my profile.',
-    status: 'When someone asks what you sell, what do you say? Build a clear answer, free:',
-    script: '“Quality service at affordable prices.” Whose business is that? It could be anybody’s.\n\nNow listen to this one. It’s made up. “We clean small offices in Lekki after closing time, so your team walks into a fresh office every morning.”\n\nIt could be the same cleaner doing the same work. But now you know who it’s for and what you get.\n\nTry it with your business. The free Offer Builder takes you through it, at scalewitholaiya.com/offer.',
+    post: '“Quality service at affordable prices” could be anybody’s business.\n\nSay who it’s for, what they get, and what to do next. The cleaner in these pictures is made up, but the idea works for any trade.\n\nWrite your new line below, and I’ll read it.\n\nThe free Website Check shows if your website says it clearly. It’s at the link in my profile.\n\n#Marketing #SmallBusinessNigeria #ScaleWithOlaiya',
+    video: 'What makes you different? Say it so people can picture it. Check if your website does, free. Link in my profile.',
+    status: 'When someone asks what you sell, what do you say? Check if your website says it too, free:',
+    script: '“Quality service at affordable prices.” Whose business is that? It could be anybody’s.\n\nNow listen to this one. It’s made up. “We clean small offices in Lekki after closing time, so your team walks into a fresh office every morning.”\n\nIt could be the same cleaner doing the same work. But now you know who it’s for and what you get.\n\nTry it with your business. Then type your address into the free Website Check, and see if a new customer would understand it. It’s on scalewitholaiya.com.',
   },
 };
 export const START_HERE = 'New here? I’m Ismail. I help business owners use AI in simple ways, so fewer customers slip away.\n\nIf you’re not sure where yours are going, send me a message. The first call is free. It takes 20 minutes, and we look for the first thing to fix.\n\n#SmallBusinessNigeria #AIForBusiness #ScaleWithOlaiya';
@@ -88,9 +89,9 @@ export const WEEKS: Week[] = [
     posts: [pic('What job did you do five times today?', 'post'), short(2, 'What job did you do five times today?', 'video'), street(5, 'Interview 5'), mail] },
   { monday: '2027-02-15', tool: 'offer', film: 'Lesson 3, a short one, and one clip from it', min: 210,
     posts: [pic('“Quality service at affordable prices.” Whose business is that?', 'post'), lesson('Lesson 3: Create an offer people want, using AI'), short(5, 'What makes you different?', 'video'), mail] },
-  { monday: '2027-02-22', about: 'All seven tools', film: 'One desk video', min: 210,
+  { monday: '2027-02-22', about: 'The free tools together', film: 'One desk video', min: 210,
     posts: [pic('What owners told me'), short(2, 'Which free tool fits you?'), street(5, 'Interview 6'), mail] },
-  { monday: '2027-03-01', about: 'The best of the seven', film: 'Two desk videos', min: 210,
+  { monday: '2027-03-01', about: 'The best of the free tools', film: 'Two desk videos', min: 210,
     posts: [pic('The Lost Patient Audit: what you get for $499'), short(2, 'First desk video', 'video'), short(5, 'Second desk video', 'video'), mail] },
   { monday: '2027-03-08', about: 'A week off', film: 'Nothing. Eid is expected about 10 March', min: 90,
     posts: [{ day: 2, kind: 'picture', title: 'A greeting for Eid, on the day itself' }, mail] },

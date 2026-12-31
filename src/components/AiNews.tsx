@@ -4,13 +4,13 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Lightbulb, Newspaper } from 'lucide-react';
 import type { Story } from '@/lib/ai-news';
 
-/** A question to act on, and the free tool that helps with it. */
+/** A question to act on, and the free tool or article that helps with it. */
 const challenges: Record<Story['theme'], { ask: string; href: string; tool: string }> = {
-  work: { ask: 'Which job in your business could AI start, so your people only have to finish it?', href: '/checklist', tool: 'Find a job to hand over' },
+  work: { ask: 'Which job in your business could AI start, so your people only have to finish it?', href: '/prompts', tool: 'Start with ready-made words' },
   customers: { ask: 'When a new customer messages you today, how long do they wait for a reply?', href: '/calculator', tool: 'See what follow-up is worth' },
-  selling: { ask: 'If someone asked an AI assistant for what you sell, would your offer be clear enough to choose?', href: '/offer', tool: 'Make your offer clearer' },
-  safety: { ask: 'Who in your business checks what goes into an AI tool, and what comes out?', href: '/checklist', tool: 'Check it’s safe to hand over' },
-  tools: { ask: 'What is one task in your business that this could change next year?', href: '/assessment', tool: 'Find what to fix first' },
+  selling: { ask: 'If someone asked an AI assistant for what you sell, would your offer be clear enough to choose?', href: '/website-check', tool: 'Check what your website says' },
+  safety: { ask: 'Who in your business checks what goes into an AI tool, and what comes out?', href: '/blog/what-ai-should-and-should-not-say-to-your-patients', tool: 'Read what AI should never say' },
+  tools: { ask: 'What is one task in your business that this could change next year?', href: '/calculator', tool: 'See what follow-up is worth' },
 };
 
 /** Today's story. If there isn't a good one, or the news can't be reached, nothing shows. */

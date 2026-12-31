@@ -1,4 +1,4 @@
-// Monthly Care, Light Care, the Starter without an assistant, and the three-part payment. Every person, bank and number here is made up.
+// Monthly Care, the Monthly Check-Up, the first package without its assistant, and the three-part payment. Every person, bank and number here is made up.
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { CARE, SCOPE, STAGES_OF, TESTS, careRange, type Block } from '../../src/content/papers.ts';
@@ -257,29 +257,29 @@ describe('the practice clients', () => {
   });
 });
 
-describe('Light Care', () => {
+describe('the Monthly Check-Up', () => {
   test('its limits, its papers and the website say the same', () => {
-    assert.equal(careRange('light'), '$100'); assert.equal(SERVICES.care.price, 100); assert.equal(carePlans[0].name, 'Light Care'); assert.equal(carePlans[0].price, '$100');
+    assert.equal(careRange('light'), '$100'); assert.equal(SERVICES.care.price, 100); assert.equal(carePlans[0].name, 'The Monthly Check-Up'); assert.equal(carePlans[0].price, '$100');
     const words = CARE.light.rows.flat().join(' '); assert.match(words, new RegExp(`Up to ${LIMITS.light.answers} answers`)); assert.match(words, new RegExp(`${LIMITS.light.help} minutes`)); assert.match(words, new RegExp(`within ${LIMITS.light.fixDays} working days`));
     for (const [key, limit] of Object.entries(LIMITS)) assert.ok(CARE[key], `${key} ${limit.every}`);
     assert.ok(CHECKLIST.length === 7);
     // The clients’ customers’ details stay with the clients: no real chats, and no records to tidy.
     assert.doesNotMatch(JSON.stringify([CHECKLIST, KINDS, CARE, carePlans]), /real (assistant )?chats|tidied|tidy-up|records kept/i); assert.match(CHECKLIST[1], /made-up patient/);
-    assert.ok(CARE.growth.rows.some(([a]) => carePlans.find((p) => p.name === 'Growth Care')!.includes[2].endsWith(`: ${a[0].toLowerCase()}${a.slice(1)}`))); assert.equal(LIMITS.growth.tidy, 1); assert.equal(KINDS.tidy, 'Enquiries counted');
+    assert.ok(CARE.growth.rows.some(([a]) => carePlans.find((p) => p.name === 'The Check-Up and Polish')!.includes[2].endsWith(`: ${a[0].toLowerCase()}${a.slice(1)}`))); assert.equal(LIMITS.growth.tidy, 1); assert.equal(KINDS.tidy, 'Enquiries counted');
   });
-  test('its price is exactly $100, and it is only for a Starter', async () => {
-    const c = await client('Bola', 'accelerator'); await assert.rejects(c.press('paperPlan', { plan: { care: 'light', carePrice: 150 } }), /Light Care is \$100 a month/);
-    await c.press('paperPlan', { plan: { care: 'light', carePrice: 100 } }); assert.ok(draw(await c.now()).missing.some((m) => /only for a Starter/.test(m)));
-    const s = await client('Bisi', 'starter'); await s.press('paperPlan', { plan: { care: 'light', carePrice: 100 } }); assert.equal(draw(await s.now()).missing.some((m) => /only for a Starter/.test(m)), false);
+  test('its price is exactly $100, and it is only for the first package', async () => {
+    const c = await client('Bola', 'accelerator'); await assert.rejects(c.press('paperPlan', { plan: { care: 'light', carePrice: 150 } }), /The Monthly Check-Up is \$100 a month/);
+    await c.press('paperPlan', { plan: { care: 'light', carePrice: 100 } }); assert.ok(draw(await c.now()).missing.some((m) => /only for the Never-Closed Front Desk/.test(m)));
+    const s = await client('Bisi', 'starter'); await s.press('paperPlan', { plan: { care: 'light', carePrice: 100 } }); assert.equal(draw(await s.now()).missing.some((m) => /only for the Never-Closed Front Desk/.test(m)), false);
   });
-  test('a quotation for a bigger plan can’t go at the Light price', async () => {
+  test('a quotation for a bigger plan can’t go at the smallest price', async () => {
     const c = await client('Tola', 'care'); await c.press('paperPlan', { plan: { care: 'essential' } });
-    assert.ok(draw(await c.now()).missing.some((m) => /Essential Care is between \$300 and \$500/.test(m)));
+    assert.ok(draw(await c.now()).missing.some((m) => /The Weekly Check-Up is between \$300 and \$500/.test(m)));
   });
 });
 
 const wordsOf = (b: Block[]) => JSON.stringify(b);
-describe('the Starter without an assistant', () => {
+describe('the first package without its assistant', () => {
   test('its papers never promise one', async () => {
     const c = await client('Dayo', 'smaller', 'USD', { startOn: inDays(20) }), made = draw(await c.now()).made, proposal = wordsOf(made[0].blocks), agreement = wordsOf(made[1].blocks);
     assert.doesNotMatch(proposal, /your assistant|the assistant answers|AI assistant may answer/i); assert.match(proposal, /It has no AI assistant/); assert.match(agreement, /has no AI assistant. If we agree in writing to add one later/);
@@ -332,8 +332,8 @@ describe('paying in three parts', () => {
   test('an audit still comes off the first part', async () => {
     const c = await three(); await c.press('deal', { auditPaid: true }); assert.deepEqual(lineUp(await c.now(), await getBilling()).map((x) => x.amount), [786.6, 964.2, 964.2]);
   });
-  test('is only for a full Starter, and stays put once an invoice has gone', async () => {
-    const c = await client('Ife', 'accelerator'); await assert.rejects(c.press('deal', { three: true }), /full Starter/);
+  test('is only for the first package with its assistant, and stays put once an invoice has gone', async () => {
+    const c = await client('Ife', 'accelerator'); await assert.rejects(c.press('deal', { three: true }), /only for the first package/);
     const s = await three(); await s.press('proposalSent', { holdsUntil: inDays(9) }); await s.press('agreed'); await s.press('paperSent'); await s.press('signed');
     await assert.rejects(s.press('deal', { three: false }), /stay as they are|gone out/);
     const o = await three(); await o.press('deal', { service: 'accelerator' }); assert.equal((await o.now()).deal!.three, undefined);

@@ -104,7 +104,7 @@ export const seriesList: Series[] = [
       'The orthodontist who sends the price and never hears back',
       'Three inboxes, and nobody watching all of them',
     ],
-    tool: { href: '/assessment', title: 'Business Check', text: 'Start with your own practice. Answer 24 simple questions to see where you may be losing patients, and what to fix first.', button: 'Check My Practice Free' },
+    tool: { href: '/website-check', title: 'Website Check', text: 'Start with your own practice. Type your web address and see what a new patient would notice, and what to fix first.', button: 'Check My Website Free' },
   },
   {
     slug: 'building-ai-in-public',
@@ -140,7 +140,7 @@ export const seriesList: Series[] = [
       'A kind second message for the patient who went quiet',
       'One list, so no enquiry gets lost in someone’s phone',
     ],
-    tool: { href: '/checklist', title: 'Time Back Checklist', text: 'Which question does your front desk answer again and again? Find the first job to hand over, and how much time you could get back.', button: 'Find a Job to Hand Over' },
+    tool: { href: '/prompts', title: 'Ready-Made Prompts', text: 'Which message does your front desk type again and again? Pick a ready-made one, add your own details, and copy it.', button: 'Get the Free Prompts' },
   },
 ];
 

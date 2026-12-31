@@ -22,7 +22,7 @@ const build = (days: number[], two: string, three: string, after = AFTER): Step[
   { key: 'handover', name: 'Stage 4: final handover', day: days[5], tell: true },
   ...after,
 ];
-/** A Transformation has no usual days: each date is agreed with the client and typed in. */
+/** The biggest package has no usual days: each date is agreed with the client and typed in. */
 export const STEPS: Record<Build, Step[]> = {
   starter: build([4, 8, 10, 11, 15, 16], 'set-up', 'assistant and follow-up'),
   smaller: build([4, 8, 10, 11, 15, 16], 'set-up', 'follow-up', NO_AI),

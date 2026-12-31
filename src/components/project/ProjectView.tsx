@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2 } from 'lucide-react';
 import { CopyButton, type Act, type Card } from '@/components/leads/shared';
 import { Button } from '@/components/ui/button';
-import { SERVICES } from '@/content/sales';
+import { saleName } from '@/lib/leads/deal';
 import { lagosDay } from '@/lib/leads/score';
 import type { Billing } from '@/lib/leads/types';
 import { PHASES, allPassed, approved, clientUpdate, dayCount, looksOf, nameOf, openAccess, phaseOf, planOfWork, testState, testsOf, type Planned, type Project, type Tab } from '@/lib/leads/work-plan';
@@ -50,7 +50,7 @@ export function ProjectView({ p, card, act: send, billing, onBack, start = 'date
 
       <header className="overflow-hidden rounded-3xl bg-[#0F1B2D] px-6 py-7 text-[#FAF8F3] sm:px-9 sm:py-9">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
-          <div className="min-w-0"><p className="text-sm font-semibold text-[#C9A227]">{SERVICES[service].name}</p><h1 className="mt-1.5 font-display text-4xl font-semibold leading-none sm:text-5xl">{nameOf(lead)}</h1>
+          <div className="min-w-0"><p className="text-sm font-semibold text-[#C9A227]">{saleName(sale)}</p><h1 className="mt-1.5 font-display text-4xl font-semibold leading-none sm:text-5xl">{nameOf(lead)}</h1>
             <p className="mt-3 text-sm text-[#FAF8F3]/75">{[work.decides && `${work.decides} decides`, work.keeper && `${work.keeper} looks after it`].filter(Boolean).join('. ')}{work.decides || work.keeper ? '.' : ''}</p></div>
           <div className="text-left sm:text-right"><p className="font-display text-4xl font-semibold leading-none lining-nums">{phase === 'finished' ? 'Finished' : work.dates.handover?.done ? 'Handed over' : days ? `Day ${days.day}${days.of >= days.day ? ` of ${days.of}` : ''}` : `Starts ${short(work.start)}`}</p><p className="mt-2 text-sm text-[#FAF8F3]/75">{phase === 'finished' ? 'Every step is done' : work.dates.handover?.done ? `On ${short(work.dates.handover.done)}` : PHASES[phase]}</p></div>
         </div>

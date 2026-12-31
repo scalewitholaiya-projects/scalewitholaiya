@@ -23,7 +23,7 @@ const TermsPage = () => (
 
     <LegalSection title="2. What we offer">
       <p>
-        We offer AI training and workshops, the Lost Patient Audit, strategy sessions, websites, AI growth systems, managed AI services, events and
+        We offer AI training and workshops, the Lost Patient Audit, one-to-one sessions such as the One-Sitting Practice Plan, websites, AI growth systems, Monthly Care, events and
         business resources. What is included in your service is what we describe on this website or agree with you in writing.
         A written agreement signed with you comes first if it differs from these terms.
       </p>
@@ -41,7 +41,7 @@ const TermsPage = () => (
 
     <LegalSection title="4. Refunds, cancellations and rescheduling">
       <p>We want this to be fair to both sides. To cancel, reschedule or ask for a refund, email or WhatsApp us using the details below.</p>
-      <h3 className="text-lg font-semibold text-foreground">One-to-one sessions</h3>
+      <h3 className="text-lg font-semibold text-foreground">One-to-one sessions, such as the One-Sitting Practice Plan</h3>
       <ul className={legalList}>
         <li>Cancel at least 48 hours before your session and we will refund you in full.</li>
         <li>With less than 48 hours’ notice, we do not normally give a refund, but you can move your session once at no extra cost.</li>

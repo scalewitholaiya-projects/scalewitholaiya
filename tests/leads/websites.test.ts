@@ -74,7 +74,7 @@ describe('the prices', () => {
   test('the rule and the free page are said plainly, and the old offer is gone', () => {
     const all = JSON.stringify([websiteFaqs, startSmall, offers]);
     assert.doesNotMatch(all, /\$200\b|[Ss]imple [Ww]ebsite/);
-    assert.match(discountRule, /session, an audit or Monthly Care on its own doesn’t bring one/);
+    assert.match(discountRule, /One-Sitting Practice Plan, an audit or Monthly Care on its own doesn’t bring one/);
     assert.match(freeWebsiteAnswer, /one-page website/); assert.match(freeWebsiteAnswer, /websites we sell don’t come with one/);
     assert.ok(all.includes('$2,012.50') && all.includes('$4,025') && all.includes('$750'));
   });
@@ -145,34 +145,34 @@ describe('the quotation', () => {
       assert.ok(draw(await c.now()).missing.length, service);
     }
   });
-  test('the Full Website is paid in two halves, and each invoice goes by itself at its moment', async () => {
+  test('the full website is paid in two halves, and each invoice goes by itself at its moment', async () => {
     const c = await person(); await c.bought('workshop-online'); await c.site('site-full'); await c.press('paperSend');
     assert.match(toClients()[0].text, /The price: \$750/);
     const page = await c.page('quotation'); assert.match(page.note.join(' '), /You’ll owe \$750\.00, in two halves\. The first invoice, for \$375\.00/);
     await c.yes('quotation');
     let d = await c.deal(); const mine = () => d.payments.filter((p) => p.sale === d.sale);
-    assert.deepEqual(mine().map((p) => [p.what, p.amount]), [['First half of Full Website, with your 50% client discount', 375]]);
+    assert.deepEqual(mine().map((p) => [p.what, p.amount]), [['First half of the Website Patients Trust, with your 50% client discount', 375]]);
     const [next] = lineUp(await c.now(), await getBilling()); assert.deepEqual([next.amount, next.when, next.why, next.ready], [375, 'when they’ve checked their website', 'when you’ve checked your website, before we hand it over', undefined]);
     await assert.rejects(c.press('deal', { had: 'none' }), /gone out|agreed to a price/);
     await c.press('reached', { part: 1 }); d = await c.deal();
     assert.deepEqual(mine().map((p) => p.amount), [375, 375]);
     assert.ok((await c.now()).history.some((h) => h.text === 'They checked their website'));
   });
-  test('the Landing Page is one payment, and it asks for the day and the hosting', async () => {
+  test('the one-page website is one payment, and it asks for the day and the hosting', async () => {
     const c = await person('NGN'); await c.press('deal', { service: 'site-page', currency: 'NGN' }); await c.press('naira');
     assert.deepEqual(draw(await c.now()).missing, ['the day the page is ready', 'what a web address and hosting cost a year']);
     await c.site('site-page'); await c.press('paperSend'); await c.yes('quotation');
-    assert.deepEqual((await c.deal()).payments.map((p) => [p.what, p.amount]), [['Landing Page', 210_000]]);
+    assert.deepEqual((await c.deal()).payments.map((p) => [p.what, p.amount]), [['The One-Week Patient Page', 210_000]]);
   });
   test('the messages and notes say it too', async () => {
     const c = await person(); await c.bought('starter'); await c.site('site-full'); const lead = await c.now();
     assert.match(messagesFor(lead).quotation.email, /\$750, half before the work starts and half when you’ve checked it/);
-    assert.match(proposalNotes(lead), /usual price is \$1,500\. 50% off, because you’ve bought AI Growth Starter/);
-    assert.match(proposalNotes(lead), /Word file to use: none/); assert.match(clientNote(lead), /What they bought: Full Website, \$750/);
+    assert.match(proposalNotes(lead), /usual price is \$1,500\. 50% off, because you’ve bought the Never-Closed Front Desk/);
+    assert.match(proposalNotes(lead), /Word file to use: none/); assert.match(clientNote(lead), /What they bought: The Website Patients Trust, \$750/);
   });
 });
 
-describe('the Website with CRM', () => {
+describe('the website with the CRM', () => {
   test('it has a proposal, an agreement and a project, and none of the words about a package', async () => {
     const c = await person(); await c.bought('accelerator'); await c.site('site-crm');
     const { made } = draw(await c.now()); assert.deepEqual(made.map((m) => m.kind), ['proposal', 'agreement']);
@@ -180,7 +180,7 @@ describe('the Website with CRM', () => {
     for (const x of ['$5,750.00', '−$1,725.00', '$4,025.00', '$2,012.50', '$805.00', '$1,207.50']) assert.ok(first.includes(x), x);
     assert.doesNotMatch(first, /About the free website|For the free website|hosting for your free|voice assistant/);
     assert.match(first, /Not included\. The parts of our agreement about an assistant apply only if you add one later/);
-    assert.ok(agree.includes('$5,750.00, less $1,725.00 (30% off, because you’ve bought AI Growth Accelerator), so $4,025.00. This is our whole price for the work'));
+    assert.ok(agree.includes('$5,750.00, less $1,725.00 (30% off, because you’ve bought the Never-Forget Follow-Up System), so $4,025.00. This is our whole price for the work'));
     assert.equal(made[1].blocks.filter((b) => b.t === 'h2' && /^\d+\. /.test(b.text)).length, 18);
     assert.equal(TESTS['site-crm'].length, 13); assert.deepEqual(STAGES_OF['site-crm'].map((s) => s[3]), [20, 30, 30, 20]);
   });
@@ -188,7 +188,7 @@ describe('the Website with CRM', () => {
     const c = await person(); await c.site('site-crm', { had: 'transformation' }); await c.press('paperSend', SIGN); await c.yes('proposal');
     await c.ask('agreement', { do: 'code' }); const code = toClients().at(-1)!.subject.slice(0, 6);
     await c.ask('agreement', { do: 'sign', name: c.name, agree: true, ticks: {}, hash: (await c.page('agreement')).hash, code });
-    let d = await c.deal(); assert.equal(d.payments[0].amount, 1006.25); assert.match(d.payments[0].bill!.lines[0].what, /^First half of Website with CRM, with your 65% client discount, under our agreement of /);
+    let d = await c.deal(); assert.equal(d.payments[0].amount, 1006.25); assert.match(d.payments[0].bill!.lines[0].what, /^First half of the Website That Remembers Every Patient, with your 65% client discount, under our agreement of /);
     await c.press('payByHand', { pay: d.payments[0].id, on: today, amount: 1006.25 }); assert.equal((await c.now()).stage, 'won');
     await c.press('workStart'); d = await c.deal();
     assert.deepEqual([d.work!.tests.length, d.work!.answers.length, d.work!.access.some((a) => a.account.includes('assistant'))], [13, 0, false]);

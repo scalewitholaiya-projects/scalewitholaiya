@@ -1,6 +1,7 @@
 // Proposals, quotations and agreements: what they say, when each one goes, and what happens on a yes or a signature.
 // No secrets and no internet here, so the practice page runs exactly the same steps as the real one.
 import { CARE, careFits, careRange, OUR_AGREE, PEN_YES, SIGNER, SIGN_LINE, SMALL, agreement, paperKind, proposal, quotation, yesNote, type Block, type Build, type Facts, type QuoteFacts } from '../../content/papers.ts';
+import { CARE_NAMES, PACKAGE_NAMES, SMALLER_NAME, mid } from '../../content/names.ts';
 import { KIT_DAYS, bringsBranding, isKit } from '../../content/brand-kits.ts';
 import { SERVICES, canThree, checkedFirst, isBuild } from '../../content/sales.ts';
 import { iso, log, move } from './card.ts';
@@ -41,6 +42,7 @@ export function planOf(lead: Lead): PaperPlan {
 /** Fourteen days, as in the approved proposal, unless he chose a day that hasn't passed. */
 export const holdsOf = (d: Pick<Deal, 'holdsUntil'>, now = Date.now()) => (d.holdsUntil && d.holdsUntil > lagosDay(now) ? d.holdsUntil : plus(lagosDay(now), 14));
 
+const SMALL_CARE = `a bigger care plan, because ${mid(CARE_NAMES.light)} is only for ${mid(PACKAGE_NAMES.starter.name)} and ${mid(SMALLER_NAME)}`;
 export interface Draft { missing: string[]; kind: 'proposal' | 'quotation'; made: { kind: PaperKind; no: string; title: string; date: string; to: Paper['to']; blocks: Block[]; note?: string[] }[] }
 const months = (n: number) => (n < 1 ? 'less than a month' : `about ${Math.round(n)} ${Math.round(n) === 1 ? 'month' : 'months'}`);
 const num = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 1 });
@@ -68,7 +70,7 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
   if (!build) {
     const under = d.past.find((x) => isBuild(x.service) && x.signedAt), monthly = service === 'care', care = CARE[p.care ?? ''];
     if (monthly) { want(under, 'a signed agreement for a build. Monthly Care joins that one'); want(care, 'the Monthly Care plan'); want(d.startOn, 'the day the first month starts');
-      want(!care || !under || careFits(p.care, under.service), 'a bigger care plan, because Light Care is only for a Starter');
+      want(!care || !under || careFits(p.care, under.service), SMALL_CARE);
       want(!care || d.price === undefined || inRange(p.care!, d.price), `the right price: ${care?.name} is ${care && careRange(p.care!)} a month`); }
     else if (service) {
       if (SMALL[service]?.job) want(p.job, 'a short name for the job');
@@ -97,7 +99,7 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
   want(p.access, 'what you need access to'); want(p.keeper, 'who will look after the system'); want(p.holders, 'the services that hold their customers’ details');
   want(d.startOn, 'the day the work can start'); want(!d.startOn || (p.handover && p.handover > d.startOn), 'a handover date after the start');
   if (big) { want(p.departments, 'the departments'); want(p.assistants, 'what each assistant does'); want(p.systems, 'the systems you’ll connect'); want(p.app, 'what the simple app does'); want([0, 1, 2, 3].every((i) => p.when?.[i]), 'when each of the four stages happens'); }
-  if (p.care) want(careFits(p.care, service), 'a bigger care plan, because Light Care is only for a Starter');
+  if (p.care) want(careFits(p.care, service), SMALL_CARE);
   if (p.care) want(CARE[p.care] && p.carePrice, 'the price of the Monthly Care plan');
 
   const v = valueCheck(s, price), off = d.auditOff ? Math.min(d.auditOff, price ?? 0) : 0;

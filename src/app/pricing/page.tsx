@@ -100,10 +100,10 @@ const PricingPage = () => {
               {packages.map((pkg) => (
                 <article key={pkg.name} className={cn('glow relative flex flex-col rounded-2xl border bg-card p-6 sm:p-8 lg:row-span-5 lg:grid lg:grid-rows-subgrid', pkg.main ? 'border-2 border-primary shadow-xl' : 'border-border')}>
                   {pkg.main && <p className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1 text-sm font-semibold text-primary-foreground">Our main package</p>}
-                  <h3 className="font-sans text-base font-semibold text-primary">{pkg.name}</h3>
-                  <div className="mt-3">
-                    <p className="font-display text-3xl font-semibold leading-tight">{pkg.hook}</p>
-                    <p className="mt-3 text-muted-foreground">{pkg.bestFor}</p>
+                  <p className="font-accent text-xl italic leading-snug text-primary">{pkg.hook}</p>
+                  <div className="mt-5">
+                    <h3 className="font-display text-3xl font-semibold leading-tight">{pkg.name}</h3>
+                    <p className="mt-4 font-semibold">{pkg.line}</p>
                   </div>
                   <div className="mt-6">
                     <p><span className="block text-sm text-muted-foreground">From</span><Price className="text-5xl">{pkg.price}</Price></p>
@@ -111,6 +111,7 @@ const PricingPage = () => {
                   </div>
                   <CallButton className="mt-6 w-full" variant={pkg.main ? 'default' : 'outline'} />
                   <div className="mt-6 border-t border-border pt-6">
+                    <p className="mb-5 text-muted-foreground">{pkg.bestFor}</p>
                     {pkg.plus && <p className="mb-4 text-sm font-semibold">{pkg.plus}</p>}
                     <Ticks items={pkg.includes} />
                   </div>

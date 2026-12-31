@@ -189,7 +189,7 @@ function Payments({ card, act, deal, payOn, old }: { card: Card; act: Act; deal:
     <Part title={old ? 'Payments from before' : 'Payments'} action={!old && !form && deal.currency && <Button size="sm" variant="outline" onClick={start}>New payment</Button>}>
       {!deal.payments.length && !form && <p className="text-sm text-muted-foreground">{deal.currency ? 'None yet. Make one when they say yes, with the same amount and number as their invoice.' : 'Choose where the client is first, because it decides the currency.'}</p>}
       {form && <form className="mb-4 space-y-3 rounded-lg border p-4" onSubmit={async (e) => { e.preventDefault(); if (await act('payNew', { id, ...form })) setForm(null); }}>
-        <label className="block text-sm font-medium">What it’s for<Input className={field} value={form.what} onChange={(e) => setForm({ ...form, what: e.target.value })} placeholder="First half of AI Growth Starter" /></label>
+        <label className="block text-sm font-medium">What it’s for<Input className={field} value={form.what} onChange={(e) => setForm({ ...form, what: e.target.value })} placeholder="First half of the Never-Closed Front Desk" /></label>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-medium sm:col-span-2">Amount in {unit}<Input inputMode="decimal" className={field} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></label>
           <label className="text-sm font-medium">Invoice number<Input className={field} value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} placeholder="SWO-2027-001" /></label>
@@ -253,8 +253,8 @@ function ProjectLink({ card, act }: { card: Card; act: Act }) {
   if (!all.length && !waiting.length) return null;
   return (
     <Part title="Project">
-      <ul className="space-y-3 text-sm">{all.map((p) => { const next = nextOf(p); return <li key={p.sale.sale} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/60 p-4"><span><span className="font-medium">{SERVICES[p.service].name}: {PHASES[phaseOf(p)].toLowerCase()}</span><span className="block text-muted-foreground">{next ? `Next: ${next.name.split(':')[0]}${next.planned ? `, ${dateText(next.planned)}` : ''}` : 'Every step is done'}</span></span><Button asChild size="sm" variant="outline"><a href={`/admin-olaiya/projects?open=${card.id}`}>Open the project</a></Button></li>; })}
-        {waiting.map((w) => <li key={w.sale} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/60 p-4"><span>{SERVICES[w.service!].name} is signed. Its project fills itself in from the papers.</span><Button size="sm" onClick={() => void act('workStart', { id: card.id, sale: w.sale })}>Start the project</Button></li>)}</ul>
+      <ul className="space-y-3 text-sm">{all.map((p) => { const next = nextOf(p); return <li key={p.sale.sale} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/60 p-4"><span><span className="font-medium">{saleName(p.sale)}: {PHASES[phaseOf(p)].toLowerCase()}</span><span className="block text-muted-foreground">{next ? `Next: ${next.name.split(':')[0]}${next.planned ? `, ${dateText(next.planned)}` : ''}` : 'Every step is done'}</span></span><Button asChild size="sm" variant="outline"><a href={`/admin-olaiya/projects?open=${card.id}`}>Open the project</a></Button></li>; })}
+        {waiting.map((w) => <li key={w.sale} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/60 p-4"><span>{saleName(w)} is signed. Its project fills itself in from the papers.</span><Button size="sm" onClick={() => void act('workStart', { id: card.id, sale: w.sale })}>Start the project</Button></li>)}</ul>
     </Part>
   );
 }

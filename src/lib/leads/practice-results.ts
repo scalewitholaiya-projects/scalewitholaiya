@@ -1,4 +1,5 @@
 // After the work, on the practice page. Every business is made up, and each one went through the same steps as a real one.
+import { PACKAGE_NAMES } from '../../content/names.ts';
 import { careStep } from './care.ts';
 import type { Take } from './invoice.ts';
 import { practiceBuilds } from './practice-care.ts';
@@ -19,18 +20,18 @@ export function practiceResults(make: (name: string, business: string, days: num
   for (const [ago, what] of [[260, 'The assistant asks for the room size before the budget'], [170, 'The second message goes a day earlier'], [40, 'Showroom visits can be booked on Saturdays']] as const) careStep(esi, 'careLog', { kind: 'improve', what, on: on(-ago) }, now - ago * DAY);
   careStep(esi, 'careMonth', { k: 10, set: { came: 74, booked: 17, waiting: 1, number: 4 } }, now);
   step(esi, 'year', { sale: 1, k: 1, set: { didnt: 'Instagram brought questions and almost no bookings, so we stopped paying for posts there' } });
-  proof(esi, 'review', { words: 'I used to lose people because I answered on Monday. Now they have an answer the same evening, and I still speak to the ones who want a kitchen.', bought: 'AI Growth Accelerator', where: ['site', 'papers'] }, 6); step(esi, 'proofAsked', { proof: esi.proofs![0].id, on: on(-5) }, 5);
+  proof(esi, 'review', { words: 'I used to lose people because I answered on Monday. Now they have an answer the same evening, and I still speak to the ones who want a kitchen.', bought: PACKAGE_NAMES.accelerator.name, where: ['site', 'papers'] }, 6); step(esi, 'proofAsked', { proof: esi.proofs![0].id, on: on(-5) }, 5);
 
   const laura = cared(make('Laura Hughes', 'Hughes Garden Rooms', 440), 'starter', 'USD', 'light', 100, 12, 6, { address: '19 Mill Lane, Leeds, United Kingdom', keeper: 'Beth, your sales manager', missed: 9 });
   number(laura, 2, on(-300));
-  const words = proof(laura, 'review', { words: 'It took three weeks, like he said. My daughter runs it now, and nobody waits for a price any more.', bought: 'AI Growth Starter', where: ['site', 'social'], got: 'a second training session, free' }, 90);
+  const words = proof(laura, 'review', { words: 'It took three weeks, like he said. My daughter runs it now, and nobody waits for a price any more.', bought: PACKAGE_NAMES.starter.name, where: ['site', 'social'], got: 'a second training session, free' }, 90);
   step(laura, 'proofYes', { proof: words, on: on(-88), words: 'Yes, you may show this.', kept: 'Her email of that day' }, 88);
-  proof(laura, 'story', { words: 'It took three weeks, like he said. Nobody waits for a price any more.', bought: 'AI Growth Starter', where: ['site', 'papers'], story: { who: 'A family company in Leeds that builds garden rooms', problem: 'We answer when we’re off the roof, and by then they’ve called someone else', before: '9 of 27 enquiries a month never got a second message', beforeHow: 'Counted by hand from three months of email', built: 'One lead list for the whole family\nAn assistant with 30 approved answers\nFive follow-up messages that stop when someone replies', after: '2 of 31 enquiries a month', afterHow: 'Counted from the lead list, 30 days after handover' } }, 3);
+  proof(laura, 'story', { words: 'It took three weeks, like he said. Nobody waits for a price any more.', bought: PACKAGE_NAMES.starter.name, where: ['site', 'papers'], story: { who: 'A family company in Leeds that builds garden rooms', problem: 'We answer when we’re off the roof, and by then they’ve called someone else', before: '9 of 27 enquiries a month never got a second message', beforeHow: 'Counted by hand from three months of email', built: 'One lead list for the whole family\nAn assistant with 30 approved answers\nFive follow-up messages that stop when someone replies', after: '2 of 31 enquiries a month', afterHow: 'Counted from the lead list, 30 days after handover' } }, 3);
 
   // Without Monthly Care, a year ends with one message.
   const ngozi = built(make('Ngozi Eze', 'Eze Catering', 450), 'starter', 'NGN', on(-352), { address: '12 Okpara Avenue, Enugu, Nigeria', keeper: 'Chidi, who runs your kitchen', missed: 12 });
   number(ngozi, 3, on(-330));
-  const old = proof(ngozi, 'review', { words: 'I sleep better. The questions I got at 11 PM are answered, and I read them in the morning.', bought: 'AI Growth Starter', where: ['site'] }, 200);
+  const old = proof(ngozi, 'review', { words: 'I sleep better. The questions I got at 11 PM are answered, and I read them in the morning.', bought: PACKAGE_NAMES.starter.name, where: ['site'] }, 200);
   step(ngozi, 'proofYes', { proof: old, on: on(-199), words: 'Yes, you may show this', kept: 'WhatsApp, the same day' }, 199); step(ngozi, 'proofShown', { proof: old, review: 'made-up-review' }, 198); step(ngozi, 'proofDown', { proof: old, on: on(-2) }, 2);
 
   const come = (name: string, business: string, days: number, by?: Body) => { const lead = make(name, business, days); lead.stage = 'qualifying'; if (by) step(lead, 'sentBy', by, days); return lead; };

@@ -3,6 +3,7 @@
 import type { Message } from './lead-messages.ts';
 import { AUDIT_NAME, AUDIT_PRICE as AUDIT, auditGuarantee } from './pricing.ts';
 import { KIT_PRICES, isKit } from './brand-kits.ts';
+import { PACKAGE_NAMES, SESSION_NAME, SITE_NAMES, SMALLER_NAME, WORKSHOP_NAME, mid } from './names.ts';
 import { SITE_PRICES, type Bought } from './websites.ts';
 
 export const auditCredit = AUDIT;
@@ -12,19 +13,20 @@ export interface Service { name: string; price: number; paper: boolean; parts: n
   /** No list price. He names the job and its price himself. */
   open?: boolean }
 export const SERVICES: Record<string, Service> = {
-  'session-online': { name: 'AI Growth Strategy Session, online', price: 99.99, paper: false, parts: [100], template: 'Quotation, any small job' },
-  'session-person': { name: 'AI Growth Strategy Session, in person', price: 349.99, paper: false, parts: [100], template: 'Quotation, any small job' },
-  'workshop-online': { name: 'AI Workshop for Teams, online', price: 1299.99, paper: false, parts: [100], template: 'Quotation, any small job' },
-  'workshop-person': { name: 'AI Workshop for Teams, in person', price: 1799.99, paper: false, parts: [100], template: 'Quotation, any small job' },
+  'session-online': { name: `${SESSION_NAME}, online`, price: 99.99, paper: false, parts: [100], template: 'Quotation, any small job' },
+  'session-person': { name: `${SESSION_NAME}, in person`, price: 349.99, paper: false, parts: [100], template: 'Quotation, any small job' },
+  'workshop-online': { name: `${WORKSHOP_NAME}, online`, price: 1299.99, paper: false, parts: [100], template: 'Quotation, any small job' },
+  'workshop-person': { name: `${WORKSHOP_NAME}, in person`, price: 1799.99, paper: false, parts: [100], template: 'Quotation, any small job' },
   audit: { name: AUDIT_NAME, price: AUDIT, paper: false, parts: [100], template: 'Quotation, audit' },
-  starter: { name: 'AI Growth Starter', price: 3214, paper: true, parts: [50, 50], from: true, template: 'Proposal, Starter' },
-  smaller: { name: 'AI Growth Starter without the AI assistant', price: 2450, paper: true, parts: [50, 50], from: true, template: 'Proposal, Starter' },
-  accelerator: { name: 'AI Growth Accelerator', price: 4999, paper: true, parts: [50, 50], from: true, template: 'Proposal, Accelerator' },
-  transformation: { name: 'AI Business Transformation', price: 10000, paper: true, parts: [40, 30, 30], from: true, template: 'Proposal, Transformation' },
+  starter: { name: PACKAGE_NAMES.starter.name, price: 3214, paper: true, parts: [50, 50], from: true, template: 'Proposal, Never-Closed Front Desk' },
+  // No Word file for this one: the card makes its proposal.
+  smaller: { name: SMALLER_NAME, price: 2450, paper: true, parts: [50, 50], from: true },
+  accelerator: { name: PACKAGE_NAMES.accelerator.name, price: 4999, paper: true, parts: [50, 50], from: true, template: 'Proposal, Never-Forget Follow-Up System' },
+  transformation: { name: PACKAGE_NAMES.transformation.name, price: 10000, paper: true, parts: [40, 30, 30], from: true, template: 'Proposal, Self-Running Front Office' },
   // The client discounts are in websites.ts. A card works out by itself which one a client gets.
-  'site-page': { name: 'Landing Page', price: SITE_PRICES['site-page'], paper: false, parts: [100] },
-  'site-full': { name: 'Full Website', price: SITE_PRICES['site-full'], paper: false, parts: [50, 50] },
-  'site-crm': { name: 'Website with CRM', price: SITE_PRICES['site-crm'], paper: true, parts: [50, 50] },
+  'site-page': { name: SITE_NAMES['site-page'], price: SITE_PRICES['site-page'], paper: false, parts: [100] },
+  'site-full': { name: SITE_NAMES['site-full'], price: SITE_PRICES['site-full'], paper: false, parts: [50, 50] },
+  'site-crm': { name: SITE_NAMES['site-crm'], price: SITE_PRICES['site-crm'], paper: true, parts: [50, 50] },
   // The paid brand kits. The free one that comes with a bigger purchase isn't a sale, so it isn't here.
   'brand-small': { name: 'Small Brand Kit', price: KIT_PRICES.small, paper: false, parts: [50, 50] },
   'brand-full': { name: 'Full Brand Kit', price: KIT_PRICES.full, paper: false, parts: [50, 50] },
@@ -34,13 +36,13 @@ export const SERVICES: Record<string, Service> = {
 };
 /** What an hour of careful work is worth when he prices a small job. The client sees one price, and never the hours. */
 export const HOUR = 60;
-/** A Starter, with or without the AI assistant. */
+/** The first package, with or without its AI assistant. */
 export const isStarter = (service?: string) => service === 'starter' || service === 'smaller';
-/** How the price is split. A Starter can be paid in three parts instead of two halves, for the same total. */
+/** How the price is split. The first package can be paid in three parts instead of two halves, for the same total. */
 export const THREE = [40, 30, 30], canThree = (service?: string) => service === 'starter';
 export const partsOf = (d: { service?: string; three?: boolean }): number[] => (d.three && canThree(d.service) ? THREE : SERVICES[d.service ?? '']?.parts ?? []);
 export const isPackage = (service?: string): service is 'starter' | 'smaller' | 'accelerator' | 'transformation' => isStarter(service) || service === 'accelerator' || service === 'transformation';
-/** Work with a proposal, a signed agreement, stages, tests and a project. The Website with CRM is one, but it isn't a package. */
+/** Work with a proposal, a signed agreement, stages, tests and a project. The website with the CRM is one, but it isn't a package. */
 export const isBuild = (service?: string) => isPackage(service) || service === 'site-crm';
 /** Work with a quotation that is paid in two halves. The second half is due once the client has checked this. */
 export const checkedFirst = (service?: string) => (service === 'site-full' ? 'website' : isKit(service) ? 'brand kit' : undefined);
@@ -71,7 +73,7 @@ export const EIGHT: Doubt[] = [
     paths: [['A repeat job', '“Let me show you what AI would do with it, and where you’d still need a person.” Use a made-up example, and say that it is one.'], ['A job that needs judgement or care', '“I’d keep a person on that.”'], ['They worry about wrong answers', '“It answers only from a list you approve. When it doesn’t know, it passes the person to you.”']],
     stop: 'no repeat job costs them much.' },
   { key: 'budget', doubt: 'We don’t have the budget', about: 'the budget', ask: 'Thank you for being open. Is it the amount, or the timing?',
-    paths: [['The timing', '“When would be better? I’ll write to you then, and not before.” Then move the card to Later.'], ['The amount', 'Offer the free tools, the Strategy Session, or one small part of the build.'], ['They’d have to borrow for it', '“Please don’t borrow for this. Start with the free tool.”']],
+    paths: [['The timing', '“When would be better? I’ll write to you then, and not before.” Then move the card to Later.'], ['The amount', `Offer the free tools, ${mid(SESSION_NAME)}, or one small part of the build.`], ['They’d have to borrow for it', '“Please don’t borrow for this. Start with the free tool.”']],
     stop: 'they’ve told you it’s a no.' },
   { key: 'results', doubt: 'Can you guarantee results?', about: 'results', ask: 'I can’t promise you a sales figure. What went wrong last time?',
     paths: [['What you can promise', '“The system we agree will be built, tested with you and working. If an agreed part fails its test during the build or in the 7 days after launch, I’ll fix it at no extra cost.”'], ['What you can’t', '“Your sales also depend on your offer, your market and your team.”'], ['They’re afraid of paying for nothing', `Offer the audit. “${auditGuarantee(`$${AUDIT}`)}” It’s about what you find, never about new patients.`], ['They still want a figure', '“Someone else may promise you one. I won’t, because I can’t control it.”']],

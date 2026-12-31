@@ -2,6 +2,7 @@
 // so the practice page runs exactly the same steps as the real one.
 import { STAGES_OF, type Build } from '../../content/papers.ts';
 import { EIGHT, LOST, SERVICES, auditCredit, boughtAs, canThree, checkedFirst, isBuild, isPackage, partsOf, saleMessages, type SaleWords } from '../../content/sales.ts';
+import { OLD_NAMES, PACKAGE_NAMES, mid } from '../../content/names.ts';
 import { OLD_AUDIT_NAME } from '../../content/pricing.ts';
 import { SITE_PRICES, isSite, siteOff, sitePrice, type Bought } from '../../content/websites.ts';
 import { iso, log, move, refresh } from './card.ts';
@@ -48,15 +49,21 @@ export function priceOf(deal: Pick<Deal, 'price' | 'currency' | 'naira'>): numbe
 }
 const currencyOf = (deal: Pick<Deal, 'currency'>): Money => deal.currency ?? 'USD';
 /** An audit that a client got a quotation for, or said yes to, before it became The Lost Patient Audit. */
-type Sold = Pick<OneSale, 'service' | 'sentAt' | 'agreedAt' | 'guarantee' | 'papers'>;
-const oldAudit = (d?: Sold) => d?.service === 'audit' && !d.guarantee && Boolean(d.sentAt || d.agreedAt) && !(d.papers?.length && d.papers.every((p) => p.stopped));
-/** What this sale is called, for the client too. A small job has the name he gave it, and an old audit keeps the name on its quotation. */
-export const saleName = (d?: Sold & Pick<OneSale, 'plan'>) => (oldAudit(d) && OLD_AUDIT_NAME) || (SERVICES[d?.service ?? '']?.open && d?.plan?.job) || SERVICES[d?.service ?? '']?.name || '';
+type Sold = Pick<OneSale, 'service' | 'sentAt' | 'agreedAt' | 'signedAt' | 'guarantee' | 'papers' | 'called'>;
+/** Its papers have gone out, or they said yes. Papers that were all taken back don't count, because new ones follow. */
+export const wentOut = (d?: Sold) => Boolean(d && (d.sentAt || d.agreedAt || d.signedAt)) && !(d!.papers?.length && d!.papers.every((p) => p.stopped));
+const oldAudit = (d?: Sold) => d?.service === 'audit' && !d.guarantee && wentOut(d);
+/** The name on papers that have gone out: kept with the sale, or the old one for a sale from before the names changed. */
+const goneName = (d?: Sold) => (wentOut(d) ? d!.called ?? OLD_NAMES[d!.service ?? ''] : undefined);
+/** What this sale is called, for the client too. A small job has the name he gave it, and a sale whose papers have gone out keeps the name on them. */
+export const saleName = (d?: Sold & Pick<OneSale, 'plan'>) => (oldAudit(d) && OLD_AUDIT_NAME) || (SERVICES[d?.service ?? '']?.open && d?.plan?.job) || goneName(d) || SERVICES[d?.service ?? '']?.name || '';
+/** Keeps today's name with a sale, the moment its papers go out or someone says yes to it. */
+const keepName = (deal: Deal) => { const s = SERVICES[deal.service ?? '']; if (s && !s.open) deal.called = s.name; };
 export const priceText = (deal: Pick<Deal, 'price' | 'currency' | 'naira'>) => { const p = priceOf(deal); return p === undefined ? undefined : money(p, currencyOf(deal)); };
 
 // ---------- the client price of a website ----------
 
-export const BOUGHT: Record<Bought, string> = { workshop: 'a workshop', starter: 'AI Growth Starter', accelerator: 'AI Growth Accelerator', transformation: 'AI Business Transformation' };
+export const BOUGHT: Record<Bought, string> = { workshop: 'a workshop', starter: mid(PACKAGE_NAMES.starter.name), accelerator: mid(PACKAGE_NAMES.accelerator.name), transformation: mid(PACKAGE_NAMES.transformation.name) };
 const RANK: Bought[] = ['workshop', 'starter', 'accelerator', 'transformation'];
 /** The biggest thing they bought on this card, once money for it arrived. */
 export const boughtHere = (deal: Pick<Deal, 'past' | 'payments'>): Bought | undefined =>
@@ -74,12 +81,14 @@ function clientPrice(deal: Deal): void {
 }
 /** The lowest price without taking something out. */
 export const floorOf = (deal: Pick<Deal, 'service' | 'offer'>) => cents((SERVICES[deal.service ?? '']?.price ?? 0) - (deal.offer?.saved ?? 0)) / 100;
+/** What brings the discount, under the name on their own papers. */
+const boughtName = (deal: Partial<Pick<Deal, 'past'>>, had: Bought) => { const s = had === 'workshop' ? undefined : deal.past?.find((x) => !x.lost && boughtAs(x.service) === had); return s ? mid(saleName(s)) : BOUGHT[had]; };
 /** The price before the discount, and what comes off, in the client's currency. The two always add up. */
-export function offOf(deal: Pick<Deal, 'price' | 'currency' | 'naira' | 'offer'>): { list: number; saved: number; why: string } | undefined {
+export function offOf(deal: Pick<Deal, 'price' | 'currency' | 'naira' | 'offer'> & Partial<Pick<Deal, 'past'>>): { list: number; saved: number; why: string } | undefined {
   const price = priceOf(deal), o = deal.offer;
   if (!o || price === undefined || deal.price === undefined) return undefined;
   const usd = cents(deal.price + o.saved) / 100, list = deal.currency === 'NGN' ? toNaira(usd, deal.naira!.rate) : usd;
-  return { list, saved: cents(list - price) / 100, why: `${o.share}% off, because you’ve bought ${BOUGHT[o.had]}` };
+  return { list, saved: cents(list - price) / 100, why: `${o.share}% off, because you’ve bought ${boughtName(deal, o.had)}` };
 }
 
 /** Papers that went out online for this sale and are still open or signed. While they are, what they say can't change on the card. */
@@ -100,7 +109,7 @@ export function split(deal: Pick<Deal, 'service' | 'price' | 'currency' | 'naira
     const part = i === shares.length - 1 ? left : Math.round((all * share) / 100);
     left -= part;
     const off = i === 0 && isBuild(deal.service) ? Math.round((deal.auditOff ?? 0) * unit) : 0;
-    return { what: `${names[i] ? `${names[i]} of ${service.name}` : `${saleName(deal)}${service.monthly ? ', one month' : ''}`}${deal.offer ? `, with your ${deal.offer.share}% client discount` : ''}${off ? ', less the audit already paid' : ''}`, amount: (part - off) / unit };
+    return { what: `${names[i] ? `${names[i]} of ${mid(saleName(deal))}` : `${saleName(deal)}${service.monthly ? ', one month' : ''}`}${deal.offer ? `, with your ${deal.offer.share}% client discount` : ''}${off ? ', less the audit already paid' : ''}`, amount: (part - off) / unit };
   });
 }
 /** The scholar's condition for paying in three parts: the parts always add up to the price of paying at once. So no invoice for a part can be changed to another sum. */
@@ -219,7 +228,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
         // Money and signatures belong to what they bought, so another service is another sale.
         if (deal.signedAt || deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled')) throw new Refused('This sale already has a payment or a signature. Press “Start another sale” for a different service.');
         deal.service = b.service || undefined; deal.price = SERVICES[b.service]?.price || undefined;
-        delete deal.leftOut; delete deal.auditOff; delete deal.naira; delete deal.guarantee; if (!canThree(deal.service)) delete deal.three;
+        delete deal.leftOut; delete deal.auditOff; delete deal.naira; delete deal.guarantee; delete deal.called; if (!canThree(deal.service)) delete deal.three;
         clientPrice(deal);
       }
     }
@@ -244,7 +253,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
     }
     // The same total, so it costs them nothing more. Once an invoice has gone, the parts stay as they are.
     if ('three' in b) {
-      if (b.three && !canThree(deal.service)) throw new Refused('Three parts are for the full Starter. A Transformation has its own three parts, and the others are paid in two halves.');
+      if (b.three && !canThree(deal.service)) throw new Refused('Three parts are only for the first package, with its assistant. The biggest one has its own three parts, and the others are paid in two halves.');
       if (deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled')) throw new Refused('An invoice for this sale has gone out already, so its parts stay as they are.');
       if (b.three) deal.three = true; else delete deal.three;
     }
@@ -269,7 +278,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   newSale(lead, deal, _b, now) {
     if (!['won', 'lost', 'notfit'].includes(lead.stage)) throw new Refused('Finish this sale first: Won, Lost or Not a fit.');
     const old: OneSale & { sale: number } = { sale: deal.sale };
-    for (const key of ['service', 'price', 'offer', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost', 'startOn', 'paperAt', 'reached', 'edits', 'plan', 'papers', 'work', 'care', 'three', 'guarantee'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
+    for (const key of ['service', 'price', 'offer', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost', 'startOn', 'paperAt', 'reached', 'edits', 'plan', 'papers', 'work', 'care', 'three', 'guarantee', 'called'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
     for (const key of ['promised', 'holdsUntil', 'leftOut', 'promises', 'later', 'notFit'] as const) delete deal[key];
     // An offer from the sale that ended can't be answered any more.
     for (const p of old.papers ?? []) if (!p.yes && !p.signed) p.stopped ??= iso(now);
@@ -288,6 +297,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
     if (!deal.holdsUntil || deal.holdsUntil <= lagosDay(now)) throw new Refused('Choose a date the price really holds until.');
     if (b.startOn) deal.startOn = day(b.startOn, 'the start');
     if (deal.service === 'audit') deal.guarantee = true;
+    keepName(deal);
     deal.sentAt = iso(now); deal.followUps = 0;
     delete lead.repliedAt;
     enter(lead, 'proposal', now);
@@ -309,6 +319,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   agreed(lead, deal, _b, now) {
     // Said yes to with no quotation before it, so it's today's audit.
     if (deal.service === 'audit' && !deal.sentAt && !deal.agreedAt) deal.guarantee = true;
+    if (!deal.sentAt && !deal.agreedAt) keepName(deal);
     if (!deal.service || !deal.price) throw new Refused('Choose the service and the price first.');
     needPrice(deal);
     deal.agreedAt = iso(now);
@@ -533,7 +544,7 @@ ${s.words ?? '[the problem, in their words]'}
 You get about ${n(s.enquiries, 'number')} enquiries a month. About ${n(s.missed, 'number')} never hear from you a second time.${v ? ` By your numbers, that’s around ${money(Math.round(v.month), cur)} a month.` : ' By your numbers, that’s around [amount] a month.'}${s.guess ? ' These numbers are a careful guess, and we’ll check them in the first week.' : ''}
 
 What I suggest
-${service?.name ?? '[service]'}. ${s.fit ?? '[why it fits, from what they said]'}
+${saleName(d) || '[service]'}. ${s.fit ?? '[why it fits, from what they said]'}
 
 What it won’t do
 ${s.limit ?? '[one honest limit]'}

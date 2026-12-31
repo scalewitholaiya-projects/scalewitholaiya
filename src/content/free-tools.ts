@@ -1,9 +1,10 @@
 import { Calculator, ClipboardCheck, Clock, Globe, MessageSquareText, PenLine, Route, type LucideIcon } from 'lucide-react';
+import { PUBLIC, type ToolId } from './tool-state.ts';
 
-export type ToolId = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check';
+export type { ToolId };
 export type FreeTool = { id: ToolId; icon: LucideIcon; title: string; text: string; button: string; before: string; after: string };
 
-/** The Offer Builder is the main one. It comes first unless the week's content is about another tool. "before" and "after" are for the moving display. */
+/** Every tool we have, for the records in the admin. Which ones a visitor sees is in tool-state.ts. "before" and "after" are for the moving display. */
 export const freeTools: FreeTool[] = [
   { id: 'offer', icon: PenLine, title: 'Offer Builder', text: 'Turn what you sell into a clear offer, with words you can send to customers today.', button: 'Build Your Offer Free', before: 'An offer that sounds like everyone else’s', after: 'An offer people understand' },
   { id: 'website-check', icon: Globe, title: 'Website Check', text: 'Type your web address and see what a new customer would notice, and what to fix first.', button: 'Check My Website Free', before: 'Visitors look, then leave', after: 'The first three things to fix' },
@@ -14,5 +15,7 @@ export const freeTools: FreeTool[] = [
   { id: 'diagnostic', icon: Route, title: '30-Day Growth Plan', text: 'Bring your customers, sales and time into one clear plan: what to do first, and how to tell if it worked.', button: 'Build My 30-Day Plan', before: 'Trying to fix everything at once', after: 'One clear plan for 30 days' },
 ];
 
-/** The same seven, with this week's tool in front. */
-export const toolsFrom = (first?: ToolId): FreeTool[] => { const tool = freeTools.find((t) => t.id === first); return tool ? [tool, ...freeTools.filter((t) => t !== tool)] : freeTools; };
+/** The ones a visitor sees. */
+export const publicTools: FreeTool[] = PUBLIC.map((id) => freeTools.find((t) => t.id === id)!);
+/** The same ones, with this week's tool in front. */
+export const toolsFrom = (first?: ToolId): FreeTool[] => { const tool = publicTools.find((t) => t.id === first); return tool ? [tool, ...publicTools.filter((t) => t !== tool)] : publicTools; };

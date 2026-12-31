@@ -94,8 +94,8 @@ function noWebsite(): Node[] {
       h('p', { class: 'intro' }, 'Our team builds websites that are clear, work well on phones and make it easy for people to contact you. See what we built for ourselves.'),
       h('div', { class: 'buttons' }, link('/websites', 'See our websites and prices', 'primary'), link(whatsappLink(COPY.buildMessage), WHATSAPP_BUTTON, 'secondary'))),
     body(h('section', {}, h('h2', {}, 'Not ready for a website?'),
-      h('p', {}, 'That’s fine. Many businesses do well with Instagram and WhatsApp alone. The free business check looks at how you find, answer and look after customers, and it doesn’t need a website.'),
-      h('div', { class: 'buttons' }, link('/assessment', 'Check my business instead', 'secondary'), link('/offer', 'Make my offer clearer', 'secondary')))),
+      h('p', {}, 'That’s fine. Many businesses do well with Instagram and WhatsApp alone. The free follow-up calculator shows what the people who already asked you could be worth, and it doesn’t need a website.'),
+      h('div', { class: 'buttons' }, link('/calculator', 'Work out my numbers instead', 'secondary'), link('/prompts', 'Get ready-made words', 'secondary')))),
   ];
 }
 
@@ -124,7 +124,7 @@ function resultScreen(r: Result): Node[] {
             !r.sample && (state === 'no' || state === 'told') && h('button', { type: 'button', class: 'link no-print', onclick: () => correct(check.id) }, state === 'no' ? 'I do have this' : 'Undo')))))),
       h('details', {}, h('summary', {}, 'What this covers'), bulletList(COPY.scope)),
       keepSection({ warning: COPY.leaving, file: `${r.sample ? 'example-' : ''}website-check-${r.completedAt.slice(0, 10)}.pdf`, pdf: () => buildPdf(r), text: () => reportText(r), mail: mailCard('website-check', () => reportText(r), r.sample), edit: 'Check another page', onedit: again, onrestart: () => { address = ''; again(); } }),
-      h('p', { class: 'no-print' }, 'Not sure how to say what you do? ', link('/offer', 'Build a better offer'), '. Want to look beyond your website? ', link('/assessment', 'Try the free business check'), '. Thinking of a new website? ', link('/websites', 'See what we build'), '.')),
+      h('p', { class: 'no-print' }, 'Need the words? ', link('/prompts', 'Get ready-made prompts'), '. Losing customers who asked? ', link('/calculator', 'See what follow-up could be worth'), '. Thinking of a new website? ', link('/websites', 'See what we build'), '.')),
     questionsCard('website-check', r.sample, r.sample ? undefined : { website: r.reading.host, missing: buildView({ ...r, have: [] }).missing }),
     invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: r.sample, prices: 'sites' }),
   ].filter(Boolean) as Node[];

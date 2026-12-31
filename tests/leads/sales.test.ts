@@ -82,10 +82,10 @@ describe('the sums', () => {
   });
   test('the last part bills what is left, so a changed price can’t be billed twice', () => {
     const paid = { sale: 1, part: 0, amount: 1607, currency: 'USD', status: 'paid', paid: {} };
-    assert.deepEqual(nextPart(deal('starter')), { what: 'First half of AI Growth Starter', amount: 1607, part: 0 });
+    assert.deepEqual(nextPart(deal('starter')), { what: 'First half of the Never-Closed Front Desk', amount: 1607, part: 0 });
     assert.equal(nextPart(deal('starter', { payments: [paid] }))!.amount, 1607);
     assert.equal(nextPart(deal('starter', { payments: [paid], price: 4000 }))!.amount, 2393);
-    assert.deepEqual(nextPart(deal('starter', { payments: [paid], auditOff: 499 })), { what: 'Second half of AI Growth Starter', amount: 1108, part: 1 });
+    assert.deepEqual(nextPart(deal('starter', { payments: [paid], auditOff: 499 })), { what: 'Second half of the Never-Closed Front Desk', amount: 1108, part: 1 });
     assert.equal(nextPart(deal('starter', { payments: [paid, { ...paid, part: undefined, amount: 200 }] }))!.amount, 1607, 'extra work is billed apart');
     assert.equal(nextPart(deal('starter', { payments: [paid, { ...paid, part: 1 }] })), undefined);
     assert.equal(nextPart(deal('starter', { payments: [{ ...paid, status: 'cancelled' }] }))!.part, 0);
@@ -133,7 +133,7 @@ describe('Amina: a build, with a partner to convince', () => {
     lead = await a.press('naira', { rate: 1, date: today });
     assert.deepEqual([lead.deal!.naira!.total, lead.deal!.naira!.rate], [4499600, 1400], 'the rate never comes from the browser');
     const words = proposalNotes(lead);
-    assert.match(words, /Proposal, Starter, in naira[\s\S]*about 40 enquiries a month. About 12[\s\S]*₦840,000 a month[\s\S]*careful guess[\s\S]*₦4,499,600[\s\S]*First half of AI Growth Starter: ₦2,249,800[\s\S]*1\. ₦899,920[\s\S]*about 5 months, or about 11 months/);
+    assert.match(words, /Proposal, Never-Closed Front Desk, in naira[\s\S]*about 40 enquiries a month. About 12[\s\S]*₦840,000 a month[\s\S]*careful guess[\s\S]*₦4,499,600[\s\S]*First half of the Never-Closed Front Desk: ₦2,249,800[\s\S]*1\. ₦899,920[\s\S]*about 5 months, or about 11 months/);
     assert.ok(!words.includes('$'), 'a client in Nigeria never sees a dollar price');
 
     await assert.rejects(a.press('proposalSent'), /really holds until/);
@@ -159,11 +159,11 @@ describe('Amina: a build, with a partner to convince', () => {
     await assert.rejects(a.press('payByHand', { pay: pay1, amount: 2249800, on: inDays(1) }), /not come yet/);
     lead = await a.press('payByHand', { pay: pay1, amount: 2249800, on: today, ref: 'Transfer 1' });
     assert.equal(lead.stage, 'won'); assert.ok(lead.deal!.wonAt);
-    assert.match(clientNote(lead), /AI Growth Starter, ₦4,499,600[\s\S]*About 12 of 40[\s\S]*tried something similar[\s\S]*₦2,249,800, paid/);
+    assert.match(clientNote(lead), /The Never-Closed Front Desk, ₦4,499,600[\s\S]*About 12 of 40[\s\S]*tried something similar[\s\S]*₦2,249,800, paid/);
 
     lead = await a.press('payNew', { ...nextPart(lead.deal!)!, due: inDays(20) });
     lead = await a.press('handedOver');
-    assert.deepEqual([lead.next!.what, lead.next!.due.slice(0, 10)], ['Second half of AI Growth Starter: check that it arrived', inDays(20)]);
+    assert.deepEqual([lead.next!.what, lead.next!.due.slice(0, 10)], ['Second half of the Never-Closed Front Desk: check that it arrived', inDays(20)]);
   });
   test('the five messages follow the plan, and a reply stops them', async () => {
     const a = await amina();

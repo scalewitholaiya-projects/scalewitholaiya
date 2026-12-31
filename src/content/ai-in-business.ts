@@ -34,7 +34,7 @@ export const aiInBusinessPost: BlogPost = {
 <p>At Waggles Pet Resort, repeated admin work took so much time that it limited how many new dogs they could take. So it connected its customer records, its help desk and its phone system, and let them pass the details along.</p>
 <div class="post-change"><p><strong>Before</strong>Repeated admin done by hand, with data mistakes and double bookings.</p><p><strong>After</strong>15 to 20 hours saved every week. Admin time down by 75%. More dogs, with the same staff.</p></div>
 <p>This one, <a href="https://zapier.com/blog/automation-helped-a-pet-resort-save-and-scale" target="_blank" rel="noopener noreferrer">reported by Zapier</a>, is simple automation more than clever AI. That’s the point. Often the biggest win is the most boring job.</p>
-<p><strong>Try this:</strong> choose the job your team repeats most, and <a href="/checklist">check if it’s safe to hand over</a>.</p>
+<p><strong>Try this:</strong> choose the job your team repeats most, and <a href="/prompts">start with words that are already written</a>.</p>
 <h3>It doesn’t always work</h3>
 <p>I’d be doing you a disservice if I only showed you the wins.</p>
 <ul>
@@ -53,6 +53,6 @@ export const aiInBusinessPost: BlogPost = {
 <h3>How to start</h3>
 <p>Don’t start with the tool. Start with the problem that costs you the most time or the most customers. Pick one, write down how you handle it today, and try AI on that part only. Test it yourself before a customer sees it. When it works, move to the next problem.</p>
 <p>AI won’t fix an unclear offer or poor service. It makes a good business quicker, and that’s why the basics still come first.</p>
-<p>If you’re not sure where to begin, <a href="/assessment">take the free Business Check</a>. It’s free. You answer 24 simple questions and it shows you what to fix first.</p>
+<p>If you’re not sure where to begin, <a href="/calculator">try the free Follow-Up Calculator</a>. You type in a few numbers, and it shows what better follow-up could be worth each month.</p>
 `,
 };

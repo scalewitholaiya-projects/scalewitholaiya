@@ -60,7 +60,7 @@ One page for each signed build, from the signature to thirty days after handover
 - Nothing on the page writes to a client by itself, except the email that says an invoice is cancelled. The report is saved as a PDF from the browser and sent from Ismail's own email.
 - While care runs, the project no longer asks him to remove his access.
 
-Offers added with it: Light Care (`CARE.light`, $100, only for a Starter), the Starter without the AI assistant (service `smaller`, $2,450) and the Starter in three parts (`deal.three`, 40, 30 and 30, the same total). The second part goes when stage 2 is finished and told in writing. An invoice for one of the three parts can't be changed to another sum (`samePart`), so they always add up to the price of paying at once.
+Offers added with it: Light Care (`CARE.light`, $100, only for a Starter), the Organised Front Desk, which is the Starter without the AI assistant (service `smaller`, $2,450) and the Starter in three parts (`deal.three`, 40, 30 and 30, the same total). The second part goes when stage 2 is finished and told in writing. An invoice for one of the three parts can't be changed to another sum (`samePart`), so they always add up to the price of paying at once.
 
 ## Small jobs, After the Work and Income (Module 7)
 
@@ -104,9 +104,10 @@ Two more pages: `/admin-olaiya/ways` (jobs, Friday review, decisions) and `/admi
 One page, `/admin-olaiya/content`, with no switch. `/practice/content` runs the same code on made-up records. Nothing here posts or sends: he posts in each app himself and marks it.
 
 - **The plan** is in `src/content/calendar.ts`: thirteen weeks from Monday 4 January 2027, the words for each free tool, and one script each. What he changes in the admin wins, and is kept in `crmBusiness/content`. An emptied box goes back to the plan's own words.
-- **The week's tool** also stands first on `/shop`, by the day in Lagos (`src/lib/this-week.ts`). Weeks 9, 11, 12 and 13 have no tool of their own until he chooses one. Without one, the Offer Builder is first, as before.
+- **The week's tool** also stands first on `/shop`, by the day in Lagos (`src/lib/this-week.ts`). Weeks 9, 11, 12 and 13 have no tool of their own until he chooses one. Without one, the Follow-Up Calculator is first.
 - **Interviews:** `crmBusiness/filmed` keeps a name, a business, the day they signed and what they agreed to show. The signed form itself stays with him. An interview can be marked as posted only after they signed and saw the finished video. If someone wants theirs taken down, the Numbers page shows the last day of the week he promised.
-- **Short addresses:** `/plan` opens the 30-Day Growth Plan and `/check` opens the Business Check (`next.config.ts`).
+- **Which tools are public** is one list, `src/content/tool-state.ts`. A tool on hold keeps all its code, and its address opens `/shop` instead. The Business Check opens only for people who have its address.
+- **Short addresses:** `/plan` opens `/shop` while the 30-Day Growth Plan is on hold, and `/check` opens the Business Check (`next.config.ts`).
 - Tests: `tests/leads/content.test.ts`.
 
 ## Module 3: prospects, first messages and what each tool brings

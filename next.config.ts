@@ -1,6 +1,7 @@
 import type {NextConfig} from 'next';
+import { ON_HOLD, TOOL_STATE } from './src/content/tool-state';
 
-const freeTools = ['offer', 'assessment', 'calculator', 'checklist', 'prompts', 'diagnostic', 'website-check', 'questions'];
+const freeTools = [...Object.keys(TOOL_STATE).filter((tool) => !ON_HOLD.some((held) => held === tool)), 'questions'];
 
 // The free tools may only talk to this website. They send a name and email, a finished result only to email it back to that person,
 // a web address to check, and answers to the seven questions only when that person presses send.
@@ -40,6 +41,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       ...ramadanHeaders,
+      // Only for people who have the link, so search engines leave it out.
+      { source: '/assessment/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
       ...freeTools.flatMap((tool) => [
         { source: `/${tool}`, headers: freeToolHeaders },
         { source: `/${tool}/:path*`, headers: freeToolHeaders },
@@ -50,8 +53,10 @@ const nextConfig: NextConfig = {
     return [
       // Short addresses to say out loud. They all lead to the brand questions.
       ...['brand', 'build-a-brand', 'buildmybrand'].map((name) => ({ source: `/${name}`, destination: '/build-my-brand', permanent: false })),
-      // Two free tools with addresses that are easy to say in a video.
-      { source: '/plan', destination: '/diagnostic', permanent: false },
+      // Free tools on hold. Nothing is deleted: change their word in src/content/tool-state.ts to bring one back.
+      ...ON_HOLD.flatMap((tool) => [`/${tool}`, `/${tool}/:path*`].map((source) => ({ source, destination: '/shop', permanent: false }))),
+      // Addresses that are easy to say in a video.
+      { source: '/plan', destination: '/shop', permanent: false },
       { source: '/check', destination: '/assessment', permanent: false },
       // The 2x Revenue Roadmap offer has closed.
       { source: '/2x-revenueroadmap', destination: '/pricing', permanent: false },

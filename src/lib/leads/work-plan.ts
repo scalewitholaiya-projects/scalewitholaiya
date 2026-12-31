@@ -76,7 +76,7 @@ export type TestState = 'passed' | 'fixing' | 'again' | 'waiting';
 export const testState = (t: WorkTest): TestState => (t.again ? (t.again === 'pass' ? 'passed' : 'again') : t.result ? (t.result === 'pass' ? 'passed' : 'fixing') : 'waiting');
 export const testsOf = (work: Work, dept?: number) => work.tests.filter((t) => !t.skip && (dept === undefined || t.dept === dept));
 export const allPassed = (work: Work, dept?: number) => { const list = testsOf(work, dept); return list.length > 0 && list.every((t) => testState(t) === 'passed') && (dept !== undefined || work.departments.every((_, i) => testsOf(work, i).length > 0)); };
-/** The payment that a passed list sends on its way. For a Transformation the first department has its own. */
+/** The payment that a passed list sends on its way. For the biggest package the first department has its own. */
 export const partFor = (service: Build, dept?: number, three?: boolean) => { const last = partsOf({ service, three }).length - 1; return service === 'transformation' && dept === 0 ? 1 : last; };
 /** What still stops “passed their tests”, in words, for the payment it would send. */
 export function notPassed(work: Work, service: Build, part: number, three?: boolean): string | undefined {

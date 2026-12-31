@@ -111,7 +111,7 @@ Now the same company says, “We clean small offices in Lekki after closing time
 
 Nothing about the work changed. The second one says who it’s for, what they get and what to do next.
 
-Try yours with those three parts. If you get stuck, the [Offer Builder](${LINKS.offer}) takes you through it.` },
+Try yours with those three parts. If it’s on your website, the [Website Check](${LINKS['website-check']}) shows you whether a new customer would see it.` },
   replies: { subject: 'The question you answer every day', body: `Here’s a made-up example.
 
 A furniture seller gets the same three messages all day. How much is it? Do you deliver? Is it still available? He types each answer again, and some people wait until evening.
@@ -136,7 +136,7 @@ Now she asks one question. “Of course. What would you like to be sure about be
 
 She answers in writing, and they decide from there.
 
-It isn’t a trick. It helps the people who want to say yes, and it lets the others say no comfortably. The [Offer Builder](${LINKS.offer}) helps you say clearly what people get, so there’s less to be unsure about.` },
+It isn’t a trick. It helps the people who want to say yes, and it lets the others say no comfortably. The [Ready-Made Prompts](${LINKS.prompts}) can help you word the question and the answer.` },
   time: { subject: 'One job, handed over', body: `Here’s a made-up example.
 
 On the first of every month, a property manager types the same rent reminder to thirty tenants. It takes most of the morning.
@@ -145,7 +145,7 @@ She writes it once, with a space for the name, the amount and the date. Her list
 
 When a tenant replies, she still answers it herself. The typing went to the system. The care stayed with her.
 
-Which job do you repeat most? The [Time Back Checklist](${LINKS.checklist}) helps you choose the first one.` },
+Which job do you repeat most? If it’s typing the same message, the [Ready-Made Prompts](${LINKS.prompts}) give you the words to start with.` },
 };
 
 /** Day 5: the mistake that stops most fixes. */
@@ -194,14 +194,14 @@ If you’d like me to look at your business, [answer seven short questions](${LI
 
 I read the answers myself. If I don’t think I can help, I’ll tell you.
 
-If you’d rather look on your own first, the [Business Check](${LINKS.assessment}) shows you where to start.` };
+If you’d rather look on your own first, the [Follow-Up Calculator](${LINKS.calculator}) shows what the people who went quiet could be worth.` };
 export const DAY_7_ANSWERED: Mail = { subject: 'Is it the first thing to fix?', body: `You’ve told me what you’d like help with. Before you spend money on it, check that it’s the first thing to fix.
 
 Sometimes slow sales come from slow replies. Sometimes slow replies come from having enquiries in five different places.
 
-The [Business Check](${LINKS.assessment}) asks 24 simple questions and shows you where to start. If you’ve done it already, look at your lowest part again. Has anything changed since?
+Look at your last ten enquiries. How many got an answer the same day, and how many got a second message? The [Follow-Up Calculator](${LINKS.calculator}) shows what the difference could be worth.
 
-If the result surprises you, reply and tell me what it said.` };
+If the number surprises you, reply and tell me what it said.` };
 
 /** Day 10: a short demonstration of the fix. */
 export const DAY_10: Record<Track, Mail> = {

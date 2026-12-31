@@ -32,7 +32,7 @@ export function practiceBusiness(make: Make, billing: Billing, take: Take, now =
   };
   const femi = small('Femi Ade', 'Ade Schools', 'workshop-online', 'USD', 50, 'event'), sarah = small('Sarah Cole', 'Cole and Co', 'audit', 'USD', 40, 'instagram'), musa = small('Musa Bello', 'Bello Motors', 'audit', 'NGN', 30, 'tiktok');
   const grace = small('Grace Obi', 'Obi Dental', 'workshop-online', 'USD', 12, 'youtube'), tolu = small('Tolu Ajayi', 'Ajayi Law', 'session-online', 'USD', 9, 'tiktok'), ben = small('Ben Carter', 'Carter Homes', 'audit', 'USD', 16, 'instagram', false);
-  // A Starter that is being built.
+  // A first package that is being built.
   const zara = call(from(make('Zara Musa', 'Zara Dental', 34), 'tiktok'), 30);
   run(zara, [['deal', { service: 'starter', currency: 'NGN', startOn: on(-12) }, 28], ['naira', { rate: 1400, date: on(-28) }, 28], ['billTo', { address: 'A made-up address' }, 28], ['proposalSent', { holdsUntil: on(-14) }, 27], ['agreed', {}, 24], ['paperSent', {}, 24], ['signed', {}, 23]]);
   paid(zara, 18); workStep(zara, 'workStart', {}, now - 12 * DAY); workStep(zara, 'workDate', { step: 'one', done: on(-8), told: on(-8) }, now - 8 * DAY);

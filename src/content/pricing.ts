@@ -4,7 +4,10 @@
 // Every line must match something the package really holds: papers.ts (SCOPE and CARE) has the exact limits, and the comparison table below shows them.
 
 import { freeBrandingAnswer, giftFrom, kits, smallKit, fullKit } from './brand-kits.ts';
+import { CARE_NAMES, PACKAGE_NAMES, SESSION_NAME, SITE_NAMES, SMALLER_FULL, SMALLER_NAME, WORKSHOP_NAME, bare, mid } from './names.ts';
 import { SITE_OFF, freeWebsiteAnswer, offers } from './websites.ts';
+
+const first = mid(PACKAGE_NAMES.starter.name), second = mid(PACKAGE_NAMES.accelerator.name), third = mid(PACKAGE_NAMES.transformation.name), plan = mid(SESSION_NAME);
 
 /** The audit, in dollars. The sales steps use this same number. */
 export const AUDIT_PRICE = 499;
@@ -14,13 +17,14 @@ export const AUDIT_NAME = 'The Lost Patient Audit', OLD_AUDIT_NAME = 'AI Busines
 export const auditPromise = 'In 10 working days, you’ll know where your braces, aligner and implant patients slip away, what it costs you, and what to fix first.';
 export const auditGuarantee = (price: string) => `If we can’t show you at least ${price} a month slipping away, you get your money back.`;
 
-/** "hook": the question at the top of the card. */
-export type Package = { name: string; short: string; hook: string; price: string; bestFor: string; time: string; plus?: string; includes: string[]; main?: boolean };
+/** "hook": the question at the top of the card. "line": the headline under the name. "short": the name at the top of the comparison table. */
+export type Package = { name: string; short: string; line: string; hook: string; price: string; bestFor: string; time: string; plus?: string; includes: string[]; main?: boolean };
 
 export const packages: Package[] = [
   {
-    name: 'AI Growth Starter',
-    short: 'Starter',
+    name: PACKAGE_NAMES.starter.full,
+    short: bare(PACKAGE_NAMES.starter.name),
+    line: PACKAGE_NAMES.starter.line,
     hook: 'Someone asked you about braces last night. Who answered them?',
     price: '$3,214',
     bestFor: 'For practices losing braces, aligner and implant enquiries because every reply waits for someone to be free.',
@@ -37,13 +41,14 @@ export const packages: Package[] = [
     ],
   },
   {
-    name: 'AI Growth Accelerator',
-    short: 'Accelerator',
+    name: PACKAGE_NAMES.accelerator.full,
+    short: bare(PACKAGE_NAMES.accelerator.name),
+    line: PACKAGE_NAMES.accelerator.line,
     hook: 'WhatsApp, Instagram, your website. Which one did you miss this week?',
     price: '$4,999',
     bestFor: 'For practices where patients write in several places, and nobody can watch them all.',
     time: '6 weeks',
-    plus: 'Everything in Starter, plus:',
+    plus: `Everything in ${first}, plus:`,
     includes: [
       'One place to look: enquiries from WhatsApp, Instagram and your website meet in one list, so your front desk stops hunting.',
       'Doubts, answered: “How much is it?” and “How long does it take?” get the answer you’d give, before the patient goes quiet.',
@@ -57,13 +62,14 @@ export const packages: Package[] = [
     main: true,
   },
   {
-    name: 'AI Business Transformation',
-    short: 'Transfor\u00ADmation', // may break here on small phones
+    name: PACKAGE_NAMES.transformation.full,
+    short: bare(PACKAGE_NAMES.transformation.name),
+    line: PACKAGE_NAMES.transformation.line,
     hook: 'If you took two weeks off, what would stop at your practice?',
     price: '$10,000',
     bestFor: 'For established practices where every question still ends up with the owner.',
     time: 'Agreed with you',
-    plus: 'Everything in Accelerator, plus:',
+    plus: `Everything in ${second}, plus:`,
     includes: [
       'Off your desk: the small jobs that wait for you each go to an AI assistant with that one job.',
       'Work that keeps moving: departments such as reception and marketing stop waiting for someone to remember the next step.',
@@ -78,37 +84,37 @@ export const packages: Package[] = [
 
 /** How a package is paid for, shown under the three package cards. */
 export const paying = [
-  { title: 'Half now, half later', text: 'For Starter and Accelerator, you pay half before we start and half when it passes your tests. You can also pay for Starter in three parts, and we add nothing for it.' },
+  { title: 'Half now, half later', text: `For ${first} and ${second}, you pay half before we start and half when it passes your tests. You can also pay for ${first} in three parts, and we add nothing for it.` },
   { title: 'One price in US dollars', text: 'You see the full price in writing first, and it doesn’t change once you’ve agreed to it.' },
   { title: '7 days of free fixes', text: 'If anything we agreed stops working in the 7 days after handover, we fix it at no extra cost.' },
 ];
 
 export const auditBack = `The $${AUDIT_PRICE} comes off any package you buy within 60 days of your report`;
 
-export const carePlans = [
+export const carePlans: { name: string; price: string; summary: string; includes: string[] }[] = [
   {
-    name: 'Light Care',
+    name: CARE_NAMES.light,
     price: '$100',
-    summary: 'For a Starter system that needs a careful look once a month.',
+    summary: `For ${first}, when it needs a careful look once a month.`,
     includes: ['Not forgotten: someone checks the whole system once a month', 'Fixed for you: when something stops working, you don’t have to work out why', 'Kept current: up to 3 answers changed a month, such as a price or your opening hours'],
   },
   {
-    name: 'Essential Care',
+    name: CARE_NAMES.essential,
     price: '$300 to $500',
     summary: 'You look after your patients. We watch the system that answers them.',
     includes: ['Watched every week: we look for problems, so you don’t have to', 'Fixed for you: when something stops working, you don’t have to work out why', 'Kept current: a new treatment or price goes in, so patients don’t hear old answers'],
   },
   {
-    name: 'Growth Care',
+    name: CARE_NAMES.growth,
     price: '$750 to $1,500',
     summary: 'For owners who want next month to run better than this one.',
-    includes: ['Everything in Essential Care', 'A sharper assistant: we keep improving how it answers your patients', 'Gaps you can see: a monthly count of your enquiries, with any gaps sent to your team to fix', 'The month in plain words: one report, and a 30-minute call'],
+    includes: [`Everything in ${mid(CARE_NAMES.essential)}`, 'A sharper assistant: we keep improving how it answers your patients', 'Gaps you can see: a monthly count of your enquiries, with any gaps sent to your team to fix', 'The month in plain words: one report, and a 30-minute call'],
   },
   {
-    name: 'Fully Managed AI',
+    name: CARE_NAMES.managed,
     price: '$2,000+',
     summary: 'All your AI looked after, so nobody at your practice has to think about it.',
-    includes: ['Everything in Growth Care', 'Off your mind: several AI assistants and automations, all looked after by us', 'Always a next step: we plan new improvements with you'],
+    includes: [`Everything in ${mid(CARE_NAMES.growth)}`, 'Off your mind: several AI assistants and automations, all looked after by us', 'Always a next step: we plan new improvements with you'],
   },
 ];
 
@@ -127,13 +133,13 @@ export const startSmall: { name: string; summary: string; prices: { label: strin
     guarantee: auditGuarantee(`$${AUDIT_PRICE}`),
   },
   {
-    name: 'AI Growth Strategy Session',
+    name: SESSION_NAME,
     summary: 'One conversation that turns “we should do something with AI” into a clear plan for your practice.',
     prices: [{ label: 'Online, 60 to 75 minutes', price: '$99.99' }, { label: 'In person, 90 minutes', price: '$349.99' }],
     includes: ['Your own plan: made for your practice, not copied from another business', 'Somewhere to begin: simple things your team can start with', 'Not left alone: 2 weeks of follow-up support'],
   },
   {
-    name: 'AI Workshop for Teams',
+    name: WORKSHOP_NAME,
     summary: 'Your dentists and front desk stop guessing about AI, and learn to use it safely in their daily work.',
     prices: [{ label: 'Online, 2 to 3 hours', price: '$1,299.99' }, { label: 'In person, half a day', price: '$1,799.99' }],
     includes: ['Feels like your day: examples from your own practice', 'Everyone joins in: 2 to 10 people', 'Not left alone: 2 weeks of follow-up support', 'A free website page for your practice: patients see your smiles before they ever call', 'A free fresh look, if yours needs it: your practice looks as good online as your work does'],
@@ -149,7 +155,7 @@ export const startSmall: { name: string; summary: string; prices: { label: strin
     name: 'Websites',
     summary: 'The page a patient opens before they call you, from one clear page to a full website.',
     prices: offers.map((offer) => ({ label: offer.name, price: offer.price })),
-    includes: [`${SITE_OFF['site-full'].workshop}% off the Full Website, if you’ve bought a workshop or a package`, `The Website with CRM is ${SITE_OFF['site-crm'].starter}% off with Starter or Accelerator, and ${SITE_OFF['site-crm'].transformation}% off with Transformation`],
+    includes: [`${SITE_OFF['site-full'].workshop}% off ${mid(SITE_NAMES['site-full'])}, if you’ve bought a workshop or a package`, `${SITE_NAMES['site-crm']} is ${SITE_OFF['site-crm'].starter}% off with ${first} or ${second}, and ${SITE_OFF['site-crm'].transformation}% off with ${third}`],
     link: { href: '/websites', label: 'See Our Websites' },
   },
 ];
@@ -203,11 +209,11 @@ export const comparison: { title: string; rows: Row[] }[] = [
 export const pricingFaqs: { id?: string; question: string; answer: string }[] = [
   {
     question: 'Which option is right for me?',
-    answer: 'If most of your enquiries come through one channel and replies or follow-up are slow, look at Starter. If they come from several places, or you also want help to attract more of them, look at Accelerator. If several departments need AI, look at Transformation. If you’re not sure yet, book the free 20-minute call, then start with the Lost Patient Audit. It shows you what to fix first.',
+    answer: `If most of your enquiries come through one channel and replies or follow-up are slow, look at ${first}. If they come from several places, or you also want help to attract more of them, look at ${second}. If several departments need AI, look at ${third}. If you’re not sure yet, book the free 20-minute call, then start with the Lost Patient Audit. It shows you what to fix first.`,
   },
   {
     question: 'How many channels does each package cover?',
-    answer: 'With Starter, you get one enquiry page or form, and the AI assistant answers on one channel. With Accelerator, enquiries come in from up to 3 channels, such as WhatsApp, Instagram and your website form. The AI assistant answers on up to 2 of them, and a voice assistant answers on your website. With Transformation, you get several assistants, each with its own job. We agree the exact channels with you in writing before we start. On any other channel, your front desk still replies.',
+    answer: `With ${first}, you get one enquiry page or form, and the AI assistant answers on one channel. With ${second}, enquiries come in from up to 3 channels, such as WhatsApp, Instagram and your website form. The AI assistant answers on up to 2 of them, and a voice assistant answers on your website. With ${third}, you get several assistants, each with its own job. We agree the exact channels with you in writing before we start. On any other channel, your front desk still replies.`,
   },
   {
     question: 'Are these the final prices?',
@@ -227,7 +233,7 @@ export const pricingFaqs: { id?: string; question: string; answer: string }[] = 
   },
   {
     question: 'I’m not ready for a full system. Can I start smaller?',
-    answer: `Yes. You can begin with the Lost Patient Audit, a one-to-one strategy session or a workshop for your team. You can also have Starter without the AI assistant, from $2,450, and add the assistant later at a price we agree first. If you start with the audit and buy a package within 60 days of your report, we take the $${AUDIT_PRICE} off its price. The tools under Free Resources are also there for you to use today, at no cost.`,
+    answer: `Yes. You can begin with the Lost Patient Audit, ${plan} or a workshop for your team. You can also have ${mid(SMALLER_FULL)}, from $2,450. It has no AI assistant, so your team answers each patient, and you can add the assistant later at a price we agree first. ${SMALLER_NAME} brings the same discount on our websites as ${first}, and can have ${mid(CARE_NAMES.light)} too. If you start with the audit and buy a package within 60 days of your report, we take the $${AUDIT_PRICE} off its price. The tools under Free Resources are also there for you to use today, at no cost.`,
   },
   {
     question: 'What happens in the Lost Patient Audit?',
@@ -240,7 +246,7 @@ export const pricingFaqs: { id?: string; question: string; answer: string }[] = 
   },
   {
     question: 'How long does it take to set up?',
-    answer: 'Our estimate is 3 weeks for Starter and 6 weeks for Accelerator, counted from when we have the access and information we need from you. The time for Transformation depends on what we agree to build.',
+    answer: `Our estimate is 3 weeks for ${first} and 6 weeks for ${second}, counted from when we have the access and information we need from you. The time for ${third} depends on what we agree to build.`,
   },
   {
     question: 'Do I have to pay every month after the system is built?',
@@ -248,7 +254,7 @@ export const pricingFaqs: { id?: string; question: string; answer: string }[] = 
   },
   {
     question: 'Can I move to a bigger package later?',
-    answer: 'Yes. Each package builds on the one before it, so you can start with Starter and add more when your practice is ready. We’ll agree the price of the extra work with you first.',
+    answer: `Yes. Each package builds on the one before it, so you can start with ${first} and add more when your practice is ready. We’ll agree the price of the extra work with you first.`,
   },
   {
     question: 'Do you guarantee more patients?',
@@ -264,7 +270,7 @@ export const pricingFaqs: { id?: string; question: string; answer: string }[] = 
   },
   {
     question: 'How do I pay?',
-    answer: 'You pay by bank transfer. For Starter and Accelerator, you pay half before the work starts and half when it passes your tests, before the final handover. If three parts are easier for Starter, you pay 40% before the work starts, 30% when stage 2 is finished and 30% when it passes your tests. The total stays the same. Transformation is paid in parts that we agree with you in writing. The bank details are on the invoice we send you once we’ve agreed what you need.',
+    answer: `You pay by bank transfer. For ${first} and ${second}, you pay half before the work starts and half when it passes your tests, before the final handover. If three parts are easier for ${first}, you pay 40% before the work starts, 30% when stage 2 is finished and 30% when it passes your tests. The total stays the same. ${PACKAGE_NAMES.transformation.name} is paid in parts that we agree with you in writing. The bank details are on the invoice we send you once we’ve agreed what you need.`,
   },
   {
     question: 'Which currency do I pay in?',

@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { PLACES, type Place } from '@/content/business';
 import { GOES, KINDS, SHOWS, STAGES, TOOL_WORDS, type Kind, type Shows, type Stage } from '@/content/calendar';
-import type { ToolId } from '@/content/free-tools';
+import { PUBLIC, openTool } from '@/content/tool-state';
 import { hoursText } from '@/lib/leads/business';
 import { mayGoOut, peopleIn, toTakeDown, weekToShow, type Filmed, type Post, type PostWeek } from '@/lib/leads/content-plan';
 import { add, mondayOf } from '@/lib/leads/days';
@@ -22,7 +22,7 @@ import type { Business } from './useBusiness';
 const TABS = { week: 'One week', all: 'All the weeks', interviews: 'Interviews' } as const;
 export type ContentTab = keyof typeof TABS;
 export const isContentTab = (v: unknown): v is ContentTab => typeof v === 'string' && Object.hasOwn(TABS, v);
-const nameOf = (w: PostWeek) => (w.tool ? TOOL_WORDS[w.tool].name : w.about ?? 'No tool yet');
+const nameOf = (w: PostWeek) => (w.tool ? TOOL_WORDS[openTool(w.tool)].name : w.about ?? 'No tool yet');
 const left = (w: PostWeek) => w.posts.filter((p) => p.stage === 'todo' || p.stage === 'made').length;
 /** Where a link can be pressed. On Instagram, TikTok and YouTube Shorts it can't, so those posts say "link in my profile". */
 const LINKS: Record<Kind, Place> = { picture: 'whatsapp', short: 'whatsapp', street: 'whatsapp', lesson: 'youtube', trailer: 'youtube', newsletter: 'newsletter' };
@@ -50,7 +50,7 @@ export function Content_({ b, act, tab, setTab }: { b: Business; act: Act; tab: 
 
 function OneWeek({ b, act, week: w, back, next, toInterviews }: { b: Business; act: Act; week: PostWeek; back?: () => void; next?: () => void; toInterviews: () => void }) {
   const [open, setOpen] = useState<string>(), [adding, setAdding] = useState(false), today = lagosDay(Date.now()), now = mondayOf(today) === w.monday;
-  const people = w.tool && w.monday <= today ? peopleIn(b.leads, w.tool, w.monday) : undefined;
+  const people = w.tool && w.monday <= today ? peopleIn(b.leads, openTool(w.tool), w.monday) : undefined;
   return (
     <div className="space-y-6">
       <section className="rounded-3xl bg-[#0F1B2D] p-6 text-[#FAF8F3] sm:p-8">
@@ -64,7 +64,7 @@ function OneWeek({ b, act, week: w, back, next, toInterviews }: { b: Business; a
           {w.min !== undefined && <div><dt className="text-[#B9C4D0]">Your time</dt><dd className="mt-0.5">{hoursText(w.min)}</dd></div>}
           {people && <div><dt className="text-[#B9C4D0]">People who used the tool</dt><dd className="mt-0.5">{people.started ? `${people.started} opened it, and ${people.finished} finished` : 'Nobody yet'}</dd></div>}
         </dl>
-        {!TOOL_WEEKS(w) && <label className="mt-6 block max-w-xs text-sm text-[#B9C4D0]">Which free tool will it lead to?<select className="mt-1 h-10 w-full rounded-md border border-white/25 bg-[#0F1B2D] px-3 text-[#FAF8F3]" value={w.tool ?? ''} onChange={(e) => void act('weekTool', { week: w.monday, tool: e.target.value })}><option value="">Choose later</option>{(Object.keys(TOOL_WORDS) as ToolId[]).map((t) => <option key={t} value={t}>{TOOL_WORDS[t].name}</option>)}</select></label>}
+        {!TOOL_WEEKS(w) && <label className="mt-6 block max-w-xs text-sm text-[#B9C4D0]">Which free tool will it lead to?<select className="mt-1 h-10 w-full rounded-md border border-white/25 bg-[#0F1B2D] px-3 text-[#FAF8F3]" value={w.tool ?? ''} onChange={(e) => void act('weekTool', { week: w.monday, tool: e.target.value })}><option value="">Choose later</option>{PUBLIC.map((t) => <option key={t} value={t}>{TOOL_WORDS[t].name}</option>)}</select></label>}
       </section>
 
       <Panel title="Posts" note="Change a stage as you go. Open a post for its words and its link." action={<Button size="sm" variant="outline" onClick={() => setAdding(!adding)} aria-expanded={adding}><Plus className="mr-1.5 h-4 w-4" aria-hidden />Add a post</Button>}>
@@ -76,7 +76,7 @@ function OneWeek({ b, act, week: w, back, next, toInterviews }: { b: Business; a
       {w.tool && <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <Panel title="What to say on camera" note="About 45 seconds. Say it in your own words, as if to one owner." action={<CopyButton text={TOOL_WORDS[w.tool].script} />}><p className="whitespace-pre-line border-t pt-4 leading-relaxed">{TOOL_WORDS[w.tool].script}</p></Panel>
         <Panel title="Links for this week" note="Your profile links stay the same. They open your free tools page, where this week’s tool comes first.">
-          <ul className="divide-y border-t">{(['whatsapp', 'youtube', 'newsletter'] as Place[]).map((p) => <li key={p} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3"><span className="min-w-0"><span className="block font-medium">{p === 'whatsapp' ? 'WhatsApp status and messages' : p === 'youtube' ? 'Under a YouTube lesson' : PLACES[p]}</span><span className="block break-all text-sm text-muted-foreground">{linkFor(p, w.tool!).replace('https://www.', '')}</span></span><CopyButton text={linkFor(p, w.tool!)} /></li>)}</ul>
+          <ul className="divide-y border-t">{(['whatsapp', 'youtube', 'newsletter'] as Place[]).map((p) => <li key={p} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3"><span className="min-w-0"><span className="block font-medium">{p === 'whatsapp' ? 'WhatsApp status and messages' : p === 'youtube' ? 'Under a YouTube lesson' : PLACES[p]}</span><span className="block break-all text-sm text-muted-foreground">{linkFor(p, openTool(w.tool!)).replace('https://www.', '')}</span></span><CopyButton text={linkFor(p, openTool(w.tool!))} /></li>)}</ul>
         </Panel>
       </div>}
     </div>
@@ -87,7 +87,7 @@ const TOOL_WEEKS = (w: PostWeek) => (Boolean(w.tool) && !w.chosen) || w.film ===
 
 const COLOUR: Record<Stage, string> = { todo: 'bg-muted-foreground/40', made: 'bg-[#C9A227]', posted: 'bg-[#0E7C66]', skipped: 'bg-muted-foreground/20' };
 function OnePost({ post: p, week, act, filmed, today, open, toggle, toInterviews }: { post: Post; week: PostWeek; act: Act; filmed: Filmed[]; today: string; open: boolean; toggle: () => void; toInterviews: () => void }) {
-  const [edit, setEdit] = useState(false), late = p.on < today && (p.stage === 'todo' || p.stage === 'made'), place = LINKS[p.kind], link = linkFor(place, week.tool ?? 'shop'), can = mayGoOut(filmed), whose = filmed.find((f) => f.id === p.who);
+  const [edit, setEdit] = useState(false), late = p.on < today && (p.stage === 'todo' || p.stage === 'made'), place = LINKS[p.kind], link = linkFor(place, week.tool ? openTool(week.tool) : 'shop'), can = mayGoOut(filmed), whose = filmed.find((f) => f.id === p.who);
   const status = place === 'whatsapp' && week.tool ? `${TOOL_WORDS[week.tool].status} ${link}` : link;
   return (
     <li className="py-4">

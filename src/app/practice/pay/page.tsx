@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export default async function PracticePay({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   if (!practice()) notFound();
   const { show } = await searchParams;
-  const shown: Shown = { what: 'First half of AI Growth Starter', amount: show === 'dollars' ? 1607 : 2_249_800, currency: show === 'dollars' ? 'USD' : 'NGN', number: 'SWO-2027-000', name: 'Bright Rooms Cleaning (made up)' };
+  const shown: Shown = { what: 'First half of the Never-Closed Front Desk', amount: show === 'dollars' ? 1607 : 2_249_800, currency: show === 'dollars' ? 'USD' : 'NGN', number: 'SWO-2027-000', name: 'Bright Rooms Cleaning (made up)' };
   const view: View = show === 'gone' || show === 'stopped' || show === 'error' ? { state: show }
     : show === 'checking' ? { state: 'checking', shown }
       : show === 'paid' ? { state: 'paid', shown, paid: { at: new Date().toISOString(), ref: 'made-up-reference', amount: shown.amount, how: 'paystack' } }

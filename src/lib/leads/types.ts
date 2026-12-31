@@ -144,7 +144,7 @@ export interface WorkAccount { id: string; account: string; owner?: string; role
 /** One question the client's assistant may answer. It says only what is approved here. */
 export interface WorkAnswer { id: string; topic: string; ask: string; answer?: string; state: 'waiting' | 'approved' | 'change'; by?: string; on?: string }
 export interface WorkChange { id: string; on: string; what: string; round: Round; price?: number; yes?: string; done?: string }
-/** One line of the test list in the signed agreement. "dept": which department it belongs to, for a Transformation. */
+/** One line of the test list in the signed agreement. "dept": which department it belongs to, for the biggest package. */
 export interface WorkTest { id: string; dept: number; text: string; ours?: string; result?: 'pass' | 'fail'; on?: string; note?: string; again?: 'pass' | 'fail'; againOn?: string; skip?: boolean }
 export interface WorkFix { id: string; on: string; what: string; part?: 'yes' | 'no'; dept?: number; began?: string; fixed?: string }
 /** The build itself, from the signed agreement to thirty days after handover. Module 6. */
@@ -153,7 +153,7 @@ export interface Work {
   /** Working days we waited for the client. Every planned date after the start moves by them. */
   waited: number;
   decides?: string; keeper?: string; alerts?: string; holidays: string[];
-  /** A Transformation has up to three departments, each with its own tests and its own day it went live. */
+  /** The biggest package has up to three departments, each with its own tests and its own day it went live. */
   departments: string[]; live: string[];
   dates: Partial<Record<StepKey, WorkDate>>;
   access: WorkAccount[]; answers: WorkAnswer[]; changes: WorkChange[]; tests: WorkTest[]; fixes: WorkFix[];
@@ -230,10 +230,12 @@ export interface OneSale {
   /** What Ismail changed on an invoice before it went, by part. "hold": it waits until he says so. */
   edits?: Record<string, BillEdit>;
   plan?: PaperPlan; papers?: PaperRef[]; work?: Work; care?: Care;
-  /** The same price in three parts instead of two halves. Only for a Starter, and nothing is added for it. */
+  /** The same price in three parts instead of two halves. Only for the first package with its assistant, and nothing is added for it. */
   three?: boolean;
   /** An audit that went out with its new name and the money-back guarantee. One without this went out before Dec 31, 2026, and keeps its old name and terms. */
   guarantee?: boolean;
+  /** What it was called when its papers went out, so a new name later never changes what this client bought. Without this it went out before Dec 31, 2026, under its old name. */
+  called?: string;
   lost?: { reason: string; at: string; words?: string };
 }
 export interface Deal extends OneSale {
