@@ -48,7 +48,7 @@ function Strip({ c, month }: { c: CareClient; month: Month }) {
 function Add({ c, go }: { c: CareClient; go: Go }) {
   const [kind, setKind] = useState<CareKind>('check'), [ok, setOk] = useState(true), [what, setWhat] = useState(''), [n, setN] = useState(''), [on, setOn] = useState(today());
   const count = kind === 'answers' ? 'How many answers' : kind === 'help' ? 'How many minutes' : '';
-  const hint: Record<CareKind, string> = { check: ok ? 'Everything passed' : 'The alert arrived 3 hours late', fix: 'The booking page shows the wrong hours', answers: 'New prices for the spring', help: 'How to export the lead list', improve: 'The assistant now asks for the area first', tidy: 'Joined 14 double entries', call: 'We went through the report' };
+  const hint: Record<CareKind, string> = { check: ok ? 'Everything passed' : 'The alert arrived 3 hours late', fix: 'The booking page shows the wrong hours', answers: 'New prices for the spring', help: 'How to export the lead list', improve: 'The assistant now asks for the area first', tidy: 'Counted your enquiries. Three had no reply, so I told your team', call: 'We went through the report' };
   return (
     <form className="rounded-2xl border bg-muted/40 p-5" onSubmit={async (e) => { e.preventDefault(); if (await go('careLog', { kind, what, on, ...(kind === 'check' && { ok }), ...(count && { n }) })) { setWhat(''); setN(''); setOk(true); } }}>
       <H>Write down what you did</H>

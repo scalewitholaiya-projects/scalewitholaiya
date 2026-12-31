@@ -13,11 +13,12 @@ export const LIMITS: Record<CareKey, CareLimit> = {
 /** Days a client must be told before their price changes. It is in the papers they said yes to. */
 export const NOTICE_DAYS = 30;
 
-export const KINDS = { check: 'A check', fix: 'A fix', answers: 'Answers changed', help: 'Help by message', improve: 'An improvement', tidy: 'Lead list tidied', call: 'A call' } as const;
+// "tidy" is the old name of the monthly count. It stays, so that entries saved before December 31, 2026 still open.
+export const KINDS = { check: 'A check', fix: 'A fix', answers: 'Answers changed', help: 'Help by message', improve: 'An improvement', tidy: 'Enquiries counted', call: 'A call' } as const;
 export type CareKind = keyof typeof KINDS;
 
-/** The check itself, with a made-up enquiry. */
-export const CHECKLIST = ['Send a test enquiry. It reaches the lead list, and the alert arrives', 'Read five real assistant chats, if there’s an assistant', 'Follow-ups go out, and stop when someone replies', 'Book and cancel a test time', 'What the AI has cost this month, against their limit', 'Count enquiries that still wait for a person', 'Delete the test'];
+/** The check itself, with a made-up patient. Clients’ own customers’ details stay with them, so nobody’s real chats or records are opened. */
+export const CHECKLIST = ['Send a test enquiry as a made-up patient. It reaches the lead list, and the alert arrives', 'Ask the assistant five test questions as a made-up patient, if there’s an assistant: a price, a booking, a swollen gum, “Are you a real person?”, and asking for a person', 'Follow-ups go out, and stop when someone replies', 'Book and cancel a test time', 'What the AI has cost this month, against their limit', 'Count enquiries that still wait for a person', 'Delete the test'];
 
 /** How a client is doing. Plain signs, not a score, so Ismail always knows why a colour changed. "own": he sets it. The others follow the record. */
 export type SignKey = 'use' | 'wait' | 'works' | 'talk' | 'pays' | 'number';
