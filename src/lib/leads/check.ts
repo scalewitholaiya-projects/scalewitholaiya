@@ -16,7 +16,7 @@ const both = (amount: number, a: Answers) => `${cash(tidy(amount), a.currency)}$
 /** The number they saw, in one short sentence. */
 export function came(a: Answers, r: Result): string {
   if (r.kind === 'none') return 'Nobody asked last month';
-  if (r.kind === 'nobooking') return `${people(r.lost)} never heard back, and nobody booked, so there is no sum`;
+  if (r.kind === 'nobooking') return `${people(r.lost)} never got a second message, and nobody booked, so there is no sum`;
   if (r.kind === 'unknown') return `Up to ${both(r.most!, a)}. They keep no list, so nobody knows`;
   if (r.kind === 'clear') return 'Nothing. Everyone heard back';
   return `About ${both(r.amount!, a)} last month`;
@@ -31,7 +31,7 @@ export function checkRows(a: Answers, r: Result): [string, string][] {
     ['What slipped away', came(a, r)],
     ['Fix first', r.mistake === 'none' ? 'None of the three mistakes' : MISTAKES[r.mistake]],
     ['Wants more', SELLS[a.sells]], ['Who decides', DECIDES[a.decides]],
-    ['Last month', a.asked ? `${num(a.asked)} asked, ${num(a.booked)} booked${r.open ? `, ${a.second === 'unknown' ? 'and they can’t say who heard back' : `${num(r.lost)} never heard back`}` : ''}` : 'Nobody asked'],
+    ['Last month', a.asked ? `${num(a.asked)} asked, ${num(a.booked)} booked${r.open ? `, ${a.second === 'unknown' ? 'and they can’t say who heard back' : `${num(r.lost)} never got a second message`}` : ''}` : 'Nobody asked'],
     ...(a.worth ? [['One patient is worth', both(a.worth, a)] as [string, string]] : []),
     ...(a.speed ? [['Replies', speedWords[a.speed]] as [string, string]] : []),
     ['They were offered', NEXT[r.next]],

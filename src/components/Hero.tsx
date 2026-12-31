@@ -67,7 +67,7 @@ const Hero = () => {
               <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer"><CalendarCheck className="h-4 w-4" aria-hidden="true" />Book a Growth Call</a>
             </Button>
           </div>
-          <p className="mt-3 text-sm text-soft">Free. Two minutes. You see your number before we ask who you are.</p>
+          <p className="mt-3 text-sm text-soft">The check is free and takes two minutes. You see your number before we ask who you are.</p>
           <p className="mt-8 font-display text-2xl font-semibold">Practical AI. <span className="font-accent font-medium italic text-primary">Principled growth.</span></p>
         </div>
 

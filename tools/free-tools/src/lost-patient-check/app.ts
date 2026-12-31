@@ -75,6 +75,9 @@ export function show(made: Partial<Draft> | null, to: number, done = false): voi
   go(to);
 }
 
+/** Where they are, so the preview can put it back after an update. Never the owner's details. */
+export const now = () => ({ draft, step, done: given });
+
 const nav = (label: string, onnext: () => void) => h('div', { class: 'buttons steps-nav' }, button(COPY.back, () => go(step - 1)), button(label, onnext, 'primary'));
 const wireBox = () => h('div', { class: 'wire-box' });
 const drawWire = () => document.querySelector('.wire-box')?.replaceChildren(wire(7, answered()));
