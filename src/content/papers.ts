@@ -200,7 +200,7 @@ export type CareKey = 'light' | 'essential' | 'growth' | 'managed';
 export const CARE: Record<string, { name: string; low: number; high?: number; rows: Rows }> = {
   light: { name: 'Light Care', low: 100, high: 100, rows: [['A full check of your system', 'Once a month'], ['Fixes when something stops working', 'We start within 2 working days'], ['Updates to what your system says', 'Up to 3 answers or messages a month'], ['Help by message', 'Up to 30 minutes a month']] },
   essential: { name: 'Essential Care', low: 300, high: 500, rows: [['Checks on your system', 'Once a week'], ['Fixes when something stops working', 'We start within 1 working day'], ['Updates to what your AI knows', 'Up to 10 answers a month'], ['Help by message', 'Up to 2 hours a month']] },
-  growth: { name: 'Growth Care', low: 750, high: 1500, rows: [['Everything in Essential Care', 'Up to 20 answers a month'], ['Improvements to your AI assistant', 'Up to 2 a month, agreed with you'], ['Your lead records kept in order', 'One tidy-up a month'], ['A plain report', 'One a month, and a 30-minute call']] },
+  growth: { name: 'Growth Care', low: 750, high: 1500, rows: [['Everything in Essential Care', 'Up to 20 answers a month'], ['Improvements to your AI assistant', 'Up to 2 a month, agreed with you'], ['A monthly count of your enquiries, with any gaps sent to your team to fix', 'One count a month'], ['A plain report', 'One a month, and a 30-minute call']] },
   managed: { name: 'Fully Managed AI', low: 2000, rows: [['Everything in Growth Care', 'For up to 3 assistants or automations'], ['New improvements', 'Up to 4 a month, agreed with you'], ['Planning', 'One 60-minute call a month']] },
 };
 

@@ -72,7 +72,7 @@ export function usedIn(c: CareClient, m: Pick<Month, 'from' | 'to'>): Used[] {
   const list = c.care.log.filter(inside(m)), of = (k: CareKind) => list.filter((e) => e.kind === k), sum = (k: CareKind) => of(k).reduce((n, e) => n + (e.n ?? 0), 0), l = c.limit;
   return [
     { kind: 'answers' as const, name: 'Answers changed', used: sum('answers'), most: l.answers }, { kind: 'help' as const, name: 'Help by message', used: sum('help'), most: l.help, unit: 'minutes' },
-    { kind: 'improve' as const, name: 'Improvements', used: of('improve').length, most: l.improve }, { kind: 'tidy' as const, name: 'Lead list tidied', used: of('tidy').length, most: l.tidy }, { kind: 'call' as const, name: 'Calls', used: of('call').length, most: l.call },
+    { kind: 'improve' as const, name: 'Improvements', used: of('improve').length, most: l.improve }, { kind: 'tidy' as const, name: 'Enquiries counted', used: of('tidy').length, most: l.tidy }, { kind: 'call' as const, name: 'Calls', used: of('call').length, most: l.call },
   ].filter((u) => u.most || u.used);
 }
 const lastCheck = (c: CareClient, upTo = '9') => c.care.log.filter((e) => e.kind === 'check' && e.on <= upTo).sort((a, b) => a.on.localeCompare(b.on));
@@ -229,11 +229,11 @@ export function reportBlocks(c: CareClient, m: Month): Block[] {
   const rows = (kind: CareKind) => list.filter((e) => e.kind === kind), said = (e: CareEntry) => `${e.what.replace(/\.$/, '')}${e.kind === 'fix' ? (e.fixed ? `. Fixed on ${day(e.fixed)}` : '. Still being fixed') : ''}`, checks = rows('check'), passed = checks.filter((e) => e.ok !== false).length;
   // A fix that began in an earlier month and is still open belongs in this one too.
   const broke = [...c.care.log.filter((e) => e.kind === 'fix' && e.on < m.from && (!e.fixed || e.fixed >= m.from)), ...rows('fix')];
-  const better = [...rows('improve'), ...rows('tidy'), ...rows('answers')].map((e) => (e.kind === 'answers' ? `${count(e.n ?? 0, 'answer')} changed: ${lowerFirst(e.what)}` : e.what));
+  const better = [...rows('improve'), ...rows('answers')].map((e) => (e.kind === 'answers' ? `${count(e.n ?? 0, 'answer')} changed: ${lowerFirst(e.what)}` : e.what));
   return [
     h('Your number'),
     ...(own.number !== undefined || number?.before !== undefined ? [{ t: 'table', cols: [6.6, 3.4, 3.4, 3.4], head: true, rows: [['What we count', 'Before we began', 'Last month', 'This month'], [number?.what ?? 'Your number', n(number?.before), n(was.number), n(own.number)]] } as Block] : [p('We haven’t agreed a number to follow yet. Let’s choose one on our next call.')]),
-    h('What came in'), { t: 'table', cols: [6.6, 5.1, 5.1], head: true, rows: [['', 'Last month', 'This month'], ['New enquiries', n(was.came), n(own.came)], ['Bookings', n(was.booked), n(own.booked)], ['Enquiries that still wait for a person', n(was.waiting), n(own.waiting)]] },
+    h('What came in'), { t: 'table', cols: [6.6, 5.1, 5.1], head: true, rows: [['', 'Last month', 'This month'], ['New enquiries', n(was.came), n(own.came)], ['Bookings', n(was.booked), n(own.booked)], ['Enquiries that still wait for a person', n(was.waiting), n(own.waiting)]] }, ...rows('tidy').map((e) => p(`${said(e)}.`)),
     h('What broke, and what I did'), p(checks.length ? `I checked your system ${checks.length === 1 ? 'once' : `${checks.length} times`} this month. ${passed === checks.length ? 'Every check passed.' : `${passed} of ${checks.length} passed, and what I found is below.`}` : 'I didn’t check your system this month.'), ...(broke.length ? [{ t: 'ul', items: broke.map(said) } as Block] : [p('Nothing broke.')]),
     h('What improved'), ...(better.length ? [{ t: 'ul', items: better } as Block] : [p('Nothing new was added this month.')]),
     h('What you’ve used'), { t: 'table', cols: [8.4, 4.2, 4.2], head: true, rows: [['Included in your plan', 'Used', 'Your limit'], ...usedIn(c, m).map((u) => [u.name, `${u.used}${u.unit ? ` ${u.unit}` : ''}`, `${u.most}${u.unit ? ` ${u.unit}` : ''}`])] },

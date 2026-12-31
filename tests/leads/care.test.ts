@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { CARE, SCOPE, STAGES_OF, TESTS, careRange, type Block } from '../../src/content/papers.ts';
-import { CHECKLIST, CLOSING, LIMITS } from '../../src/content/care.ts';
+import { CHECKLIST, CLOSING, KINDS, LIMITS } from '../../src/content/care.ts';
 import { SERVICES } from '../../src/content/sales.ts';
 import { carePlans } from '../../src/content/pricing.ts';
 import { act } from '../../src/lib/leads/admin.ts';
@@ -263,6 +263,9 @@ describe('Light Care', () => {
     const words = CARE.light.rows.flat().join(' '); assert.match(words, new RegExp(`Up to ${LIMITS.light.answers} answers`)); assert.match(words, new RegExp(`${LIMITS.light.help} minutes`)); assert.match(words, new RegExp(`within ${LIMITS.light.fixDays} working days`));
     for (const [key, limit] of Object.entries(LIMITS)) assert.ok(CARE[key], `${key} ${limit.every}`);
     assert.ok(CHECKLIST.length === 7);
+    // The clients’ customers’ details stay with the clients: no real chats, and no records to tidy.
+    assert.doesNotMatch(JSON.stringify([CHECKLIST, KINDS, CARE, carePlans]), /real (assistant )?chats|tidied|tidy-up|records kept/i); assert.match(CHECKLIST[1], /made-up patient/);
+    assert.ok(CARE.growth.rows.some(([a]) => a === carePlans.find((p) => p.name === 'Growth Care')!.includes[2])); assert.equal(LIMITS.growth.tidy, 1); assert.equal(KINDS.tidy, 'Enquiries counted');
   });
   test('its price is exactly $100, and it is only for a Starter', async () => {
     const c = await client('Bola', 'accelerator'); await assert.rejects(c.press('paperPlan', { plan: { care: 'light', carePrice: 150 } }), /Light Care is \$100 a month/);
