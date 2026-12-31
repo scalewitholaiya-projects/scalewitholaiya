@@ -60,7 +60,7 @@ One page for each signed build, from the signature to thirty days after handover
 - Nothing on the page writes to a client by itself, except the email that says an invoice is cancelled. The report is saved as a PDF from the browser and sent from Ismail's own email.
 - While care runs, the project no longer asks him to remove his access.
 
-Offers added with it: Light Care (`CARE.light`, $100, only for a Starter), the Starter without the AI assistant (service `smaller`, $2,450) and the Starter in three parts (`deal.three`, 40, 30 and 30, the same total). The second part goes when stage 2 is finished and told in writing. An invoice for one of the three parts can't be changed to another sum (`samePart`), so they always add up to the price of paying at once.
+Offers added with it: Light Care (`CARE.light`, $100, only for a Starter), the Organised Front Desk, which is the Starter without the AI assistant (service `smaller`, $2,450) and the Starter in three parts (`deal.three`, 40, 30 and 30, the same total). The second part goes when stage 2 is finished and told in writing. An invoice for one of the three parts can't be changed to another sum (`samePart`), so they always add up to the price of paying at once.
 
 ## Small jobs, After the Work and Income (Module 7)
 

@@ -1,7 +1,7 @@
 // Proposals, quotations and agreements: what they say, when each one goes, and what happens on a yes or a signature.
 // No secrets and no internet here, so the practice page runs exactly the same steps as the real one.
 import { CARE, careFits, careRange, OUR_AGREE, PEN_YES, SIGNER, SIGN_LINE, SMALL, agreement, paperKind, proposal, quotation, yesNote, type Block, type Build, type Facts, type QuoteFacts } from '../../content/papers.ts';
-import { CARE_NAMES, PACKAGE_NAMES, mid } from '../../content/names.ts';
+import { CARE_NAMES, PACKAGE_NAMES, SMALLER_NAME, mid } from '../../content/names.ts';
 import { KIT_DAYS, bringsBranding, isKit } from '../../content/brand-kits.ts';
 import { SERVICES, canThree, checkedFirst, isBuild } from '../../content/sales.ts';
 import { iso, log, move } from './card.ts';
@@ -42,7 +42,7 @@ export function planOf(lead: Lead): PaperPlan {
 /** Fourteen days, as in the approved proposal, unless he chose a day that hasn't passed. */
 export const holdsOf = (d: Pick<Deal, 'holdsUntil'>, now = Date.now()) => (d.holdsUntil && d.holdsUntil > lagosDay(now) ? d.holdsUntil : plus(lagosDay(now), 14));
 
-const SMALL_CARE = `a bigger care plan, because ${mid(CARE_NAMES.light)} is only for ${mid(PACKAGE_NAMES.starter.name)}`;
+const SMALL_CARE = `a bigger care plan, because ${mid(CARE_NAMES.light)} is only for ${mid(PACKAGE_NAMES.starter.name)} and ${mid(SMALLER_NAME)}`;
 export interface Draft { missing: string[]; kind: 'proposal' | 'quotation'; made: { kind: PaperKind; no: string; title: string; date: string; to: Paper['to']; blocks: Block[]; note?: string[] }[] }
 const months = (n: number) => (n < 1 ? 'less than a month' : `about ${Math.round(n)} ${Math.round(n) === 1 ? 'month' : 'months'}`);
 const num = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 1 });

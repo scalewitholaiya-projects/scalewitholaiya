@@ -58,7 +58,7 @@ describe('one name for one thing', () => {
     // “at the The Weekly Check-Up” and a capital in the middle of a sentence.
     assert.doesNotMatch(all, /\b(the|The|a|your|Your) The\b|[a-z,] The (Never|Self|One|Weekly|Monthly|Check-Up|Full-Care|Website (Patients|That))/);
   });
-  test('a small one without the assistant says so in its name', () => assert.equal(SERVICES.smaller.name, 'The Never-Closed Front Desk, without the AI assistant'));
+  test('the one without the assistant has a name of its own, because nothing in it answers at night', () => { assert.equal(SERVICES.smaller.name, 'The Organised Front Desk'); assert.equal(SERVICES.smaller.template, undefined); });
   test('a care message reads right with a new name and with an old one', () => {
     const w = (plan: string) => careMessages({ first: 'Sara', plan, fixDays: 1, every: 'week', checks: 1, fixes: [], answers: 0, open: 0, report: false });
     assert.match(w('The Weekly Check-Up').start.email, /\nThe Weekly Check-Up starts on/); assert.match(w('The Weekly Check-Up').look.email, /You’ve had the Weekly Check-Up for/); assert.match(w('Essential Care').start.email, /Your Essential Care starts on/);

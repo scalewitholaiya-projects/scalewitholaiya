@@ -19,7 +19,8 @@ export const SERVICES: Record<string, Service> = {
   'workshop-person': { name: `${WORKSHOP_NAME}, in person`, price: 1799.99, paper: false, parts: [100], template: 'Quotation, any small job' },
   audit: { name: AUDIT_NAME, price: AUDIT, paper: false, parts: [100], template: 'Quotation, audit' },
   starter: { name: PACKAGE_NAMES.starter.name, price: 3214, paper: true, parts: [50, 50], from: true, template: 'Proposal, Never-Closed Front Desk' },
-  smaller: { name: SMALLER_NAME, price: 2450, paper: true, parts: [50, 50], from: true, template: 'Proposal, Never-Closed Front Desk' },
+  // No Word file for this one: the card makes its proposal.
+  smaller: { name: SMALLER_NAME, price: 2450, paper: true, parts: [50, 50], from: true },
   accelerator: { name: PACKAGE_NAMES.accelerator.name, price: 4999, paper: true, parts: [50, 50], from: true, template: 'Proposal, Never-Forget Follow-Up System' },
   transformation: { name: PACKAGE_NAMES.transformation.name, price: 10000, paper: true, parts: [40, 30, 30], from: true, template: 'Proposal, Self-Running Front Office' },
   // The client discounts are in websites.ts. A card works out by itself which one a client gets.

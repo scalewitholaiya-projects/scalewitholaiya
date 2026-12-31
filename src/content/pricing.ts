@@ -4,7 +4,7 @@
 // Every line must match something the package really holds: papers.ts (SCOPE and CARE) has the exact limits, and the comparison table below shows them.
 
 import { freeBrandingAnswer, giftFrom, kits, smallKit, fullKit } from './brand-kits.ts';
-import { CARE_NAMES, PACKAGE_NAMES, SESSION_NAME, SITE_NAMES, WORKSHOP_NAME, bare, mid } from './names.ts';
+import { CARE_NAMES, PACKAGE_NAMES, SESSION_NAME, SITE_NAMES, SMALLER_FULL, SMALLER_NAME, WORKSHOP_NAME, bare, mid } from './names.ts';
 import { SITE_OFF, freeWebsiteAnswer, offers } from './websites.ts';
 
 const first = mid(PACKAGE_NAMES.starter.name), second = mid(PACKAGE_NAMES.accelerator.name), third = mid(PACKAGE_NAMES.transformation.name), plan = mid(SESSION_NAME);
@@ -233,7 +233,7 @@ export const pricingFaqs: { id?: string; question: string; answer: string }[] = 
   },
   {
     question: 'I’m not ready for a full system. Can I start smaller?',
-    answer: `Yes. You can begin with the Lost Patient Audit, ${plan} or a workshop for your team. You can also have ${first} without its AI assistant, from $2,450. Your team then answers each patient, and you can add the assistant later at a price we agree first. If you start with the audit and buy a package within 60 days of your report, we take the $${AUDIT_PRICE} off its price. The tools under Free Resources are also there for you to use today, at no cost.`,
+    answer: `Yes. You can begin with the Lost Patient Audit, ${plan} or a workshop for your team. You can also have ${mid(SMALLER_FULL)}, from $2,450. It has no AI assistant, so your team answers each patient, and you can add the assistant later at a price we agree first. ${SMALLER_NAME} brings the same discount on our websites as ${first}, and can have ${mid(CARE_NAMES.light)} too. If you start with the audit and buy a package within 60 days of your report, we take the $${AUDIT_PRICE} off its price. The tools under Free Resources are also there for you to use today, at no cost.`,
   },
   {
     question: 'What happens in the Lost Patient Audit?',

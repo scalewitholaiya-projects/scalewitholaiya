@@ -15,8 +15,8 @@ export const PACKAGE_NAMES = {
     line: 'How to Take Two Weeks Off Without Your Phone Buzzing, Even If Every Question Ends With You Today',
   },
 } as const;
-/** The first package with no assistant in it. Nothing in it answers at night, so the name always says so. */
-export const SMALLER_NAME = `${PACKAGE_NAMES.starter.name}, without the AI assistant`;
+/** The first package with no assistant in it. Nothing in it answers at night, so it has a name of its own. */
+export const SMALLER_FULL = 'The Organised Front Desk That Keeps Every Enquiry in Sight', SMALLER_NAME = 'The Organised Front Desk';
 export const CARE_NAMES = { light: 'The Monthly Check-Up', essential: 'The Weekly Check-Up', growth: 'The Check-Up and Polish', managed: 'The Full-Care Plan' } as const;
 export const SITE_NAMES = { 'site-page': 'The One-Week Patient Page', 'site-full': 'The Website Patients Trust', 'site-crm': 'The Website That Remembers Every Patient' } as const;
 export const SESSION_NAME = 'The One-Sitting Practice Plan', WORKSHOP_NAME = 'The AI-Ready Practice Workshop';
