@@ -5,13 +5,14 @@ export type StepKey = 'one' | 'two' | 'three' | 'testing' | 'tested' | 'handover
 /** "day": the working day it is planned for, counted from the start, or days after handover. "tell": it counts as finished only once the client is told in writing. */
 export interface Step { key: StepKey; name: string; day?: number; after?: 'handover'; tell?: boolean }
 
+// A client’s own customers’ details stay with the client: nobody here opens real chats or enquiries. Their front desk reads them, and says what was wrong.
 const AFTER: Step[] = [
   { key: 'strange', name: 'Ask what felt strange', after: 'handover', day: 2 },
-  { key: 'chats', name: 'Read ten assistant chats', after: 'handover', day: 4 },
+  { key: 'chats', name: 'Ask ten questions as a made-up patient, and ask their front desk which real answers were wrong, without patient names', after: 'handover', day: 4 },
   { key: 'closing', name: 'Closing call: free fixes end. Offer care once, or remove our access', after: 'handover', day: 7, tell: true },
   { key: 'number', name: 'Ask for the number again', after: 'handover', day: 30 },
 ];
-const NO_AI: Step[] = AFTER.map((s) => (s.key === 'chats' ? { ...s, name: 'Check ten enquiries: each one got an answer' } : s));
+const NO_AI: Step[] = AFTER.map((s) => (s.key === 'chats' ? { ...s, name: 'Send a made-up enquiry, and ask their front desk if the last ten real ones got an answer, without patient names' } : s));
 const build = (days: number[], two: string, three: string, after = AFTER): Step[] => [
   { key: 'one', name: 'Stage 1: audit and plan', day: days[0], tell: true },
   { key: 'two', name: `Stage 2: ${two}`, day: days[1], tell: true },
@@ -26,7 +27,7 @@ export const STEPS: Record<Build, Step[]> = {
   starter: build([4, 8, 10, 11, 15, 16], 'set-up', 'assistant and follow-up'),
   smaller: build([4, 8, 10, 11, 15, 16], 'set-up', 'follow-up', NO_AI),
   accelerator: build([5, 15, 24, 25, 29, 30], 'enquiries', 'assistants and follow-up'),
-  // No assistant, so there are no chats to read.
+  // No assistant, so there are no answers to test.
   'site-crm': build([5, 20, 34, 35, 39, 40], 'the website', 'the CRM').filter((s) => s.key !== 'chats').map((s) => (s.key === 'one' ? { ...s, name: 'Stage 1: plan' } : s)),
   transformation: [
     { key: 'one', name: 'Stage 1: audit and plan', tell: true },
