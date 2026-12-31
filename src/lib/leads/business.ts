@@ -10,6 +10,7 @@ import { caresOf, stateOf } from './care-plan.ts';
 import { add, mondayOf, nextMonth, weekdayOf } from './days.ts';
 import { Refused, counts, isDay, monthOf as salesIn, money, priceOf, saleName } from './deal.ts';
 import { incomeOf } from './income.ts';
+import { HEADLINES, check, type Headline } from '../../../tools/free-tools/src/lost-patient-check/model.ts';
 import { DAY, lagosDay } from './score.ts';
 import { TOOL_NAMES, type Lead, type Money, type OneSale, type Payment, type Tool } from './types.ts';
 import { CONTENT_ACTIONS, contentOf, toTakeDown, type Content } from './content-plan.ts';
@@ -29,6 +30,8 @@ export interface Records {
   hours: Hour[]; costs: Cost[]; jobs: Record<string, Job>;
   /** By the Monday of each week: how often something was watched, and how often a link was opened. */
   views: Record<string, Partial<Record<Place, number>>>; taps: Record<string, Partial<Record<Place, number>>>;
+  /** By the same Mondays: how many people saw each headline of the Lost Patient Check ("a_seen"), started it and reached their number. */
+  checks: Record<string, Record<string, number>>;
   copy?: { at: string; records: number };
   /** How each job is done, the Friday reviews, the decisions and the checks. */
   ways: Ways;
@@ -43,7 +46,7 @@ export function recordsOf(docs: Docs): Records {
   const of = (start: string) => Object.entries(docs).filter(([name]) => name.startsWith(start));
   return {
     hours: of('hours-').flatMap(([, d]) => (d.list ?? []) as Hour[]).sort((a, b) => b.on.localeCompare(a.on)), costs: docs.costs?.list ?? [], jobs: docs.jobs ?? {},
-    views: docs.views ?? {}, taps: Object.fromEntries(of('taps-').map(([name, d]) => [name.slice(5), d])), ...(docs.copy?.at && { copy: docs.copy as Records['copy'] }), ways: waysOf(docs), prospects: prospectsOf(docs.prospects), content: contentOf(docs),
+    views: docs.views ?? {}, taps: Object.fromEntries(of('taps-').map(([name, d]) => [name.slice(5), d])), checks: Object.fromEntries(of('check-').map(([name, d]) => [name.slice(6), d as Record<string, number>])), ...(docs.copy?.at && { copy: docs.copy as Records['copy'] }), ways: waysOf(docs), prospects: prospectsOf(docs.prospects), content: contentOf(docs),
   };
 }
 
@@ -260,6 +263,30 @@ export function toolsIn(leads: Lead[], inside: (day: string) => boolean): ToolLi
       ...(top && { from: PLACES[top[0]] }),
     };
   }).sort((a, b) => b.won - a.won || b.calls - a.calls || b.opened - a.opened);
+}
+
+// ---------- the two headlines of the Lost Patient Check ----------
+
+export interface HeadlineLine { headline: Headline; seen: number; started: number; number: number; left: number; fits: number; calls: number }
+/** How many people have to see each one before the difference means anything. */
+export const FAIR = 300;
+export function headlinesIn(leads: Lead[], r: Records, inside: (day: string) => boolean, weeks: (monday: string) => boolean): { lines: HeadlineLine[]; says: string; best?: Headline } {
+  const total = (field: string) => Object.entries(r.checks).filter(([w]) => weeks(w)).reduce((n, [, v]) => n + (Number(v[field]) || 0), 0);
+  const lines = HEADLINES.map((headline): HeadlineLine => {
+    const mine = leads.filter((l) => l.check?.headline === headline && inside(lagosDay(l.tools['lost-patient-check']?.startedAt ?? l.check.at)));
+    return {
+      headline, seen: total(`${headline}_seen`), started: total(`${headline}_started`), number: total(`${headline}_number`), left: mine.length,
+      fits: mine.filter((l) => check(l.check!.answers).next === 'call').length,
+      calls: mine.filter((l) => l.history.some((h) => h.kind === 'call' && h.at >= (l.tools['lost-patient-check']?.startedAt ?? l.check!.at) && h.text.startsWith('Booked a Growth Call'))).length,
+    };
+  });
+  const [a, b] = lines, least = Math.min(a.seen, b.seen);
+  if (least < FAIR) return { lines, says: `Too early to choose. Wait until about ${FAIR} people have seen each headline${least ? `. The smaller one is at ${least}` : ''}.` };
+  // How far apart the two shares are, against how far chance alone would put them. Past 1.96, chance does that once in twenty tests.
+  const all = Math.min(1, (a.left + b.left) / (a.seen + b.seen)), spread = Math.sqrt(all * (1 - all) * (1 / a.seen + 1 / b.seen)), apart = spread ? (a.left / a.seen - b.left / b.seen) / spread : 0;
+  if (Math.abs(apart) < 1.96) return { lines, says: 'The two are too close to call. Keep both running, or keep the one you like better.' };
+  const best = apart > 0 ? 'a' as const : 'b' as const;
+  return { lines, best, says: `Headline ${best.toUpperCase()} brings more people who leave their details, and chance is unlikely to explain it. Look at how many of them fit before you switch the other one off.` };
 }
 
 export function numbersOf(leads: Lead[], r: Records, o: { month?: string; now?: number; rate?: number } = {}): Numbers {

@@ -1,11 +1,12 @@
-import { Calculator, ClipboardCheck, Clock, Globe, MessageSquareText, PenLine, Route, type LucideIcon } from 'lucide-react';
-import { PUBLIC, type ToolId } from './tool-state.ts';
+import { Calculator, ClipboardCheck, Clock, Globe, MessageSquareText, PenLine, Route, UserSearch, type LucideIcon } from 'lucide-react';
+import { MAIN, PUBLIC, type ToolId } from './tool-state.ts';
 
 export type { ToolId };
 export type FreeTool = { id: ToolId; icon: LucideIcon; title: string; text: string; button: string; before: string; after: string };
 
 /** Every tool we have, for the records in the admin. Which ones a visitor sees is in tool-state.ts. "before" and "after" are for the moving display. */
 export const freeTools: FreeTool[] = [
+  { id: 'lost-patient-check', icon: UserSearch, title: 'The 2-Minute Lost Patient Check', text: 'They asked about braces, aligners or implants, then you never heard from them again. Seven quick questions show you what that cost last month.', button: 'See What Last Month Cost', before: 'Patients ask, then disappear', after: 'What it cost, and what to send today' },
   { id: 'offer', icon: PenLine, title: 'Offer Builder', text: 'Turn what you sell into a clear offer, with words you can send to customers today.', button: 'Build Your Offer Free', before: 'An offer that sounds like everyone else’s', after: 'An offer people understand' },
   { id: 'website-check', icon: Globe, title: 'Website Check', text: 'Type your web address and see what a new customer would notice, and what to fix first.', button: 'Check My Website Free', before: 'Visitors look, then leave', after: 'The first three things to fix' },
   { id: 'assessment', icon: ClipboardCheck, title: 'Business Check', text: 'Answer 24 simple questions to see where you may be losing customers, and what to fix first.', button: 'Check My Business Free', before: 'Losing customers and not sure where', after: 'The first thing to fix' },
@@ -17,5 +18,5 @@ export const freeTools: FreeTool[] = [
 
 /** The ones a visitor sees. */
 export const publicTools: FreeTool[] = PUBLIC.map((id) => freeTools.find((t) => t.id === id)!);
-/** The same ones, with this week's tool in front. */
-export const toolsFrom = (first?: ToolId): FreeTool[] => { const tool = publicTools.find((t) => t.id === first); return tool ? [tool, ...publicTools.filter((t) => t !== tool)] : publicTools; };
+/** The same ones: the main tool, then this week's, then the rest. */
+export const toolsFrom = (week?: ToolId): FreeTool[] => { const place = (t: FreeTool) => (t.id === MAIN ? 0 : t.id === week ? 1 : 2); return [...publicTools].sort((a, b) => place(a) - place(b)); };

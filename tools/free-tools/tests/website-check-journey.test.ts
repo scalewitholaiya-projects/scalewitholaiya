@@ -88,7 +88,7 @@ describe('website check', { skip }, () => {
     assert.equal(await h1(page), 'Let’s help you build one');
     assert.equal(await page.getByRole('link', { name: 'See our websites and prices' }).getAttribute('href'), '/websites');
     assert.match(await page.getByRole('link', { name: /WhatsApp/ }).getAttribute('href'), /wa\.me\/2348100985574\?text=/);
-    assert.equal(await page.getByRole('link', { name: 'Work out my numbers instead' }).getAttribute('href'), '/calculator');
+    assert.equal(await page.getByRole('link', { name: 'See what last month cost me' }).getAttribute('href'), '/lost-patient-check');
     await context.close();
   });
 

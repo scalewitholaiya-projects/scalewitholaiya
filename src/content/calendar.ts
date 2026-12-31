@@ -4,6 +4,13 @@ import type { ToolId } from './tool-state.ts';
 /** The four tools that aren't public keep their weeks and ideas. Their words lead to the tool in INSTEAD (tool-state.ts), so nobody is sent to a page that isn't there. */
 /** The words that go out with a tool's picture post, its short videos and its WhatsApp status, and what each tool gives someone. */
 export const TOOL_WORDS: Record<ToolId, { name: string; post: string; video: string; status: string; /** What to say in the desk video, about 45 seconds. */ script: string; gives: [string, string, string] }> = {
+  'lost-patient-check': {
+    name: 'Lost Patient Check', gives: ['What last month cost you, from your own numbers', 'Which of three mistakes to fix first', 'Five messages for the patients who went quiet'],
+    post: 'They asked about braces. You answered. Then nothing.\n\nThat isn’t always a no. Sometimes they’re comparing prices, asking at home, or having a busy week.\n\nHow many people asked you last month and never heard from you a second time?\n\nThe free 2-Minute Lost Patient Check shows what that cost you. It’s at the link in my profile.\n\n#DentalPractice #Orthodontics #DubaiDentist #ScaleWithOlaiya',
+    video: 'They asked about aligners, then disappeared. See what last month cost your practice. The free Lost Patient Check takes two minutes. Link in my profile.',
+    status: 'Patients ask, then go quiet? See what last month cost your practice:',
+    script: 'Someone asked you about braces last month. You answered. Then they went quiet, and so did you.\n\nThat wasn’t always a no. They were comparing prices, or asking at home, and another dentist wrote to them again.\n\nSo I made a check for dental practices. It asks seven quick questions about last month. How many people asked, how many booked, and how many never heard from you a second time. Then it shows you what that cost, from your own numbers.\n\nYou see the number before it asks who you are. It’s free, and it takes two minutes. It’s on scalewitholaiya.com/check.',
+  },
   diagnostic: {
     name: '30-Day Growth Plan', gives: ['One thing to do first', 'A simple plan for 30 days', 'A number that shows if it worked'],
     post: 'You don’t need ten goals for January. You need one that you finish.\n\nSwipe for a simple way to choose it. If you’re stuck between two, start with the place where customers slip away.\n\nWhat’s your one thing this month? Tell me below.\n\nThe free Follow-Up Calculator can help you choose. It’s at the link in my profile.\n\n#SmallBusinessNigeria #BusinessGrowth #ScaleWithOlaiya',

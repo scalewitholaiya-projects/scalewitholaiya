@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTheme } from 'next-themes';
-import { CalendarCheck, ClipboardList, Clock, MessageCircle } from 'lucide-react';
+import { ArrowRight, CalendarCheck, ClipboardList, Clock, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BOOKING_LINK } from '@/content/booking';
+import { MAIN } from '@/content/tool-state';
 import { useAutoStep } from '@/hooks/use-auto-step';
 import { trackClick } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -57,11 +58,16 @@ const Hero = () => {
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-soft">
             We set up a system in your practice that answers every braces, aligner and implant enquiry quickly, and follows up until they book or say no.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg" className="h-14 px-7 text-base font-semibold" onClick={() => trackClick('hero_growth_call')}>
-              <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer"><CalendarCheck className="h-5 w-5" aria-hidden="true" />Book a Growth Call</a>
+          {/* The check is for people who have just met us. The call is for people who already know us, so it is quieter. */}
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Button asChild size="lg" className="h-14 px-7 text-base font-semibold" onClick={() => trackClick('hero_lost_patient_check')}>
+              <a href={`/${MAIN}`}>See what last month cost you<ArrowRight className="h-5 w-5" aria-hidden="true" /></a>
+            </Button>
+            <Button asChild variant="outline" className="h-11 bg-transparent px-5 text-sm font-semibold" onClick={() => trackClick('hero_growth_call')}>
+              <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer"><CalendarCheck className="h-4 w-4" aria-hidden="true" />Book a Growth Call</a>
             </Button>
           </div>
+          <p className="mt-3 text-sm text-soft">Free. Two minutes. You see your number before we ask who you are.</p>
           <p className="mt-8 font-display text-2xl font-semibold">Practical AI. <span className="font-accent font-medium italic text-primary">Principled growth.</span></p>
         </div>
 

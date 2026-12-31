@@ -7,7 +7,9 @@ import { saveAsWebsite } from '@/lib/leads/store';
 import { addToNewsletter } from '@/lib/newsletter';
 
 // Saves the name and email people give before they use a free tool.
-const TOOLS = ['offer', 'assessment', 'calculator', 'checklist', 'prompts', 'diagnostic', 'website-check'];
+const TOOLS = ['lost-patient-check', 'offer', 'assessment', 'calculator', 'checklist', 'prompts', 'diagnostic', 'website-check'];
+/** Firebase's rules list the first six tools by name. The website's own key saves the newer ones. */
+const NEWER = ['website-check', 'lost-patient-check'];
 
 type Value = { stringValue: string } | { booleanValue: boolean } | { timestampValue: string };
 
@@ -40,8 +42,7 @@ export async function POST(request: Request) {
   const tips = body.tips === true;
   try {
     const entry = { ...shared, name: { stringValue: name }, tool: { stringValue: body.tool }, tips: { booleanValue: tips } };
-    // Firebase's rules list the first six tools by name. The website's own key saves the newer one.
-    const ok = body.tool === 'website-check' && leadsOn() ? await saveAsWebsite('toolLeads', entry) : await save('toolLeads', entry);
+    const ok = NEWER.includes(body.tool) && leadsOn() ? await saveAsWebsite('toolLeads', entry) : await save('toolLeads', entry);
     // Only people who ticked the box join the newsletter list.
     if (ok && tips) {
       await save('newsletterSubscriptions', { ...shared, firstName: { stringValue: name }, lastName: { stringValue: '' }, source: { stringValue: 'free-tools' } });

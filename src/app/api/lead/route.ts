@@ -2,7 +2,7 @@ import { NextResponse, after } from 'next/server';
 import { leadsOn, practice } from '@/lib/leads/config';
 import { readForm } from '@/lib/leads/forms';
 import { brake } from '@/lib/leads/guard';
-import { answered, toolFinished } from '@/lib/leads/run';
+import { answered, checkDone, toolFinished } from '@/lib/leads/run';
 import { getSettings } from '@/lib/leads/store';
 
 export const dynamic = 'force-dynamic';
@@ -35,6 +35,10 @@ export async function POST(request: Request) {
   try {
     if (form.kind === 'finished') {
       after(() => toolFinished(form.email, form.tool, form.found).catch(() => console.error('Leads: could not note a finished tool')));
+      return NextResponse.json({ ok: true });
+    }
+    if (form.kind === 'check') {
+      await checkDone(form.given);
       return NextResponse.json({ ok: true });
     }
     if (!(await getSettings()).questions) return no(503);

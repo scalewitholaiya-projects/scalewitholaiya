@@ -2,6 +2,7 @@
 'use client';
 
 import { BOOKING_LINK } from '@/content/booking';
+import { MAIN } from '@/content/tool-state';
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { X, ChevronDown } from 'lucide-react';
@@ -102,8 +103,9 @@ const Header = () => {
                 </Link>
               </li>
             ))}
-             <li className="w-full pt-4">
-                  <Button asChild className="w-full">
+             <li className="w-full space-y-2 pt-4">
+                  <Button asChild className="w-full"><a href={`/${MAIN}`}>See what last month cost you</a></Button>
+                  <Button asChild variant="outline" className="w-full">
                       <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
                   </Button>
               </li>
@@ -188,8 +190,11 @@ const Header = () => {
 
           <div className="flex items-center gap-2">
             <CartButton />
-            {/* The homepage opens with one button of its own, so this one waits until they scroll. */}
+            {/* The homepage opens with its own buttons, so these wait until they scroll. */}
             <Button asChild className={cn("hidden lg:inline-flex", pathname === '/' && !isScrolled && "invisible")}>
+                <a href={`/${MAIN}`}>Lost Patient Check</a>
+            </Button>
+            <Button asChild variant="outline" size="sm" className={cn("hidden bg-transparent xl:inline-flex", pathname === '/' && !isScrolled && "xl:hidden")}>
                 <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
             </Button>
             <ThemeToggle />

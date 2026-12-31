@@ -8,12 +8,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
-import { DOUBTS, RESEARCH_NOTE, RESEARCH_PROMPT, followUps, openers, personal } from '@/content/lead-messages';
+import { DOUBTS, RESEARCH_NOTE, RESEARCH_PROMPT, checkFollowUps, followUps, openers, personal } from '@/content/lead-messages';
 import { brandFollowUps } from '@/content/brand-messages';
 import { missing } from '@/content/brand-brief';
 import { PLACES } from '@/content/business';
 import { placeOf } from '@/lib/leads/business';
 import { whenText } from '@/lib/leads/card';
+import { came, checkOf, checkRows } from '@/lib/leads/check';
 import { handoverNote } from '@/lib/leads/handover';
 import { brandWaiting, score, service, track } from '@/lib/leads/score';
 import { GROUPS, SALES, STAGES, TOOL_NAMES, type Billing, type Lead, type Tool } from '@/lib/leads/types';
@@ -36,9 +37,11 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, pape
   const change = (c: Record<string, unknown>) => act('update', { id, change: c });
   const known = { first: card.name.split(/\s+/)[0], track: track(lead), often: card.answers.often, business: card.business.name };
   const brand = card.brands?.at(-1);
+  /** Their newest Lost Patient Check, unless they answered the seven questions after it. */
+  const checked = checkOf(lead);
   /** The six follow-ups thank them for telling him their problem, so they wait until they have. */
   const told = Boolean(card.answers.problem || brand || Object.keys(card.tools).length);
-  const plan = brand ? brandFollowUps({ first: known.first, brand: String(brand.answers.brand ?? ''), done: Boolean(brand.doneAt), missing: missing(brand.answers).map((q) => q.chase!) }) : followUps(known);
+  const plan = brand ? brandFollowUps({ first: known.first, brand: String(brand.answers.brand ?? ''), done: Boolean(brand.doneAt), missing: missing(brand.answers).map((q) => q.chase!) }) : checked ? checkFollowUps({ first: known.first, lost: checked.r.lost, mistake: checked.r.mistake, ...((checked.r.kind === 'loss' || checked.r.kind === 'small') && { came: came(checked.a, checked.r).replace(/^About/, 'about').replace(/ last month$/, '') }) }) : followUps(known);
   // Someone who registered a brand gets a personal message first, whatever their score.
   const waiting = Boolean(brandWaiting(lead)) && (card.stage === 'won' || !['booked', 'held', 'ready', ...SALES].includes(card.stage));
   /** The sales steps show once there is a call to talk about, and only when their switch is on. */
@@ -90,6 +93,13 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, pape
                 </>}
                 <CopyButton text={RESEARCH_NOTE} label="Copy research note" /><CopyButton text={RESEARCH_PROMPT} label="Copy research prompt" />
               </div>
+            </Part>
+          )}
+
+          {checked && (
+            <Part title="Their Lost Patient Check">
+              <dl className="grid gap-x-4 gap-y-2 rounded-lg bg-muted/60 p-4 text-sm sm:grid-cols-[10.5rem_1fr]">{checkRows(checked.a, checked.r).map(([k, v], i) => <div key={k} className="contents"><dt className="text-muted-foreground">{k}</dt><dd className={cn('mb-1 font-medium sm:mb-0', i === 0 && 'text-base font-semibold')}>{v}</dd></div>)}</dl>
+              <p className="mt-2 text-sm text-muted-foreground">Done on {day(card.check!.at)}{card.check!.headline ? `, through headline ${card.check!.headline.toUpperCase()}` : ''}. This is the same number they saw. The audit’s own sum can come out higher, because it leaves the forgotten people out of the usual share.</p>
             </Part>
           )}
 

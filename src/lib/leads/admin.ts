@@ -159,6 +159,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
       lead.sentBy ??= other.sentBy;
       const early = other.createdAt < lead.createdAt ? [other, lead] : [lead, other], found = early.map((l) => l.source.place).find(Boolean);
       if (found) lead.source.place = found;
+      if (other.check && (!lead.check || other.check.at > lead.check.at)) lead.check = other.check;
       if (other.brands?.length) lead.brands = [...(lead.brands ?? []), ...other.brands];
       lead.tools = { ...other.tools, ...lead.tools };
       if (other.deal) {

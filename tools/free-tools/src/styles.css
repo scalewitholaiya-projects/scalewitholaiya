@@ -477,3 +477,116 @@ section.card .field input, section.card .field select { width: 100%; }
 .checks .no .state, .checks .no .icon { color: var(--alert); }
 .checks .unsure .state, .checks .unsure .icon { color: var(--slate); }
 .checks .link { margin: .3rem 0 0 -.4rem; }
+
+/* The Lost Patient Check */
+.check-hero { gap: 2.4rem; }
+.for-whom { display: inline-flex; align-items: center; gap: .6rem; background: rgb(15 27 45 / .05); box-shadow: inset 0 0 0 1px rgb(15 27 45 / .14); color: var(--navy); border-radius: 1.4rem; padding: .4rem 1rem; font-size: .86rem; font-weight: 500; line-height: 1.35; margin-bottom: 1.3rem; }
+.for-whom span { flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--gold); }
+.check-hero h1 em { display: inline; }
+.check-hero .buttons { margin-bottom: .8rem; }
+.check-name { font-family: var(--accent); font-size: 1.25rem; color: var(--navy); margin-top: 1.6rem; }
+.check-gains { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; gap: 0; }
+.check-gains li { margin: 0; padding: 1.1rem 0; border-top: 1px solid var(--sand); }
+.check-gains li:last-child { border-bottom: 1px solid var(--sand); }
+.check-gains h3 { font-size: 1.45rem; }
+.check-gains p { margin: 0; }
+.tie { fill: none; stroke: var(--emerald); stroke-width: 2.6; }
+.metal { fill: #dde4e7; }
+
+/* A chat that goes quiet */
+.chat { margin: 0 auto; width: 100%; max-width: 21.5rem; }
+.chat-phone { background: #fff; border: 8px solid var(--navy); border-radius: 2.2rem; overflow: hidden; box-shadow: 0 30px 60px -30px rgb(15 27 45 / .45); }
+.chat-top { display: flex; align-items: center; gap: .6rem; background: var(--emerald); color: #fff; font-weight: 600; padding: .85rem 1.1rem; }
+.chat-top svg { width: 1.7rem; height: 1.7rem; background: #fff; border-radius: 50%; padding: .25rem; fill: var(--emerald); }
+.chat ol { list-style: none; margin: 0; padding: 1rem .8rem 1.2rem; background: var(--sand-soft); display: flex; flex-direction: column; gap: .5rem; min-height: 22.5rem; }
+.chat li { margin: 0; max-width: 84%; padding: .6rem .85rem; border-radius: 1rem; font-size: .95rem; line-height: 1.4; color: var(--navy); overflow-wrap: break-word; }
+.chat .them { align-self: start; background: #fff; border-bottom-left-radius: .3rem; }
+.chat .you { align-self: end; background: #cfeadf; border-bottom-right-radius: .3rem; }
+.chat .time { align-self: center; padding: .3rem 0 0; font-size: .8rem; font-weight: 600; color: var(--slate); }
+.chat .n6 { box-shadow: inset 0 0 0 2px var(--gold); }
+.chat figcaption { text-align: center; font-size: .88rem; margin-top: .9rem; }
+.chat:not(.still) li { animation: chat-in .5s both; }
+.chat:not(.still) .n1 { animation-delay: .5s; } .chat:not(.still) .n2 { animation-delay: 1.9s; } .chat:not(.still) .n3 { animation-delay: 2.3s; } .chat:not(.still) .n4 { animation-delay: 4s; } .chat:not(.still) .n5 { animation-delay: 4.4s; } .chat:not(.still) .n6 { animation-delay: 6s; }
+.chat:not(.still) .n0 { animation-delay: .1s; }
+@keyframes chat-in { from { opacity: 0; transform: translateY(.6rem); } }
+
+/* The wire that fills as they answer */
+.wire { display: block; width: 100%; max-width: 21rem; height: auto; margin-bottom: 1.1rem; overflow: visible; }
+.wire-line { fill: none; stroke: var(--gold); stroke-width: 2.2; stroke-linecap: round; }
+.wire g > g .tie { stroke: #b9cbc5; }
+.wire .on .tie { stroke: var(--emerald); }
+.wire .metal { fill: #eef2f3; }
+.wire .on .metal { fill: #c9d3d8; }
+.steps-nav { justify-content: space-between; }
+.typed select { max-width: 11rem; }
+.typed input { min-height: 3.1rem; font-size: 1.2rem; font-weight: 600; max-width: 10rem; }
+.typed { flex-wrap: wrap; }
+
+/* One tooth for each person who asked */
+.teeth-box { margin: 1.8rem 0 0; }
+.teeth { display: flex; flex-wrap: wrap; gap: .28rem .2rem; max-width: 46rem; }
+.tooth { width: 1.75rem; height: 2.3rem; flex: none; overflow: visible; }
+.teeth.few .tooth { width: 2.4rem; height: 3.1rem; }
+.teeth.many .tooth { width: 1.32rem; height: 1.75rem; }
+.tooth path { fill: #fff; stroke: #9db4ad; stroke-width: 1.3; }
+.tooth.booked path { stroke: var(--emerald); }
+.tooth.again path { fill: #dcebe6; stroke: #9db4ad; }
+.tooth.lost path { fill: none; stroke: var(--gold-ink); stroke-width: 1.8; stroke-dasharray: 3 3; }
+.tooth.lost { animation: tooth-gone 1s .7s both; }
+@keyframes tooth-gone { from { opacity: 0; transform: translateY(-.9rem) rotate(-10deg); } }
+.teeth-key { list-style: none; padding: 0; margin: 1.1rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; color: var(--navy); }
+.teeth-key li { display: flex; align-items: center; gap: .45rem; margin: 0; }
+.swatch { width: 1rem; height: 1rem; border-radius: .32rem; border: 1.5px solid #9db4ad; background: #dcebe6; flex: none; }
+.booked .swatch { background: #fff; border: 3px solid var(--emerald); }
+.lost .swatch { background: none; border: 1.8px dashed var(--gold-ink); }
+.teeth-box .quiet { margin: .6rem 0 0; }
+.year { margin: 1.5rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--track); font-size: 1.16rem; font-weight: 600; color: var(--navy); }
+.sum { margin-top: 0; }
+.sum h2 { font-size: 1.4rem; }
+.sum ol { padding-left: 1.3rem; margin: 0; color: var(--navy); }
+.sum li { margin-bottom: .55rem; padding-left: .2rem; }
+.sum p:last-child { margin-bottom: 0; }
+.half { border-top: 1px solid var(--sand); padding-top: .9rem; margin-top: .9rem; font-weight: 600; color: var(--navy); }
+.wait { display: flex; gap: .8rem; align-items: start; background: #fdf8e8; border: 1px solid #e6d6a0; border-radius: 16px; padding: 1rem 1.1rem; color: var(--navy); }
+.wait .icon { color: var(--gold-ink); }
+
+/* The mistake, the messages and what's next */
+.today { background: #fff; border: 1px solid var(--track); border-radius: 18px; padding: 1.1rem 1.2rem; margin-top: 1.4rem; max-width: 46rem; }
+.today h2 { font-size: 1.35rem; margin-bottom: .3rem; }
+.today p { margin: 0; color: var(--navy); }
+.marks { list-style: none; padding: 0; margin: 1rem 0 0; }
+.marks li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem 1rem; align-items: baseline; margin: 0; padding: .9rem 0; border-top: 1px solid var(--sand); }
+.marks li:last-child { border-bottom: 1px solid var(--sand); }
+.marks h3, .marks p { margin: 0; }
+.marks p { grid-column: 1 / -1; }
+.mark { font-size: .84rem; font-weight: 600; border-radius: 99px; padding: .18rem .75rem; background: var(--sand-soft); color: var(--emerald-dark); white-space: nowrap; }
+.most .mark, .ready-messages .mark { background: var(--navy); color: #fff; }
+.yours .mark { background: #fbf0cd; color: #5f4a07; }
+.unsure .mark { background: #fff; box-shadow: inset 0 0 0 1px #b9c4d0; color: var(--slate); }
+.check-form { background: #e9f4f0; border-color: #c4dfd6; padding: 1.5rem 1.2rem; }
+.check-form h2 { font-size: 1.6rem; }
+.check-form input[type=tel] { font: inherit; width: 100%; min-height: 2.9rem; padding: .3rem .8rem; border: 1.5px solid #8d95a0; border-radius: 10px; background: #fff; color: var(--navy); }
+.check-form input[aria-invalid] { border-color: var(--alert); }
+.check-form input::placeholder { color: #75808d; }
+.five { padding-left: 1.3rem; color: var(--navy); font-weight: 600; margin-bottom: 1rem; }
+.skip-form { display: block; margin-top: .9rem; }
+.option small.under, .ready-messages small.under { display: block; font-weight: 400; color: var(--slate); }
+.ready-messages { list-style: none; padding: 0; margin: 0; }
+.ready-messages > li { margin: 0; }
+.ready-messages li:last-child details { border-bottom: 1px solid var(--sand); }
+.ready-messages summary { display: flex; gap: .9rem; align-items: center; font-size: 1.08rem; min-height: 3.2rem; list-style: none; }
+.ready-messages summary::-webkit-details-marker { display: none; }
+.ready-messages summary > span:last-child { flex: 1; min-width: 0; }
+.ready-messages .mark { margin-left: .6rem; }
+.ready-messages summary::after { content: ""; flex: none; width: .55rem; height: .55rem; border: solid var(--emerald); border-width: 0 2px 2px 0; transform: rotate(45deg); margin-right: .4rem; }
+.ready-messages [open] summary::after { transform: rotate(225deg); }
+.ready-messages small { font-size: .92rem; }
+.bubble { background: #dff1ea; border-radius: 1.1rem 1.1rem .3rem 1.1rem; padding: 1rem 1.15rem; max-width: 38rem; }
+.rules { font-size: .96rem; margin-top: 1.2rem; }
+.next-box { background: #fff; border: 1px solid var(--track); border-radius: 22px; box-shadow: 0 24px 50px -34px rgb(15 27 45 / .4); padding: 1.5rem 1.25rem; margin: 2rem 0; }
+.next-box > :last-child { margin-bottom: 0; }
+.after-call { border-top: 1px solid var(--sand); padding-top: 1.1rem; }
+.after-call p { margin: 0; }
+@media (min-width: 48rem) { .check-form { padding: 2rem 2.2rem; } .next-box { padding: 2.1rem 2.3rem; } .chat { max-width: 23rem; } }
+@media (min-width: 60rem) { .hero.check-hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 3.5rem; } }
+@media (prefers-reduced-motion: reduce) { .tooth.lost, .chat li { animation: none; } }

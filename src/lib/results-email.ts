@@ -10,6 +10,7 @@ export const MAX_TEXT = 60_000;
 export const MAX_COPIES = 3;
 
 export const TOOLS: Record<string, { subject: string; intro: string }> = {
+  'lost-patient-check': { subject: 'Your Lost Patient Check, and the five messages', intro: 'Here’s what last month cost you, and five messages you can send today.' },
   offer: { subject: 'Your offer and the words to send', intro: 'Here’s the offer you built, with your words ready to send.' },
   assessment: { subject: 'Your Business Check result', intro: 'Here’s your Business Check result and what to fix first.' },
   calculator: { subject: 'Your Follow-Up Calculator result', intro: 'Here’s what better follow-up could be worth to you.' },

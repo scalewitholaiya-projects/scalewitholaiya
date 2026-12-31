@@ -10,6 +10,7 @@ const BASE = 'https://www.scalewitholaiya.com';
 export const LINKS = {
   book: 'https://calendly.com/scalewitholaiya/growth-call',
   questions: `${BASE}/questions`,
+  'lost-patient-check': `${BASE}/lost-patient-check`, plan: `${BASE}/pricing#start-small`,
   offer: `${BASE}/offer`, assessment: `${BASE}/assessment`, calculator: `${BASE}/calculator`,
   checklist: `${BASE}/checklist`, prompts: `${BASE}/prompts`, diagnostic: `${BASE}/diagnostic`, 'website-check': `${BASE}/website-check`,
 };
@@ -33,6 +34,7 @@ This is the only reminder I’ll send about it.`,
 // ---------- 3. Tool check-in: once, on day 2, for people who didn't ask for tips ----------
 
 const CHECK_IN: Record<Tool, string> = {
+  'lost-patient-check': 'Did you send the first of the five messages? What did people say?',
   offer: 'Does the new offer sound like you?',
   assessment: 'Did the first fix make sense for your business?',
   calculator: 'Did the number look about right to you?',
@@ -52,6 +54,15 @@ If anything was unclear, reply to this email and I’ll explain it. This is the 
 
 /** Day 1: use the result. One for each tool. */
 export const DAY_1: Record<Tool, Mail> = {
+  'lost-patient-check': { subject: 'Your quiet patients are still in your phone', body: `Yesterday’s check showed you what last month looked like. The people behind that number are still in your chats.
+
+So today, open the five newest ones that went quiet. Send each person the second message from your list. Change the words until they sound like you.
+
+It takes about ten minutes. Then write down who answers, because next month that’s the number to beat.
+
+Only write to people who agreed to hear from your practice. If someone says no, thank them and stop.
+
+If you’re not sure which message fits someone, reply and tell me what they asked. Leave out their name and their details.` },
   offer: { subject: 'Put your new offer in one place today', body: `You made an offer with the Offer Builder. It only helps when people can see it.
 
 So do one thing this week. Put it where your next customer will look: your WhatsApp Business description, the top of your Instagram page, or the first line of your next message.
@@ -127,7 +138,7 @@ Then she starts a list with four columns: the name, what they asked for, the day
 
 Some say yes and some say no. Either way, she knows.
 
-A notebook is enough to start. The [Follow-Up Calculator](${LINKS.calculator}) shows what it could be worth with your own numbers.` },
+A notebook is enough to start. If you run a dental practice, the [2-Minute Lost Patient Check](${LINKS['lost-patient-check']}) shows what the quiet ones may have cost you last month.` },
   closing: { subject: 'When someone says “I’ll think about it”', body: `Here’s a made-up example.
 
 A photographer quotes for a wedding, and the couple say, “We’ll think about it.” She used to say “No problem” and wait.
@@ -146,6 +157,55 @@ She writes it once, with a space for the name, the amount and the date. Her list
 When a tenant replies, she still answers it herself. The typing went to the system. The care stayed with her.
 
 Which job do you repeat most? If it’s typing the same message, the [Ready-Made Prompts](${LINKS.prompts}) give you the words to start with.` },
+};
+
+/** For owners who did the Lost Patient Check, in place of days 3, 5, 7, 10 and 14. Every example is about a dental practice. */
+export const DENTAL: Record<3 | 5 | 7 | 10 | 14, Mail> = {
+  3: { subject: 'The patient who wrote at 9 PM', body: `Here’s a made-up example.
+
+Someone has thought about aligners for two years. One night at nine, they finally write to three practices.
+
+One answers at twenty past nine. “Good evening. Yes, we do aligners. What would you most like to change about your smile?”
+
+The second answers the next afternoon, with a price. The third never does.
+
+The first practice didn’t have a lower price, and it didn’t have a bigger team. Somebody was simply there while the person still had the phone in their hand.
+
+Who answers at nine in your practice? If the answer is nobody, choose one person for this week, and see what changes.` },
+  5: { subject: 'Nobody decides to forget a patient', body: `Your front desk doesn’t forget people because they don’t care. A patient arrives, the phone rings, and the message from this morning moves down the screen.
+
+A better memory won’t fix that. A date will.
+
+Before anyone closes a chat, they write one thing: the day you’ll write to this person next. A page beside the phone is enough to begin.
+
+Tomorrow morning, whoever opens the practice looks at the page and writes to the people whose day it is.
+
+If a chat has no date, it’s already on its way to being lost.` },
+  7: { subject: 'Count again, one week later', body: `It’s been a week since your check. Count three things for these seven days: how many people asked, how many booked, and how many never heard from you a second time.
+
+Then put this week beside last month. Is the last number smaller?
+
+If it is, somebody on your team did that. Tell them.
+
+If it isn’t, look at where it stopped. Was there no time, nobody in charge of it, or no list to work from? Reply with the one that’s true for you, and I’ll tell you what I’d try first.
+
+You can [do the check again](${LINKS['lost-patient-check']}) whenever you like.` },
+  10: { subject: 'What to say to “How much are braces?”', body: `When someone asks the price and gets only a number, the number is all they can compare.
+
+Answer it, and then ask one thing about them. Here’s one way to say it. Change it until it sounds like you.
+
+“Hello [name], braces with us are between [price] and [price], and most of the difference is how long the treatment takes. What would you like to change about your teeth? If you tell me, I can say which end you’re likely to be at.”
+
+It gives a straight answer. It doesn’t hide the price, and it doesn’t send them away with only a price.
+
+Ask whoever answers your messages to try it for one week. Then ask them what people wrote back.` },
+  14: { subject: 'If you’d like one plan for your practice', body: `This is the last email in this series.
+
+You know your number now, and you have the five messages. If you’ve used them, you’re ahead of where you were two weeks ago.
+
+If you’d like to know what to do after that, we can sit down together once, online, and make one plan for your practice. You leave knowing what to do first, and we stay with you for two weeks after it. It’s called [The One-Sitting Practice Plan](${LINKS.plan}).
+
+If you don’t need it, keep the messages and keep counting. They’re yours.` },
 };
 
 /** Day 5: the mistake that stops most fixes. */
@@ -194,14 +254,14 @@ If you’d like me to look at your business, [answer seven short questions](${LI
 
 I read the answers myself. If I don’t think I can help, I’ll tell you.
 
-If you’d rather look on your own first, the [Follow-Up Calculator](${LINKS.calculator}) shows what the people who went quiet could be worth.` };
+If you run a dental practice and you’d rather look on your own first, the [2-Minute Lost Patient Check](${LINKS['lost-patient-check']}) shows what last month may have cost you.` };
 export const DAY_7_ANSWERED: Mail = { subject: 'Is it the first thing to fix?', body: `You’ve told me what you’d like help with. Before you spend money on it, check that it’s the first thing to fix.
 
 Sometimes slow sales come from slow replies. Sometimes slow replies come from having enquiries in five different places.
 
-Look at your last ten enquiries. How many got an answer the same day, and how many got a second message? The [Follow-Up Calculator](${LINKS.calculator}) shows what the difference could be worth.
+Look at your last ten enquiries. How many got an answer the same day, and how many got a second message?
 
-If the number surprises you, reply and tell me what it said.` };
+If the second number surprises you, reply and tell me what it was.` };
 
 /** Day 10: a short demonstration of the fix. */
 export const DAY_10: Record<Track, Mail> = {
