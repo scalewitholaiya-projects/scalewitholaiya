@@ -12,8 +12,6 @@ const PracticeSign = ({ x, y, size = 1 }: { x: number; y: number; size?: number 
   </g>
 );
 
-type SceneProps = { small?: boolean };
-
 const Shop = ({ x, w, h, color, lit }: { x: number; w: number; h: number; color: string; lit?: boolean }) => {
   const stripe = w / 6;
   return (
@@ -121,27 +119,16 @@ const ReviewsScene = () => (
   </>
 );
 
-/** The club's own logo, on the white it was designed for. Small spaces show the book alone. */
-const PageToPurpose = ({ small }: SceneProps) => (
-  <>
-    <rect width="480" height="300" fill="#FFFFFF" />
-    {small
-      ? <image href="/images/page-to-purpose-mark.png" x="180" y="22" width="120" height="126" />
-      : <image href="/images/page-to-purpose.png" x="140" y="26" width="200" height="248" />}
-  </>
-);
-
-const scenes: Record<ArtName, { Scene: (props: SceneProps) => ReactNode; glow: string }> = {
+const scenes: Record<ArtName, { Scene: () => ReactNode; glow: string }> = {
   'ai-on-the-streets': { Scene: Streets, glow: GOLD },
   'ai-business-school': { Scene: School, glow: EMERALD },
   'building-ai-in-public': { Scene: Building, glow: EMERALD },
   'ai-business-makeover': { Scene: Makeover, glow: EMERALD },
   reviews: { Scene: ReviewsScene, glow: GOLD },
-  'page-to-purpose': { Scene: PageToPurpose, glow: GOLD },
 };
 
 /** Decorative: the title always sits beside it in words. */
-const SeriesArt = ({ name, className = '', small }: { name: ArtName; className?: string; small?: boolean }) => {
+const SeriesArt = ({ name, className = '' }: { name: ArtName; className?: string }) => {
   const id = `sa${useId().replace(/[^\w]/g, '')}`;
   const { Scene, glow } = scenes[name];
   return (
@@ -151,7 +138,7 @@ const SeriesArt = ({ name, className = '', small }: { name: ArtName; className?:
         <radialGradient id={`${id}g`} cx="50%" cy="45%" r="60%"><stop offset="0" stopColor={glow} stopOpacity="0.38" /><stop offset="1" stopColor={glow} stopOpacity="0" /></radialGradient>
       </defs>
       <rect width="480" height="300" fill="var(--art-bg)" /><rect width="480" height="300" fill={`url(#${id}d)`} /><rect width="480" height="300" fill={`url(#${id}g)`} />
-      <Scene small={small} />
+      <Scene />
     </svg>
   );
 };
