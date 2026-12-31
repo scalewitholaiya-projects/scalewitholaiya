@@ -1,7 +1,7 @@
 // Module 5: the services with their prices, the eight doubts, and the messages Ismail sends himself.
 // The lead card fills in what it knows. [Square brackets] are for him to fill in before he sends.
 import type { Message } from './lead-messages.ts';
-import { AUDIT_PRICE as AUDIT } from './pricing.ts';
+import { AUDIT_NAME, AUDIT_PRICE as AUDIT, auditGuarantee } from './pricing.ts';
 import { KIT_PRICES, isKit } from './brand-kits.ts';
 import { SITE_PRICES, type Bought } from './websites.ts';
 
@@ -16,7 +16,7 @@ export const SERVICES: Record<string, Service> = {
   'session-person': { name: 'AI Growth Strategy Session, in person', price: 349.99, paper: false, parts: [100], template: 'Quotation, any small job' },
   'workshop-online': { name: 'AI Workshop for Teams, online', price: 1299.99, paper: false, parts: [100], template: 'Quotation, any small job' },
   'workshop-person': { name: 'AI Workshop for Teams, in person', price: 1799.99, paper: false, parts: [100], template: 'Quotation, any small job' },
-  audit: { name: 'AI Business Growth Audit', price: AUDIT, paper: false, parts: [100], template: 'Quotation, audit' },
+  audit: { name: AUDIT_NAME, price: AUDIT, paper: false, parts: [100], template: 'Quotation, audit' },
   starter: { name: 'AI Growth Starter', price: 3214, paper: true, parts: [50, 50], from: true, template: 'Proposal, Starter' },
   smaller: { name: 'AI Growth Starter without the AI assistant', price: 2450, paper: true, parts: [50, 50], from: true, template: 'Proposal, Starter' },
   accelerator: { name: 'AI Growth Accelerator', price: 4999, paper: true, parts: [50, 50], from: true, template: 'Proposal, Accelerator' },
@@ -65,7 +65,7 @@ export const EIGHT: Doubt[] = [
     paths: [['A money question', 'Give them the value check on one page.'], ['A trust question', 'Offer a short call with both of them.'], ['They’d rather explain it alone', 'Send the note to forward, below.']],
     stop: 'the partner says no. Don’t ask the first person to argue for you.' },
   { key: 'someone', doubt: 'We already have someone doing this', about: 'how this works with the person you already have', ask: 'Good. What do they do well, and what still slips through?',
-    paths: [['Nothing slips', '“Then keep them. You don’t need me.”'], ['One thing slips', '“I could build just that part, and work alongside them.”'], ['They don’t know', 'Offer the audit, and share the report with that person too.']],
+    paths: [['Nothing slips', '“Then keep them. You don’t need me.”'], ['One thing slips', '“I could build just that part, and work alongside them.”'], ['They don’t know', 'Offer the Lost Patient Audit, and share the report with that person too.']],
     stop: 'they’re happy. Never criticise the other person’s work.' },
   { key: 'works', doubt: 'I’m not sure AI will work for my business', about: 'whether AI will work for your business', ask: 'It may not, for every part. Which job do you repeat every week?',
     paths: [['A repeat job', '“Let me show you what AI would do with it, and where you’d still need a person.” Use a made-up example, and say that it is one.'], ['A job that needs judgement or care', '“I’d keep a person on that.”'], ['They worry about wrong answers', '“It answers only from a list you approve. When it doesn’t know, it passes the person to you.”']],
@@ -74,7 +74,7 @@ export const EIGHT: Doubt[] = [
     paths: [['The timing', '“When would be better? I’ll write to you then, and not before.” Then move the card to Later.'], ['The amount', 'Offer the free tools, the Strategy Session, or one small part of the build.'], ['They’d have to borrow for it', '“Please don’t borrow for this. Start with the free tool.”']],
     stop: 'they’ve told you it’s a no.' },
   { key: 'results', doubt: 'Can you guarantee results?', about: 'results', ask: 'I can’t promise you a sales figure. What went wrong last time?',
-    paths: [['What you can promise', '“The system we agree will be built, tested with you and working. If an agreed part fails its test during the build or in the 7 days after launch, I’ll fix it at no extra cost.”'], ['What you can’t', '“Your sales also depend on your offer, your market and your team.”'], ['They still want a figure', '“Someone else may promise you one. I won’t, because I can’t control it.”']],
+    paths: [['What you can promise', '“The system we agree will be built, tested with you and working. If an agreed part fails its test during the build or in the 7 days after launch, I’ll fix it at no extra cost.”'], ['What you can’t', '“Your sales also depend on your offer, your market and your team.”'], ['They’re afraid of paying for nothing', `Offer the audit. “${auditGuarantee(`$${AUDIT}`)}” It’s about what you find, never about new patients.`], ['They still want a figure', '“Someone else may promise you one. I won’t, because I can’t control it.”']],
     stop: 'a promised figure is the only thing that would convince them.' },
   { key: 'before', doubt: 'We’ve tried something similar before', about: 'what went wrong last time', ask: 'That’s useful to know. What stopped working, and when did you notice?',
     paths: [['Nobody used it', 'Plan the training, and name one person who will look after it.'], ['It gave wrong answers', 'Show the approved list and the handover to a person.'], ['It didn’t bring sales', 'Go back to their offer and their enquiries before you suggest a build.']],

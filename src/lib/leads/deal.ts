@@ -2,6 +2,7 @@
 // so the practice page runs exactly the same steps as the real one.
 import { STAGES_OF, type Build } from '../../content/papers.ts';
 import { EIGHT, LOST, SERVICES, auditCredit, boughtAs, canThree, checkedFirst, isBuild, isPackage, partsOf, saleMessages, type SaleWords } from '../../content/sales.ts';
+import { OLD_AUDIT_NAME } from '../../content/pricing.ts';
 import { SITE_PRICES, isSite, siteOff, sitePrice, type Bought } from '../../content/websites.ts';
 import { iso, log, move, refresh } from './card.ts';
 import { lagosDay, workingDay } from './score.ts';
@@ -46,8 +47,11 @@ export function priceOf(deal: Pick<Deal, 'price' | 'currency' | 'naira'>): numbe
   return deal.naira && deal.naira.usd === deal.price ? deal.naira.total : undefined;
 }
 const currencyOf = (deal: Pick<Deal, 'currency'>): Money => deal.currency ?? 'USD';
-/** What this sale is called, for the client too. A small job has the name he gave it. */
-export const saleName = (d?: Pick<OneSale, 'service' | 'plan'>) => (SERVICES[d?.service ?? '']?.open && d?.plan?.job) || SERVICES[d?.service ?? '']?.name || '';
+/** An audit that a client got a quotation for, or said yes to, before it became The Lost Patient Audit. */
+type Sold = Pick<OneSale, 'service' | 'sentAt' | 'agreedAt' | 'guarantee' | 'papers'>;
+const oldAudit = (d?: Sold) => d?.service === 'audit' && !d.guarantee && Boolean(d.sentAt || d.agreedAt) && !(d.papers?.length && d.papers.every((p) => p.stopped));
+/** What this sale is called, for the client too. A small job has the name he gave it, and an old audit keeps the name on its quotation. */
+export const saleName = (d?: Sold & Pick<OneSale, 'plan'>) => (oldAudit(d) && OLD_AUDIT_NAME) || (SERVICES[d?.service ?? '']?.open && d?.plan?.job) || SERVICES[d?.service ?? '']?.name || '';
 export const priceText = (deal: Pick<Deal, 'price' | 'currency' | 'naira'>) => { const p = priceOf(deal); return p === undefined ? undefined : money(p, currencyOf(deal)); };
 
 // ---------- the client price of a website ----------
@@ -84,7 +88,7 @@ const GONE = 'The papers for this sale have gone out with those details. Take th
 
 export interface PartDue { what: string; amount: number }
 /** How the price is paid, in the client's currency. The parts always add up. The audit comes off the first one, and only on a build. */
-export function split(deal: Pick<Deal, 'service' | 'price' | 'currency' | 'naira' | 'auditOff' | 'three' | 'offer' | 'plan'>): PartDue[] {
+export function split(deal: Pick<Deal, 'service' | 'price' | 'currency' | 'naira' | 'auditOff' | 'three' | 'offer' | 'plan' | keyof Sold>): PartDue[] {
   const service = SERVICES[deal.service ?? ''];
   const price = priceOf(deal);
   if (!service || !price) return [];
@@ -215,7 +219,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
         // Money and signatures belong to what they bought, so another service is another sale.
         if (deal.signedAt || deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled')) throw new Refused('This sale already has a payment or a signature. Press “Start another sale” for a different service.');
         deal.service = b.service || undefined; deal.price = SERVICES[b.service]?.price || undefined;
-        delete deal.leftOut; delete deal.auditOff; delete deal.naira; if (!canThree(deal.service)) delete deal.three;
+        delete deal.leftOut; delete deal.auditOff; delete deal.naira; delete deal.guarantee; if (!canThree(deal.service)) delete deal.three;
         clientPrice(deal);
       }
     }
@@ -265,7 +269,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   newSale(lead, deal, _b, now) {
     if (!['won', 'lost', 'notfit'].includes(lead.stage)) throw new Refused('Finish this sale first: Won, Lost or Not a fit.');
     const old: OneSale & { sale: number } = { sale: deal.sale };
-    for (const key of ['service', 'price', 'offer', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost', 'startOn', 'paperAt', 'reached', 'edits', 'plan', 'papers', 'work', 'care', 'three'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
+    for (const key of ['service', 'price', 'offer', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost', 'startOn', 'paperAt', 'reached', 'edits', 'plan', 'papers', 'work', 'care', 'three', 'guarantee'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
     for (const key of ['promised', 'holdsUntil', 'leftOut', 'promises', 'later', 'notFit'] as const) delete deal[key];
     // An offer from the sale that ended can't be answered any more.
     for (const p of old.papers ?? []) if (!p.yes && !p.signed) p.stopped ??= iso(now);
@@ -283,6 +287,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
     if (b.holdsUntil) deal.holdsUntil = day(b.holdsUntil, 'how long the price holds');
     if (!deal.holdsUntil || deal.holdsUntil <= lagosDay(now)) throw new Refused('Choose a date the price really holds until.');
     if (b.startOn) deal.startOn = day(b.startOn, 'the start');
+    if (deal.service === 'audit') deal.guarantee = true;
     deal.sentAt = iso(now); deal.followUps = 0;
     delete lead.repliedAt;
     enter(lead, 'proposal', now);
@@ -302,6 +307,8 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   },
   deciding(lead, _deal, _b, now) { enter(lead, 'deciding', now); },
   agreed(lead, deal, _b, now) {
+    // Said yes to with no quotation before it, so it's today's audit.
+    if (deal.service === 'audit' && !deal.sentAt && !deal.agreedAt) deal.guarantee = true;
     if (!deal.service || !deal.price) throw new Refused('Choose the service and the price first.');
     needPrice(deal);
     deal.agreedAt = iso(now);

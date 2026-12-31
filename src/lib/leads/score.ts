@@ -2,7 +2,7 @@
 // To change a point, change it here. Wait for about 20 scored calls first, because fewer can mislead.
 import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { KIT_PRICES } from '../../content/brand-kits.ts';
-import { PROPOSAL_DAYS, auditCredit, isBuild } from '../../content/sales.ts';
+import { PROPOSAL_DAYS, SERVICES, auditCredit, isBuild } from '../../content/sales.ts';
 import { workNext } from './work-plan.ts';
 import { DEALS, type Group, type Lead, type NextStep, type Tool } from './types.ts';
 
@@ -62,7 +62,7 @@ export function score(lead: Lead, now = Date.now()): Scored {
 }
 
 /** Where the conversation could start. Ismail still diagnoses before he recommends. */
-const AUDIT = `AI Business Growth Audit, $${auditCredit}`, WORKSHOP = 'Team workshop, from $1,299.99', SESSION = 'Strategy Session, $99.99 online', STARTER = 'Starter, from $3,214';
+const AUDIT = `${SERVICES.audit.name}, $${auditCredit}`, WORKSHOP = 'Team workshop, from $1,299.99', SESSION = 'Strategy Session, $99.99 online', STARTER = 'Starter, from $3,214';
 /** Where each free tool leads, for someone who skipped the questions. From the Module 3 plan. */
 const AFTER: Record<Tool, (alone: boolean) => string> = {
   offer: () => `${SESSION}, or a Landing Page, $150`, diagnostic: () => AUDIT, assessment: () => AUDIT, calculator: () => `${AUDIT}, then ${STARTER}`,

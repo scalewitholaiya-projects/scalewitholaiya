@@ -6,6 +6,7 @@ import { ArrowDown, Check, Globe, Minus, StarIcon } from 'lucide-react';
 import BrandLogos from '@/components/BrandLogos';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import { GuaranteeBox } from '@/components/GuaranteeBox';
 import { LeadLine } from '@/components/LeadLine';
 import NetField from '@/components/NetField';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -60,7 +61,7 @@ const Cell = ({ value }: { value: boolean | string }) => {
 const paths = [
   { href: '#growth-engine', title: 'Build it for me', text: 'We set up the full system in your practice.' },
   { href: '#monthly-care', title: 'Look after it for me', text: 'Monthly care once it’s running.' },
-  { href: '#start-small', title: 'Let me start small', text: `The $${AUDIT_PRICE} audit, a workshop or a website.` },
+  { href: '#start-small', title: 'Let me start small', text: `The $${AUDIT_PRICE} Lost Patient Audit, a workshop or a website.` },
 ];
 
 const PricingPage = () => {
@@ -80,7 +81,7 @@ const PricingPage = () => {
           <div className="container relative mx-auto px-6 py-14 text-center md:py-20">
             <h1 className="mx-auto max-w-4xl text-4xl font-semibold tracking-tight md:text-6xl">Services and Prices for <span className="text-primary">Your Dental Practice</span></h1>
             <p className="mx-auto mt-5 max-w-2xl text-lg text-quiet">We set up a system in your practice that answers every braces, aligner and implant enquiry quickly, and follows up until they book or say no.</p>
-            <p className="mx-auto mt-4 max-w-2xl text-quiet">Not sure where to start? <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">Book the free 20-minute Growth Call</a>. If we’re a good fit, the ${AUDIT_PRICE} audit comes next.</p>
+            <p className="mx-auto mt-4 max-w-2xl text-quiet">Not sure where to start? <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">Book the free 20-minute Growth Call</a>. If we’re a good fit, the ${AUDIT_PRICE} Lost Patient Audit comes next.</p>
             <nav aria-label="Ways to work with me" className="mx-auto mt-10 grid max-w-4xl gap-4 text-left sm:grid-cols-3">
               {paths.map((p) => (
                 <a key={p.href} href={p.href} className="glow group flex items-start justify-between gap-3 rounded-2xl border border-foreground/15 bg-white/90 dark:bg-[#1B2C43]/80 p-5 transition hover:border-primary">
@@ -152,7 +153,7 @@ const PricingPage = () => {
 
         <section id="start-small" className="scroll-mt-16 py-20">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionHead step="Let me start small" title="Not Ready for a Full System?" text="You don’t have to guess where patients slip away. Start with the audit, or teach your team to use AI themselves." />
+            <SectionHead step="Let me start small" title="Not Ready for a Full System?" text="You don’t have to guess where patients slip away. Start with the Lost Patient Audit, or teach your team to use AI themselves." />
             <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2">
               {startSmall.map((item) => (
                 <article key={item.name} className="glow flex flex-col rounded-2xl border border-border bg-card p-6 md:last:odd:col-span-2">
@@ -167,6 +168,7 @@ const PricingPage = () => {
                     ))}
                   </dl>
                   <Ticks items={item.includes} />
+                  {item.guarantee && <GuaranteeBox className="mt-6">{item.guarantee} <a href="#audit-guarantee" className="font-medium text-primary hover:underline">How it works</a></GuaranteeBox>}
                   <div className="mt-auto pt-6">{item.link ? <Button asChild variant="outline" className="w-full"><Link href={item.link.href}>{item.link.label}</Link></Button> : <CallButton variant="outline" className="w-full" />}</div>
                 </article>
               ))}
@@ -251,7 +253,7 @@ const PricingPage = () => {
             </header>
             <Accordion type="single" collapsible className="mx-auto mt-10 w-full max-w-4xl space-y-4">
               {pricingFaqs.map((faq, index) => (
-                <AccordionItem key={faq.question} value={`item-${index}`} className="rounded-lg border border-border bg-card p-1">
+                <AccordionItem id={faq.id} key={faq.question} value={`item-${index}`} className="scroll-mt-24 rounded-lg border border-border bg-card p-1">
                   <AccordionTrigger className="p-4 text-left text-lg font-semibold lining-nums hover:no-underline">{faq.question}</AccordionTrigger>
                   <AccordionContent className="p-4 pt-0"><p className="text-base text-muted-foreground">{faq.answer}</p></AccordionContent>
                 </AccordionItem>

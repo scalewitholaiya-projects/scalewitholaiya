@@ -232,6 +232,8 @@ export interface OneSale {
   plan?: PaperPlan; papers?: PaperRef[]; work?: Work; care?: Care;
   /** The same price in three parts instead of two halves. Only for a Starter, and nothing is added for it. */
   three?: boolean;
+  /** An audit that went out with its new name and the money-back guarantee. One without this went out before Dec 31, 2026, and keeps its old name and terms. */
+  guarantee?: boolean;
   lost?: { reason: string; at: string; words?: string };
 }
 export interface Deal extends OneSale {

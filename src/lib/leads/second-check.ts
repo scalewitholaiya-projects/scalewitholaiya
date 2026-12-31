@@ -95,7 +95,9 @@ export function secondCheck(text: string, o: CheckOn): Finding[] {
   if (off.length && o.piece !== 'answers') put('look', 'It mentions a discount', 'Only you decide that. Check that it’s the one you gave.', off);
 
   // ---------- promises ----------
-  const bold = hits(PROMISES, (m) => NOT.test(text.slice(0, m.index)));
+  // The audit's own guarantee is agreed. “We guarantee” anything else is still pointed out.
+  const ours = /at least \S+ a month slipping away, you get your money back/.test(text);
+  const bold = hits(PROMISES, (m) => NOT.test(text.slice(0, m.index)) || (ours && /\b(?:the|this|our|money[- ]back)\s+$/i.test(text.slice(0, m.index)) && /^guarantee$/i.test(m[0])));
   if (bold.length) put('look', 'It may promise too much', 'Your agreement promises the work, and never a result. Say what you’ll do, or what you’ve seen.', bold);
   const fixes = all(text, /\b(\d{1,3}|thirty|fourteen|ten)[ -]days?\b[^.\n]{0,40}\b(?:free fixes|fix(?:es)? for free|free support)|\b(?:free fixes|free support|fix(?:es)? (?:it )?for free)\b[^.\n]{0,40}?\b(\d{1,3}|thirty|fourteen|ten)[ -]days?/gi).filter((m) => (m[1] ?? m[2]) !== '7');
   if (fixes.length) put('look', 'Free fixes last 7 days', 'That’s what your agreement says. This piece gives another number.', fixes.map((m) => around(text, m.index!, m[0].length)));
