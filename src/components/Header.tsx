@@ -35,10 +35,8 @@ const otherLinks = [
     { href: '/events', label: 'Events' },
 ]
 
-// These pages start with a dark picture, so the menu needs light text until the visitor scrolls.
-const darkTopPages = ['/', '/shop', '/keynote', '/events', '/websites'];
-// On these the picture starts below the menu, so the menu itself is navy until then.
-const navyMenuPages = ['/about', '/pricing', '/diary', '/build-my-brand'];
+// On these the picture starts below the menu, so the menu has its own background.
+const solidMenuPages = ['/about', '/pricing', '/diary', '/build-my-brand'];
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -126,8 +124,7 @@ const Header = () => {
     <>
       <header id="heroNav" className={cn(
           "fixed top-0 left-0 right-0 z-30 text-foreground transition-all duration-300",
-          !isScrolled && [...darkTopPages, ...navyMenuPages].includes(pathname) && "dark",
-          isScrolled ? "bg-background/70 backdrop-blur-lg border-b border-border" : navyMenuPages.includes(pathname) ? "bg-[#0F1B2D]" : "bg-transparent"
+          isScrolled ? "bg-background/70 backdrop-blur-lg border-b border-border" : solidMenuPages.includes(pathname) ? "bg-background" : "bg-transparent"
       )}>
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
@@ -159,7 +156,7 @@ const Header = () => {
                          <Link
                           key={component.label}
                           href={component.href}
-                          className="group relative flex flex-col justify-end overflow-hidden rounded-lg bg-background h-48 p-4 text-white no-underline transition-all duration-300 ease-in-out hover:scale-[1.03] hover:shadow-2xl"
+                          className="dark group relative flex flex-col justify-end overflow-hidden rounded-lg bg-background h-48 p-4 text-white no-underline transition-all duration-300 ease-in-out hover:scale-[1.03] hover:shadow-2xl"
                         >
                           <SeriesArt small name={component.art} className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105" />
                            <div className="absolute inset-0 bg-gradient-to-t from-[#0F1B2D] via-[#0F1B2D]/90 via-45% to-transparent"></div>

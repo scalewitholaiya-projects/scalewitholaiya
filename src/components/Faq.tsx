@@ -5,6 +5,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { SmileWire } from './dental/Drawings';
 import MotionWrap from "./MotionWrap";
 
 const faqs = [
@@ -71,6 +72,7 @@ const Faq = () => {
                     <header className="mx-auto max-w-3xl text-center">
                         <h2 className="text-3xl tracking-tight font-semibold">Frequently Asked Questions</h2>
                         <p className="mt-3 text-muted-foreground">Find answers below. If you can’t find what you’re looking for, we’re a message away.</p>
+                        <SmileWire className="mt-6" />
                     </header>
                     <div className="mt-10 max-w-4xl mx-auto">
                         <Accordion type="single" collapsible className="w-full space-y-4">

@@ -37,7 +37,7 @@ const ToolsCarousel = ({ first }: { first?: ToolId }) => {
       </div>
       <div className="mt-2 flex justify-center gap-2">
         {tools.map((tool, i) => (
-          <button key={tool.id} type="button" onClick={() => goTo(i)} aria-pressed={active === i} aria-label={`Show ${tool.title}: ${tool.after}`} className={cn('grid h-10 w-10 place-items-center rounded-full border transition-colors', active === i ? 'border-[#C9A227] bg-[#C9A227] text-[#0F1B2D]' : 'border-white/20 text-[#B9C4D0] hover:border-[#C9A227] hover:text-white')}>
+          <button key={tool.id} type="button" onClick={() => goTo(i)} aria-pressed={active === i} aria-label={`Show ${tool.title}: ${tool.after}`} className={cn('grid h-10 w-10 place-items-center rounded-full border transition-colors', active === i ? 'border-[#C9A227] bg-[#C9A227] text-[#0F1B2D]' : 'border-foreground/20 text-quiet hover:border-[#C9A227] hover:text-foreground')}>
             <tool.icon className="h-4 w-4" aria-hidden="true" />
           </button>
         ))}

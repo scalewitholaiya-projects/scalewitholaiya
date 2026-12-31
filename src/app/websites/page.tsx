@@ -28,11 +28,11 @@ const Ticks = ({ items }: { items: string[] }) => (
 
 const Screens = ({ name, computer, phone, first }: { name: string; computer: string; phone: string; first?: boolean }) => (
   <div className="relative pb-8 pr-6 sm:pr-10">
-    <div className="overflow-hidden rounded-xl border border-white/15 bg-[#1B2C43] shadow-2xl">
-      <div className="flex gap-1.5 px-4 py-2.5" aria-hidden="true">{[0, 1, 2].map((i) => <span key={i} className="h-2.5 w-2.5 rounded-full bg-[#B9C4D0]/40" />)}</div>
+    <div className="overflow-hidden rounded-xl border border-foreground/15 bg-white dark:bg-[#1B2C43] shadow-2xl">
+      <div className="flex gap-1.5 px-4 py-2.5" aria-hidden="true">{[0, 1, 2].map((i) => <span key={i} className="h-2.5 w-2.5 rounded-full bg-foreground/25 dark:bg-[#B9C4D0]/40" />)}</div>
       <Image src={computer} alt={`${name} on a computer`} width={1600} height={1000} priority={first} sizes="(min-width: 1024px) 40rem, 95vw" className="w-full" />
     </div>
-    <div className="absolute bottom-0 right-0 w-[24%] overflow-hidden rounded-[1rem] border-4 border-[#C9A227] bg-[#0F1B2D] shadow-2xl sm:rounded-[1.4rem]">
+    <div className="absolute bottom-0 right-0 w-[24%] overflow-hidden rounded-[1rem] border-4 border-[#C9A227] bg-background shadow-2xl sm:rounded-[1.4rem]">
       <Image src={phone} alt={`${name} on a phone`} width={780} height={1600} priority={first} sizes="(min-width: 1024px) 10rem, 24vw" className="w-full" />
     </div>
   </div>
@@ -42,12 +42,12 @@ const WebsitesPage = () => (
   <div className="flex min-h-screen flex-col">
     <Header />
     <main className="flex-grow">
-      <section className="dark overflow-hidden bg-[#0F1B2D] text-white">
+      <section className="top-band overflow-hidden">
         <div className="container mx-auto grid items-center gap-12 px-6 pb-16 pt-28 md:pb-20 lg:min-h-[44rem] lg:grid-cols-[1fr_1.15fr]">
           <div className="min-w-0">
-            <p className="text-sm/6 text-[#B9C4D0]">Websites for small and medium businesses</p>
+            <p className="text-sm/6 text-quiet">Websites for small and medium businesses</p>
             <h1 className="mt-3 text-balance text-5xl font-semibold tracking-tight md:text-6xl">Let’s help you build one</h1>
-            <p className="mt-4 max-w-xl text-lg text-[#B9C4D0]">A clear website that looks good on every phone and makes it easy for people to contact you. See what we built for ourselves.</p>
+            <p className="mt-4 max-w-xl text-lg text-quiet">A clear website that looks good on every phone and makes it easy for people to contact you. See what we built for ourselves.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-14 px-8 text-base font-semibold"><a href={whatsapp(ASK)} target="_blank" rel="noopener noreferrer">Start on WhatsApp</a></Button>
               <Button asChild size="lg" variant="outline" className="h-14 px-8 text-base"><a href="#our-websites">See our websites</a></Button>
@@ -142,10 +142,10 @@ const WebsitesPage = () => (
         </div>
       </section>
 
-      <section className="dark relative overflow-hidden bg-[#0F1B2D] py-16 text-white">
+      <section className="top-band relative overflow-hidden py-16">
         <div className="container mx-auto max-w-4xl px-6 text-center">
           <h2 className={heading}>Already have a website?</h2>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-[#B9C4D0]">Type your address and see what a new customer would notice, and what to fix first. It’s free.</p>
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-quiet">Type your address and see what a new customer would notice, and what to fix first. It’s free.</p>
           <Button asChild size="lg" className="mt-8 h-14 px-8 text-base font-semibold"><a href="/website-check">Check My Website Free</a></Button>
         </div>
       </section>

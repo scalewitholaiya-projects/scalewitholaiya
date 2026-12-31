@@ -36,19 +36,19 @@ const SeriesPage = async ({ params }: Props) => {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow pt-16">
-        <section className="dark bg-[#0F1B2D] text-foreground">
+        <section className="top-band">
           <div className="container mx-auto grid items-center gap-10 px-6 py-12 md:py-20 lg:grid-cols-2 lg:gap-14">
             <div>
-              <Link href="/diary" className="text-sm font-medium text-[#B9C4D0] hover:text-white">← The Diary</Link>
+              <Link href="/diary" className="text-sm font-medium text-quiet hover:text-foreground">← The Diary</Link>
               <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">{series.title}</h1>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#B9C4D0]">{series.intro}</p>
-              <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-medium"><span className="h-2 w-2 rounded-full bg-[#C9A227]" />Episodes coming soon</p>
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-quiet">{series.intro}</p>
+              <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-foreground/20 px-4 py-2 text-sm font-medium"><span className="h-2 w-2 rounded-full bg-[#C9A227]" />Episodes coming soon</p>
               <div className="mt-8 flex flex-wrap gap-4">
                 <Button asChild size="lg"><a href={main.href} target="_blank" rel="noopener noreferrer">Follow on {main.name}</a></Button>
-                <Button asChild size="lg" variant="outline" className="border-white/60 bg-transparent text-white hover:bg-white hover:text-black"><Link href="/#contact">Tell Me When It Starts</Link></Button>
+                <Button asChild size="lg" variant="outline" className="border-foreground/60 bg-transparent text-foreground hover:bg-foreground hover:text-background"><Link href="/#contact">Tell Me When It Starts</Link></Button>
               </div>
             </div>
-            <SeriesArt name={series.slug} className="aspect-[8/5] w-full rounded-2xl border border-white/10 shadow-2xl" />
+            <SeriesArt name={series.slug} className="aspect-[8/5] w-full rounded-2xl border border-foreground/10 shadow-2xl" />
           </div>
         </section>
 
@@ -111,13 +111,13 @@ const SeriesPage = async ({ params }: Props) => {
                 </li>
               ))}
             </ul>
-            <div className="mt-12 flex flex-col items-start gap-6 rounded-2xl bg-[#0F1B2D] p-6 text-white md:flex-row md:items-center md:justify-between md:p-10">
+            <div className="mt-12 flex flex-col items-start gap-6 rounded-2xl border border-primary/25 bg-primary/10 p-6 dark:border-transparent dark:bg-[#0F1B2D] md:flex-row md:items-center md:justify-between md:p-10">
               <div>
-                <p className="text-sm font-medium text-[#C9A227]">While you wait</p>
+                <p className="text-sm font-medium text-primary">While you wait</p>
                 <h2 className="mt-1 text-2xl font-semibold md:text-3xl">{series.tool.title}</h2>
-                <p className="mt-2 max-w-xl text-[#B9C4D0]">{series.tool.text}</p>
+                <p className="mt-2 max-w-xl text-quiet">{series.tool.text}</p>
               </div>
-              <Button asChild size="lg" className="flex-shrink-0 bg-[#C9A227] text-[#0F1B2D] hover:bg-[#C9A227]/90"><a href={series.tool.href}>{series.tool.button}</a></Button>
+              <Button asChild size="lg" className="flex-shrink-0"><a href={series.tool.href}>{series.tool.button}</a></Button>
             </div>
           </div>
         </section>

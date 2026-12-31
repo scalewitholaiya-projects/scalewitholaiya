@@ -47,12 +47,12 @@ const EventsPage = async () => {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow">
-        <section className="dark overflow-hidden bg-[#0F1B2D] text-white">
+        <section className="top-band overflow-hidden">
           <div className="container mx-auto grid items-center gap-12 px-6 pb-16 pt-28 md:pb-20 lg:min-h-[44rem] lg:grid-cols-2 lg:gap-8">
             <div className="min-w-0">
-              <p className="text-sm/6 text-[#B9C4D0]">Events</p>
+              <p className="text-sm/6 text-quiet">Events</p>
               <h1 className="mt-3 text-balance text-5xl font-semibold tracking-tight md:text-6xl">Learn practical AI, live</h1>
-              <p className="mt-4 max-w-xl text-lg text-[#B9C4D0]">Webinars, workshops, masterclasses and open Q&A for business owners and teams. Plain words, real examples and time for your questions.</p>
+              <p className="mt-4 max-w-xl text-lg text-quiet">Webinars, workshops, masterclasses and open Q&A for business owners and teams. Plain words, real examples and time for your questions.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button asChild size="lg" className="h-14 px-8 text-base font-semibold"><a href="#events">See the calendar</a></Button>
                 <Button asChild size="lg" variant="outline" className="h-14 px-8 text-base"><Link href="/#contact">Tell me about the next one</Link></Button>

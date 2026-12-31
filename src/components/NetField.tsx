@@ -3,7 +3,9 @@
 import { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 
-/** A quiet network of points that link up near the mouse, with small signals passing along the lines. Decoration only. */
+const GAP = 84;
+
+/** Quiet rows of wire and brackets on the curve of a smile. They flex, lean towards the mouse, and carry small lights along. Decoration only. */
 const NetField = ({ className }: { className?: string }) => {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -12,42 +14,48 @@ const NetField = ({ className }: { className?: string }) => {
     const g = canvas.getContext('2d');
     if (!g) return;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const REACH = 150;
-    let w = 0, h = 0, frame = 0, last = 0, onScreen = false, colour = '#7FD8BE';
-    let dots: { x: number; y: number; vx: number; vy: number }[] = [];
-    let signals: { a: number; b: number; t: number }[] = [];
-    const mouse = { x: -999, y: -999 };
+    let w = 0, h = 0, frame = 0, last = 0, clock = 0, onScreen = false, colour = '#7FD8BE';
+    let rows: { y: number; bow: number; phase: number; lights: { at: number; speed: number }[] }[] = [];
+    const mouse = { x: -999, y: -999 }, pull = { x: -999, y: -999, on: 0 };
 
+    /** The height of a wire at x. */
+    const level = (row: (typeof rows)[number], x: number) => {
+      const across = (x / w) * 2 - 1;
+      const y = row.y + row.bow * (1 - across * across) + Math.sin(clock * 0.5 + row.phase + across * 2.2) * 5;
+      if (pull.on < 0.01) return y;
+      const near = Math.exp(-(((x - pull.x) / 130) ** 2)) * Math.exp(-(((y - pull.y) / 110) ** 2));
+      return y + (pull.y - y) * near * 0.45 * pull.on;
+    };
     const draw = (dt: number) => {
+      clock += dt;
+      const over = mouse.x > 0 && mouse.x < w && mouse.y > 0 && mouse.y < h;
+      if (over) { if (pull.on < 0.05) { pull.x = mouse.x; pull.y = mouse.y; } pull.x += (mouse.x - pull.x) * Math.min(1, dt * 6); pull.y += (mouse.y - pull.y) * Math.min(1, dt * 6); }
+      pull.on += ((over ? 1 : 0) - pull.on) * Math.min(1, dt * 4);
       g.clearRect(0, 0, w, h);
-      g.strokeStyle = g.fillStyle = colour;
-      for (const d of dots) {
-        d.x += d.vx * dt; d.y += d.vy * dt;
-        if (d.x < 0 || d.x > w) d.vx *= -1;
-        if (d.y < 0 || d.y > h) d.vy *= -1;
-        d.x = Math.max(0, Math.min(w, d.x)); d.y = Math.max(0, Math.min(h, d.y));
-      }
-      const near: [number, number][] = [];
-      dots.forEach((a, i) => {
-        for (let j = i + 1; j < dots.length; j++) {
-          const gap = Math.hypot(a.x - dots[j].x, a.y - dots[j].y);
-          if (gap > REACH) continue;
-          near.push([i, j]);
-          g.globalAlpha = (1 - gap / REACH) * 0.32;
-          g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(dots[j].x, dots[j].y); g.stroke();
+      for (const row of rows) {
+        g.strokeStyle = g.fillStyle = colour;
+        g.globalAlpha = 0.34; g.lineWidth = 1.3;
+        g.beginPath();
+        for (let x = -10; x <= w + 10; x += 14) g.lineTo(x, level(row, x));
+        g.stroke();
+        for (let x = (w % GAP) / 2 - GAP / 2; x < w + GAP; x += GAP) {
+          const y = level(row, x), turn = Math.atan2(level(row, x + 6) - level(row, x - 6), 12);
+          const lit = row.lights.reduce((most, l) => Math.max(most, 1 - Math.abs(l.at - x) / 46), 0);
+          g.save();
+          g.translate(x, y); g.rotate(turn);
+          g.globalAlpha = 0.42 + lit * 0.5; g.lineWidth = 1.4;
+          g.strokeStyle = g.fillStyle = lit > 0.05 ? '#E0B93A' : colour;
+          g.beginPath(); g.roundRect(-5.5, -5.5, 11, 11, 3); g.stroke();
+          for (const sx of [-4.4, 1.6]) { g.fillRect(sx, -8.6, 2.8, 2.4); g.fillRect(sx, 6.2, 2.8, 2.4); }
+          g.restore();
         }
-        const toMouse = Math.hypot(a.x - mouse.x, a.y - mouse.y);
-        if (toMouse < 200) { g.globalAlpha = (1 - toMouse / 200) * 0.7; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(mouse.x, mouse.y); g.stroke(); }
-        g.globalAlpha = 0.6;
-        g.beginPath(); g.arc(a.x, a.y, 1.8, 0, 7); g.fill();
-      });
-      if (signals.length < 5 && near.length && Math.random() < dt * 2) { const [a, b] = near[Math.floor(Math.random() * near.length)]; signals.push({ a, b, t: 0 }); }
-      g.fillStyle = '#E0B93A';
-      signals = signals.filter((s) => (s.t += dt * 0.9) < 1);
-      for (const s of signals) {
-        const a = dots[s.a], b = dots[s.b];
-        g.globalAlpha = Math.sin(s.t * Math.PI);
-        g.beginPath(); g.arc(a.x + (b.x - a.x) * s.t, a.y + (b.y - a.y) * s.t, 2.8, 0, 7); g.fill();
+        g.fillStyle = '#E0B93A';
+        for (const l of row.lights) {
+          l.at += l.speed * dt;
+          if (l.at > w + 60) l.at = -60 - Math.random() * w * 0.6;
+          g.globalAlpha = 0.9;
+          g.beginPath(); g.arc(l.at, level(row, l.at), 2.8, 0, 7); g.fill();
+        }
       }
       g.globalAlpha = 1;
     };
@@ -65,9 +73,11 @@ const NetField = ({ className }: { className?: string }) => {
       w = canvas.clientWidth; h = canvas.clientHeight;
       canvas.width = w * ratio; canvas.height = h * ratio;
       g.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const wanted = Math.min(64, Math.round((w * h) / 13000));
-      dots = Array.from({ length: wanted }, (_, i) => dots[i] ?? { x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 20, vy: (Math.random() - 0.5) * 20 });
-      signals = [];
+      const bow = Math.min(90, w * 0.09), count = Math.max(2, Math.round(h / 170));
+      rows = Array.from({ length: count }, (_, i) => rows[i] && rows[i].bow === bow ? { ...rows[i], y: ((i + 0.5) / count) * h - bow * 0.6 } : {
+        y: ((i + 0.5) / count) * h - bow * 0.6, bow, phase: i * 1.7,
+        lights: [{ at: Math.random() * w, speed: 46 + (i % 3) * 14 }],
+      });
       draw(0);
     };
     const tint = () => { colour = getComputedStyle(canvas).color; if (!frame) draw(0); };

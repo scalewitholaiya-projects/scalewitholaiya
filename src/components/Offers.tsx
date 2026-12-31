@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import MotionWrap from "./MotionWrap";
+import { AlignerIcon, BracesIcon, MirrorIcon, SmileWire } from "./dental/Drawings";
 import { services } from "@/content/services";
 import { auditBack, carePlans, packages, startSmall } from "@/content/pricing";
 
@@ -24,10 +25,10 @@ const [audit, engine, managed] = services;
 // The prices come from the Services page, so the two always match.
 const workshop = startSmall.find((item) => item.name === 'AI Workshop for Teams')!;
 const offers = [
-    { ...audit, includes: [...audit.includes, auditBack], price: startSmall.find((item) => item.name === audit.title)!.prices[0].price, unit: 'for one practice', fixed: true },
-    { ...engine, price: packages[0].price, unit: 'to set up', fixed: false },
+    { ...audit, icon: MirrorIcon, includes: [...audit.includes, auditBack], price: startSmall.find((item) => item.name === audit.title)!.prices[0].price, unit: 'for one practice', fixed: true },
+    { ...engine, icon: BracesIcon, price: packages[0].price, unit: 'to set up', fixed: false },
     { ...training, price: workshop.prices[0].price, unit: 'for a team of 2 to 10', fixed: false },
-    { ...managed, price: carePlans.find((p) => p.name === 'Essential Care')!.price.split(' to ')[0], unit: 'a month', fixed: false },
+    { ...managed, icon: AlignerIcon, price: carePlans.find((p) => p.name === 'Essential Care')!.price.split(' to ')[0], unit: 'a month', fixed: false },
 ];
 
 const Offers = () => (
@@ -37,6 +38,7 @@ const Offers = () => (
                 <header className="text-center mb-12 max-w-3xl mx-auto">
                     <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">AI Services for Your Practice</h2>
                     <p className="mt-4 text-lg text-muted-foreground">Four ways to stop enquiries slipping away, from finding what to fix first to running the system for you.</p>
+                    <SmileWire className="mt-6" />
                 </header>
 
                 <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2">

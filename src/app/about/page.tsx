@@ -25,7 +25,7 @@ const AboutPage = () => {
     <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-grow pt-16">
-        <section className="dark relative isolate flex flex-col-reverse overflow-hidden bg-[#0F1B2D] md:block md:h-[80vh] md:min-h-[560px]">
+        <section className="relative isolate flex flex-col-reverse overflow-hidden bg-background md:block md:h-[80vh] md:min-h-[560px]">
           <div className="relative h-80 w-full sm:h-[28rem] md:absolute md:inset-y-0 md:right-0 md:h-full md:w-[62%]">
             <Image
               src="/images/about-welcome.jpg"
@@ -35,10 +35,10 @@ const AboutPage = () => {
               priority
               sizes="(max-width: 768px) 100vw, 62vw"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#0F1B2D] via-transparent via-30% to-transparent md:bg-gradient-to-r md:via-[#0F1B2D]/40"></div>
+            <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent via-30% to-transparent md:bg-gradient-to-r md:via-background/40"></div>
           </div>
           <div className="relative z-10 mx-auto flex h-full max-w-7xl items-center px-6 pb-8 pt-16 md:py-0">
-            <div className="max-w-xl text-white md:max-w-md lg:max-w-lg">
+            <div className="max-w-xl text-foreground md:max-w-md lg:max-w-lg">
               <p className="text-sm/6 uppercase tracking-widest opacity-80 anim d-1">Strategist. Educator. Builder.</p>
               <h1 className="mt-3 text-5xl md:text-6xl tracking-tight font-semibold anim d-2">About Me</h1>
               <p className="text-base/7 md:text-lg/8 opacity-90 mt-4 anim d-3">
@@ -48,7 +48,7 @@ const AboutPage = () => {
                   <Button size="lg" asChild>
                       <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
                   </Button>
-                  <Button size="lg" variant="outline" asChild className="bg-transparent text-white border-white hover:bg-white hover:text-black">
+                  <Button size="lg" variant="outline" asChild className="border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-background">
                       <Link href="#about-full">Learn More</Link>
                   </Button>
               </div>
@@ -137,14 +137,14 @@ const AboutPage = () => {
           </div>
         </section>
 
-        <section id="thinking" className="dark scroll-mt-16 overflow-hidden bg-[#0F1B2D] py-20 text-white sm:py-24">
+        <section id="thinking" className="top-band scroll-mt-16 overflow-hidden py-20 sm:py-24">
           <div className="container mx-auto max-w-7xl px-6">
             <header className="mx-auto mb-12 max-w-3xl text-center">
               <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">The People Who Shaped My Thinking</h2>
-              <p className="mt-4 text-lg text-[#D5DCE4]">I learned a lot from these six. Tap a name to see what I took from each one.</p>
+              <p className="mt-4 text-lg text-soft">I learned a lot from these six. Tap a name to see what I took from each one.</p>
             </header>
             <Thinkers />
-            <p className="mt-10 text-center text-sm text-[#B9C4D0]">This is my thanks to them. They haven’t endorsed me or this website.</p>
+            <p className="mt-10 text-center text-sm text-quiet">This is my thanks to them. They haven’t endorsed me or this website.</p>
           </div>
         </section>
 

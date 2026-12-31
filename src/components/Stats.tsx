@@ -78,7 +78,7 @@ const Stats = () => {
                 <div className="grid grid-cols-2 gap-4 text-center md:grid-cols-4 md:gap-6">
                     {stats.map((stat, index) => (
                         <div key={index} className="glow glass-card flex flex-col items-center gap-3 rounded-3xl px-3 py-8 anim" style={{ '--animation-delay': `${(index + 1) * 0.15}s` } as React.CSSProperties}>
-                            <span className="stat-icon"><stat.icon className="h-7 w-7" /></span>
+                            <span className="stat-wire" aria-hidden="true" /><span className="stat-icon bracket"><stat.icon className="h-7 w-7" /></span>
                             <AnimatedCounter to={stat.value} suffix={stat.suffix} />
                             <p className="text-sm md:text-base text-muted-foreground">{stat.label}</p>
                         </div>
