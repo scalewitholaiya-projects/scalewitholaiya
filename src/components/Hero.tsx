@@ -8,7 +8,8 @@ import { BOOKING_LINK } from '@/content/booking';
 import { useAutoStep } from '@/hooks/use-auto-step';
 import { trackClick } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
-import { BrandMark, BrandWord } from './brand/BrandMark';
+import { BrandWord } from './brand/BrandMark';
+import { SmileRow } from './dental/Drawings';
 
 // The 3D part loads after the words, so the page still opens quickly on a phone.
 const HeroScene = dynamic(() => import('./HeroScene'), { ssr: false });
@@ -64,7 +65,7 @@ const Hero = () => {
 
         <div ref={ref} className="relative min-w-0">
           <div className={cn('hero-3d', ready && 'is-ready')} aria-hidden="true">
-            <BrandMark className="hero-3d-flat" arrowClassName="fill-[#C9A227]" title="" />
+            <SmileRow className="hero-3d-flat" />
             <HeroScene step={step} icons={icons} onTurn={(by) => choose((now) => now + by)} onPick={goTo} onReady={() => setReady(true)} />
           </div>
           <div className="relative z-10 mx-auto max-w-md">

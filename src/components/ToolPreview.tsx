@@ -6,7 +6,7 @@ import type { ToolId } from '@/content/free-tools';
 import { useAutoStep } from '@/hooks/use-auto-step';
 import { cn } from '@/lib/utils';
 
-// Small working samples of each free tool. Every business and number in them is made up.
+// Small working samples of each free tool. Every practice and number in them is made up.
 
 /** "large": in the big card at the top of the free tools page. */
 type Auto = { index: number; pick: (i: number) => void; large?: boolean };
@@ -27,17 +27,17 @@ const Panel = ({ large, children }: { large?: boolean; children: ReactNode }) =>
 );
 
 const offers = [
-  { who: 'Cleaner', before: 'We offer quality cleaning services.', promise: 'Walk into a clean office every Monday.', details: ['For busy teams of up to ten', '80 a week', 'Start next week'], reply: 'That’s what I need!' },
-  { who: 'Caterer', before: 'We do catering for all events.', promise: 'Enjoy your own party. We’ll feed everyone.', details: ['For home parties of up to 30', 'One price, delivery included', 'We clear up afterwards'], reply: 'Can you do Saturday?' },
-  { who: 'Tutor', before: 'Maths lessons available.', promise: 'Know what to study before your maths exam.', details: ['For students in their final year', 'Two online lessons a week', 'A study plan after lesson one'], reply: 'When can we start?' },
+  { who: 'Braces', before: 'We offer quality orthodontic services.', promise: 'Know your options and the full price before you start.', details: ['For adults thinking about braces', 'One visit to plan it, in plain words', 'Evening visits available'], reply: 'That’s what I need!' },
+  { who: 'Aligners', before: 'Clear aligners available here.', promise: 'Find out in one visit if clear aligners suit you.', details: ['For busy people who travel', 'The dentist checks your teeth first', 'One written price'], reply: 'Can I come on Saturday?' },
+  { who: 'Implants', before: 'Implants at affordable prices.', promise: 'Leave your first visit with a clear plan.', details: ['For people missing a tooth', 'Every step and cost explained', 'Time to decide, no pressure'], reply: 'When can I come in?' },
 ];
 
 const OfferPreview = ({ index, pick, large }: Auto) => {
   const o = offers[index];
   if (!large) return (
     <Panel>
-      <p className="mb-3 text-sm font-medium">What does this business sell?</p>
-      <Choices label="Pick a business" items={offers.map((x) => x.who)} index={index} pick={pick} />
+      <p className="mb-3 text-sm font-medium">What does this practice offer?</p>
+      <Choices label="Pick a treatment" items={offers.map((x) => x.who)} index={index} pick={pick} />
       <div key={index} className="tp-play mt-4 rounded-xl bg-[#FAF8F3] p-4 text-[#0F1B2D]">
         <p className="tp-1 text-xs text-[#0F1B2D]/70 line-through decoration-[#C9A227]">{o.before}</p>
         <p className="tp-3 mt-2 font-display text-xl font-semibold leading-tight">{o.promise}</p>
@@ -46,7 +46,7 @@ const OfferPreview = ({ index, pick, large }: Auto) => {
   );
   return (
     <Panel large>
-      <Choices label="Pick a business" items={offers.map((x) => x.who)} index={index} pick={pick} />
+      <Choices label="Pick a treatment" items={offers.map((x) => x.who)} index={index} pick={pick} />
       <div key={index} className="tp-play mt-5">
         <div className="tp-1 rounded-xl bg-white/10 p-4"><p className="text-xs text-[#B9C4D0]">Before</p><p className="mt-1 text-[#B9C4D0] line-through decoration-[#C9A227]/70">{o.before}</p></div>
         <ArrowDown className="tp-2 mx-auto my-2 h-5 w-5 text-[#C9A227]" aria-hidden="true" />
@@ -70,7 +70,7 @@ const answers = [
 ];
 const CheckPreview = ({ index, pick, large }: Auto) => (
   <Panel large={large}>
-    <p className="mb-3 text-sm font-medium">Someone asks for your price. Does anyone follow up?</p>
+    <p className="mb-3 text-sm font-medium">Someone asks what braces cost. Does anyone follow up?</p>
     <Choices label="Pick an answer" items={answers.map((a) => a.label)} index={index} pick={pick} />
     <div className="mt-4 rounded-xl bg-[#FAF8F3] p-4 text-[#0F1B2D]">
       <div className="h-2.5 overflow-hidden rounded-full bg-[#0F1B2D]/10"><div className={cn('h-full rounded-full transition-all duration-700', index === 2 ? 'bg-[#0E7C66]' : 'bg-[#C9A227]')} style={{ width: `${answers[index].score}%` }} /></div>
@@ -79,12 +79,12 @@ const CheckPreview = ({ index, pick, large }: Auto) => (
   </Panel>
 );
 
-const VALUE = 50;
+const VALUE = 1000;
 const CalculatorPreview = ({ index, pick, large }: Auto) => {
   const extra = index + 1;
   return (
     <Panel large={large}>
-      <label className="block text-sm font-medium">If you followed up, how many more would buy?
+      <label className="block text-sm font-medium">If you followed up, how many more would book?
         <input type="range" min={1} max={8} value={extra} onChange={(e) => pick(Number(e.target.value) - 1)} aria-valuetext={`${extra} more people`} className="mt-3 w-full accent-[#C9A227]" />
       </label>
       <div className="mt-2 flex gap-1.5" aria-hidden="true">
@@ -93,8 +93,8 @@ const CalculatorPreview = ({ index, pick, large }: Auto) => {
         ))}
       </div>
       <div className="mt-3 rounded-xl bg-[#FAF8F3] px-4 py-3 text-[#0F1B2D]">
-        <p className="text-sm">{extra} more × {VALUE} each</p>
-        <p className="font-display text-3xl font-semibold lining-nums leading-none">{extra * VALUE} <span className="font-sans text-sm font-normal">more a month, before costs</span></p>
+        <p className="text-sm">{extra} more × {VALUE.toLocaleString('en')} each</p>
+        <p className="font-display text-3xl font-semibold lining-nums leading-none">{(extra * VALUE).toLocaleString('en')} <span className="font-sans text-sm font-normal">more a month, before costs</span></p>
       </div>
     </Panel>
   );
@@ -102,7 +102,7 @@ const CalculatorPreview = ({ index, pick, large }: Auto) => {
 
 const jobs = [
   { label: 'Same questions', now: 180, then: 60, back: '2 hours' },
-  { label: 'Payment reminders', now: 120, then: 30, back: '1½ hours' },
+  { label: 'Visit reminders', now: 120, then: 30, back: '1½ hours' },
   { label: 'Weekly report', now: 90, then: 30, back: '1 hour' },
 ];
 const time = (m: number) => (m < 60 ? `${m} min` : m === 90 ? '1½ hours' : `${m / 60} ${m === 60 ? 'hour' : 'hours'}`);
@@ -123,9 +123,9 @@ const ChecklistPreview = ({ index, pick, large }: Auto) => {
 };
 
 const prompts: { label: string; words: [text: string, yours?: boolean][] }[] = [
-  { label: 'Give a price', words: [['Hi '], ['Amina', true], [', thanks for asking. It’s '], ['45', true], [' and that includes '], ['delivery', true], ['. Would '], ['Friday', true], [' suit you?']] },
-  { label: 'Follow up', words: [['Hi '], ['David', true], [', you asked about '], ['a birthday cake', true], [' last week. Do you have any questions before you decide?']] },
-  { label: 'Say thank you', words: [['Hi '], ['Chioma', true], [', thank you for choosing us for '], ['your event', true], ['. Is there anything we could do better next time?']] },
+  { label: 'Give a price', words: [['Hi '], ['Amina', true], [', thanks for asking about '], ['clear aligners', true], ['. The first visit is '], ['200', true], [' and includes '], ['a scan', true], ['. Would '], ['Tuesday', true], [' suit you?']] },
+  { label: 'Follow up', words: [['Hi '], ['Daniel', true], [', you asked about '], ['an implant', true], [' last week. Do you have any questions before you decide?']] },
+  { label: 'Say thank you', words: [['Hi '], ['Layla', true], [', thank you for coming in for '], ['your first visit', true], ['. Is there anything we could do better next time?']] },
 ];
 const PromptsPreview = ({ index, pick, large }: Auto) => (
   <Panel large={large}>
@@ -161,9 +161,9 @@ const PlanPreview = ({ index, pick, large }: Auto) => (
 );
 
 const pages = [
-  { label: 'Salon', text: 'We read: “Welcome to our website”', found: 6, fix: 'Say what you do in your main heading' },
-  { label: 'Caterer', text: 'We couldn’t find a WhatsApp link', found: 7, fix: 'Add a WhatsApp button' },
-  { label: 'School', text: 'We couldn’t find any reviews', found: 8, fix: 'Show what real parents say' },
+  { label: 'Orthodontist', text: 'We read: “Welcome to our website”', found: 6, fix: 'Say what you do in your main heading' },
+  { label: 'Dentist', text: 'We couldn’t find a WhatsApp link', found: 7, fix: 'Add a WhatsApp button' },
+  { label: 'Implant clinic', text: 'We couldn’t find your opening hours', found: 8, fix: 'Add when you’re open' },
 ];
 const WebsitePreview = ({ index, pick, large }: Auto) => (
   <Panel large={large}>

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 const COUNT = topics.length;
 const ROWS = [7, 8, 9];
 
-/** A small 3D event: the screen turns to show each talk, and the audience reacts. It leans towards the mouse. */
+/** A small 3D event: the screen turns to show each talk, and the audience sits in the curve of a smile. It leans towards the mouse. */
 const SpeakingStage = () => {
   const { ref, step, choose } = useAutoStep<HTMLDivElement>(4500);
   const active = ((step % COUNT) + COUNT) % COUNT;
@@ -56,7 +56,7 @@ const SpeakingStage = () => {
         <div className="stage-3d-crowd">
           {ROWS.map((seats, row) => (
             <div key={seats} className="stage-3d-row" style={{ transform: `scale(${1 + row * 0.1})` }}>
-              {Array.from({ length: seats }, (_, seat) => <span key={seat} className={cn((seat * 5 + row * 3 + active * 4) % 9 === 0 && 'is-asking')} />)}
+              {Array.from({ length: seats }, (_, seat) => <span key={seat} style={{ translate: `0 ${(1 - ((2 * seat) / (seats - 1) - 1) ** 2) * 1.1}rem` }} className={cn((seat * 5 + row * 3 + active * 4) % 9 === 0 && 'is-asking')} />)}
             </div>
           ))}
         </div>

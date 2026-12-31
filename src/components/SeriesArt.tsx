@@ -4,6 +4,14 @@ import type { ArtName } from '@/content/series';
 // Drawings for the Diary, in the same style as the homepage and the fun facts.
 const NAVY = '#0F1B2D', PANEL = '#1B2C43', LINE = '#2C4059', EMERALD = '#0E7C66', MINT = '#7FD8BE', GOLD = '#C9A227', IVORY = '#FAF8F3', MIST = '#B9C4D0';
 
+/** The sign of a dental practice: a white tooth on emerald. */
+const PracticeSign = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${size})`}>
+    <circle r="21" fill={EMERALD} stroke={GOLD} strokeWidth="3" />
+    <path d="M-9-10c3-2.5 6 0 9 0s6-2.5 9 0c4 4 1.5 9 .5 13-.8 4-1.5 9-4.2 9-2.8 0-2.3-7-5.3-7s-2.5 7-5.3 7C-8 12-8.700 7-9.500 3c-1-4-3.500-9 .5-13z" fill={IVORY} />
+  </g>
+);
+
 type SceneProps = { small?: boolean };
 
 const Shop = ({ x, w, h, color, lit }: { x: number; w: number; h: number; color: string; lit?: boolean }) => {
@@ -23,6 +31,7 @@ const Streets = () => (
     <Shop x={-14} w={132} h={150} color={EMERALD} lit />
     <Shop x={126} w={132} h={122} color={GOLD} />
     <Shop x={362} w={132} h={142} color={EMERALD} lit />
+    <PracticeSign x={186} y={164} />
     <rect y="236" width="480" height="64" fill={PANEL} />
     <path d="M0 268h480" stroke={GOLD} strokeWidth="4" strokeDasharray="22 12" className="fa-walk" />
     <g className="fa-tilt" style={{ transformOrigin: '304px 290px' }}>
@@ -86,6 +95,7 @@ const Makeover = () => (
     <path d="M84 120l16-44h140v44z" fill="#4A5B70" /><path d="M240 120V76h140l16 44z" fill={GOLD} />
     <path d="M116 160h52v44h-52z" fill={PANEL} /><path d="M116 160l52 44M168 160l-52 44" stroke="#4A5B70" strokeWidth="4" />
     <path d="M196 156h44v80h-44z" fill={PANEL} /><path d="M240 156h40v80h-40z" fill={EMERALD} /><circle cx="270" cy="198" r="4" fill={GOLD} />
+    <PracticeSign x={318} y={98} size={0.86} />
     <rect x="308" y="160" width="52" height="44" rx="4" fill={MINT} /><path d="M334 160v44M308 182h52" stroke={IVORY} strokeWidth="4" />
     <path d="M40 236h400" stroke={MIST} strokeWidth="5" strokeLinecap="round" />
     {[[42, 60, -14], [60, 104, 10], [34, 150, -6]].map(([x, y, r]) => (

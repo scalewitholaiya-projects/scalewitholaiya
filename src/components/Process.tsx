@@ -3,6 +3,7 @@
 import { Search, Wrench, Handshake, CheckCircle, BrainCircuit } from "lucide-react";
 import { BuildTest, FindLeaks, HandOver } from "./ProcessPlay";
 import MotionWrap from "./MotionWrap";
+import { SmileWire } from "./dental/Drawings";
 
 const processSteps = [
     {
@@ -59,11 +60,12 @@ const Process = () => {
                         <p className="anim d-3 text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
                             We diagnose before we build, deliver in clear stages, and hold every project to the same standard: honest, tested and measurable.
                         </p>
+                        <SmileWire className="anim d-3 mt-8" />
                     </div>
 
                     <div className="relative">
                         {/* Timeline Line for large screens */}
-                        <div className="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-[#0E7C66] to-[#C9A227] transform -translate-x-1/2 hidden lg:block"></div>
+                        <div className="absolute left-1/2 top-0 bottom-0 w-[3px] rounded-full bg-gradient-to-r from-[#8C6F14] via-[#F0D98A] to-[#A8861B] transform -translate-x-1/2 hidden lg:block"></div>
 
                         <div className="space-y-16 lg:space-y-24">
                             {processSteps.map((step, index) => {
@@ -91,9 +93,9 @@ const Process = () => {
                                         </div>
                                         
                                         {/* Icon */}
-                                        <div className={`anim d-2 relative z-10 hidden lg:grid lg:col-start-2 lg:row-start-1 w-20 h-20 rounded-full bg-gradient-to-br from-[#0E7C66] to-[#0B5E4E] text-white place-items-center shadow-xl`}>
+                                        <div className={`anim d-2 relative z-10 hidden lg:grid lg:col-start-2 lg:row-start-1 bracket is-large w-20 h-20 text-white place-items-center`}>
                                             <step.icon className="w-10 h-10" />
-                                            <div className={`absolute -top-2 -right-2 w-8 h-8 rounded-full bg-[#C9A227] text-[#0F1B2D] grid place-items-center text-sm font-bold`}>{step.phase}</div>
+                                            <div className={`absolute -top-3 -right-3 z-10 w-8 h-8 rounded-full bg-[#C9A227] text-[#0F1B2D] grid place-items-center text-sm font-bold`}>{step.phase}</div>
                                         </div>
                                         
                                         {/* Animated drawing */}
