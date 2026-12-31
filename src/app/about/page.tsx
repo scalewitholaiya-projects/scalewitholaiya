@@ -1,180 +1,194 @@
-
-import { BOOKING_LINK } from '@/content/booking';
-import BrandLogos from '@/components/BrandLogos';
-import { User } from 'lucide-react';
+import type { Metadata } from 'next';
 import Image from 'next/image';
-import FunFacts from '@/components/FunFacts';
-import { Bookshelf, Thinkers } from '@/components/Influences';
-import { numbers } from '@/content/numbers';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-import { Metadata } from 'next';
-import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { Lock, MessageCircleQuestion, Users } from 'lucide-react';
+import BrandLogos from '@/components/BrandLogos';
+import { MirrorIcon, SmileWire } from '@/components/dental/Drawings';
+import Footer from '@/components/Footer';
+import FunFacts from '@/components/FunFacts';
+import Header from '@/components/Header';
+import { Bookshelf, Thinkers } from '@/components/Influences';
+import { Button } from '@/components/ui/button';
+import { BOOKING_LINK } from '@/content/booking';
+import { numbers } from '@/content/numbers';
 
+// This page speaks to owners of private dental practices who are deciding whether to trust Ismail.
+// He has no dental clients yet, so nothing here may claim dental experience or dental results.
+const title = 'About Ismail Olaiya | AI for Dental Practices in Dubai, the UAE and Saudi Arabia';
+const description = 'I help private dental practices in Dubai, the UAE and Saudi Arabia keep the braces, aligner and implant patients who already asked. Here’s who I am, what I promise you and what I won’t.';
 export const metadata: Metadata = {
-    title: 'About Ismail Olaiya | AI Business Growth Strategist & Educator',
-    description: 'Ismail Olaiya helps small and medium businesses use AI to attract more customers, follow up faster and close more sales, guided by principles of trust, truthfulness, fairness and excellence.',
-    keywords: ['about Ismail Olaiya', 'Ismail Adekunle-Olaiya', 'AI business growth strategist', 'AI consultant Nigeria', 'AI sales automation', 'Scale with Olaiya'],
+  title,
+  description,
+  keywords: ['about Ismail Olaiya', 'Ismail Adekunle-Olaiya', 'Scale with Olaiya', 'AI for dental practices', 'dental practice Dubai', 'dental practice UAE', 'dental practice Saudi Arabia', 'dental patient enquiries', 'AI front desk for dentists'],
+  openGraph: { title, description, type: 'website', url: 'https://www.scalewitholaiya.com/about', images: [{ url: 'https://www.scalewitholaiya.com/share.png', width: 1200, height: 630, alt: 'Scale with Olaiya. Practical AI. Principled growth.' }] },
+  twitter: { card: 'summary_large_image', title, description, images: ['https://www.scalewitholaiya.com/share.png'] },
 };
 
+const heading = 'text-balance text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl';
+const link = 'font-medium text-primary underline-offset-4 hover:underline';
 
+/** What an owner worries about before letting a stranger near the practice. The answers match the questions on the home and Services pages. */
+const worries = [
+  { Icon: MirrorIcon, worry: 'I’ve heard big promises about AI before.', answer: 'Then don’t take mine on trust. You see what you’re getting, and the price, in writing before any work starts. I won’t promise you a number of new patients, because nobody honestly can. And if AI isn’t the right fix, I’ll tell you.' },
+  { Icon: Users, worry: 'Will this replace my front desk?', answer: 'That isn’t the aim. Your front desk looks after the person standing in front of them. The system answers the one who wrote at 10 PM, and passes them to your team when it matters. We train your team to run it.' },
+  { Icon: MessageCircleQuestion, worry: 'What if it tells a patient something wrong?', answer: 'It only uses answers you’ve approved, and it doesn’t give dental advice. When it doesn’t know, it hands the patient to a person. You test it with us before a real patient ever meets it.' },
+  { Icon: Lock, worry: 'Where do my patients’ details go?', answer: 'They stay in your practice’s own system. We don’t collect them for ourselves, and we build and test with made-up patients. If we ever need to look inside your system to fix something, our agreement says how we protect what we see.' },
+];
 
-const AboutPage = () => {
-  return (
-    <div className="flex flex-col min-h-screen">
-      <Header />
-      <main className="flex-grow pt-16">
-        <section className="relative isolate flex flex-col-reverse overflow-hidden bg-background md:block md:h-[80vh] md:min-h-[560px]">
-          <div className="relative h-80 w-full sm:h-[28rem] md:absolute md:inset-y-0 md:right-0 md:h-full md:w-[62%]">
-            <Image
-              src="/images/about-welcome.jpg"
-              alt="Ismail Olaiya smiling at the camera"
-              className="object-cover object-[50%_35%]"
-              fill
-              priority
-              sizes="(max-width: 768px) 100vw, 62vw"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent via-30% to-transparent md:bg-gradient-to-r md:via-background/40"></div>
+const AboutPage = () => (
+  <div className="flex min-h-screen flex-col">
+    <Header />
+    <main className="flex-grow">
+      <section className="top-band overflow-hidden">
+        <div className="container mx-auto grid max-w-7xl items-center gap-12 px-6 pb-16 pt-28 md:pb-20 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+          <div className="min-w-0">
+            <p className="inline-flex max-w-[17.5rem] items-center gap-2.5 rounded-3xl bg-foreground/5 px-4 py-1.5 text-[0.8rem] font-medium ring-1 ring-inset ring-foreground/15 sm:max-w-none sm:text-sm">
+              <span className="h-2 w-2 flex-none rounded-full bg-[#C9A227]" />For dental practice owners in Dubai, the UAE and Saudi Arabia
+            </p>
+            <h1 className="mt-6 text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">I’m Ismail Olaiya. I help dental practices <span className="font-accent font-medium italic text-primary">keep the patients who already asked.</span></h1>
+            <p className="mt-6 max-w-xl text-balance text-lg leading-relaxed text-quiet">You’ve spent years earning your patients’ trust. Before you let me near it, you should know who I am, what I’ll promise you, and what I won’t.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="h-14 px-8 text-base font-semibold"><a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Growth Call</a></Button>
+              <Button asChild size="lg" variant="outline" className="h-14 px-8 text-base"><a href="#promises">What I Promise You</a></Button>
+            </div>
           </div>
-          <div className="relative z-10 mx-auto flex h-full max-w-7xl items-center px-6 pb-8 pt-16 md:py-0">
-            <div className="max-w-xl text-foreground md:max-w-md lg:max-w-lg">
-              <p className="text-sm/6 uppercase tracking-widest opacity-80 anim d-1">Strategist. Educator. Builder.</p>
-              <h1 className="mt-3 text-5xl md:text-6xl tracking-tight font-semibold anim d-2">About Me</h1>
-              <p className="text-base/7 md:text-lg/8 opacity-90 mt-4 anim d-3">
-                I make AI practical and profitable for businesses, and I run my business on principle.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3 anim d-4">
-                  <Button size="lg" asChild>
-                      <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
-                  </Button>
-                  <Button size="lg" variant="outline" asChild className="border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-background">
-                      <Link href="#about-full">Learn More</Link>
-                  </Button>
+          <figure className="mx-auto w-full min-w-0 max-w-md">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-2xl ring-1 ring-border">
+              <Image src="/images/about-portrait.jpg" alt="Ismail Olaiya at his desk" fill priority className="object-cover object-top" sizes="(max-width: 1024px) 28rem, 40vw" />
+            </div>
+            <figcaption className="mt-4 text-center text-sm text-quiet"><span className="block font-semibold text-foreground">Ismail Adekunle-Olaiya</span>AI Business Growth Strategist &amp; Educator</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="promises" className="scroll-mt-16 py-16 md:py-24">
+        <div className="container mx-auto max-w-6xl px-6">
+          <header className="mx-auto max-w-3xl text-center">
+            <h2 className={heading}>If it were my practice, I’d ask these four things</h2>
+            <p className="mt-4 text-lg text-muted-foreground">So here are my answers, before you have to ask.</p>
+            <SmileWire className="mt-6" />
+          </header>
+          {/* The four questions sit on one gold wire, each held by a bracket. */}
+          <ol className="relative mt-14 space-y-12 before:absolute before:bottom-6 before:left-[1.4rem] before:top-6 before:w-[3px] before:rounded-full before:bg-gradient-to-b before:from-[#8C6F14] before:via-[#F0D98A] before:to-[#A8861B] md:space-y-16 md:before:left-1/2 md:before:-translate-x-1/2">
+            {worries.map(({ Icon, worry, answer }) => (
+              <li key={worry} className="relative grid gap-3 pl-[4.5rem] md:grid-cols-2 md:items-center md:gap-32 md:pl-0">
+                <span className="absolute left-0 top-0 grid h-12 w-12 place-items-center rounded-2xl border-2 border-primary bg-background text-primary ring-8 ring-background before:absolute before:-left-1.5 before:h-5 before:w-1 before:rounded-full before:bg-primary after:absolute after:-right-1.5 after:h-5 after:w-1 after:rounded-full after:bg-primary md:left-1/2 md:top-1/2 md:h-14 md:w-14 md:-translate-x-1/2 md:-translate-y-1/2" aria-hidden="true"><Icon className="h-6 w-6" /></span>
+                <h3 className="text-balance text-2xl font-semibold leading-tight sm:text-3xl md:text-right">“{worry}”</h3>
+                <p className="text-pretty text-lg leading-relaxed text-muted-foreground">{answer}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="border-y border-border bg-muted/40 py-16 md:py-24">
+        <div className="container mx-auto max-w-7xl px-6">
+          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+            <div className="min-w-0">
+              <h2 className={heading}>What I know, and what I don’t</h2>
+              <div className="mt-6 space-y-5 text-pretty text-lg leading-relaxed text-muted-foreground">
+                <p>I’m not a dentist. Dental practices are my new focus, so I have no dental results to show you yet, and I’d rather tell you that myself.</p>
+                <p>What I do know is what happens after someone asks. For over five years I’ve helped businesses get clear on their offer, find the right customers and turn interest into sales.</p>
+                <p>The same problem kept coming up. They weren’t short of interest. People asked, the reply came late, and nobody followed up.</p>
+                <p>In a dental practice, one lost braces or implant enquiry costs so much. That’s why I chose dental practices.</p>
+              </div>
+              <dl className="mt-10 flex flex-wrap gap-x-12 gap-y-6">
+                <div className="flex flex-col-reverse"><dt className="text-sm text-muted-foreground">years helping businesses sell</dt><dd className="font-display text-5xl font-semibold lining-nums leading-none text-primary">5+</dd></div>
+                <div className="flex flex-col-reverse"><dt className="text-sm text-muted-foreground">brands guided, in other fields</dt><dd className="font-display text-5xl font-semibold lining-nums leading-none text-primary">{numbers.brands}</dd></div>
+              </dl>
+            </div>
+            <figure className="min-w-0">
+              <div className="relative aspect-[3/2] overflow-hidden rounded-3xl ring-1 ring-border">
+                <Image src="/images/about-office.jpg" alt="The meeting room, with a round table and four chairs" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
+              </div>
+              <figcaption className="mt-3 text-center text-sm text-muted-foreground">Where we sit down and plan the work.</figcaption>
+            </figure>
+          </div>
+          <div className="mt-16 border-t border-border pt-12">
+            <h3 className="text-center text-sm uppercase tracking-[0.2em] text-muted-foreground">The Names Behind the Numbers</h3>
+            <BrandLogos className="mt-8" />
+          </div>
+        </div>
+      </section>
+
+      <section id="story" className="scroll-mt-16 py-16 md:py-24">
+        <div className="container mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
+          <div className="relative mx-auto aspect-square w-full max-w-md overflow-hidden rounded-3xl ring-1 ring-border lg:sticky lg:top-28 lg:self-start">
+            <Image src="/images/about-welcome.jpg" alt="Ismail Olaiya smiling at the camera" fill className="object-cover object-[50%_35%]" sizes="(max-width: 1024px) 28rem, 40vw" />
+          </div>
+          <div className="min-w-0">
+            <h2 className={heading}>The person you’d be working with</h2>
+            <div className="mt-8 space-y-8 text-pretty text-lg leading-relaxed text-muted-foreground">
+              <div>
+                <h3 className="text-2xl font-semibold text-foreground">I run my business on principle</h3>
+                <p className="mt-2">I’m a practising Muslim, and Islam is the code I run my business by: be trustworthy, tell the truth, deal fairly and do excellent work. I work with owners of every background, and I turn down work that goes against those principles.</p>
+              </div>
+              <div>
+                <h3 className="text-2xl font-semibold text-foreground">I study how people decide</h3>
+                <p className="mt-2">I train people in psychological behavioural analysis. It helps me understand what may be going on when someone says “let me think about it”, and what to say next.</p>
+              </div>
+              <div>
+                <h3 className="text-2xl font-semibold text-foreground">I never stop learning</h3>
+                <p className="mt-2">I have two degrees, first in public administration, then in English. Most of what I use every day, though, I learned by studying <a href="#thinking" className={link}>people who have done it</a>, then testing it in real businesses.</p>
+              </div>
+              <div>
+                <h3 className="text-2xl font-semibold text-foreground">I teach what I know</h3>
+                <p className="mt-2">I’m preparing three video series about the patients practices lose, and how to keep the next one. See what’s coming in <Link href="/diary" className={link}>my Diary</Link>. Until then, our <Link href="/shop" className={link}>free tools</Link> are ready for you to use today.</p>
+              </div>
+              <div>
+                <h3 className="text-2xl font-semibold text-foreground">I give some of it back</h3>
+                <p className="mt-2">I co-founded The Agrivantage Afrika, which helps Africans see the power of agriculture. I also lead an advisory body for Muslim undergraduates, helping them earn from their skills before they graduate.</p>
               </div>
             </div>
           </div>
-        </section>
+        </div>
 
-        <section id="about-full" className="relative bg-background/50 border-t border-b border-white/10 pt-24 pb-24">
-          <div className="container mx-auto px-6">
-            <div className="max-w-7xl mx-auto">
-              <article className="grid lg:grid-cols-2 gap-16 items-start mb-24">
-                <div className="anim d-1">
-                  <div className="relative">
-                    <div className="relative overflow-hidden rounded-2xl aspect-[4/5] ring-1 ring-border">
-                      <Image
-                        src="/images/about-portrait.jpg"
-                        alt="Ismail Olaiya, AI business growth strategist and educator"
-                        fill
-                        className="absolute inset-0 w-full h-full object-cover object-top"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-background/30 to-transparent"></div>
-                    </div>
-                    <div className="absolute -bottom-6 right-2 sm:-right-6 rounded-xl border border-border bg-background p-4 shadow-lg">
-                      <div className="text-center">
-                        <div className="font-display lining-nums text-3xl font-semibold leading-none text-primary mb-1">5+</div>
-                        <div className="text-xs text-muted-foreground">Years Experience</div>
-                      </div>
-                    </div>
-                    <div className="absolute -top-6 left-2 sm:-left-6 rounded-xl border border-border bg-background p-4 shadow-lg">
-                      <div className="text-center">
-                        <div className="font-display lining-nums text-3xl font-semibold leading-none text-primary mb-1">{numbers.brands}</div>
-                        <div className="text-xs text-muted-foreground">Brands Guided</div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="relative mt-12 aspect-[3/2] overflow-hidden rounded-2xl ring-1 ring-border">
-                    <Image src="/images/about-office.jpg" alt="The meeting room, with a round table and four chairs" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
-                  </div>
-                  <p className="mt-3 text-center text-sm text-muted-foreground">Where we sit down and plan the work.</p>
-                </div>
-
-                <div className="anim d-2 lg:pl-8">
-                  <span className="inline-flex items-center gap-2 px-4 py-1 bg-primary/10 ring-1 ring-inset ring-primary/20 rounded-full text-sm mb-6 font-medium text-primary">
-                    <User size={16} />
-                    About Your Growth Strategist
-                  </span>
-                  <h2 className="text-4xl md:text-5xl font-semibold tracking-tight mb-4 text-foreground" style={{ letterSpacing: '-0.03em' }}>
-                    Meet Ismail Adekunle-Olaiya
-                  </h2>
-                   <h3 className="text-xl md:text-2xl font-medium tracking-tight mb-8 text-muted-foreground">
-                    AI Business Growth Strategist &amp; Educator
-                  </h3>
-                  <div className="space-y-6 text-muted-foreground leading-relaxed mb-10">
-                     <h4>Business strategy first</h4>
-                     <p>
-                        For over five years I’ve helped businesses get clear on their offer, find the right customers and turn interest into sales. I’ve worked with {numbers.brands} brands so far, across real estate, engineering, food, retail and professional services.
-                    </p>
-                    <p>
-                      The same problem kept coming up. Businesses weren’t short of interest; they were losing it through slow replies, forgotten follow-ups and manual work. AI can fix most of that today, but owners are either overwhelmed by tools or burned by people selling hype.
-                    </p>
-                    <h4>Then AI, taught in plain words</h4>
-                    <p>
-                      So I do two things. I teach business owners how AI can help them, through street interviews, tutorials and workshops. And for businesses that want it done, my team designs, builds and runs the AI systems for them. The free tools on this website are ours too.
-                    </p>
-                    <h4>Always learning</h4>
-                    <p>
-                        I have two degrees, first in public administration, then in English. Most of what I use every day, though, I learned by studying <a href="#thinking" className="text-primary hover:underline">people who have done it</a>, then testing it in real businesses. I also train people in psychological behavioural analysis, which helps me understand how customers think and decide.
-                    </p>
-                    <h4>More than a strategist</h4>
-                    <p>
-                        Beyond strategy, I co-founded The Agrivantage Afrika, an initiative that helps Africans see the power of agriculture in reclaiming economic independence. I also lead an advisory body for Muslim undergraduates, helping them earn from their skills before they graduate. Mentoring the next generation is a big part of who I am.
-                    </p>
-                    <p>
-                      I’m a practising Muslim, and Islam is the code I run my business by: be trustworthy, tell the truth, deal fairly and do excellent work. I serve businesses of every background, I won’t take on work that conflicts with those principles, and I’ll always tell you honestly what AI can and can’t do for you. Ready to grow? <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Contact your business strategist today</a>.
-                    </p>
-                  </div>
-                </div>
-              </article>
-
-              <div className="border-t border-border pt-12">
-                <h3 className="text-center text-sm uppercase tracking-[0.2em] text-muted-foreground anim-fade d-0">The Names Behind the Numbers</h3>
-                <BrandLogos className="mt-8" />
-              </div>
-            </div>
+        <div className="container mx-auto mt-16 max-w-5xl px-6 md:mt-24">
+          <div className="glow rounded-3xl border-2 border-[#C9A227] bg-card p-8 text-center sm:p-12">
+            <h2 className={heading}>Talk to me before you decide</h2>
+            <p className="mx-auto mt-4 max-w-2xl text-balance text-lg text-muted-foreground">Book a free 20-minute call. Tell me how patients reach you and who answers them. We’ll look at where they slip away, and I’ll tell you honestly what AI can and can’t do for you.</p>
+            <Button asChild size="lg" className="mt-8 h-14 px-8 text-base font-semibold"><a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Growth Call</a></Button>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="thinking" className="top-band scroll-mt-16 overflow-hidden py-20 sm:py-24">
-          <div className="container mx-auto max-w-7xl px-6">
-            <header className="mx-auto mb-12 max-w-3xl text-center">
-              <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">The People Who Shaped My Thinking</h2>
-              <p className="mt-4 text-lg text-soft">I learned a lot from these six. Tap a name to see what I took from each one.</p>
-            </header>
-            <Thinkers />
-            <p className="mt-10 text-center text-sm text-quiet">This is my thanks to them. They haven’t endorsed me or this website.</p>
-          </div>
-        </section>
+      <section id="thinking" className="top-band scroll-mt-16 overflow-hidden py-20 sm:py-24">
+        <div className="container mx-auto max-w-7xl px-6">
+          <header className="mx-auto mb-12 max-w-3xl text-center">
+            <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">The People Who Shaped My Thinking</h2>
+            <p className="mt-4 text-lg text-soft">I learned a lot from these six. Tap a name to see what I took from each one.</p>
+          </header>
+          <Thinkers />
+          <p className="mt-10 text-center text-sm text-quiet">This is my thanks to them. They haven’t endorsed me or this website.</p>
+        </div>
+      </section>
 
-        <section className="ambient py-20 sm:py-28">
-          <div className="container mx-auto max-w-3xl px-6 text-center">
-            <p className="text-sm font-semibold uppercase tracking-widest text-primary">Above them all</p>
-            <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">The Principles That Guide My Life</h2>
-            <p className="mt-8 font-display text-2xl leading-relaxed sm:text-3xl">
-              How I live, what brings me joy, what I do and what I won’t do: I took these from the best of mankind, Muhammad <span lang="ar" title="peace and blessings be upon him">ﷺ</span>.
-            </p>
-            <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-              When the American author Michael H. Hart ranked the 100 most influential people in history, he put him first.
-            </p>
-          </div>
-        </section>
+      <section className="ambient py-20 sm:py-28">
+        <div className="container mx-auto max-w-3xl px-6 text-center">
+          <p className="text-sm font-semibold uppercase tracking-widest text-primary">Above them all</p>
+          <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">The Principles That Guide My Life</h2>
+          <p className="mt-8 font-display text-2xl leading-relaxed sm:text-3xl">
+            How I live, what brings me joy, what I do and what I won’t do: I took these from the best of mankind, Muhammad <span lang="ar" title="peace and blessings be upon him">ﷺ</span>.
+          </p>
+          <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
+            When the American author Michael H. Hart ranked the 100 most influential people in history, he put him first.
+          </p>
+        </div>
+      </section>
 
-        <section className="border-t border-border bg-secondary/30 py-20 sm:py-24">
-          <div className="container mx-auto max-w-4xl px-6">
-            <header className="mx-auto mb-10 max-w-2xl text-center">
-              <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Books That Changed My View</h2>
-              <p className="mt-4 text-lg text-muted-foreground">There are more, but these sit at the front of my mind.</p>
-            </header>
-            <Bookshelf />
-          </div>
-        </section>
-        <FunFacts />
-      </main>
-      <Footer />
-    </div>
-  );
-};
+      <section className="border-t border-border bg-secondary/30 py-20 sm:py-24">
+        <div className="container mx-auto max-w-4xl px-6">
+          <header className="mx-auto mb-10 max-w-2xl text-center">
+            <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Books That Changed My View</h2>
+            <p className="mt-4 text-lg text-muted-foreground">There are more, but these sit at the front of my mind.</p>
+          </header>
+          <Bookshelf />
+        </div>
+      </section>
+      <FunFacts />
+    </main>
+    <Footer />
+  </div>
+);
 
 export default AboutPage;

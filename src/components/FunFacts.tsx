@@ -29,7 +29,7 @@ const facts = [
     },
     {
         title: "I used to hate being a business owner",
-        description: "I never really liked being a boss of my own. I was always more of an excellent team player—compliance, following orders, imparting others selflessly. But one day, I decided to give owning something a try. The Millionaire Fastlane—MJ De Marco. It blew my mind. That book changed everything for me. Since then, I’ve become someone that constantly wants to solve complex problems. For Muslims though. It’s my calling.",
+        description: "I never really liked being a boss of my own. I was always more of an excellent team player—compliance, following orders, imparting others selflessly. But one day, I decided to give owning something a try. The Millionaire Fastlane—MJ De Marco. It blew my mind. That book changed everything for me. Since then, I’ve become someone that constantly wants to solve complex problems. It’s my calling.",
         Art: OwnerArt
     }
 ];
