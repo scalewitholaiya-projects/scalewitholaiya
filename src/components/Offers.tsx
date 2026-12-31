@@ -4,32 +4,12 @@ import { BOOKING_LINK } from '@/content/booking';
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, GraduationCap } from "lucide-react";
 import Link from "next/link";
+import { LeadLine } from "./LeadLine";
 import MotionWrap from "./MotionWrap";
 import { AlignerIcon, BracesIcon, MirrorIcon, SmileWire } from "./dental/Drawings";
 import { services } from "@/content/services";
-import { auditBack, carePlans, packages, startSmall } from "@/content/pricing";
 
-const training = {
-    icon: GraduationCap,
-    title: 'AI Training & Workshops',
-    summary: 'Practical sessions that show you and your front desk how to use AI safely in daily work.',
-    includes: [
-        'Examples from your own practice',
-        'Ready-to-use prompts and simple guides',
-        'Online, or in person with travel agreed first',
-    ],
-    bestFor: 'Practice teams who want to use AI themselves.',
-};
-
-const [audit, engine, managed] = services;
-// The prices come from the Services page, so the two always match.
-const workshop = startSmall.find((item) => item.name === 'AI Workshop for Teams')!;
-const offers = [
-    { ...audit, icon: MirrorIcon, includes: [...audit.includes, auditBack], price: startSmall.find((item) => item.name === audit.title)!.prices[0].price, unit: 'for one practice', fixed: true },
-    { ...engine, icon: BracesIcon, price: packages[0].price, unit: 'to set up', fixed: false },
-    { ...training, price: workshop.prices[0].price, unit: 'for a team of 2 to 10', fixed: false },
-    { ...managed, icon: AlignerIcon, price: carePlans.find((p) => p.name === 'Essential Care')!.price.split(' to ')[0], unit: 'a month', fixed: false },
-];
+const icons = { audit: MirrorIcon, engine: BracesIcon, workshop: GraduationCap, care: AlignerIcon };
 
 const Offers = () => (
     <MotionWrap>
@@ -43,17 +23,17 @@ const Offers = () => (
                 </header>
 
                 <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2">
-                    {offers.map((offer) => {
-                        const main = offer.title === engine.title;
+                    {services.map((offer) => {
+                        const main = offer.key === 'engine', Icon = icons[offer.key];
                         return (
                             <article key={offer.title} className={`glow glass-card flex flex-col rounded-2xl p-6 sm:p-8 ${main ? 'border-2 border-primary/50 bg-primary/5' : 'border border-border'}`}>
                                 <div className="flex items-center gap-4">
                                     <span className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                                        <offer.icon className="h-6 w-6" aria-hidden="true" />
+                                        <Icon className="h-6 w-6" aria-hidden="true" />
                                     </span>
-                                    <h3 className="text-xl font-semibold">{offer.title}</h3>
+                                    <h3 className="font-sans text-base font-semibold text-primary">{offer.title}</h3>
                                 </div>
-                                <p className="mt-4 text-muted-foreground">{offer.summary}</p>
+                                <p className="mt-5 font-display text-2xl font-semibold leading-tight sm:text-3xl md:min-h-[2.5em]">{offer.question}</p>
                                 <p className="mt-5 flex min-h-10 flex-wrap items-baseline gap-x-2 border-y border-border py-3">
                                     {!offer.fixed && <span className="text-sm text-muted-foreground">From</span>}
                                     <span className="font-display lining-nums text-3xl font-semibold text-primary">{offer.price}</span>
@@ -63,7 +43,7 @@ const Offers = () => (
                                     {offer.includes.map((item) => (
                                         <li key={item} className="flex items-start gap-3">
                                             <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" />
-                                            <span>{item}</span>
+                                            <LeadLine text={item} />
                                         </li>
                                     ))}
                                 </ul>
