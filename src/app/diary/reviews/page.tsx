@@ -13,14 +13,12 @@ const ReviewsPage = () => (
   <div className="flex min-h-screen flex-col">
     <Header />
     <main className="flex-grow pt-20">
-      <section className="ambient overflow-hidden py-16 sm:py-20">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <header className="mx-auto mb-12 max-w-3xl text-center">
-            <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">Client Reviews</h1>
-            <p className="mt-4 text-lg text-muted-foreground">Pick a question, or scroll down to read them all.</p>
-          </header>
-          <ReviewWall />
-        </div>
+      <section className="ambient overflow-hidden pb-24 pt-20">
+        <header className="mx-auto mb-2 max-w-3xl px-8 text-center">
+          <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">Client Reviews</h1>
+          <p className="mt-4 text-lg text-muted-foreground">Tap a tooth to read a review, or scroll down to read them all.</p>
+        </header>
+        <ReviewWall />
       </section>
       <section className="border-t border-border py-16 sm:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">

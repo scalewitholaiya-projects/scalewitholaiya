@@ -108,6 +108,8 @@ const Process = () => {
                         </div>
                     </div>
                 </div>
+                {/* The timeline runs on into the reviews. */}
+                <span className="wire-drop h-14 lg:h-32" aria-hidden="true" />
             </section>
         </MotionWrap>
     );

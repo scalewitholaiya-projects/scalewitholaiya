@@ -644,15 +644,33 @@ animation: fadeInUp 0.8s ease-out forwards;
 
   .news-3d { animation: tp-rise 0.6s both; }
 
-  /* Review wall */
-  .review-3d { position: relative; height: 28rem; touch-action: pan-y; }
-  .review-3d-card { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; padding: 1.5rem; border-radius: 1.5rem; background: #FAF8F3; color: #0F1B2D; border: 1px solid rgba(201, 162, 39, 0.55); box-shadow: 0 30px 60px -25px rgba(15, 27, 45, 0.55); cursor: grab; }
-  .review-3d-card:active { cursor: grabbing; }
-  .review-3d-behind { position: absolute; inset: 0; z-index: 1; border-radius: 1.5rem; background: #0E7C66; transform: rotate(2.5deg) translate(6px, 8px); }
-  .review-3d-behind.is-far { background: #C9A227; transform: rotate(-3deg) translate(-6px, 10px); }
-  @media (min-width: 640px) { .review-3d { height: 24rem; } .review-3d-card { padding: 2rem 2.25rem; } }
+  /* Reviews: one tooth for each person, on one gold wire that joins the section above to the one below */
+  .review-wires { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; }
+  .review-wires path { fill: none; stroke: url(#review-gold); stroke-width: 3; }
+  .review-wires .review-thread { stroke: #C9A227; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; animation: review-thread 0.5s 0.35s ease-out both; }
+  @keyframes review-thread { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .review-arch { position: relative; height: clamp(10rem, 25vw, 20rem); margin: 0 calc(max(6px, 2%) + min(46px, 5%)); touch-action: pan-y; user-select: none; }
+  .review-arch-flat, .review-arch-canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.4s; }
+  .review-arch-flat { overflow: hidden; filter: drop-shadow(0 5px 8px rgba(14, 80, 68, 0.22)); }
+  .review-arch-canvas { opacity: 0; pointer-events: none; }
+  .is-ready .review-arch-canvas { opacity: 1; }
+  .is-ready .review-arch-flat { opacity: 0; }
+  .review-tooth { position: absolute; transform: translate(-50%, -50%); border-radius: 0.9rem; cursor: pointer; }
+  .review-tooth:focus-visible { outline: 3px solid hsl(var(--primary)); outline-offset: 2px; }
+  /* The words sit in a clear tray, like an aligner. */
+  .review-tray { position: relative; padding: 0.65rem; border-radius: 2.1rem; border: 1px solid rgba(14, 124, 102, 0.28); background: linear-gradient(160deg, rgba(190, 238, 224, 0.75), rgba(230, 247, 241, 0.5) 45%, rgba(160, 222, 204, 0.6)); box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.95), inset 0 -3px 8px rgba(14, 124, 102, 0.14), 0 34px 60px -32px rgba(14, 80, 68, 0.5); touch-action: pan-y; }
+  .review-tray-card { display: grid; border-radius: 1.55rem; background: #FFFFFF; box-shadow: 0 1px 0 rgba(14, 124, 102, 0.14), 0 10px 24px -16px rgba(14, 80, 68, 0.4); }
+  .dark .review-tray { border-color: rgba(127, 216, 190, 0.3); background: linear-gradient(160deg, rgba(127, 216, 190, 0.22), rgba(127, 216, 190, 0.08) 45%, rgba(127, 216, 190, 0.18)); box-shadow: inset 0 1px 2px rgba(214, 255, 242, 0.4), 0 34px 60px -32px rgba(0, 0, 0, 0.8); }
+  .dark .review-tray-card { background: #16263E; }
+  .review-words { grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0; padding: 1.4rem 1.35rem 1.6rem; visibility: hidden; opacity: 0; }
+  .review-words.is-on { visibility: visible; opacity: 1; animation: review-words 0.45s 0.12s cubic-bezier(0.3, 0.8, 0.3, 1) both; }
+  @keyframes review-words { from { opacity: 0; transform: translateX(var(--from)); } to { opacity: 1; transform: none; } }
+  .review-step { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); transition: border-color 0.2s; }
+  .review-step:hover { border-color: hsl(var(--primary)); }
+  @media (min-width: 640px) { .review-words { padding: 2rem 2.4rem 2.2rem; } }
+  .wire-drop { position: absolute; bottom: 0; left: 50%; width: 3px; transform: translateX(-50%); border-radius: 2px 2px 0 0; background: linear-gradient(90deg, #A8861B, #E3C659, #A8861B); }
   .review-mark { color: inherit; background: linear-gradient(rgba(201, 162, 39, 0.38), rgba(201, 162, 39, 0.38)) 0 85% / 100% 45% no-repeat; }
-  .review-3d-card .review-mark { animation: review-mark 0.9s 0.35s cubic-bezier(0.3, 0.8, 0.3, 1) both; }
+  .review-words.is-on .review-mark { animation: review-mark 0.9s 0.35s cubic-bezier(0.3, 0.8, 0.3, 1) both; }
   @keyframes review-mark { from { background-size: 0 45%; } to { background-size: 100% 45%; } }
 
   /* About page: the people and the books */
@@ -676,7 +694,7 @@ animation: fadeInUp 0.8s ease-out forwards;
   .shelf-3d-book.is-out { transform: translateY(-0.9rem) rotateX(-9deg) scale(1.05); z-index: 1; }
   .shelf-3d-board { width: min(28rem, 100%); height: 0.9rem; margin: 0 auto; border-radius: 0.2rem; background: linear-gradient(#22364F, #0F1B2D); box-shadow: 0 16px 26px -12px rgba(15, 27, 45, 0.7); }
   @media (min-width: 640px) { .shelf-3d { gap: 0.4rem; } .shelf-3d-book { width: 4rem; } .shelf-3d-book span { font-size: 1.05rem; } }
-  @media (prefers-reduced-motion: reduce) { .mind-3d-node, .shelf-3d-book { transition: none; } .mind-line, .mind-3d-words, .review-3d-card .review-mark { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .mind-3d-node, .shelf-3d-book { transition: none; } .mind-line, .mind-3d-words, .review-words.is-on, .review-words.is-on .review-mark, .review-wires .review-thread { animation: none; } }
 
   /* Cards that turn over, and the message card that leans */
   .flip-3d { display: block; width: 100%; height: 20rem; text-align: left; perspective: 1200px; border-radius: 1.5rem; }

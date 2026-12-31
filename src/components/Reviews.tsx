@@ -6,17 +6,15 @@ import ReviewWall from './ReviewWall';
 
 const Reviews = () => (
   <MotionWrap>
-    <section id="testimonials" className="ambient overflow-hidden py-24">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <header className="mx-auto mb-12 max-w-3xl text-center">
-          <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Ask the People I’ve Worked With</h2>
-          <p className="mt-4 text-lg text-muted-foreground">Pick a question. They’ll answer it in their own words.</p>
-        </header>
-        <ReviewWall home />
-        <div className="mt-12 text-center">
-          <Button asChild size="lg" variant="outline"><Link href="/diary/reviews">Read every review <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-          <p className="mt-5 text-sm text-muted-foreground">We built this review wall ourselves, like every free tool on this website.</p>
-        </div>
+    <section id="testimonials" className="ambient overflow-hidden pb-28 pt-24">
+      <header className="mx-auto mb-2 max-w-3xl px-8 text-center">
+        <h2 className="text-4xl font-semibold tracking-tight [text-wrap:balance] sm:text-5xl">What People Say After Working With Me</h2>
+        <p className="mt-4 text-lg text-muted-foreground">Tap a tooth to read what each one said, word for word.</p>
+      </header>
+      <ReviewWall home />
+      <div className="mt-10 px-8 text-center">
+        <Button asChild size="lg" variant="outline"><Link href="/diary/reviews">Read every review <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+        <p className="mx-auto mt-5 max-w-xs text-sm text-muted-foreground sm:max-w-none">We built this ourselves, like every free tool on this website.</p>
       </div>
     </section>
   </MotionWrap>
