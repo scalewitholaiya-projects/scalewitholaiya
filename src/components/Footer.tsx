@@ -5,7 +5,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Instagram, Youtube, Linkedin, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { BrandLogo, BrandMark } from "./brand/BrandMark";
 import { channels } from "@/content/series";
@@ -30,7 +29,6 @@ const socials = [
 ];
 
 const Footer = () => {
-    const home = usePathname() === '/';
     const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);
     const { toast } = useToast();
@@ -74,7 +72,7 @@ const Footer = () => {
                 <BrandLogo className="h-14 w-auto text-[#FAF8F3]" arrowClassName="fill-[#C9A227]" />
               </div>
               <p className="mb-2 max-w-md font-display text-xl font-semibold text-[#FAF8F3]">Practical AI. <span className="font-medium italic text-[#C9A227]">Principled growth.</span></p>
-              <p className="text-[#B9C4D0] max-w-md mb-6 text-sm">{home ? 'AI systems for private dental practices in Dubai, the UAE and Saudi Arabia, so every braces, aligner and implant enquiry gets a quick answer and a follow-up.' : 'Scale with Olaiya helps small and medium businesses use AI to win more enquiries, follow up on time and close more sales. Lagos, Nigeria, working worldwide.'}</p>
+              <p className="text-[#B9C4D0] max-w-md mb-6 text-sm">AI systems for private dental practices in Dubai, the UAE and Saudi Arabia, so every braces, aligner and implant enquiry gets a quick answer and a follow-up.</p>
                <div className="flex flex-wrap gap-4">
                     {socials.map(({ name, href, icon: Icon }) => (
                         <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="text-[#B9C4D0] hover:text-primary transition">
@@ -118,7 +116,7 @@ const Footer = () => {
 
             <div className="col-span-2 md:col-span-2">
               <h4 className="font-semibold text-white mb-4">Newsletter</h4>
-              <p className="text-[#B9C4D0] mb-4 text-sm">Practical AI ideas for your {home ? 'practice' : 'business'}. No spam.</p>
+              <p className="text-[#B9C4D0] mb-4 text-sm">Practical AI ideas for your practice. No spam.</p>
                 <form onSubmit={handleSubscribe} className="space-y-3">
                     <input 
                         type="email" 
