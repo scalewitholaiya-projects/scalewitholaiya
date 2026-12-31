@@ -8,6 +8,11 @@ import { SITE_OFF, freeWebsiteAnswer, offers } from './websites.ts';
 
 /** The audit, in dollars. The sales steps use this same number. */
 export const AUDIT_PRICE = 499;
+/** Its name since Dec 31, 2026. An audit that went out before that keeps the old one: see saleName in deal.ts. */
+export const AUDIT_NAME = 'The Lost Patient Audit', OLD_AUDIT_NAME = 'AI Business Growth Audit';
+/** The promise and the guarantee, word for word as they were agreed. The quotation (papers.ts) has the full rule. */
+export const auditPromise = 'In 10 working days, you’ll know where your braces, aligner and implant patients slip away, what it costs you, and what to fix first.';
+export const auditGuarantee = (price: string) => `If we can’t show you at least ${price} a month slipping away, you get your money back.`;
 
 /** "hook": the question at the top of the card. */
 export type Package = { name: string; short: string; hook: string; price: string; bestFor: string; time: string; plus?: string; includes: string[]; main?: boolean };
@@ -107,12 +112,19 @@ export const carePlans = [
   },
 ];
 
-export const startSmall: { name: string; summary: string; prices: { label: string; price: string }[]; includes: string[]; link?: { href: string; label: string } }[] = [
+export const startSmall: { name: string; summary: string; prices: { label: string; price: string }[]; includes: string[]; guarantee?: string; link?: { href: string; label: string } }[] = [
   {
-    name: 'AI Business Growth Audit',
-    summary: 'You already get enquiries. Find out where braces, aligner and implant patients slip away, before you build anything.',
+    name: AUDIT_NAME,
+    summary: auditPromise,
     prices: [{ label: 'One practice', price: `$${AUDIT_PRICE}` }],
-    includes: ['The leak, found: we review how your practice gets, answers and follows up enquiries', 'First things first: you know which problem to fix before you spend on the wrong one', 'A plan you keep: your next steps in writing, whether or not you build with us', auditBack],
+    includes: [
+      'What your patients see: we write to your practice the way a patient would, and you see when the reply came and what it said',
+      'What it costs you: the patients who slip away each month, added up from your own numbers',
+      'Three replies to use that week: for a price question, a late-night message and “let me think about it”',
+      'A plan you keep: what to fix first, in writing, whether or not you build with us',
+      auditBack,
+    ],
+    guarantee: auditGuarantee(`$${AUDIT_PRICE}`),
   },
   {
     name: 'AI Growth Strategy Session',
@@ -188,10 +200,10 @@ export const comparison: { title: string; rows: Row[] }[] = [
   },
 ];
 
-export const pricingFaqs = [
+export const pricingFaqs: { id?: string; question: string; answer: string }[] = [
   {
     question: 'Which option is right for me?',
-    answer: 'If most of your enquiries come through one channel and replies or follow-up are slow, look at Starter. If they come from several places, or you also want help to attract more of them, look at Accelerator. If several departments need AI, look at Transformation. If you’re not sure yet, book the free 20-minute call, then start with the audit. It shows you what to fix first.',
+    answer: 'If most of your enquiries come through one channel and replies or follow-up are slow, look at Starter. If they come from several places, or you also want help to attract more of them, look at Accelerator. If several departments need AI, look at Transformation. If you’re not sure yet, book the free 20-minute call, then start with the Lost Patient Audit. It shows you what to fix first.',
   },
   {
     question: 'How many channels does each package cover?',
@@ -215,7 +227,16 @@ export const pricingFaqs = [
   },
   {
     question: 'I’m not ready for a full system. Can I start smaller?',
-    answer: `Yes. You can begin with the audit, a one-to-one strategy session or a workshop for your team. You can also have Starter without the AI assistant, from $2,450, and add the assistant later at a price we agree first. If you start with the audit and buy a package within 60 days of your report, we take the $${AUDIT_PRICE} off its price. The tools under Free Resources are also there for you to use today, at no cost.`,
+    answer: `Yes. You can begin with the Lost Patient Audit, a one-to-one strategy session or a workshop for your team. You can also have Starter without the AI assistant, from $2,450, and add the assistant later at a price we agree first. If you start with the audit and buy a package within 60 days of your report, we take the $${AUDIT_PRICE} off its price. The tools under Free Resources are also there for you to use today, at no cost.`,
+  },
+  {
+    question: 'What happens in the Lost Patient Audit?',
+    answer: 'You answer some questions about how enquiries reach you, and collect ten recent ones with the names taken out. We go through them together on two calls. We also write to your practice the way a patient would, and we tell you before we do. Within 10 working days of the first call, you have a written report and three replies your team can use straight away. Then we go through it all with you on a last call.',
+  },
+  {
+    id: 'audit-guarantee',
+    question: 'How does the audit’s money-back guarantee work?',
+    answer: `${auditGuarantee(`$${AUDIT_PRICE}`)} We count the patients who wrote to you in a normal month and got no reply, or went quiet and never heard from you again. Then we use your own numbers: how many patients usually book, and what one new patient is worth to you. If that comes to less than $${AUDIT_PRICE} a month, we send back the full $${AUDIT_PRICE} within 7 days of your report, and you keep the report. Your part is to answer our questions, bring the ten enquiries and join both calls. The guarantee is about what we find. It doesn’t promise you new patients.`,
   },
   {
     question: 'How long does it take to set up?',
@@ -231,7 +252,7 @@ export const pricingFaqs = [
   },
   {
     question: 'Do you guarantee more patients?',
-    answer: 'No. We commit to building and testing the system we agree with you. How many people book also depends on your prices, your diary and your team, so we don’t promise a number.',
+    answer: 'No. We commit to building and testing the system we agree with you. How many people book also depends on your prices, your diary and your team, so we don’t promise a number. The money-back guarantee on the audit is about what we find, not about how many patients book.',
   },
   {
     question: 'What happens when the AI doesn’t know the answer?',

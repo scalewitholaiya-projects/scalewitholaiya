@@ -4,6 +4,7 @@ import { BOOKING_LINK } from '@/content/booking';
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, GraduationCap } from "lucide-react";
 import Link from "next/link";
+import { GuaranteeBox } from "./GuaranteeBox";
 import { LeadLine } from "./LeadLine";
 import MotionWrap from "./MotionWrap";
 import { AlignerIcon, BracesIcon, MirrorIcon, SmileWire } from "./dental/Drawings";
@@ -39,6 +40,7 @@ const Offers = () => (
                                     <span className="font-display lining-nums text-3xl font-semibold text-primary">{offer.price}</span>
                                     <span className="text-sm text-muted-foreground">{offer.unit}</span>
                                 </p>
+                                {offer.promise && <p className="mt-6">{offer.promise}</p>}
                                 <ul className="mt-6 space-y-3 text-sm">
                                     {offer.includes.map((item) => (
                                         <li key={item} className="flex items-start gap-3">
@@ -47,6 +49,7 @@ const Offers = () => (
                                         </li>
                                     ))}
                                 </ul>
+                                {offer.guarantee && <GuaranteeBox className="mt-6 text-sm">{offer.guarantee}</GuaranteeBox>}
                                 <p className="mb-6 mt-6 text-sm text-muted-foreground"><strong className="text-foreground">Best for:</strong> {offer.bestFor}</p>
                                 <Button asChild variant={main ? 'default' : 'secondary'} className="mt-auto w-full">
                                     <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
