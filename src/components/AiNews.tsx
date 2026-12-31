@@ -6,11 +6,11 @@ import type { Story } from '@/lib/ai-news';
 
 /** A question to act on, and the free tool that helps with it. */
 const challenges: Record<Story['theme'], { ask: string; href: string; tool: string }> = {
-  work: { ask: 'Which job at your front desk could AI start, so your people only have to finish it?', href: '/checklist', tool: 'Find a job to hand over' },
-  customers: { ask: 'When someone asks about braces or implants today, how long do they wait for a reply?', href: '/calculator', tool: 'See what follow-up is worth' },
-  selling: { ask: 'If someone asked an AI assistant for a dentist, would your practice be clear enough to choose?', href: '/offer', tool: 'Make your offer clearer' },
-  safety: { ask: 'Who in your practice checks what goes into an AI tool, and what comes out?', href: '/checklist', tool: 'Check it’s safe to hand over' },
-  tools: { ask: 'What is one task in your practice that this could change next year?', href: '/assessment', tool: 'Find what to fix first' },
+  work: { ask: 'Which job in your business could AI start, so your people only have to finish it?', href: '/checklist', tool: 'Find a job to hand over' },
+  customers: { ask: 'When a new customer messages you today, how long do they wait for a reply?', href: '/calculator', tool: 'See what follow-up is worth' },
+  selling: { ask: 'If someone asked an AI assistant for what you sell, would your offer be clear enough to choose?', href: '/offer', tool: 'Make your offer clearer' },
+  safety: { ask: 'Who in your business checks what goes into an AI tool, and what comes out?', href: '/checklist', tool: 'Check it’s safe to hand over' },
+  tools: { ask: 'What is one task in your business that this could change next year?', href: '/assessment', tool: 'Find what to fix first' },
 };
 
 /** Today's story. If there isn't a good one, or the news can't be reached, nothing shows. */
