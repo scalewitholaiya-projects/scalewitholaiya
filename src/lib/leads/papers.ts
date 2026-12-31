@@ -1,8 +1,8 @@
 // Proposals, quotations and agreements: what they say, when each one goes, and what happens on a yes or a signature.
 // No secrets and no internet here, so the practice page runs exactly the same steps as the real one.
 import { CARE, careFits, careRange, OUR_AGREE, PEN_YES, SIGNER, SIGN_LINE, SMALL, agreement, paperKind, proposal, quotation, yesNote, type Block, type Build, type Facts, type QuoteFacts } from '../../content/papers.ts';
-import { bringsBranding } from '../../content/brand-kits.ts';
-import { SERVICES, canThree, isBuild } from '../../content/sales.ts';
+import { KIT_DAYS, bringsBranding, isKit } from '../../content/brand-kits.ts';
+import { SERVICES, canThree, checkedFirst, isBuild } from '../../content/sales.ts';
 import { iso, log, move } from './card.ts';
 import { Refused, dateText, dealOf, dealStep, isDay, live, nairaText, offOf, priceOf, saleName, split, stageValues, toNaira, valueCheck } from './deal.ts';
 import { DAY, lagosDay } from './score.ts';
@@ -35,7 +35,7 @@ export function planOf(lead: Lead): PaperPlan {
   return {
     told: d.sheet.words, fit: d.sheet.fit, access: 'website, WhatsApp Business and calendar', holders: d.service === 'smaller' ? 'Google (lead list and calendar) and WhatsApp Business' : 'Google (lead list and calendar), WhatsApp Business, and the AI service that writes replies',
     ...(d.service === 'site-crm' && { access: 'web address, email and calendar', holders: 'Google (database and calendar), and the email service that sends your messages', tools: 'the hosting and the email service' }),
-    ...(d.startOn && WEEKS[d.service ?? ''] && { handover: plus(d.startOn, WEEKS[d.service!]) }), ...(small && { ...(small.work && { work: small.work }), ...(small.not && { not: small.not }) }), ...Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined)),
+    ...(d.startOn && WEEKS[d.service ?? ''] && { handover: plus(d.startOn, WEEKS[d.service!]) }), ...(d.startOn && isKit(d.service) && { ready: plus(d.startOn, KIT_DAYS[d.service]) }), ...(small && { ...(small.work && { work: small.work }), ...(small.not && { not: small.not }) }), ...Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined)),
   };
 }
 /** Fourteen days, as in the approved proposal, unless he chose a day that hasn't passed. */
@@ -84,7 +84,7 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
     const f: QuoteFacts = {
       no: n, date, service, serviceName: saleName({ service, plan: p }), naira, client, price: m(price ?? 0), ...(travel && { travel }), ...(extra && { extra }), total: m(smallTotal(d, price ?? 0, p)), holds, ...(p.buy && { tools: p.buy.replace(/\.$/, '') }), hosting: p.hosting ? m(p.hosting) : '…', ...(bringsBranding(service, d.price, p.job) && { brand: true }),
       ...(SMALL[service]?.job && { done: (p.done ?? '…').replace(/\.$/, ''), ...(under?.signedAt && { after: dateText(lagosDay(under.signedAt)) }) }),
-      work: p.work ?? '', ...(offer && { offer }), ...(SMALL[service]?.own && d.leftOut && { out: d.leftOut.replace(/\.$/, '') }), ...(service === 'site-full' && price !== undefined && { parts: split(d).map((x, i): [string, string, string] => [['First half', 'Second half'][i], ['Before the work starts', 'When you’ve checked your website, before we hand it over'][i], m(x.amount)]) }),
+      work: p.work ?? '', ...(offer && { offer }), ...((SMALL[service]?.own || SMALL[service]?.kit) && d.leftOut && { out: d.leftOut.replace(/\.$/, '') }), ...(checkedFirst(service) && price !== undefined && { parts: split(d).map((x, i): [string, string, string] => [['First half', 'Second half'][i], ['Before the work starts', `When you’ve checked your ${checkedFirst(service)}, before we hand it over`][i], m(x.amount)]) }),
       ready: isDay(p.ready) ? dateText(p.ready) : p.ready ?? '', not: (p.not ?? '').replace(/\.$/, ''), ...(p.siteBy && isDay(p.siteBy) && { siteBy: dateText(p.siteBy) }),
       ...(monthly && care && { care: { name: care.name, price: m(price ?? 0), rows: care.rows, under: under?.signedAt ? dateText(lagosDay(under.signedAt)) : '', start: d.startOn ? dateText(d.startOn) : '' } }),
     };

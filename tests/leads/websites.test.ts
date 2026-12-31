@@ -4,9 +4,10 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import { STAGES_OF, TESTS, type Block } from '../../src/content/papers.ts';
 import { startSmall } from '../../src/content/pricing.ts';
 import { SERVICES } from '../../src/content/sales.ts';
+import { KIT_DAYS, bringsBranding } from '../../src/content/brand-kits.ts';
 import { SITE_PRICES, clientPrices, discountRule, freeWebsiteAnswer, offers, sitePrice, websiteFaqs } from '../../src/content/websites.ts';
 import { act } from '../../src/lib/leads/admin.ts';
-import { boughtHere, clientNote, floorOf, messagesFor, offOf, proposalNotes, split } from '../../src/lib/leads/deal.ts';
+import { boughtHere, clientNote, dateText, floorOf, messagesFor, offOf, proposalNotes, split } from '../../src/lib/leads/deal.ts';
 import { lineUp } from '../../src/lib/leads/invoice.ts';
 import { draw } from '../../src/lib/leads/papers.ts';
 import { clientPaper, viewPaper } from '../../src/lib/leads/paperwork.ts';
@@ -205,5 +206,51 @@ describe('the free branding on a website', () => {
       const e = await person(currency, `Crm${currency} Person`); await e.bought('transformation'); await e.site('site-crm');
       for (const m of draw(await e.now()).made) assert.match(flat(m.blocks), /Free branding/);
     }
+  });
+});
+
+describe('selling a brand kit', () => {
+  const KITS = [['brand-small', 'Small Brand Kit', 350, 'One week', 'One round'], ['brand-full', 'Full Brand Kit', 950, 'Three weeks', 'Two rounds']] as const;
+  const kit = async (c: Awaited<ReturnType<typeof person>>, service: string, currency = 'USD', more: object = {}) => {
+    await c.press('deal', { service, currency, startOn: inDays(5), ...more }); if (currency === 'NGN') await c.press('naira');
+  };
+  test('the quotation fills itself in from the start day, with the agreed price, time and rounds', async () => {
+    for (const [service, name, price, time, rounds] of KITS) for (const currency of ['USD', 'NGN']) {
+      const c = await person(currency, `${service}${currency} Person`); await c.press('deal', { service, currency });
+      if (currency === 'NGN') await c.press('naira');
+      assert.deepEqual(draw(await c.now()).missing, ['the day the kit is ready'], service);
+      await kit(c, service, currency); const lead = await c.now(), d = draw(lead), all = flat(d.made[0].blocks);
+      assert.deepEqual([d.missing, d.kind, d.made.length, lead.deal!.price], [[], 'quotation', 1, price], service);
+      for (const w of [name, `${time}, once your first payment`, `${rounds}. A round is one list`, 'First half', 'Before the work starts', 'When you’ve checked your brand kit, before we hand it over', dateText(inDays(5 + KIT_DAYS[service]))]) assert.ok(all.includes(w), `${service}: ${w}`);
+      assert.doesNotMatch(all, /…|undefined|NaN|your website|Web address/, service); assert.ok(!all.includes(currency === 'NGN' ? '$' : '₦'), service);
+      assert.equal(split(lead.deal!).reduce((t, p) => t + p.amount, 0), currency === 'NGN' ? lead.deal!.naira!.total : price);
+    }
+  });
+  test('a kit never brings the free kit, the free website or a website discount', async () => {
+    for (const [service] of KITS) {
+      assert.equal(bringsBranding(service, 5000), false);
+      const c = await person('USD', `${service} Person`); await kit(c, service, 'USD', { price: 1500 });
+      assert.doesNotMatch(flat(draw(await c.now()).made[0].blocks), /[Ff]ree (branding|website)|gift/);
+      const d = await person('USD', `${service}before Person`); await d.bought(service); assert.equal(boughtHere((await d.now()).deal!), undefined);
+      await d.press('deal', { service: 'site-full' }); assert.equal((await d.deal()).price, 1500);
+    }
+  });
+  test('half goes on their yes, and the other half once they have checked the kit', async () => {
+    for (const [service, name, price] of KITS) {
+      const c = await person('USD', `${service}buyer Person`); await kit(c, service); await c.press('paperSend');
+      const note = (await c.page('quotation')).note.join(' ');
+      assert.match(note, /in two halves[\s\S]*comes when you’ve checked your brand kit\./); assert.match(note, /first logo ideas, there’s normally no refund of the first half/);
+      await c.yes('quotation'); const mine = async () => { const d = await c.deal(); return d.payments.filter((p) => p.sale === d.sale).map((p) => [p.what, p.amount]); };
+      assert.deepEqual(await mine(), [[`First half of ${name}`, price / 2]]);
+      const [next] = lineUp(await c.now(), await getBilling()); assert.deepEqual([next.amount, next.when, next.why, next.ready], [price / 2, 'when they’ve checked their brand kit', 'when you’ve checked your brand kit, before we hand it over', undefined]);
+      await c.press('reached', { part: 1 }); assert.equal((await mine()).length, 2);
+      assert.ok((await c.now()).history.some((h) => h.text === 'They checked their brand kit'));
+      assert.match(messagesFor(await c.now()).quotation.email, /half before the work starts and half when you’ve checked it/);
+    }
+  });
+  test('someone with the free small kit pays the $600 difference for the full one', async () => {
+    const c = await person(); await kit(c, 'brand-full'); await assert.rejects(c.press('deal', { price: 600 }), /\$950/);
+    await c.press('deal', { price: 600, why: 'The Small Brand Kit, which is your gift' });
+    const all = flat(draw(await c.now()).made[0].blocks); assert.match(all, /Left out, to bring the price down:\*\* The Small Brand Kit, which is your gift/); assert.match(all, /\$300\.00/);
   });
 });

@@ -1,6 +1,6 @@
 // Invoices and receipts: what goes next, when, and what it says. No secrets and no internet here, so the
 // practice page and the pictures of an invoice use exactly the same steps as the real ones.
-import { SERVICES, canThree, isBuild } from '../../content/sales.ts';
+import { SERVICES, canThree, checkedFirst, isBuild } from '../../content/sales.ts';
 import { iso, log } from './card.ts';
 import { Refused, billed, careAmount, counts, dateText, money, needsPaper, ofPrice, priceOf, split } from './deal.ts';
 import { DAY, lagosDay } from './score.ts';
@@ -119,9 +119,9 @@ function ofSale(deal: Deal, d: OneSale & { sale: number }, billing: Pick<Billing
     left -= share;
     if (share <= 0) return;
     const last = i === parts.length - 1;
-    const site = d.service === 'site-full', stage = d.three && canThree(d.service) && i === 1;
-    const t = i === 0 ? first : { when: site ? 'when they’ve checked their website' : last ? 'when the system passes their tests' : stage ? 'when stage 2 is finished and you’ve told them' : 'when the first department passes its tests', ready: d.reached?.[i], step: 'reached' as const };
-    const why = i === 0 ? 'before the work starts' : site ? 'when you’ve checked your website, before we hand it over' : last ? 'when it passes your tests, before final handover' : stage ? 'when stage 2 is finished' : 'when the first department passes your tests';
+    const check = checkedFirst(d.service), stage = d.three && canThree(d.service) && i === 1;
+    const t = i === 0 ? first : { when: check ? `when they’ve checked their ${check}` : last ? 'when the system passes their tests' : stage ? 'when stage 2 is finished and you’ve told them' : 'when the first department passes its tests', ready: d.reached?.[i], step: 'reached' as const };
+    const why = i === 0 ? 'before the work starts' : check ? `when you’ve checked your ${check}, before we hand it over` : last ? 'when it passes your tests, before final handover' : stage ? 'when stage 2 is finished' : 'when the first department passes your tests';
     list.push(make(i, p.what.replace(', less the audit already paid', ''), share / u, i === 0 ? off : 0, why, t, i === 0 ? d.startOn : undefined));
   });
   return list;

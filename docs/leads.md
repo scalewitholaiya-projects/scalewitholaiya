@@ -64,6 +64,7 @@ Offers added with it: Light Care (`CARE.light`, $100, only for a Starter), the S
 
 ## Small jobs, After the Work and Income (Module 7)
 
+- **Brand kits.** `brand-small` and `brand-full` are quotations paid in two halves, like the Full Website: the second half waits until the client has checked the kit (`checkedFirst` in `sales.ts`). Prices and days are in `src/content/brand-kits.ts`, and the words in `SMALL`. A kit sale never brings the free kit.
 - **Small jobs.** The service `small` is a quotation for work beyond an agreement, with a price Ismail types. He names the job, how both sides know it's finished, and what isn't included. The hours box is only for him, at `HOUR` in `src/content/sales.ts`. The quotation names the agreement it follows.
 - **After the Work** is `/admin-olaiya/results` (`/practice/results` for made-up clients). Its records sit on the lead card: `years`, `proofs` (reviews and client stories) and `sentBy`. It never sends anything. Ismail sends each message himself.
   - A **yes** covers the exact words, name, business, picture and places. Changing any of them clears it. Nothing goes on the website's review wall without one. The question promises in writing to take a review down within a week (`DOWN_PROMISE`, `DOWN_DAYS`), and the morning email counts the days.
