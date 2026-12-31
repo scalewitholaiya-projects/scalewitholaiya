@@ -1,5 +1,7 @@
 // Prices shown on the Services page. Change them here and the cards, table and questions all follow.
-// The page speaks to owners of private dental practices. What each package includes, and its limits, are in papers.ts (SCOPE).
+// The page speaks to owners of private dental practices, and sells what they feel and get, not how it works.
+// A line such as "Booked: a ready patient gets a time" shows the words before the colon in bold.
+// Every line must match something the package really holds: papers.ts (SCOPE and CARE) has the exact limits, and the comparison table below shows them.
 
 import { freeBrandingAnswer, giftFrom, kits, smallKit, fullKit } from './brand-kits.ts';
 import { SITE_OFF, freeWebsiteAnswer, offers } from './websites.ts';
@@ -7,60 +9,64 @@ import { SITE_OFF, freeWebsiteAnswer, offers } from './websites.ts';
 /** The audit, in dollars. The sales steps use this same number. */
 export const AUDIT_PRICE = 499;
 
-export type Package = { name: string; short: string; price: string; bestFor: string; time: string; plus?: string; includes: string[]; main?: boolean };
+/** "hook": the question at the top of the card. */
+export type Package = { name: string; short: string; hook: string; price: string; bestFor: string; time: string; plus?: string; includes: string[]; main?: boolean };
 
 export const packages: Package[] = [
   {
     name: 'AI Growth Starter',
     short: 'Starter',
+    hook: 'Someone asked you about braces last night. Who answered them?',
     price: '$3,214',
-    bestFor: 'Practices losing braces, aligner and implant enquiries because every reply is done by hand.',
+    bestFor: 'For practices losing braces, aligner and implant enquiries because every reply waits for someone to be free.',
     time: '3 weeks',
     includes: [
-      'A free one-page website',
-      'Free branding, if yours needs fixing',
-      'AI audit of your practice',
-      'One place to see and manage every enquiry',
-      'One page or form for new enquiries',
-      'One AI assistant on one channel, with answers you’ve approved',
-      'Automatic follow-up',
-      'Booking, and handover to your front desk when it matters',
-      'Training for your team',
+      'Answered at 10 PM: the patient who writes at 10 PM hears back at 10 PM, not after they’ve messaged another dentist.',
+      'Not forgotten: the one who said “let me think about it” hears from you again.',
+      'Nothing buried: every enquiry sits in one place, not lost in someone’s phone.',
+      'Booked: a ready patient gets a time, and your front desk steps in when it matters.',
+      'The leak, found: you see where your braces and implant enquiries have been slipping away.',
+      'A free website page for your practice: patients see your smiles before they ever call.',
+      'A free fresh look, if yours needs it: your practice looks as good online as your work does.',
+      'A confident team: your front desk knows how to run it all.',
     ],
   },
   {
     name: 'AI Growth Accelerator',
     short: 'Accelerator',
+    hook: 'WhatsApp, Instagram, your website. Which one did you miss this week?',
     price: '$4,999',
-    bestFor: 'Practices whose enquiries come in from several places, such as WhatsApp, Instagram and a website.',
+    bestFor: 'For practices where patients write in several places, and nobody can watch them all.',
     time: '6 weeks',
     plus: 'Everything in Starter, plus:',
     includes: [
-      'Enquiries from up to 3 channels, with the AI assistant on up to 2 of them',
-      'An AI voice assistant on your website',
-      'Approved answers to common doubts, such as cost and time',
-      'Messages to past enquiries who agreed to hear from you',
-      'Help to sharpen one main offer, such as aligners or implants',
-      'A system for creating content with AI',
-      'A free guide or tool that attracts new enquiries',
-      'A dashboard that shows what is working',
+      'One place to look: enquiries from WhatsApp, Instagram and your website meet in one list, so your front desk stops hunting.',
+      'Doubts, answered: “How much is it?” and “How long does it take?” get the answer you’d give, before the patient goes quiet.',
+      'Old enquiries, reopened: people who asked and never booked hear from you again, if they agreed to it.',
+      'Heard, not only read: a visitor who’d rather talk can ask out loud on your website, and get an answer.',
+      'A clear reason to choose you: patients understand your main treatment, such as aligners or implants, at a glance.',
+      'Still deciding: a free guide or tool gives people a reason to contact you before they’re ready to book.',
+      'No more empty screen: your team knows what to post next.',
+      'No more guessing: you see which enquiries turn into bookings, and where the rest stop.',
     ],
     main: true,
   },
   {
     name: 'AI Business Transformation',
     short: 'Transfor\u00ADmation', // may break here on small phones
+    hook: 'If you took two weeks off, what would stop at your practice?',
     price: '$10,000',
-    bestFor: 'Established practices that want AI working in several departments, such as reception, marketing and accounts.',
+    bestFor: 'For established practices where every question still ends up with the owner.',
     time: 'Agreed with you',
     plus: 'Everything in Accelerator, plus:',
     includes: [
-      'Several AI assistants, each with its own job',
-      'Automation for whole departments',
-      'Custom connections and simple apps',
-      'Automated answers to everyday patient questions',
-      'Advanced reports for you and your managers',
-      'Full training for all your staff',
+      'Off your desk: the small jobs that wait for you each go to an AI assistant with that one job.',
+      'Work that keeps moving: departments such as reception and marketing stop waiting for someone to remember the next step.',
+      'Fewer interruptions: everyday patient questions get answered while your front desk looks after the person in front of them.',
+      'Typed once: your tools pass details to each other, so your team stops copying the same thing twice.',
+      'No more workarounds: a simple app takes over a job your team still does by hand.',
+      'The full picture: you and your managers see how things are going without chasing anyone.',
+      'Not only you: all your staff learn to run it, so the practice leans on you less.',
     ],
   },
 ];
@@ -78,58 +84,58 @@ export const carePlans = [
   {
     name: 'Light Care',
     price: '$100',
-    summary: 'A light monthly check for a Starter system.',
-    includes: ['One full check a month', 'Fixes when something stops working', 'Up to 3 answers changed a month, such as a price or your opening hours'],
+    summary: 'For a Starter system that needs a careful look once a month.',
+    includes: ['Not forgotten: someone checks the whole system once a month', 'Fixed for you: when something stops working, you don’t have to work out why', 'Kept current: up to 3 answers changed a month, such as a price or your opening hours'],
   },
   {
     name: 'Essential Care',
     price: '$300 to $500',
-    summary: 'Keeps your system answering and following up as it should.',
-    includes: ['Regular checks on your system', 'Fixes when something stops working', 'Small updates to what your AI knows, such as a new treatment'],
+    summary: 'You look after your patients. We watch the system that answers them.',
+    includes: ['Watched every week: we look for problems, so you don’t have to', 'Fixed for you: when something stops working, you don’t have to work out why', 'Kept current: a new treatment or price goes in, so patients don’t hear old answers'],
   },
   {
     name: 'Growth Care',
     price: '$750 to $1,500',
-    summary: 'Keeps your system working, and keeps improving it.',
-    includes: ['Everything in Essential Care', 'Ongoing improvements to your AI assistant', 'A monthly count of your enquiries, with any gaps sent to your team to fix', 'A plain monthly report'],
+    summary: 'For owners who want next month to run better than this one.',
+    includes: ['Everything in Essential Care', 'A sharper assistant: we keep improving how it answers your patients', 'Gaps you can see: a monthly count of your enquiries, with any gaps sent to your team to fix', 'The month in plain words: one report, and a 30-minute call'],
   },
   {
     name: 'Fully Managed AI',
     price: '$2,000+',
-    summary: 'We look after all your AI, so your practice doesn’t have to.',
-    includes: ['Everything in Growth Care', 'Several AI assistants and automations looked after', 'New improvements planned with you'],
+    summary: 'All your AI looked after, so nobody at your practice has to think about it.',
+    includes: ['Everything in Growth Care', 'Off your mind: several AI assistants and automations, all looked after by us', 'Always a next step: we plan new improvements with you'],
   },
 ];
 
 export const startSmall: { name: string; summary: string; prices: { label: string; price: string }[]; includes: string[]; link?: { href: string; label: string } }[] = [
   {
     name: 'AI Business Growth Audit',
-    summary: 'Find out where braces, aligner and implant enquiries slip away, and what to fix first, before you build anything.',
+    summary: 'You already get enquiries. Find out where braces, aligner and implant patients slip away, before you build anything.',
     prices: [{ label: 'One practice', price: `$${AUDIT_PRICE}` }],
-    includes: ['A review of how your practice gets, answers and follows up enquiries', 'The problems worth fixing first', 'A written plan for what to do next', auditBack],
+    includes: ['The leak, found: we review how your practice gets, answers and follows up enquiries', 'First things first: you know which problem to fix before you spend on the wrong one', 'A plan you keep: your next steps in writing, whether or not you build with us', auditBack],
   },
   {
     name: 'AI Growth Strategy Session',
-    summary: 'One-to-one time to see where AI fits in your practice and leave with a clear plan.',
+    summary: 'One conversation that turns “we should do something with AI” into a clear plan for your practice.',
     prices: [{ label: 'Online, 60 to 75 minutes', price: '$99.99' }, { label: 'In person, 90 minutes', price: '$349.99' }],
-    includes: ['A plan made for your practice', 'Simple things to start with', '2 weeks of follow-up support'],
+    includes: ['Your own plan: made for your practice, not copied from another business', 'Somewhere to begin: simple things your team can start with', 'Not left alone: 2 weeks of follow-up support'],
   },
   {
     name: 'AI Workshop for Teams',
-    summary: 'Practical training that shows your dentists and front desk how to use AI safely in their daily work.',
+    summary: 'Your dentists and front desk stop guessing about AI, and learn to use it safely in their daily work.',
     prices: [{ label: 'Online, 2 to 3 hours', price: '$1,299.99' }, { label: 'In person, half a day', price: '$1,799.99' }],
-    includes: ['A free one-page website for your practice', 'Free branding, if yours needs fixing', 'For 2 to 10 people', 'Examples from your own practice', '2 weeks of follow-up support'],
+    includes: ['Feels like your day: examples from your own practice', 'Everyone joins in: 2 to 10 people', 'Not left alone: 2 weeks of follow-up support', 'A free website page for your practice: patients see your smiles before they ever call', 'A free fresh look, if yours needs it: your practice looks as good online as your work does'],
   },
   {
     name: 'Brand Kits',
-    summary: 'A look patients recognise, online and in your practice.',
+    summary: 'Patients see your practice before they meet you. Look like the one they’d trust.',
     prices: kits.map((kit) => ({ label: kit.name, price: kit.price })),
     includes: [`Small: ${smallKit}`, `Full: ${fullKit}`, 'One week for the small kit, three for the full one', 'Half before we start and half when it’s ready', `The small kit is free if you pay ${giftFrom} at once for another service and your branding needs fixing`],
     link: { href: '/build-my-brand', label: 'Build My Brand' },
   },
   {
     name: 'Websites',
-    summary: 'From one clear page to a full website with a private place to follow up your enquiries.',
+    summary: 'The page a patient opens before they call you, from one clear page to a full website.',
     prices: offers.map((offer) => ({ label: offer.name, price: offer.price })),
     includes: [`${SITE_OFF['site-full'].workshop}% off the Full Website, if you’ve bought a workshop or a package`, `The Website with CRM is ${SITE_OFF['site-crm'].starter}% off with Starter or Accelerator, and ${SITE_OFF['site-crm'].transformation}% off with Transformation`],
     link: { href: '/websites', label: 'See Our Websites' },
@@ -152,7 +158,7 @@ export const comparison: { title: string; rows: Row[] }[] = [
     rows: [
       ['A free one-page website', true, true, true],
       ['Free branding, if yours needs fixing', true, true, true],
-      ['A page or form for new enquiries', true, true, true],
+      ['One page or form for new enquiries', true, true, true],
       ['Enquiries from up to 3 channels', false, true, true],
       ['Help to sharpen one main offer', false, true, true],
       ['AI content system', false, true, true],
@@ -167,7 +173,7 @@ export const comparison: { title: string; rows: Row[] }[] = [
       ['Automatic follow-up', true, true, true],
       ['Booking and handover to your front desk', true, true, true],
       ['Approved answers to common doubts', false, true, true],
-      ['Messages to past enquiries', false, true, true],
+      ['Messages to past enquiries who agreed to hear from you', false, true, true],
     ],
   },
   {
