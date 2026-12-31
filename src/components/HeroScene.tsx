@@ -10,7 +10,7 @@ import {
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { onArch, TEETH } from './dental/arch';
-import { abutmentGeometry, alignerEdge, alignerGeometry, bracketGeometry, bracketSpots, implantGeometry, standGeometry, standLine, toothGeometry } from './dental/pieces';
+import { abutmentGeometry, alignerEdge, alignerGeometry, bracketGeometry, bracketSpots, implantGeometry, pearlMaterial, standGeometry, standLine, toothGeometry } from './dental/pieces';
 
 type Props = {
   step: number;
@@ -111,13 +111,7 @@ const HeroScene = ({ step, light, icons, onTurn, onPick, onReady }: Props) => {
 
     // Everything in the middle is drawn in millimetres, then brought down to size.
     const gold = new MeshStandardMaterial({ color: '#DDB23A', metalness: 1, roughness: 0.24, emissive: '#6B4E08', emissiveIntensity: 0.55 });
-    const pearl = new MeshPhysicalMaterial({ color: '#F4EFE4', roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.14 });
-    // On white, each tooth is shaded a little at its edge, so its shape stays clear.
-    const edge = { value: 0 };
-    pearl.onBeforeCompile = (shader) => {
-      shader.uniforms.edge = edge;
-      shader.fragmentShader = `uniform float edge;\n${shader.fragmentShader}`.replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, vec3(0.20, 0.42, 0.40), edge * pow(1.0 - abs(dot(normalize(vViewPosition), normalize(vNormal))), 2.2));\n#include <opaque_fragment>');
-    };
+    const { pearl, edge } = pearlMaterial();
     const steel = new MeshStandardMaterial({ color: '#E8EDEF', metalness: 0.85, roughness: 0.3, emissive: '#8FA3AD', emissiveIntensity: 0.22 });
     const jade = new MeshPhysicalMaterial({ color: '#0B5E4E', roughness: 0.18, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.06, side: DoubleSide });
     const mark = new Group();

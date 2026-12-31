@@ -12,7 +12,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Card as Panel, CardContent } from '@/components/ui/card';
 import { PLACES, POINTS, downMessage, introMessage, storyMessage } from '@/content/results';
-import { topics, type Review, type Topic } from '@/content/reviews';
+import { type Review } from '@/content/reviews';
 import { dateText } from '@/lib/leads/deal';
 import { PROOF_STATES, YEAR_STATES, askWords, boughtList, boughtText, boxesOf, firstOf, proofMissing, proofState, resultLooks, sentOf, storyBlocks, underName, unknownSender, yearBlocks, yearMissing, yearState, yearWords, yearsOf, type ProofState, type ResultTab, type Year } from '@/lib/leads/results-plan';
 import { lagosDay } from '@/lib/leads/score';
@@ -130,11 +130,11 @@ function Proofs({ kind, list, leads, act, setOpen }: { kind: Proof['kind']; list
 
 function ProofView({ lead, card, p, wall, act, onGone }: { lead: Lead; card: Card; p: Proof; wall: Wall; act: Act; onGone: () => void }) {
   const s = proofState(p), story = p.kind === 'story', missing = proofMissing(p), boxes = boxesOf(lead), things = boughtList(lead), key = { id: card.id, proof: p.id }, first = firstOf(lead.name);
-  const [change, setChange] = useState(false), [see, setSee] = useState(false), close = useCallback(() => setSee(false), []), [yes, setYes] = useState({ on: today(), words: '', kept: '' }), [topic, setTopic] = useState<Topic>('results'), [busy, setBusy] = useState(false), [failed, setFailed] = useState('');
+  const [change, setChange] = useState(false), [see, setSee] = useState(false), close = useCallback(() => setSee(false), []), [yes, setYes] = useState({ on: today(), words: '', kept: '' }), [busy, setBusy] = useState(false), [failed, setFailed] = useState('');
   const locked = !['draft', 'no'].includes(s) && !change, set = async (v: Record<string, unknown>) => { const got = await act('proofSet', { ...key, set: v, ...(change && { sure: true }) }); if (got) setChange(false); return got; };
   const flip = (k: Place) => set({ where: p.where.includes(k) ? p.where.filter((x) => x !== k) : [...p.where, k] });
   // The website's own list holds only what every visitor may read.
-  const put = async () => { setBusy(true); setFailed(''); const id = `yes-${p.id}`; try { await wall.put({ id, name: p.name, title: underName(p), quote: p.words, highlight: '', topics: [topic], rating: null, order: 0, hidden: false }); if (!(await act('proofShown', { ...key, review: id }))) await wall.hide(id); } catch { setFailed('That didn’t reach your website. Please try again.'); } setBusy(false); };
+  const put = async () => { setBusy(true); setFailed(''); const id = `yes-${p.id}`; try { await wall.put({ id, name: p.name, title: underName(p), quote: p.words, highlight: '', topics: [], rating: null, order: 0, hidden: false }); if (!(await act('proofShown', { ...key, review: id }))) await wall.hide(id); } catch { setFailed('That didn’t reach your website. Please try again.'); } setBusy(false); };
   const take = async () => { setBusy(true); setFailed(''); try { await wall.hide(p.shown!); await act('proofShown', { ...key }); } catch { setFailed('That didn’t reach your website. Please try again, or hide it under Testimonials.'); } setBusy(false); };
   const text = (k: 'name' | 'business' | 'picture' | 'got' | 'year', name: string, hint?: string) => <Box key={k} label={name} value={p[k] ?? ''} save={(v) => set({ [k]: v })} hint={hint} />;
   return (
@@ -163,8 +163,8 @@ function ProofView({ lead, card, p, wall, act, onGone }: { lead: Lead; card: Car
           {boxes && <section className="rounded-2xl border bg-card p-5 text-sm"><H>In their agreement</H><ul className="mt-3 space-y-1.5">{([['Name them', boxes.name], ['Show pictures', boxes.pictures], ['Share results', boxes.results]] as [string, boolean][]).map(([name, on]) => <li key={name} className="flex justify-between gap-4"><span>{name}</span><span className="font-medium">{on ? 'Yes' : 'No'}</span></li>)}</ul><Note className="mt-3">An empty box means no. A new yes, for exactly this, counts over it.</Note></section>}
           <section className="space-y-4 rounded-2xl border bg-card p-5"><H>Their written yes</H>
             {s === 'yes' && <><p className="flex items-start gap-2 text-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden /><span><span className="font-medium">“{p.yes!.words}”</span><span className="block text-muted-foreground">{dateText(p.yes!.on)}. Kept in: {p.yes!.kept}</span></span></p>
-              {!story && p.where.includes('site') && (p.shown ? <div className="rounded-xl bg-muted/60 p-4 text-sm"><p>It’s on your website’s review wall. Change its stars or gold words under Testimonials.</p><Button size="sm" variant="outline" className="mt-3" disabled={busy} onClick={() => void take()}>Take it off my website</Button></div>
-                : <div className="space-y-3 rounded-xl bg-muted/60 p-4"><Pick label="Which question does it answer on your website?" value={topic} onChange={(v) => setTopic(v as Topic)} options={topics.map((t): [string, string] => [t.id, t.question])} /><Button size="sm" disabled={busy} onClick={() => void put()}>{busy ? 'Putting it there…' : 'Put it on my website'}</Button></div>)}
+              {!story && p.where.includes('site') && (p.shown ? <div className="rounded-xl bg-muted/60 p-4 text-sm"><p>It’s with the reviews on your website. Change its stars or gold words under Testimonials.</p><Button size="sm" variant="outline" className="mt-3" disabled={busy} onClick={() => void take()}>Take it off my website</Button></div>
+                : <div className="space-y-3 rounded-xl bg-muted/60 p-4"><Button size="sm" disabled={busy} onClick={() => void put()}>{busy ? 'Putting it there…' : 'Put it on my website'}</Button></div>)}
               <Button size="sm" variant="ghost" onClick={() => void act('proofDown', { ...key, on: today() })}>They want it down</Button></>}
             {s === 'down' && <><p className="text-sm">They asked on {dateText(p.down!.on)}. Take it down everywhere you showed it: {p.where.map((w) => PLACES[w].name.toLowerCase()).join(', ')}.</p>{p.shown ? <Button size="sm" disabled={busy} onClick={() => void take()}>Take it off my website</Button> : <Button size="sm" onClick={() => void act('proofDown', { ...key, done: today() })}>It’s gone everywhere</Button>}</>}
             {s === 'gone' && <><p className="text-sm text-muted-foreground">Gone since {dateText(p.down!.done!)}. The record stays, so you know not to use it again.</p><MessageBox lead={card} message={downMessage(first)} act={act} /></>}

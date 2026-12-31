@@ -14,6 +14,7 @@ const icons = { audit: MirrorIcon, engine: BracesIcon, workshop: GraduationCap, 
 const Offers = () => (
     <MotionWrap>
         <section id="services" className="ambient scroll-mt-24 py-20" style={{ '--animation-delay': '0.6s' } as React.CSSProperties}>
+            <span className="wire-drop !bottom-auto top-0 h-12" aria-hidden="true" />
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 <header className="text-center mb-12 max-w-3xl mx-auto">
                     <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">AI Services for Your Practice</h2>
