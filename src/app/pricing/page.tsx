@@ -29,10 +29,16 @@ const CallButton = ({ children = 'Book a Growth Call', ...props }: React.Compone
   <Button asChild {...props}><a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">{children}</a></Button>
 );
 
+/** "Booked: a ready patient gets a time" shows "Booked:" in bold. */
+const Line = ({ text }: { text: string }) => {
+  const at = text.indexOf(': ');
+  return at < 0 ? <span>{text}</span> : <span><strong className="font-semibold text-foreground">{text.slice(0, at + 1)}</strong>{text.slice(at + 1)}</span>;
+};
+
 const Ticks = ({ items }: { items: string[] }) => (
   <ul className="space-y-3 text-sm">
     {items.map((item) => (
-      <li key={item} className="flex items-start gap-3"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" /><span>{item}</span></li>
+      <li key={item} className="flex items-start gap-3"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" /><Line text={item} /></li>
     ))}
   </ul>
 );
@@ -93,15 +99,20 @@ const PricingPage = () => {
 
         <section id="growth-engine" className="scroll-mt-16 py-20">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionHead step="Build it for me" title="The AI Business Growth Engine" text="This is the system that answers your enquiries, follows them up and helps people book. Each package covers a set number of channels, which we agree in writing. You can add more later." />
-            <div className="mx-auto grid max-w-6xl items-stretch gap-8 lg:grid-cols-3 lg:gap-6">
+            <SectionHead step="Build it for me" title="The AI Business Growth Engine" text="A patient who hears nothing asks another dentist. This is the system that answers them, follows up and helps them book, even when your front desk is busy." />
+            <div className="mx-auto grid max-w-6xl items-stretch gap-8 lg:grid-cols-3 lg:grid-rows-[repeat(5,auto)] lg:gap-x-6 lg:gap-y-0">
               {packages.map((pkg) => (
-                <article key={pkg.name} className={cn('glow relative flex flex-col rounded-2xl border bg-card p-6 sm:p-8', pkg.main ? 'border-2 border-primary shadow-xl' : 'border-border')}>
+                <article key={pkg.name} className={cn('glow relative flex flex-col rounded-2xl border bg-card p-6 sm:p-8 lg:row-span-5 lg:grid lg:grid-rows-subgrid', pkg.main ? 'border-2 border-primary shadow-xl' : 'border-border')}>
                   {pkg.main && <p className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1 text-sm font-semibold text-primary-foreground">Our main package</p>}
-                  <h3 className="text-2xl font-semibold">{pkg.name}</h3>
-                  <p className="mt-2 text-muted-foreground lg:min-h-[4.5rem]">{pkg.bestFor}</p>
-                  <p className="mt-6"><span className="block text-sm text-muted-foreground">From</span><Price className="text-5xl">{pkg.price}</Price></p>
-                  <p className="mt-3 text-sm text-muted-foreground">Estimated build time: <span className="text-foreground">{pkg.time.toLowerCase()}</span></p>
+                  <h3 className="font-sans text-base font-semibold text-primary">{pkg.name}</h3>
+                  <div className="mt-3">
+                    <p className="font-display text-3xl font-semibold leading-tight">{pkg.hook}</p>
+                    <p className="mt-3 text-muted-foreground">{pkg.bestFor}</p>
+                  </div>
+                  <div className="mt-6">
+                    <p><span className="block text-sm text-muted-foreground">From</span><Price className="text-5xl">{pkg.price}</Price></p>
+                    <p className="mt-3 text-sm text-muted-foreground">Estimated build time: <span className="text-foreground">{pkg.time.toLowerCase()}</span></p>
+                  </div>
                   <CallButton className="mt-6 w-full" variant={pkg.main ? 'default' : 'outline'} />
                   <div className="mt-6 border-t border-border pt-6">
                     {pkg.plus && <p className="mb-4 text-sm font-semibold">{pkg.plus}</p>}
@@ -110,6 +121,7 @@ const PricingPage = () => {
                 </article>
               ))}
             </div>
+            <p className="mx-auto mt-10 max-w-3xl text-center text-muted-foreground">Each package covers a set number of channels, assistants and forms. <a href="#comparison" className="font-semibold text-primary underline underline-offset-4">See exactly what’s in each one</a></p>
             <dl className="mx-auto mt-12 grid max-w-6xl gap-6 border-y border-border py-8 sm:grid-cols-3 lg:gap-10">
               {paying.map((item) => (
                 <div key={item.title}><dt className="font-display text-2xl font-semibold lining-nums">{item.title}</dt><dd className="mt-2 text-muted-foreground">{item.text}</dd></div>
@@ -120,21 +132,20 @@ const PricingPage = () => {
             </p>
             <div className="glow mx-auto mt-10 flex max-w-4xl flex-col items-center gap-5 rounded-2xl border-2 border-[#C9A227] bg-card p-6 text-center sm:flex-row sm:p-8 sm:text-left">
               <Globe className="h-10 w-10 flex-shrink-0 text-primary" aria-hidden="true" />
-              <p className="flex-grow"><span className="block font-display text-2xl font-semibold">A free one-page website with every package</span><span className="mt-1 block text-muted-foreground">It works well on every phone and makes it easy for patients to contact you. Need more pages? Clients pay less for our bigger websites. If your branding needs fixing, you also get our Small Brand Kit free.</span></p>
+              <p className="flex-grow"><span className="block font-display text-2xl font-semibold">A free one-page website with every package</span><span className="mt-1 block text-muted-foreground">Patients look you up on their phone before they call. This page shows them your practice and makes it easy to contact you. Need more pages? Clients pay less for our bigger websites. If your branding needs fixing, you also get our Small Brand Kit free.</span></p>
               <Button asChild variant="outline" className="flex-shrink-0"><Link href="/websites">See Our Websites</Link></Button>
             </div>
-            <div className="mt-6 text-center"><Button asChild variant="link"><a href="#comparison">Compare all plans</a></Button></div>
           </div>
         </section>
 
         <section id="monthly-care" className="scroll-mt-16 bg-secondary/30 py-20">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionHead step="Look after it for me" title="Monthly Care" text="Optional support after your system is live, so it keeps working as your treatments, prices and team change." />
+            <SectionHead step="Look after it for me" title="Monthly Care" text="Your treatments, prices and team will change. This optional support keeps your system right for your patients when they do." />
             <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2 xl:grid-cols-4">
               {carePlans.map((plan) => (
                 <article key={plan.name} className="glow flex flex-col rounded-2xl border border-border bg-card p-6">
                   <h3 className="text-xl font-semibold">{plan.name}</h3>
-                  <p className="mt-3"><Price className="text-3xl">{plan.price}</Price> <span className="text-sm text-muted-foreground">a month</span></p>
+                  <p className="mt-3"><Price className="text-3xl">{plan.price}</Price> <span className="whitespace-nowrap text-sm text-muted-foreground">a month</span></p>
                   <p className="mb-6 mt-3 text-muted-foreground">{plan.summary}</p>
                   <Ticks items={plan.includes} />
                 </article>
@@ -146,7 +157,7 @@ const PricingPage = () => {
 
         <section id="start-small" className="scroll-mt-16 py-20">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionHead step="Let me start small" title="Not Ready for a Full System?" text="Start with the audit and get clear on what your practice needs, or teach your team to use AI themselves." />
+            <SectionHead step="Let me start small" title="Not Ready for a Full System?" text="You don’t have to guess where patients slip away. Start with the audit, or teach your team to use AI themselves." />
             <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2">
               {startSmall.map((item) => (
                 <article key={item.name} className="glow flex flex-col rounded-2xl border border-border bg-card p-6 md:last:odd:col-span-2">
@@ -173,7 +184,7 @@ const PricingPage = () => {
           <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <header className="mb-10 text-center">
               <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Compare All Plans</h2>
-              <p className="mt-4 text-lg text-muted-foreground">See what each Growth Engine package includes, side by side.</p>
+              <p className="mt-4 text-lg text-muted-foreground">The exact channels, assistants and forms in each package, side by side.</p>
             </header>
             <div className="relative overflow-hidden rounded-2xl border border-border bg-card">
               <table className="w-full table-fixed border-collapse text-xs sm:text-sm md:text-base">

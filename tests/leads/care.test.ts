@@ -265,7 +265,7 @@ describe('Light Care', () => {
     assert.ok(CHECKLIST.length === 7);
     // The clients’ customers’ details stay with the clients: no real chats, and no records to tidy.
     assert.doesNotMatch(JSON.stringify([CHECKLIST, KINDS, CARE, carePlans]), /real (assistant )?chats|tidied|tidy-up|records kept/i); assert.match(CHECKLIST[1], /made-up patient/);
-    assert.ok(CARE.growth.rows.some(([a]) => a === carePlans.find((p) => p.name === 'Growth Care')!.includes[2])); assert.equal(LIMITS.growth.tidy, 1); assert.equal(KINDS.tidy, 'Enquiries counted');
+    assert.ok(CARE.growth.rows.some(([a]) => carePlans.find((p) => p.name === 'Growth Care')!.includes[2].endsWith(`: ${a[0].toLowerCase()}${a.slice(1)}`))); assert.equal(LIMITS.growth.tidy, 1); assert.equal(KINDS.tidy, 'Enquiries counted');
   });
   test('its price is exactly $100, and it is only for a Starter', async () => {
     const c = await client('Bola', 'accelerator'); await assert.rejects(c.press('paperPlan', { plan: { care: 'light', carePrice: 150 } }), /Light Care is \$100 a month/);
