@@ -194,3 +194,16 @@ describe('the Website with CRM', () => {
     await assert.rejects(c.press('reached', { part: 1 }), /13 tests in their project haven’t passed yet/);
   });
 });
+
+describe('the free branding on a website', () => {
+  test('the full price brings it, and the client price of $750 does not', async () => {
+    for (const currency of ['USD', 'NGN']) {
+      const c = await person(currency, `Full${currency} Person`); await c.site('site-full'); const q = flat(draw(await c.now()).made[0].blocks);
+      assert.match(q, /Free branding/); assert.match(q, currency === 'USD' ? /\$600 difference/ : /difference between their prices/); assert.match(q, /The only logo we make is the one in the free branding/);
+      const d = await person(currency, `Client${currency} Person`); await d.bought('workshop-online'); await d.site('site-full');
+      assert.doesNotMatch(flat(draw(await d.now()).made[0].blocks), /[Ff]ree branding/);
+      const e = await person(currency, `Crm${currency} Person`); await e.bought('transformation'); await e.site('site-crm');
+      for (const m of draw(await e.now()).made) assert.match(flat(m.blocks), /Free branding/);
+    }
+  });
+});

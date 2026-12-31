@@ -1,5 +1,6 @@
 // Module 8: the second pair of eyes. Plain rules that read a piece before a client does. They run in his own browser:
 // nothing is sent anywhere, no AI reads it, and it costs nothing. A rule can't tell whether a sentence is true, so seven questions stay his.
+import { GIFT_FROM, KIT_DIFFERENCE, KIT_PRICES } from '../../content/brand-kits.ts';
 import { CARE, STAGES_OF, type Block, type Build } from '../../content/papers.ts';
 import { SERVICES, isBuild, partsOf } from '../../content/sales.ts';
 import { SITE_OFF, SITE_PRICES, sitePrice, type Bought, type SiteKey } from '../../content/websites.ts';
@@ -82,6 +83,7 @@ export function secondCheck(text: string, o: CheckOn): Finding[] {
   for (const s of sales) { const p = priceOf(s), cur = s.currency ?? 'USD'; if (p) { know(cur, p); partsOf(s).forEach((x) => know(cur, (p * x) / 100)); } if (s.price) know('USD', s.price); if (p && isBuild(s.service)) STAGES_OF[s.service as Build].forEach((x) => know(cur, Math.round(p * x[3]) / 100)); }
   for (const p of c?.deal?.payments ?? []) { know(p.currency, p.amount); if (p.paid) know(p.currency, p.paid.amount); }
   for (const s of Object.values(SERVICES)) if (s.price) { know('USD', s.price); (s.parts ?? []).forEach((x) => know('USD', (s.price * x) / 100)); }
+  for (const v of [KIT_PRICES.small, KIT_PRICES.full, KIT_DIFFERENCE, GIFT_FROM]) know('USD', v);
   for (const p of Object.values(CARE)) { know('USD', p.low); if (p.high) know('USD', p.high); }
   for (const site of Object.keys(SITE_PRICES) as SiteKey[]) for (const had of [undefined, ...(Object.keys(SITE_OFF[site]) as Bought[])]) { const p = sitePrice(site, had); know('USD', p); know('USD', p / 2); }
   const odd = o.piece === 'report' ? [] : found.filter((a) => (a.cur === 'USD' || c) && a.value && !mine.has(`${a.cur}${Math.round(a.value * 100)}`));

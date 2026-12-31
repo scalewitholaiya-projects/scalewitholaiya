@@ -1,6 +1,7 @@
 // The score, the group and the service to discuss. Fixed rules, no AI, so every number can be checked by hand.
 // To change a point, change it here. Wait for about 20 scored calls first, because fewer can mislead.
 import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
+import { KIT_PRICES } from '../../content/brand-kits.ts';
 import { PROPOSAL_DAYS, auditCredit, isBuild } from '../../content/sales.ts';
 import { workNext } from './work-plan.ts';
 import { DEALS, type Group, type Lead, type NextStep, type Tool } from './types.ts';
@@ -71,7 +72,7 @@ const newestTool = (lead: Lead) => (Object.entries(lead.tools) as [Tool, { start
 /** The audit comes before a build, because it shows which one they need and its price comes off. */
 export function service(lead: Lead): string {
   const { help, team, problem } = lead.answers, tool = newestTool(lead);
-  if (lead.brands?.length) return 'Brand identity, price to agree';
+  if (lead.brands?.length) return `Brand kit, $${KIT_PRICES.small} or $${KIT_PRICES.full}`;
   if (help === 'self') return 'Free tools and the newsletter';
   if (help === 'teach') return !team || team === '1' ? SESSION : WORKSHOP;
   if (help === 'build') {

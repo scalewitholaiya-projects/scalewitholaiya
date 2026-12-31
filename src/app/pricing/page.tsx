@@ -108,7 +108,7 @@ const PricingPage = () => {
             </p>
             <div className="glow mx-auto mt-10 flex max-w-4xl flex-col items-center gap-5 rounded-2xl border-2 border-[#C9A227] bg-card p-6 text-center sm:flex-row sm:p-8 sm:text-left">
               <Globe className="h-10 w-10 flex-shrink-0 text-primary" aria-hidden="true" />
-              <p className="flex-grow"><span className="block font-display text-2xl font-semibold">A free one-page website with every package</span><span className="mt-1 block text-muted-foreground">It works well on every phone and makes it easy for people to contact you. Need more pages? Clients pay less for our bigger websites.</span></p>
+              <p className="flex-grow"><span className="block font-display text-2xl font-semibold">A free one-page website with every package</span><span className="mt-1 block text-muted-foreground">It works well on every phone and makes it easy for people to contact you. Need more pages? Clients pay less for our bigger websites. If your branding needs fixing, you also get our Small Brand Kit free.</span></p>
               <Button asChild variant="outline" className="flex-shrink-0"><Link href="/websites">See Our Websites</Link></Button>
             </div>
             <div className="mt-6 text-center"><Button asChild variant="link"><a href="#comparison">Compare all plans</a></Button></div>
@@ -137,7 +137,7 @@ const PricingPage = () => {
             <SectionHead step="Let me start small" title="Not Ready for a Full System?" text="Get clear on what your business needs first, or teach your team to use AI themselves." />
             <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2">
               {startSmall.map((item) => (
-                <article key={item.name} className="glow flex flex-col rounded-2xl border border-border bg-card p-6">
+                <article key={item.name} className="glow flex flex-col rounded-2xl border border-border bg-card p-6 md:last:odd:col-span-2">
                   <h3 className="text-xl font-semibold">{item.name}</h3>
                   <p className="mt-3 text-muted-foreground">{item.summary}</p>
                   <dl className="my-6 space-y-3 border-y border-border py-5">
