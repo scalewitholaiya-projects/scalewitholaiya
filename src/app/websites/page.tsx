@@ -1,30 +1,44 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Check, ExternalLink } from 'lucide-react';
+import { Check, EyeOff, ExternalLink, MessageCircleOff, Minus, Smartphone } from 'lucide-react';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import { LeadLine } from '@/components/LeadLine';
+import { SmileWire } from '@/components/dental/Drawings';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { giftFrom } from '@/content/brand-kits';
 import { BOOKING_LINK } from '@/content/booking';
-import { clientPrices, discountRule, offers, steps, websiteFaqs, websites } from '@/content/websites';
+import { clientPrices, compareSites, discountRule, offers, quietLosses, steps, websiteFaqs, websites } from '@/content/websites';
 import { cn } from '@/lib/utils';
 
+const title = 'Websites for Dental Practices | Scale with Olaiya';
+const description = 'Patients look you up before they call. A website that shows them why they can trust you, and makes it easy to ask about braces, aligners and implants. For private practices in Dubai, the UAE and Saudi Arabia.';
 export const metadata: Metadata = {
-  title: 'Websites | Scale with Olaiya',
-  description: 'Let us help you build a clear website that works well on phones and makes it easy for customers to contact you. See what we built for ourselves.',
+  title,
+  description,
+  openGraph: { title, description, type: 'website', url: 'https://www.scalewitholaiya.com/websites', images: [{ url: 'https://www.scalewitholaiya.com/share.png', width: 1200, height: 630, alt: 'Scale with Olaiya. Practical AI. Principled growth.' }] },
+  twitter: { card: 'summary_large_image', title, description, images: ['https://www.scalewitholaiya.com/share.png'] },
 };
 
 const whatsapp = (message: string) => `https://wa.me/2348100985574?text=${encodeURIComponent(message)}`;
-const ASK = 'Hi Ismail, I’d like your team to help me build a website.';
+const ASK = 'Hi Ismail, I’d like a website for my dental practice.';
 const heading = 'text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl';
 
 const Ticks = ({ items }: { items: string[] }) => (
   <ul className="space-y-3">
-    {items.map((item) => <li key={item} className="flex items-start gap-3"><Check className="mt-1 h-5 w-5 flex-none text-primary" aria-hidden="true" /><span>{item}</span></li>)}
+    {items.map((item) => <li key={item} className="flex items-start gap-3"><Check className="mt-1 h-5 w-5 flex-none text-primary" aria-hidden="true" /><LeadLine text={item} /></li>)}
   </ul>
 );
+
+const Cell = ({ value }: { value: boolean | string }) => {
+  if (typeof value === 'string') return <span className="lining-nums">{value}</span>;
+  return value
+    ? <><Check className="mx-auto h-5 w-5 text-primary" aria-hidden="true" /><span className="sr-only">Included</span></>
+    : <><Minus className="mx-auto h-5 w-5 text-muted-foreground/60" aria-hidden="true" /><span className="sr-only">Not included</span></>;
+};
+const lossIcons = [EyeOff, Smartphone, MessageCircleOff];
 
 const Screens = ({ name, computer, phone, first }: { name: string; computer: string; phone: string; first?: boolean }) => (
   <div className="relative pb-8 pr-6 sm:pr-10">
@@ -45,22 +59,123 @@ const WebsitesPage = () => (
       <section className="top-band overflow-hidden">
         <div className="container mx-auto grid items-center gap-12 px-6 pb-16 pt-28 md:pb-20 lg:min-h-[44rem] lg:grid-cols-[1fr_1.15fr]">
           <div className="min-w-0">
-            <p className="text-sm/6 text-quiet">Websites for small and medium businesses</p>
-            <h1 className="mt-3 text-balance text-5xl font-semibold tracking-tight md:text-6xl">Let’s help you build one</h1>
-            <p className="mt-4 max-w-xl text-lg text-quiet">A clear website that looks good on every phone and makes it easy for people to contact you. See what we built for ourselves.</p>
+            <p className="inline-flex max-w-[17.5rem] items-center gap-2.5 rounded-3xl bg-foreground/5 px-4 py-1.5 text-[0.8rem] font-medium ring-1 ring-inset ring-foreground/15 sm:max-w-none sm:text-sm">
+              <span className="h-2 w-2 flex-none rounded-full bg-[#C9A227]" />Websites for dental practices in Dubai, the UAE and Saudi Arabia
+            </p>
+            <h1 className="mt-6 text-balance text-5xl font-semibold leading-[1.02] tracking-tight md:text-6xl">Before they call you, <span className="font-accent font-medium italic text-primary">they look you up.</span></h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-quiet">A patient thinking about braces or implants opens your website on their phone. If it doesn’t feel right, they close it, and you never know they were there. We build the one that shows them why they can trust you, and makes it easy to ask.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-14 px-8 text-base font-semibold"><a href={whatsapp(ASK)} target="_blank" rel="noopener noreferrer">Start on WhatsApp</a></Button>
-              <Button asChild size="lg" variant="outline" className="h-14 px-8 text-base"><a href="#our-websites">See our websites</a></Button>
+              <Button asChild size="lg" variant="outline" className="h-14 px-8 text-base"><a href="#price">See the Three Websites</a></Button>
             </div>
           </div>
-          <div className="min-w-0"><Screens {...websites[0]} first /></div>
+          <figure className="min-w-0"><Screens {...websites[0]} first /><figcaption className="mt-4 text-sm text-quiet">Our own website, on a computer and on a phone.</figcaption></figure>
+        </div>
+      </section>
+
+      <section className="py-16 md:py-24">
+        <div className="container mx-auto max-w-6xl px-6">
+          <header className="mx-auto max-w-3xl text-center">
+            <h2 className={heading}>The patients you never hear about</h2>
+            <p className="mt-4 text-lg text-muted-foreground">Nobody calls to say your website put them off. They just ask someone else.</p>
+            <SmileWire className="mt-6" />
+          </header>
+          <ul className="mt-10 grid gap-6 md:grid-cols-3">
+            {quietLosses.map((loss, i) => {
+              const Icon = lossIcons[i];
+              return (
+                <li key={loss.title} className="glow rounded-3xl border border-border bg-card p-6 sm:p-8">
+                  <span className="grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="h-6 w-6" aria-hidden="true" /></span>
+                  <h3 className="mt-5 text-2xl font-semibold leading-tight">{loss.title}</h3>
+                  <p className="mt-3 text-muted-foreground">{loss.text}</p>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-10 text-center text-lg">Every website below puts all three right.</p>
+        </div>
+      </section>
+
+      <section id="price" className="scroll-mt-16 border-y border-border bg-muted/40 py-16 md:py-24">
+        <div className="container mx-auto max-w-6xl px-6">
+          <h2 className={heading}>Three websites for your practice</h2>
+          <p className="mt-4 max-w-2xl text-lg text-muted-foreground">Everyone pays the same price, in US dollars.</p>
+          <div className="mt-10 grid gap-6 lg:grid-cols-3 lg:grid-rows-[repeat(5,auto)] lg:gap-y-0">
+            {offers.map((offer) => (
+              <article key={offer.key} className={cn('glow flex flex-col rounded-3xl bg-card p-6 sm:p-8 lg:row-span-5 lg:grid lg:grid-rows-subgrid', offer.main ? 'border-2 border-[#C9A227]' : 'border border-border')}>
+                <h3 className="font-sans text-base font-semibold text-primary">{offer.name}</h3>
+                <div className="mt-3">
+                  <p className="font-display text-3xl font-semibold leading-tight">{offer.hook}</p>
+                  <p className="mt-3 text-muted-foreground">{offer.bestFor}</p>
+                </div>
+                <div className="mt-6">
+                  <p className="font-display text-5xl font-semibold lining-nums leading-none">{offer.price}</p>
+                  <p className="mt-3 text-sm text-muted-foreground">{offer.time}, once we have what we need from you</p>
+                </div>
+                <div className="mt-6 border-t border-border pt-6">
+                  {offer.plus && <p className="mb-4 text-sm font-semibold">{offer.plus}</p>}
+                  <Ticks items={offer.includes} />
+                </div>
+                <div className="mt-auto pt-8">
+                  {offer.note && <p className="mb-4 text-sm text-muted-foreground">{offer.note}</p>}
+                  <Button asChild size="lg" variant={offer.main ? 'default' : 'outline'} className="w-full"><a href={whatsapp(offer.ask)} target="_blank" rel="noopener noreferrer">Ask for This Website</a></Button>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="mx-auto mt-8 max-w-3xl text-center text-muted-foreground">Each website has set limits, such as how many pages you get. <a href="#compare" className="font-semibold text-primary underline underline-offset-4">See exactly what’s in each one</a></p>
+          <article className="glow mt-8 flex flex-col items-start gap-5 rounded-3xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:p-8">
+            <div className="flex-grow">
+              <h3 className="text-2xl font-semibold">Free with a package or workshop</h3>
+              <p className="mt-2 max-w-3xl text-muted-foreground">Any package or workshop of {giftFrom} comes with a one-page website as our gift, like the Landing Page. Patients see your smiles before they ever call. One for each practice.</p>
+            </div>
+            <Button asChild size="lg" variant="outline" className="flex-shrink-0"><Link href="/pricing">See the Packages</Link></Button>
+          </article>
+
+          <div id="compare" className="mt-16 scroll-mt-24">
+            <h3 className="text-3xl font-semibold tracking-tight sm:text-4xl">What’s in each one</h3>
+            <p className="mt-3 max-w-2xl text-lg text-muted-foreground">The exact limits, side by side, so you know what you’re paying for.</p>
+            <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
+              <table className="w-full table-fixed border-collapse text-xs sm:text-sm md:text-base">
+                <thead><tr className="border-b border-border"><th scope="col" className="w-[34%] p-3 text-left font-semibold sm:p-4">What you get</th>{offers.map((offer) => <th key={offer.key} scope="col" className={cn('px-1.5 py-4 text-center font-semibold sm:px-4', offer.main && 'bg-primary/10 text-primary')}>{offer.name}</th>)}</tr></thead>
+                <tbody>
+                  {compareSites.map(([name, ...values]) => (
+                    <tr key={name} className="border-b border-border last:border-0">
+                      <th scope="row" className="p-3 text-left font-medium sm:p-4">{name}</th>
+                      {values.map((value, i) => <td key={offers[i].key} className={cn('px-1.5 py-3 text-center sm:p-4', offers[i].main && 'bg-primary/5')}><Cell value={value} /></td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="client-prices" className="mt-16 scroll-mt-24">
+            <h3 className="text-3xl font-semibold tracking-tight sm:text-4xl">Our clients pay less</h3>
+            <p className="mt-3 max-w-2xl text-lg text-muted-foreground">Bought a workshop or a package from us? You don’t pay the full price for a bigger website.</p>
+            <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
+              <table className="w-full table-fixed border-collapse text-sm sm:text-base">
+                <thead><tr className="border-b border-border"><th scope="col" className="w-[38%] p-3 sm:w-[42%] text-left font-semibold sm:p-4">Who it’s for</th>{(['site-full', 'site-crm'] as const).map((key) => <th key={key} scope="col" className="p-3 text-right font-semibold sm:p-4">{offers.find((offer) => offer.key === key)!.name}</th>)}</tr></thead>
+                <tbody>
+                  {clientPrices.map((row) => (
+                    <tr key={row.who} className="border-b border-border last:border-0">
+                      <th scope="row" className="p-3 text-left font-normal [hyphens:auto] [overflow-wrap:anywhere] sm:p-4">{row.who}</th>
+                      {row.prices.map((p) => <td key={p.site} className="p-3 text-right sm:p-4"><span className={cn('block text-sm tabular-nums sm:text-lg', p.off > 0 && 'font-semibold text-primary')}>{p.price}</span>{p.off > 0 && <span className="block text-xs text-muted-foreground sm:text-sm">{p.off}% off</span>}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-4 max-w-3xl text-sm text-muted-foreground">{discountRule}</p>
+          </div>
+          <p className="mx-auto mt-10 max-w-3xl text-center text-sm text-muted-foreground">Your web address, hosting and later changes are separate. We agree what’s included, the price and the date in writing before any work starts.</p>
         </div>
       </section>
 
       <section id="our-websites" className="scroll-mt-16 py-16 md:py-24">
         <div className="container mx-auto max-w-6xl px-6">
-          <h2 className={heading}>Websites we’ve built</h2>
-          <p className="mt-4 max-w-2xl text-lg text-muted-foreground">Open one, try it on your phone, and decide if you’d like us to build yours.</p>
+          <h2 className={heading}>Judge our work on your own phone</h2>
+          <p className="mt-4 max-w-2xl text-lg text-muted-foreground">This one is ours, not a dental practice’s. Open it the way a patient would open yours, and decide if you’d like us to build it.</p>
           <div className="mt-10 space-y-8">
             {websites.map((site) => (
               <article key={site.address} className="glow grid gap-8 rounded-3xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-12">
@@ -77,63 +192,13 @@ const WebsitesPage = () => (
         </div>
       </section>
 
-      <section id="price" className="scroll-mt-16 border-y border-border bg-muted/40 py-16 md:py-24">
-        <div className="container mx-auto max-w-6xl px-6">
-          <h2 className={heading}>Three websites to choose from</h2>
-          <p className="mt-4 max-w-2xl text-lg text-muted-foreground">One price for everyone, wherever you live. If your business is in Nigeria, you pay the same price in naira.</p>
-          <div className="mt-10 grid gap-6 lg:grid-cols-3">
-            {offers.map((offer) => (
-              <article key={offer.key} className={cn('glow flex flex-col rounded-3xl bg-card p-6 sm:p-8', offer.main ? 'border-2 border-[#C9A227]' : 'border border-border')}>
-                <h3 className="text-2xl font-semibold">{offer.name}</h3>
-                <p className="mt-2 text-muted-foreground lg:min-h-12">{offer.bestFor}</p>
-                <p className="mt-5 font-display text-5xl font-semibold lining-nums leading-none">{offer.price}</p>
-                <p className="mb-6 mt-3 text-sm text-muted-foreground">{offer.time}, once we have what we need from you</p>
-                {offer.plus && <p className="mb-4 text-sm font-semibold">{offer.plus}</p>}
-                <Ticks items={offer.includes} />
-                <div className="mt-auto pt-8">
-                  {offer.note && <p className="mb-4 text-sm text-muted-foreground">{offer.note}</p>}
-                  <Button asChild size="lg" variant={offer.main ? 'default' : 'outline'} className="w-full"><a href={whatsapp(offer.ask)} target="_blank" rel="noopener noreferrer">Ask for This Website</a></Button>
-                </div>
-              </article>
-            ))}
-          </div>
-          <article className="glow mt-6 flex flex-col items-start gap-5 rounded-3xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:p-8">
-            <div className="flex-grow">
-              <h3 className="text-2xl font-semibold">Free with a package or workshop</h3>
-              <p className="mt-2 max-w-3xl text-muted-foreground">Any package or workshop of {giftFrom} comes with a one-page website as our gift, like the Landing Page. One for each business.</p>
-            </div>
-            <Button asChild size="lg" variant="outline" className="flex-shrink-0"><Link href="/pricing">See the Packages</Link></Button>
-          </article>
-
-          <div id="client-prices" className="mt-16 scroll-mt-24">
-            <h3 className="text-3xl font-semibold tracking-tight sm:text-4xl">Our clients pay less</h3>
-            <p className="mt-3 max-w-2xl text-lg text-muted-foreground">Bought a workshop or a package from us? Here’s your price.</p>
-            <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
-              <table className="w-full table-fixed border-collapse text-sm sm:text-base">
-                <thead><tr className="border-b border-border"><th scope="col" className="w-[38%] p-3 sm:w-[42%] text-left font-semibold sm:p-4">Who it’s for</th>{(['site-full', 'site-crm'] as const).map((key) => <th key={key} scope="col" className="p-3 text-right font-semibold sm:p-4">{offers.find((offer) => offer.key === key)!.name}</th>)}</tr></thead>
-                <tbody>
-                  {clientPrices.map((row) => (
-                    <tr key={row.who} className="border-b border-border last:border-0">
-                      <th scope="row" className="p-3 text-left font-normal sm:p-4">{row.who}</th>
-                      {row.prices.map((p) => <td key={p.site} className="p-3 text-right sm:p-4"><span className={cn('block text-sm tabular-nums sm:text-lg', p.off > 0 && 'font-semibold text-primary')}>{p.price}</span>{p.off > 0 && <span className="block text-xs text-muted-foreground sm:text-sm">{p.off}% off</span>}</td>)}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-4 max-w-3xl text-sm text-muted-foreground">{discountRule}</p>
-          </div>
-          <p className="mx-auto mt-10 max-w-3xl text-center text-sm text-muted-foreground">Your web address, hosting and later changes are separate. We agree what’s included, the price and the date in writing before any work starts.</p>
-        </div>
-      </section>
-
       <section className="py-16 md:py-24">
         <div className="container mx-auto max-w-6xl px-6">
           <h2 className={heading}>How it works</h2>
-          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="relative mt-10 grid gap-8 before:absolute before:left-0 before:right-1/4 before:top-[1.4rem] before:hidden before:h-[3px] before:rounded-full before:bg-gradient-to-r before:from-[#8C6F14] before:via-[#F0D98A] before:to-[#A8861B] sm:grid-cols-2 lg:grid-cols-4 lg:before:block">
             {steps.map((step, i) => (
               <li key={step.title}>
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-[#C9A227] font-display text-2xl font-semibold lining-nums text-[#0F1B2D]" aria-hidden="true">{i + 1}</span>
+                <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-[#C9A227] ring-8 ring-background font-display text-2xl font-semibold lining-nums text-[#0F1B2D]" aria-hidden="true">{i + 1}</span>
                 <h3 className="mt-4 text-2xl font-semibold leading-tight">{step.title}</h3>
                 <p className="mt-2 text-muted-foreground">{step.text}</p>
               </li>
@@ -145,7 +210,7 @@ const WebsitesPage = () => (
       <section className="top-band relative overflow-hidden py-16">
         <div className="container mx-auto max-w-4xl px-6 text-center">
           <h2 className={heading}>Already have a website?</h2>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-quiet">Type your address and see what a new customer would notice, and what to fix first. It’s free.</p>
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-quiet">See it the way a new patient does. Type your address to find out what they’d notice, and what to fix first. It’s free.</p>
           <Button asChild size="lg" className="mt-8 h-14 px-8 text-base font-semibold"><a href="/website-check">Check My Website Free</a></Button>
         </div>
       </section>
