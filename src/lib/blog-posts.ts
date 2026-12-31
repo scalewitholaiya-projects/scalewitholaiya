@@ -1,6 +1,7 @@
 import { collection, getDocs, doc, getDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { aiInBusinessPost } from '@/content/ai-in-business';
+import { dentalArticles } from '@/content/dental-articles';
 
 export type BlogPost = {
     slug: string;
@@ -14,7 +15,7 @@ export type BlogPost = {
 };
 
 // Articles kept in the website itself. A post saved in the admin with the same slug takes over.
-const builtInPosts: BlogPost[] = [aiInBusinessPost];
+const builtInPosts: BlogPost[] = [...dentalArticles, aiInBusinessPost];
 
 const withBuiltIn = (posts: BlogPost[]) => [...posts, ...builtInPosts.filter(b => !posts.some(p => p.slug === b.slug))]
     // Sort by date, most recent first

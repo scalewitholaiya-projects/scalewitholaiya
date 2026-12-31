@@ -37,7 +37,7 @@ const Blog = () => {
                 <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                     <header className="mx-auto max-w-3xl text-center">
                         <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">From the AI Journal</h2>
-                        <p className="mt-3 text-muted-foreground">Plain-English articles on how AI is changing the way businesses work.</p>
+                        <p className="mt-3 text-muted-foreground">Short, plain-English reads for dental practice owners on answering enquiries, following up and using AI with care.</p>
                     </header>
                     <div className="mt-16 max-w-7xl mx-auto">
                         {loading ? (
