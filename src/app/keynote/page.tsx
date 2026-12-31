@@ -42,19 +42,19 @@ const KeynotePage = async () => {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow">
-        <section className="dark overflow-hidden bg-[#0F1B2D] text-white">
+        <section className="top-band overflow-hidden">
           <div className="container mx-auto grid items-center gap-12 px-6 pb-16 pt-28 md:pb-20 lg:min-h-[46rem] lg:grid-cols-2 lg:gap-8">
             <div className="min-w-0">
-              <p className="text-sm/6 text-[#B9C4D0]">{content.subtitle}</p>
+              <p className="text-sm/6 text-quiet">{content.subtitle}</p>
               <h1 className="mt-3 text-balance text-5xl font-semibold tracking-tight md:text-6xl">{content.title}</h1>
-              <p className="mt-4 max-w-xl text-lg text-[#B9C4D0]">{content.description}</p>
+              <p className="mt-4 max-w-xl text-lg text-quiet">{content.description}</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button asChild size="lg" className="h-14 px-8 text-base font-semibold"><a href="#plan">Plan your session</a></Button>
                 <Button asChild size="lg" variant="outline" className="h-14 px-8 text-base"><a href="#topics">See the topics</a></Button>
               </div>
               <div className="mt-8 flex items-center gap-4">
                 <Image src="/images/about-smile.jpg" alt="Ismail Olaiya smiling" width={72} height={72} className="h-[4.5rem] w-[4.5rem] rounded-full border-2 border-[#C9A227] object-cover object-top" />
-                <p><span className="block font-semibold">Ismail Olaiya</span><span className="text-[#B9C4D0]">Business strategist, Lagos</span></p>
+                <p><span className="block font-semibold">Ismail Olaiya</span><span className="text-quiet">Business strategist, Lagos</span></p>
               </div>
             </div>
             <div className="min-w-0"><SpeakingStage /></div>
@@ -104,11 +104,11 @@ const KeynotePage = async () => {
           </div>
         </section>
 
-        <section id="plan" className="dark relative scroll-mt-16 overflow-hidden bg-[#0F1B2D] py-16 text-white md:py-24">
+        <section id="plan" className="top-band relative scroll-mt-16 overflow-hidden py-16 md:py-24">
           <div className="hero-glow" aria-hidden="true" />
           <div className="container relative mx-auto max-w-6xl px-6">
             <h2 className={heading}>Plan your session</h2>
-            <p className="mb-10 mt-4 text-lg text-[#B9C4D0]">{content.priceInfo}</p>
+            <p className="mb-10 mt-4 text-lg text-quiet">{content.priceInfo}</p>
             <SessionPlanner />
           </div>
         </section>

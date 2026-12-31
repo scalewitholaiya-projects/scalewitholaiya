@@ -62,20 +62,20 @@ const Footer = () => {
     }
 
   return (
-    <footer className="dark relative bg-[#0B1422] border-border border-t pt-24 pb-12 overflow-hidden">
-      <BrandMark className="pointer-events-none absolute -bottom-24 -right-16 h-[28rem] w-auto text-[#121E33]" arrowClassName="fill-[#17263F]" title="" />
+    <footer className="relative bg-[#F1F8F5] dark:bg-[#0B1422] border-border border-t pt-24 pb-12 overflow-hidden">
+      <BrandMark className="pointer-events-none absolute -bottom-24 -right-16 h-[28rem] w-auto text-[#E3EFEB] dark:text-[#121E33]" arrowClassName="fill-[#D3E6E0] dark:fill-[#17263F]" title="" />
       <div className="relative container mx-auto px-6 z-10">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-12 gap-8">
             <div className="col-span-2 md:col-span-4">
               <div className="flex items-center gap-3 mb-4">
-                <BrandLogo className="h-14 w-auto text-[#FAF8F3]" arrowClassName="fill-[#C9A227]" />
+                <BrandLogo className="h-14 w-auto text-foreground" />
               </div>
-              <p className="mb-2 max-w-md font-display text-xl font-semibold text-[#FAF8F3]">Practical AI. <span className="font-medium italic text-[#C9A227]">Principled growth.</span></p>
-              <p className="text-[#B9C4D0] max-w-md mb-6 text-sm">AI systems for private dental practices in Dubai, the UAE and Saudi Arabia, so every braces, aligner and implant enquiry gets a quick answer and a follow-up.</p>
+              <p className="mb-2 max-w-md font-display text-xl font-semibold text-foreground">Practical AI. <span className="font-medium italic text-primary">Principled growth.</span></p>
+              <p className="text-quiet max-w-md mb-6 text-sm">AI systems for private dental practices in Dubai, the UAE and Saudi Arabia, so every braces, aligner and implant enquiry gets a quick answer and a follow-up.</p>
                <div className="flex flex-wrap gap-4">
                     {socials.map(({ name, href, icon: Icon }) => (
-                        <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="text-[#B9C4D0] hover:text-primary transition">
+                        <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="text-quiet hover:text-primary transition">
                             {Icon ? <Icon className="size-5" aria-hidden="true" /> : <Image src="/images/tiktok.svg" alt="" width={20} height={20} className="filter-white" />}
                         </a>
                     ))}
@@ -83,40 +83,40 @@ const Footer = () => {
             </div>
             
             <div className="col-span-1 md:col-span-2">
-              <h4 className="font-semibold text-white mb-4">Company</h4>
+              <h4 className="font-semibold text-foreground mb-4">Company</h4>
               <nav className="flex flex-col gap-3" aria-label="Company">
-                <Link href="/about" className="footer-link text-[#B9C4D0] hover:text-primary transition">About Me</Link>
-                <Link href="/#process" className="footer-link text-[#B9C4D0] hover:text-primary transition">My Process</Link>
-                <Link href="/keynote" className="footer-link text-[#B9C4D0] hover:text-primary transition">Speaking</Link>
-                <Link href="/#contact" className="footer-link text-[#B9C4D0] hover:text-primary transition">Contact</Link>
+                <Link href="/about" className="footer-link text-quiet hover:text-primary transition">About Me</Link>
+                <Link href="/#process" className="footer-link text-quiet hover:text-primary transition">My Process</Link>
+                <Link href="/keynote" className="footer-link text-quiet hover:text-primary transition">Speaking</Link>
+                <Link href="/#contact" className="footer-link text-quiet hover:text-primary transition">Contact</Link>
               </nav>
             </div>
              <div className="col-span-1 md:col-span-2">
-              <h4 className="font-semibold text-white mb-4">Services</h4>
+              <h4 className="font-semibold text-foreground mb-4">Services</h4>
               <nav className="flex flex-col gap-3" aria-label="Services">
-                <Link href="/pricing" className="footer-link text-[#B9C4D0] hover:text-primary transition">All Services &amp; Pricing</Link>
-                <Link href="/#services" className="footer-link text-[#B9C4D0] hover:text-primary transition">AI Growth Audit</Link>
-                <Link href="/#services" className="footer-link text-[#B9C4D0] hover:text-primary transition">AI Business Growth Engine</Link>
-                <Link href="/#services" className="footer-link text-[#B9C4D0] hover:text-primary transition">Managed AI Services</Link>
-                <Link href="/#services" className="footer-link text-[#B9C4D0] hover:text-primary transition">AI Training &amp; Workshops</Link>
-                <Link href="/build-my-brand" className="footer-link text-[#B9C4D0] hover:text-primary transition">Build My Brand</Link>
-                <Link href="/websites" className="footer-link text-[#B9C4D0] hover:text-primary transition">Websites</Link>
-                <Link href="/events" className="footer-link text-[#B9C4D0] hover:text-primary transition">Events</Link>
+                <Link href="/pricing" className="footer-link text-quiet hover:text-primary transition">All Services &amp; Pricing</Link>
+                <Link href="/#services" className="footer-link text-quiet hover:text-primary transition">AI Growth Audit</Link>
+                <Link href="/#services" className="footer-link text-quiet hover:text-primary transition">AI Business Growth Engine</Link>
+                <Link href="/#services" className="footer-link text-quiet hover:text-primary transition">Managed AI Services</Link>
+                <Link href="/#services" className="footer-link text-quiet hover:text-primary transition">AI Training &amp; Workshops</Link>
+                <Link href="/build-my-brand" className="footer-link text-quiet hover:text-primary transition">Build My Brand</Link>
+                <Link href="/websites" className="footer-link text-quiet hover:text-primary transition">Websites</Link>
+                <Link href="/events" className="footer-link text-quiet hover:text-primary transition">Events</Link>
               </nav>
             </div>
              <div className="col-span-1 md:col-span-2">
-              <h4 className="font-semibold text-white mb-4">Resources</h4>
+              <h4 className="font-semibold text-foreground mb-4">Resources</h4>
               <nav className="flex flex-col gap-3" aria-label="Resources">
-                <Link href="/#blog" className="footer-link text-[#B9C4D0] hover:text-primary transition">AI Journal</Link>
-                <Link href="/shop" className="footer-link text-[#B9C4D0] hover:text-primary transition">Free Resources</Link>
-                <Link href="/diary" className="footer-link text-[#B9C4D0] hover:text-primary transition">Diary</Link>
-                <Link href="/#faq" className="footer-link text-[#B9C4D0] hover:text-primary transition">FAQs</Link>
+                <Link href="/#blog" className="footer-link text-quiet hover:text-primary transition">AI Journal</Link>
+                <Link href="/shop" className="footer-link text-quiet hover:text-primary transition">Free Resources</Link>
+                <Link href="/diary" className="footer-link text-quiet hover:text-primary transition">Diary</Link>
+                <Link href="/#faq" className="footer-link text-quiet hover:text-primary transition">FAQs</Link>
               </nav>
             </div>
 
             <div className="col-span-2 md:col-span-2">
-              <h4 className="font-semibold text-white mb-4">Newsletter</h4>
-              <p className="text-[#B9C4D0] mb-4 text-sm">Practical AI ideas for your practice. No spam.</p>
+              <h4 className="font-semibold text-foreground mb-4">Newsletter</h4>
+              <p className="text-quiet mb-4 text-sm">Practical AI ideas for your practice. No spam.</p>
                 <form onSubmit={handleSubscribe} className="space-y-3">
                     <input 
                         type="email" 
@@ -124,7 +124,7 @@ const Footer = () => {
                         aria-label="Your email address"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="h-11 w-full rounded-md bg-white/5 border-border text-sm px-3 text-white placeholder:text-[#B9C4D0]/60"
+                        className="h-11 w-full rounded-md border border-border bg-white px-3 text-sm text-foreground placeholder:text-foreground/50 dark:border-0 dark:bg-white/5"
                         required
                     />
                     <Button type="submit" className="h-11 w-full" disabled={loading}>
@@ -134,15 +134,15 @@ const Footer = () => {
             </div>
           </div>
           <div className="mt-20 border-t border-border pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-sm text-[#B9C4D0]">&copy; {new Date().getFullYear()} Scale with Olaiya. All Rights Reserved.</p>
+            <p className="text-sm text-quiet">&copy; {new Date().getFullYear()} Scale with Olaiya. All Rights Reserved.</p>
             <div className="flex items-center gap-4">
-                <Link href="/privacy-policy" className="text-sm text-[#B9C4D0] hover:text-primary">Privacy Policy</Link>
-                <Link href="/terms" className="text-sm text-[#B9C4D0] hover:text-primary">Terms of Service</Link>
+                <Link href="/privacy-policy" className="text-sm text-quiet hover:text-primary">Privacy Policy</Link>
+                <Link href="/terms" className="text-sm text-quiet hover:text-primary">Terms of Service</Link>
             </div>
           </div>
         </div>
         <style jsx>{`
-            .filter-white {
+            :global(.dark) .filter-white {
                 filter: brightness(0) invert(1);
             }
         `}</style>

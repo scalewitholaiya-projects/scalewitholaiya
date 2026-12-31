@@ -22,9 +22,9 @@ export const Thinkers = () => {
         <div className="mind-3d-plane">
           <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden="true">
             <circle cx="50" cy="50" r="38.5" fill="none" stroke="#C9A227" strokeOpacity="0.35" strokeWidth="0.4" strokeDasharray="1.5 1.5" />
-            {people.map((p, i) => { const { x, y } = place(i); return <line key={p.name} x1={x} y1={y} x2="50" y2="50" stroke={i === active ? '#C9A227' : '#3A5068'} strokeWidth={i === active ? 0.9 : 0.4} className={i === active ? 'mind-line' : ''} />; })}
+            {people.map((p, i) => { const { x, y } = place(i); return <line key={p.name} x1={x} y1={y} x2="50" y2="50" stroke={i === active ? '#C9A227' : 'var(--mind-line)'} strokeWidth={i === active ? 0.9 : 0.4} className={i === active ? 'mind-line' : ''} />; })}
           </svg>
-          <span className="mind-3d-core" aria-hidden="true"><BrandMark className="h-12 w-auto text-[#FAF8F3] sm:h-14" arrowClassName="fill-[#C9A227]" title="" /></span>
+          <span className="mind-3d-core" aria-hidden="true"><BrandMark className="h-12 w-auto text-foreground sm:h-14" arrowClassName="fill-primary" title="" /></span>
           {people.map((p, i) => {
             const { x, y } = place(i);
             return (
@@ -36,9 +36,9 @@ export const Thinkers = () => {
         </div>
       </div>
       <div key={active} className="mind-3d-words min-h-[17rem]">
-        <p className="text-sm font-semibold uppercase tracking-widest text-[#C9A227]">{person.field}</p>
+        <p className="text-sm font-semibold uppercase tracking-widest text-primary">{person.field}</p>
         <h3 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">{person.name}</h3>
-        <p className="mt-4 text-xl leading-relaxed text-[#D5DCE4]">{person.lesson}</p>
+        <p className="mt-4 text-xl leading-relaxed text-soft">{person.lesson}</p>
         {person.took.length > 0 && <ul className="mt-6 flex flex-wrap gap-2" aria-label="What I took">{person.took.map((t) => <li key={t} className="rounded-full border border-[#C9A227]/50 bg-[#C9A227]/10 px-4 py-2 text-sm font-medium">{t}</li>)}</ul>}
       </div>
     </div>

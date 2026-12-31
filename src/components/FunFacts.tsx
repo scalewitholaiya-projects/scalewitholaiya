@@ -46,12 +46,12 @@ const FunFacts = () => {
                     {facts.map((fact, index) => (
                         <Dialog key={fact.title}>
                             <DialogTrigger asChild>
-                                <button type="button" className={`group relative h-96 w-full overflow-hidden rounded-2xl border border-white/10 text-left shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary anim d-${index + 1}`}>
+                                <button type="button" className={`group relative h-96 w-full overflow-hidden rounded-2xl border border-border text-left dark:border-white/10 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary anim d-${index + 1}`}>
                                     <fact.Art />
-                                    <span className="absolute inset-0 bg-gradient-to-t from-[#0F1B2D] via-[#0F1B2D]/30 via-35% to-transparent" />
+                                    <span className="absolute inset-0 bg-gradient-to-t from-white via-white/40 dark:from-[#0F1B2D] dark:via-[#0F1B2D]/30 via-35% to-transparent" />
                                     <span className="absolute inset-x-0 bottom-0 p-6">
-                                        <span className="block font-display text-2xl font-semibold leading-tight text-[#FAF8F3]">{fact.title}</span>
-                                        <span className="mt-2 block text-sm font-medium text-[#C9A227]">Read more</span>
+                                        <span className="block font-display text-2xl font-semibold leading-tight text-foreground">{fact.title}</span>
+                                        <span className="mt-2 block text-sm font-medium text-primary">Read more</span>
                                     </span>
                                 </button>
                             </DialogTrigger>

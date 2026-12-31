@@ -35,10 +35,10 @@ const AiNews = () => {
               <span className="text-muted-foreground">{new Date(story.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Lagos' })}</span>
             </p>
           </div>
-          <div className="flex flex-col bg-[#0F1B2D] p-6 text-[#FAF8F3] sm:p-9">
-            <p className="flex items-center gap-2 text-sm font-semibold text-[#C9A227]"><Lightbulb className="h-5 w-5" aria-hidden="true" />Now ask yourself</p>
+          <div className="flex flex-col bg-primary/10 p-6 text-foreground dark:bg-[#0F1B2D] sm:p-9">
+            <p className="flex items-center gap-2 text-sm font-semibold text-primary"><Lightbulb className="h-5 w-5" aria-hidden="true" />Now ask yourself</p>
             <p className="mt-4 text-lg leading-relaxed">{challenge.ask}</p>
-            <a href={challenge.href} className="mt-auto inline-flex min-h-11 items-center gap-2 pt-6 font-semibold text-[#C9A227] hover:underline">{challenge.tool}<ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
+            <a href={challenge.href} className="mt-auto inline-flex min-h-11 items-center gap-2 pt-6 font-semibold text-primary hover:underline">{challenge.tool}<ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
           </div>
         </div>
       </div>

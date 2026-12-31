@@ -4,6 +4,7 @@ import type { PointerEvent } from 'react';
 import Link from 'next/link';
 import { Gem, MessageSquareQuote, Scale, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { AlignerShape } from './dental/Drawings';
 import { useAutoStep } from '@/hooks/use-auto-step';
 import { cn } from '@/lib/utils';
 
@@ -16,7 +17,7 @@ const principles = [
 ];
 const COUNT = principles.length;
 
-/** How we work: four principles as a glass stack. Choosing one lifts its layer. */
+/** How we work: four principles as a set of clear aligners, one tray on another. Choosing one lifts its tray. */
 const Vision = () => {
   const { ref, step, choose } = useAutoStep<HTMLDivElement>(3600);
   const active = step % COUNT;
@@ -34,11 +35,17 @@ const Vision = () => {
       <div ref={ref} className="container mx-auto grid max-w-7xl items-center gap-10 px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
         <div className="stack-3d order-last lg:order-first" aria-hidden="true" onPointerMove={lean} onPointerLeave={rest}>
           <div className="stack-3d-beam" />
+          <AlignerShape id="tray" />
           <div className="stack-3d-body">
             <div className="stack-3d-base" />
             {principles.map((p, i) => (
               <button key={p.name} type="button" tabIndex={-1} onClick={() => choose(i)} className={cn('stack-3d-slab', active === i && 'is-on')} style={{ '--level': COUNT - 1 - i, '--lift': i < active ? 1.5 : i === active ? 0.75 : 0 } as React.CSSProperties}>
-                <p.icon />
+                <svg className="stack-3d-tray" viewBox="-40 -40 80 72">
+                  {[6, 5, 4, 3, 2, 1].map((n) => <use key={n} href="#tray" x="-40" y="-40" width="80" height="72" className="is-side" transform={`translate(${-0.2 * n} ${0.62 * n})`} />)}
+                  <use href="#tray" x="-40" y="-40" width="80" height="72" className="is-top" />
+                  <use href="#tray-teeth" x="-40" y="-40" width="80" height="72" className="is-teeth" />
+                </svg>
+                <p.icon className="stack-3d-icon" />
               </button>
             ))}
           </div>

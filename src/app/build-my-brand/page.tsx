@@ -41,14 +41,14 @@ const BuildMyBrandPage = () => (
   <div className="flex min-h-screen flex-col">
     <Header />
     <main className="flex-grow pt-16">
-      <section className="dark relative overflow-hidden bg-[#0F1B2D] text-foreground">
+      <section className="top-band relative overflow-hidden">
         <div className="hero-glow" aria-hidden="true" />
         <NetField />
         <div className="container relative mx-auto px-6 pb-14 pt-14 md:pb-16 md:pt-20">
           <div className="mx-auto max-w-6xl">
             <p className="font-medium text-primary">Build My Brand</p>
             <h1 className="mt-3 max-w-3xl text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">Tell us about your business. <span className="text-primary">We’ll build the brand.</span></h1>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[#B9C4D0]">Six short steps cover what a designer needs to know, from how you spell your name to what goes on your business card. Most questions are optional.</p>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-quiet">Six short steps cover what a designer needs to know, from how you spell your name to what goes on your business card. Most questions are optional.</p>
             <Button asChild size="lg" className="mt-8"><a href="#questions">Register my brand<ArrowDown /></a></Button>
           </div>
         </div>

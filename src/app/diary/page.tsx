@@ -12,19 +12,19 @@ const DiaryPage = () => (
   <div className="flex min-h-screen flex-col">
     <Header />
     <main className="flex-grow pt-16">
-      <section className="dark overflow-hidden bg-[#0F1B2D] text-foreground">
+      <section className="top-band overflow-hidden">
         <div className="container mx-auto grid items-center gap-10 px-6 py-14 md:py-20 lg:grid-cols-2 lg:gap-14">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-medium">
+            <p className="inline-flex items-center gap-2 rounded-full border border-foreground/20 px-4 py-2 text-sm font-medium">
               <span className="h-2 w-2 rounded-full bg-[#C9A227]" />Four new series coming soon
             </p>
             <h1 className="mt-6 text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">Diary of a Principled Strategist</h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#B9C4D0]">
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-quiet">
               Stories, lessons and conversations from my work helping businesses grow with practical AI.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Button asChild size="lg"><a href="#explore"><Play className="mr-2 h-4 w-4" aria-hidden="true" />Explore the Series</a></Button>
-              <Button asChild size="lg" variant="outline" className="border-white/60 bg-transparent text-white hover:bg-white hover:text-black">
+              <Button asChild size="lg" variant="outline" className="border-foreground/60 bg-transparent text-foreground hover:bg-foreground hover:text-background">
                 <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
               </Button>
             </div>
