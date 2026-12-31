@@ -98,7 +98,7 @@ const next = (path: string) => (state.seen ? '/summary' : path);
 /** One bar for the whole journey: you, your business, your sales, your jobs, your plan. */
 const steps = (n: number, part = 1) => h('div', { class: 'progress five', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map((i) => {
   const s = h('span', { class: i < n || (i === n && part === 1) ? 'done' : '' });
-  if (i === n && part < 1) s.style.background = `linear-gradient(90deg, var(--gold) ${part * 100}%, #33465f ${part * 100}%)`;
+  if (i === n && part < 1) s.style.background = `linear-gradient(90deg, var(--emerald) ${part * 100}%, var(--track) ${part * 100}%)`;
   return s;
 }));
 /** "Step 2 of 4: Compare" becomes "Your time · part 2 of 4 · Compare". */

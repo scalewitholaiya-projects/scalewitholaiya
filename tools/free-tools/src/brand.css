@@ -1,6 +1,6 @@
 /* Colours, type and proportions from the December 2026 brand guideline.
-   Ivory leads, navy carries the big moments, emerald is for actions, and gold
-   and mint appear only on navy. */
+   White leads, as on the rest of the website, with a soft gradient behind the big
+   moments. Navy is for words, emerald is for actions and gold is a small accent. */
 @font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 500 700; font-display: swap; size-adjust: 112%; src: url("/src/fonts/cormorant-garamond.woff2") format("woff2"); }
 @font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500 700; font-display: swap; size-adjust: 112%; src: url("/src/fonts/cormorant-garamond-italic.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 400 700; font-display: swap; src: url("/src/fonts/inter.woff2") format("woff2"); }
@@ -12,13 +12,16 @@
   --emerald: #0e7c66;
   --emerald-dark: #0a5f4e;
   --gold: #c9a227;
-  --ivory: #faf8f3;
-  --sand: #e3dfd4;
-  --sand-soft: #f0ede4;
+  --ivory: #f4f9f7;
+  --sand: #d8e5e1;
+  --sand-soft: #eef6f3;
   --slate: #536273;
   --mint: #7fd8be;
   --mist: #b9c4d0;
   --alert: #9a3412;
+  --panel: #eef6f3;
+  --track: #d3e4df;
+  --gold-ink: #7d630d;
   --display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --accent: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --text: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
