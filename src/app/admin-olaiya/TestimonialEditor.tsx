@@ -6,9 +6,8 @@ import { db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { topics, type Review } from '@/content/reviews';
+import { type Review } from '@/content/reviews';
 
 const blank = { name: '', title: '', quote: '', highlight: '', topics: [], rating: null, order: 0, hidden: false } satisfies Omit<Review, 'id'>;
 
@@ -45,10 +44,6 @@ const TestimonialEditor = ({ testimonial, onSave }: { testimonial?: Review | nul
       <div><label className={label} htmlFor="r-title">Role or business (you can leave this empty)</label><Input id="r-title" value={form.title} onChange={(e) => set({ title: e.target.value })} /></div>
       <div><label className={label} htmlFor="r-quote">Their exact words</label><Textarea id="r-quote" rows={6} value={form.quote} onChange={(e) => set({ quote: e.target.value })} /></div>
       <div><label className={label} htmlFor="r-highlight">Words to mark in gold (you can leave this empty)</label><Input id="r-highlight" value={form.highlight} onChange={(e) => set({ highlight: e.target.value })} /><p className={hint}>Copy a few words from the review above.</p></div>
-      <fieldset>
-        <legend className={label}>Which questions does it answer?</legend>
-        <div className="space-y-2">{topics.map((t) => <label key={t.id} className="flex items-center gap-2 text-sm"><Checkbox checked={form.topics.includes(t.id)} onCheckedChange={(on) => set({ topics: on ? [...form.topics, t.id] : form.topics.filter((x) => x !== t.id) })} />{t.question}</label>)}</div>
-      </fieldset>
       <div>
         <label className={label} htmlFor="r-rating">Stars they gave</label>
         <select id="r-rating" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={form.rating ?? ''} onChange={(e) => set({ rating: e.target.value ? Number(e.target.value) : null })}>

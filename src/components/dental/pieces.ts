@@ -1,5 +1,6 @@
-import { BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, CylinderGeometry, LatheGeometry, MathUtils, SphereGeometry, Vector2, Vector3 } from 'three';
+import { BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, CylinderGeometry, LatheGeometry, MathUtils, MeshPhysicalMaterial, SphereGeometry, Vector2, Vector3 } from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { onArch, REACH, TEETH, toothAt, type Tooth } from './arch';
 
 // The shapes for the 3D scene, all worked out here in millimetres. y runs from the gum line up to the biting edge.
@@ -92,20 +93,29 @@ export function alignerEdge(side: 1 | -1) {
 }
 
 const block = (w: number, h: number, d: number, x: number, y: number, z: number) => new BoxGeometry(w, h, d).translate(x, y, z);
-/** A brace bracket: a base, four wings, and a slot across the middle for the wire. */
-export const bracketGeometry = () => mergeGeometries([
-  block(3.5, 3.3, 0.7, 0, 0, 0.35),
-  ...[-1, 1].flatMap((x) => [-1, 1].map((y) => block(1.15, 1.35, 1.7, x * 1.02, y * 1.05, 1.3))),
-  ...[-1, 1].map((y) => block(3.1, 0.55, 0.9, 0, y * 0.72, 1.05)),
-])!;
+/** A brace bracket: a base, four wings, and a slot across the middle for the wire. Rounded for close views. */
+export const bracketGeometry = (round = false) => {
+  const part = (w: number, h: number, d: number, x: number, y: number, z: number) => (round ? new RoundedBoxGeometry(w, h, d, 3, Math.min(w, h, d) * 0.3).translate(x, y, z) : block(w, h, d, x, y, z));
+  const [wide, tall] = round ? [1.05, 1.15] : [1.15, 1.35];
+  return mergeGeometries([
+    part(round ? 3.1 : 3.5, round ? 2.9 : 3.3, 0.7, 0, 0, 0.35),
+    ...[-1, 1].flatMap((x) => [-1, 1].map((y) => part(wide, tall, 1.7, x * (round ? 0.9 : 1.02), y * (round ? 0.98 : 1.05), 1.3))),
+    ...[-1, 1].map((y) => part(round ? 2.6 : 3.1, 0.55, 0.9, 0, y * 0.72, 1.05)),
+  ])!;
+};
+
+/** How far forward the face of a tooth comes at a height, so a bracket can sit on it. */
+export function frontAt(shape: BufferGeometry, level: number): number {
+  const at = shape.getAttribute('position');
+  let out = 0;
+  for (let k = 0; k < at.count; k++) if (Math.abs(at.getX(k)) < 1 && Math.abs(at.getY(k) - level) < 1) out = Math.max(out, at.getZ(k));
+  return out;
+}
 
 /** Where the brackets sit, and the wire that runs through them. */
 export function bracketSpots(teeth: BufferGeometry[]) {
   const middle = TEETH.map((tooth, i) => {
-    const at = teeth[i].getAttribute('position');
-    const level = 5.5;
-    let out = 0;
-    for (let k = 0; k < at.count; k++) if (Math.abs(at.getX(k)) < 1 && Math.abs(at.getY(k) - level) < 1) out = Math.max(out, at.getZ(k));
+    const level = 5.5, out = frontAt(teeth[i], level);
     const p = onArch(tooth.at);
     return { place: new Vector3(p.x + p.nx * out, level, p.z + p.nz * out), turn: Math.atan2(p.nx, p.nz), nx: p.nx, nz: p.nz };
   });
@@ -132,3 +142,13 @@ export function implantGeometry(): BufferGeometry {
 }
 /** The gold piece that joins the implant to the crown. */
 export const abutmentGeometry = () => new LatheGeometry([[2.5, 0], [2.75, 0.5], [2.3, 1.4], [1.75, 4.6], [1.5, 5], [0, 5]].map(([x, y]) => new Vector2(x, y)), 48);
+
+/** White ceramic. On a white page each tooth is shaded a little at its edge, set by "edge", so its shape stays clear. */
+export function pearlMaterial() {
+  const pearl = new MeshPhysicalMaterial({ color: '#F4EFE4', roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.14 }), edge = { value: 0 };
+  pearl.onBeforeCompile = (shader) => {
+    shader.uniforms.edge = edge;
+    shader.fragmentShader = `uniform float edge;\n${shader.fragmentShader}`.replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, vec3(0.20, 0.42, 0.40), edge * pow(1.0 - abs(dot(normalize(vViewPosition), normalize(vNormal))), 2.2));\n#include <opaque_fragment>');
+  };
+  return { pearl, edge };
+}

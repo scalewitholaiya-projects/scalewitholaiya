@@ -1,4 +1,4 @@
-// The review wall. These came with the website. New ones, and any changes, are made in the admin under Testimonials.
+// The reviews. These came with the website. New ones, and any changes, are made in the admin under Testimonials.
 
 export type Topic = 'work' | 'clarity' | 'results' | 'trust';
 
@@ -9,19 +9,13 @@ export type Review = {
   quote: string;
   /** The words to pick out in gold. They must be in the review exactly. */
   highlight: string;
+  /** What it is about. Kept with the review, but the website no longer sorts by it. */
   topics: Topic[];
   /** Only the stars the person really gave. Empty for team members. */
   rating: number | null;
   order: number;
   hidden?: boolean;
 };
-
-export const topics: { id: Topic; question: string; short: string }[] = [
-  { id: 'results', question: 'Does it help the business?', short: 'Results' },
-  { id: 'clarity', question: 'Will things get clearer?', short: 'Clarity' },
-  { id: 'work', question: 'What is he like to work with?', short: 'Working together' },
-  { id: 'trust', question: 'Can I trust him?', short: 'Trust' },
-];
 
 export const siteReviews: Review[] = [
   {"id": "site-plushsteaddecor", "name": "PlushSteadDécor", "title": "Founder", "quote": "Working with Olaiya has been a game-changer for my business and I'm pleased with the progress we've made so far. If you're looking for a deen-conscious business strategist who can help you navigate the complexities of scaling your business, I strongly recommend Olaiya.", "highlight": "a game-changer for my business", "topics": ["results"], "rating": 5, "order": 10},

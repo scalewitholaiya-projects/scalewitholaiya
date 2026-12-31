@@ -6,7 +6,7 @@ import { deleteDoc, doc, setDoc } from 'firebase/firestore';
 import { Edit, Eye, EyeOff, Loader2, Plus, Trash2 } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { loadReviews } from '@/lib/reviews';
-import { siteReviews, topics, type Review } from '@/content/reviews';
+import { siteReviews, type Review } from '@/content/reviews';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -63,7 +63,7 @@ const AdminTestimonialsPage = () => {
               <CardHeader><CardTitle>{r.name}</CardTitle><CardDescription>{r.hidden ? 'Hidden from your website' : r.title}</CardDescription></CardHeader>
               <CardContent>
                 <p className="line-clamp-4 text-sm text-muted-foreground">“{r.quote}”</p>
-                <p className="mt-4 text-sm">{topics.filter((t) => r.topics.includes(t.id)).map((t) => t.short).join(', ') || 'No question chosen'}{r.rating ? ` · ${r.rating} stars` : ''}</p>
+                <p className="mt-4 text-sm">{r.rating ? `${r.rating} stars` : 'No stars given'}</p>
                 {record(r.id) && <p className={`mt-2 text-sm ${proofs?.get(r.id)?.down ? 'font-semibold text-red-700 dark:text-red-400' : 'text-muted-foreground'}`}>{record(r.id)}</p>}
               </CardContent>
               <CardFooter className="flex justify-end gap-2">
