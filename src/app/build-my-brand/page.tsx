@@ -7,7 +7,7 @@ import Header from '@/components/Header';
 import NetField from '@/components/NetField';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
-import { freeBrandingAnswer, giftFrom, kitCostAnswer, kits } from '@/content/brand-kits';
+import { freeBrandingAnswer, giftFrom, kitCostAnswer, kitTermsAnswer, kits } from '@/content/brand-kits';
 
 const description = 'Register your brand and answer six short steps about your business. We use your answers to design your logo, colours, fonts and everything you print or post.';
 export const metadata: Metadata = {
@@ -30,6 +30,7 @@ const kit = [
 ];
 const faqs = [
   ['What does it cost?', kitCostAnswer],
+  ['How do I pay for a kit, and how long does it take?', kitTermsAnswer],
   ['Can I get a brand kit for free?', freeBrandingAnswer],
   ['I don’t know what I want it to look like. Is that a problem?', 'No. Tell us about your customers and how you’d like to be described, and leave the design questions empty. Choosing the look is our job.'],
   ['I already have a logo. Can you work with it?', 'Yes. Choose “I have a brand and want a new look” or “I like my brand and need more made from it”, and tell us what should stay.'],
@@ -89,6 +90,7 @@ const BuildMyBrandPage = () => (
                   <p className="mt-2 text-muted-foreground">{k.bestFor}</p>
                   <p className="mt-5 font-display text-5xl font-semibold lining-nums leading-none">{k.price}</p>
                   <ul className="mt-6 space-y-3 border-t border-border pt-6">{k.includes.map((item) => <li key={item} className="flex items-start gap-3"><Check className="mt-1 h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" /><span>{item}</span></li>)}</ul>
+                  <p className="mt-6 text-muted-foreground">{k.terms}</p>
                 </article>
               ))}
             </div>
