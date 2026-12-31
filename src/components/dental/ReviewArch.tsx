@@ -136,7 +136,7 @@ const ReviewArch = ({ teeth, at, light, onReady }: Props) => {
 
     const tick = (time: number) => {
       timer = 0;
-      const more = draw(Math.min(Math.max(time - last, 0) / 1000, 0.05));
+      const more = draw(Math.min(Math.max(time - last, 0) / 1000, 0.12));
       last = time;
       if (more && !document.hidden) timer = requestAnimationFrame(tick);
     };
