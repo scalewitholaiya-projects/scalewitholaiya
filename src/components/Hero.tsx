@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
+import { useTheme } from 'next-themes';
 import { CalendarCheck, ClipboardList, Clock, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BOOKING_LINK } from '@/content/booking';
@@ -31,6 +32,7 @@ const icons = [
 const Hero = () => {
   const { ref, step, choose } = useAutoStep<HTMLDivElement>(4200);
   const [ready, setReady] = useState(false);
+  const { resolvedTheme } = useTheme();
   const active = ((step % COUNT) + COUNT) % COUNT;
   const job = jobs[active];
 
@@ -41,18 +43,18 @@ const Hero = () => {
   });
 
   return (
-    <section className="dark relative isolate overflow-hidden bg-[#0F1B2D] text-white">
+    <section className="top-band relative isolate overflow-hidden">
       <div className="hero-3d-light" aria-hidden="true" />
-      <BrandWord className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 mx-auto w-[96vw] translate-y-[12%] text-[rgba(250,248,243,0.035)]" />
+      <BrandWord className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 mx-auto w-[96vw] translate-y-[12%] text-foreground/[0.035]" />
       <div className="container mx-auto grid items-center gap-4 px-6 pb-14 pt-28 lg:min-h-[max(100svh,46rem)] lg:grid-cols-[1fr_1.1fr] lg:pb-16 lg:pt-24">
         <div className="hero-3d-words relative z-10 min-w-0">
-          <span className="inline-flex max-w-[17.5rem] items-center gap-2.5 rounded-3xl bg-white/5 px-4 py-1.5 text-[0.8rem] font-medium sm:max-w-none sm:text-sm ring-1 ring-inset ring-white/15">
+          <span className="inline-flex max-w-[17.5rem] items-center gap-2.5 rounded-3xl bg-foreground/5 px-4 py-1.5 text-[0.8rem] font-medium sm:max-w-none sm:text-sm ring-1 ring-inset ring-foreground/15">
             <span className="h-2 w-2 flex-none rounded-full bg-[#C9A227]" />For dental practice owners in Dubai, the UAE and Saudi Arabia
           </span>
           <h1 className="mt-6 text-[2.9rem] font-semibold leading-[0.98] sm:text-6xl xl:text-7xl">
-            Stop losing <span className="font-accent font-medium italic text-[#C9A227]">braces, aligner and implant</span> enquiries.
+            Stop losing <span className="font-accent font-medium italic text-primary">braces, aligner and implant</span> enquiries.
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#D5DCE4]">
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-soft">
             We set up a system in your practice that answers every braces, aligner and implant enquiry quickly, and follows up until they book or say no.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -60,22 +62,22 @@ const Hero = () => {
               <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer"><CalendarCheck className="h-5 w-5" aria-hidden="true" />Book a Growth Call</a>
             </Button>
           </div>
-          <p className="mt-8 font-display text-2xl font-semibold">Practical AI. <span className="font-accent font-medium italic text-[#C9A227]">Principled growth.</span></p>
+          <p className="mt-8 font-display text-2xl font-semibold">Practical AI. <span className="font-accent font-medium italic text-primary">Principled growth.</span></p>
         </div>
 
         <div ref={ref} className="relative min-w-0">
           <div className={cn('hero-3d', ready && 'is-ready')} aria-hidden="true">
             <SmileRow className="hero-3d-flat" />
-            <HeroScene step={step} icons={icons} onTurn={(by) => choose((now) => now + by)} onPick={goTo} onReady={() => setReady(true)} />
+            <HeroScene step={step} light={resolvedTheme !== 'dark'} icons={icons} onTurn={(by) => choose((now) => now + by)} onPick={goTo} onReady={() => setReady(true)} />
           </div>
           <div className="relative z-10 mx-auto max-w-md">
             <div key={active} className="hero-3d-caption min-h-[5.75rem] text-center">
               <p className="font-display text-3xl font-semibold">{job.title}</p>
-              <p className="mt-1 text-[#D5DCE4]">{job.text}</p>
+              <p className="mt-1 text-soft">{job.text}</p>
             </div>
-            <div className="mt-4 grid grid-cols-4 gap-1 rounded-full border border-white/15 bg-white/5 p-1 backdrop-blur" role="group" aria-label="See how AI helps at each step">
+            <div className="mt-4 grid grid-cols-4 gap-1 rounded-full border border-foreground/15 bg-foreground/5 p-1 backdrop-blur" role="group" aria-label="See how AI helps at each step">
               {jobs.map((j, i) => (
-                <button key={j.name} type="button" aria-pressed={active === i} onClick={() => goTo(i)} className={cn('flex min-h-11 items-center justify-center gap-1.5 rounded-full px-1 text-sm font-semibold transition-colors', active === i ? 'bg-[#C9A227] text-[#0F1B2D]' : 'text-[#D5DCE4] hover:bg-white/10')}>
+                <button key={j.name} type="button" aria-pressed={active === i} onClick={() => goTo(i)} className={cn('flex min-h-11 items-center justify-center gap-1.5 rounded-full px-1 text-sm font-semibold transition-colors', active === i ? 'bg-primary text-primary-foreground' : 'text-soft hover:bg-foreground/10')}>
                   <j.icon className="hidden h-4 w-4 sm:block" aria-hidden="true" />{j.name}
                 </button>
               ))}

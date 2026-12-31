@@ -64,7 +64,7 @@ const FlipCalendar = ({ next }: { next?: NextEvent }) => {
       </div>
       <div className="mt-4 flex flex-wrap justify-center gap-2" role="group" aria-label="Choose a kind of event">
         {pages.map((page, i) => (
-          <button key={page.id} type="button" onClick={() => goTo(i)} aria-pressed={active === i} className={cn('min-h-10 rounded-full border px-4 py-2 text-sm font-medium transition-colors', active === i ? 'border-[#C9A227] bg-[#C9A227] text-[#0F1B2D]' : 'border-white/25 text-[#D5DCE4] hover:border-[#C9A227] hover:text-white')}>{page.tab}</button>
+          <button key={page.id} type="button" onClick={() => goTo(i)} aria-pressed={active === i} className={cn('min-h-10 rounded-full border px-4 py-2 text-sm font-medium transition-colors', active === i ? 'border-[#C9A227] bg-[#C9A227] text-[#0F1B2D]' : 'border-foreground/25 text-soft hover:border-[#C9A227] hover:text-foreground')}>{page.tab}</button>
         ))}
       </div>
     </div>

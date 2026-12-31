@@ -73,17 +73,17 @@ const PricingPage = () => {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow pt-16">
-        <section className="dark relative overflow-hidden bg-[#0F1B2D] text-foreground">
+        <section className="top-band relative overflow-hidden">
           <div className="hero-glow" aria-hidden="true" />
           <NetField />
           <div className="container relative mx-auto px-6 py-14 text-center md:py-20">
             <h1 className="mx-auto max-w-4xl text-4xl font-semibold tracking-tight md:text-6xl">Services and Prices for <span className="text-primary">Your Dental Practice</span></h1>
-            <p className="mx-auto mt-5 max-w-2xl text-lg text-[#B9C4D0]">We set up a system in your practice that answers every braces, aligner and implant enquiry quickly, and follows up until they book or say no.</p>
-            <p className="mx-auto mt-4 max-w-2xl text-[#B9C4D0]">Not sure where to start? <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">Book the free 20-minute Growth Call</a>. If we’re a good fit, the ${AUDIT_PRICE} audit comes next.</p>
+            <p className="mx-auto mt-5 max-w-2xl text-lg text-quiet">We set up a system in your practice that answers every braces, aligner and implant enquiry quickly, and follows up until they book or say no.</p>
+            <p className="mx-auto mt-4 max-w-2xl text-quiet">Not sure where to start? <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">Book the free 20-minute Growth Call</a>. If we’re a good fit, the ${AUDIT_PRICE} audit comes next.</p>
             <nav aria-label="Ways to work with me" className="mx-auto mt-10 grid max-w-4xl gap-4 text-left sm:grid-cols-3">
               {paths.map((p) => (
-                <a key={p.href} href={p.href} className="glow group flex items-start justify-between gap-3 rounded-2xl border border-white/15 bg-[#1B2C43]/80 p-5 transition hover:border-primary">
-                  <span><span className="block font-semibold">{p.title}</span><span className="mt-1 block text-sm text-[#B9C4D0]">{p.text}</span></span>
+                <a key={p.href} href={p.href} className="glow group flex items-start justify-between gap-3 rounded-2xl border border-foreground/15 bg-white/90 dark:bg-[#1B2C43]/80 p-5 transition hover:border-primary">
+                  <span><span className="block font-semibold">{p.title}</span><span className="mt-1 block text-sm text-quiet">{p.text}</span></span>
                   <ArrowDown className="mt-1 h-4 w-4 flex-shrink-0 text-primary transition-transform group-hover:translate-y-1" aria-hidden="true" />
                 </a>
               ))}

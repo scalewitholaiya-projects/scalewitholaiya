@@ -35,15 +35,15 @@ const ShopPage = async () => {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow">
-        <section className="dark overflow-hidden bg-[#0F1B2D] text-white">
+        <section className="top-band overflow-hidden">
           <div className="container mx-auto grid items-center gap-10 px-6 pb-14 pt-28 md:pb-20 lg:min-h-[44rem] lg:grid-cols-2 lg:gap-8">
             <div className="min-w-0">
-              <p className="text-sm/6 text-[#B9C4D0]">Practical AI. Principled growth.</p>
+              <p className="text-sm/6 text-quiet">Practical AI. Principled growth.</p>
               <h1 className="mt-3 text-balance text-5xl font-semibold tracking-tight md:text-6xl">Free tools to grow with AI</h1>
-              <p className="mt-4 max-w-xl text-lg text-[#B9C4D0]">Seven simple tools to help you find where AI can grow your business. {week && week !== 'offer' ? `This week, start with the ${main.title}.` : 'Start with your offer.'}</p>
+              <p className="mt-4 max-w-xl text-lg text-quiet">Seven simple tools to help you find where AI can grow your business. {week && week !== 'offer' ? `This week, start with the ${main.title}.` : 'Start with your offer.'}</p>
               <div className="mt-8">
                 <Button asChild size="lg" className="tools-main-button h-16 px-8 text-lg font-semibold sm:px-10 sm:text-xl"><a href={`/${main.id}`}>{main.button}</a></Button>
-                <p className="mt-4 text-sm text-[#B9C4D0]">Free to use. Just tell us your name and email to start.</p>
+                <p className="mt-4 text-sm text-quiet">Free to use. Just tell us your name and email to start.</p>
               </div>
             </div>
             <div className="min-w-0"><ToolsCarousel first={main.id} /></div>

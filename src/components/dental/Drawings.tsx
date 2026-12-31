@@ -35,7 +35,7 @@ const place = (() => {
 })();
 /** A row of teeth in braces, following a smile. */
 export const SmileRow = ({ className, gap }: SmileProps) => (
-  <svg viewBox="-160 -34 320 92" className={className} aria-hidden="true">
+  <svg viewBox="-160 -34 320 92" className={cn('smile-row', className)} aria-hidden="true">
     <Pearl id="smile-pearl" />
     {place.map((t, i) => {
       const d = toothFace(t.kind, t.width * 4.1, t.height * 4.2);

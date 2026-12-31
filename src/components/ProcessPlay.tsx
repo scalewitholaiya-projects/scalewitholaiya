@@ -18,8 +18,8 @@ const Panel = ({ title, onReset, children }: { title: string; onReset?: () => vo
     <div className="play-3d" onPointerMove={lean} onPointerLeave={rest}>
       <div className="play-3d-panel">
         <div className="play-3d-top flex min-h-11 items-center justify-between gap-3">
-          <p className="font-semibold text-[#F0D98A]" aria-live="polite">{title}</p>
-          {onReset && <button type="button" onClick={onReset} className="flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-[#B9C4D0] hover:text-white"><RotateCcw className="h-4 w-4" aria-hidden="true" />Start again</button>}
+          <p className="font-semibold play-title" aria-live="polite">{title}</p>
+          {onReset && <button type="button" onClick={onReset} className="flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-quiet hover:text-foreground"><RotateCcw className="h-4 w-4" aria-hidden="true" />Start again</button>}
         </div>
         {children}
       </div>
@@ -47,7 +47,7 @@ export const FindLeaks = () => {
   const lost = [0, Number(!fixed.includes(0)), left];
   return (
     <Panel title={left ? `Try it: tap ${left === 2 ? 'the two loose brackets' : 'the last loose bracket'}` : 'Every enquiry gets through'} onReset={fixed.length ? () => setFixed([]) : undefined}>
-      <div className="mt-3 flex justify-between text-sm font-semibold text-[#B9C4D0]"><span>Enquiries</span><span>Booked visits</span></div>
+      <div className="mt-3 flex justify-between text-sm font-semibold text-quiet"><span>Enquiries</span><span>Booked visits</span></div>
       <div className="relative mx-auto mt-2 h-[14.5rem] max-w-[27rem]">
         <svg viewBox="-12 0 424 150" className="play-smile" aria-hidden="true">
           <Pearl id="play-pearl" />
@@ -67,7 +67,7 @@ export const FindLeaks = () => {
         {leaks.map((leak, i) => {
           const done = fixed.includes(i);
           return (
-            <button key={leak.before} type="button" disabled={done} onClick={() => setFixed((now) => [...now, i])} style={{ left: `${leak.x}%` }} className={cn('play-3d-pop absolute bottom-0 flex min-h-11 -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-2xl px-3 text-sm font-bold transition-colors', done ? 'bg-[#0E7C66] text-white' : 'play-hint bg-[#FAF8F3] text-[#0F1B2D] hover:bg-white')}>
+            <button key={leak.before} type="button" disabled={done} onClick={() => setFixed((now) => [...now, i])} style={{ left: `${leak.x}%` }} className={cn('play-3d-pop absolute bottom-0 flex min-h-11 -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-2xl px-3 text-sm font-bold transition-colors', done ? 'bg-[#0E7C66] text-white' : 'play-hint play-choice')}>
               {done ? <Check className="h-4 w-4" aria-hidden="true" /> : <Wrench className="h-4 w-4 text-[#B4452F]" aria-hidden="true" />}{done ? leak.after : leak.before}
             </button>
           );
@@ -106,19 +106,19 @@ export const BuildTest = () => {
       <div className="mt-3 flex h-[14.5rem] flex-col justify-end gap-3" aria-live="polite">
         {sent === null ? (
           <div className="play-3d-pop my-auto flex flex-col gap-3">
-            {samples.map((s, i) => <button key={s.ask} type="button" onClick={() => setSent(i)} className={cn('min-h-12 rounded-2xl rounded-br-sm bg-[#FAF8F3] px-4 py-3 text-left font-semibold text-[#0F1B2D] hover:bg-white', i === 0 && 'play-hint')}>“{s.ask}”</button>)}
+            {samples.map((s, i) => <button key={s.ask} type="button" onClick={() => setSent(i)} className={cn('min-h-12 rounded-2xl rounded-br-sm play-choice px-4 py-3 text-left font-semibold', i === 0 && 'play-hint')}>“{s.ask}”</button>)}
           </div>
         ) : (
           <div key={sent} className="play-3d-pop flex flex-col gap-3">
-            <p className="play-in max-w-[85%] self-start rounded-2xl rounded-bl-sm bg-[#2C4059] px-4 py-3 text-white">{samples[sent].ask}</p>
+            <p className="play-in max-w-[85%] self-start rounded-2xl rounded-bl-sm bg-[#DDE9E6] px-4 py-3 text-[#0F1B2D] dark:bg-[#2C4059] dark:text-white">{samples[sent].ask}</p>
             {stage === 0
               ? <p className="play-dots self-end rounded-2xl rounded-br-sm bg-[#0E7C66] px-4 py-4" aria-label="AI is writing"><span /><span /><span /></p>
               : <p className="play-in max-w-[88%] self-end rounded-2xl rounded-br-sm bg-[#0E7C66] px-4 py-3 text-white"><Sparkles className="mr-1.5 inline h-4 w-4 text-[#F0D98A]" aria-hidden="true" />{samples[sent].reply}</p>}
-            <p className={cn('flex items-center gap-2 self-end text-sm font-semibold text-[#F0D98A]', stage === 2 ? 'play-in' : 'invisible')}><Check className="h-4 w-4" aria-hidden="true" />Follow-up reminder set for tomorrow</p>
+            <p className={cn('flex items-center gap-2 self-end text-sm font-semibold play-title', stage === 2 ? 'play-in' : 'invisible')}><Check className="h-4 w-4" aria-hidden="true" />Follow-up reminder set for tomorrow</p>
           </div>
         )}
       </div>
-      <p className="mt-2 text-xs text-[#B9C4D0]">An example, to show how it works.</p>
+      <p className="mt-2 text-xs text-quiet">An example, to show how it works.</p>
     </Panel>
   );
 };
@@ -136,7 +136,7 @@ export const HandOver = () => {
           {handover.map((item, i) => {
             const on = done.includes(i);
             return (
-              <button key={item.text} type="button" aria-pressed={on} onClick={() => setDone((now) => (on ? now.filter((x) => x !== i) : [...now, i]))} className={cn('play-3d-pop flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold transition-colors sm:px-4 sm:text-base', on ? 'bg-[#0E7C66] text-white' : 'bg-[#FAF8F3] text-[#0F1B2D] hover:bg-white', !on && done.length === i && 'play-hint')}>
+              <button key={item.text} type="button" aria-pressed={on} onClick={() => setDone((now) => (on ? now.filter((x) => x !== i) : [...now, i]))} className={cn('play-3d-pop flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-semibold transition-colors sm:px-4 sm:text-base', on ? 'bg-[#0E7C66] text-white' : 'play-choice', !on && done.length === i && 'play-hint')}>
                 <item.icon className="h-5 w-5 flex-none" aria-hidden="true" /><span className="flex-1">{item.text}</span>
                 <span className={cn('grid h-6 w-6 flex-none place-items-center rounded-full border-2', on ? 'border-white bg-white text-[#0E7C66]' : 'border-[#B9C4D0]')}>{on && <Check className="h-4 w-4" aria-hidden="true" />}</span>
               </button>

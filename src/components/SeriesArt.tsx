@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react';
 import type { ArtName } from '@/content/series';
 
 // Drawings for the Diary, in the same style as the homepage and the fun facts.
-const NAVY = '#0F1B2D', PANEL = '#1B2C43', LINE = '#2C4059', EMERALD = '#0E7C66', MINT = '#7FD8BE', GOLD = '#C9A227', IVORY = '#FAF8F3', MIST = '#B9C4D0';
+const NAVY = '#0F1B2D', PANEL = 'var(--art-panel)', LINE = 'var(--art-line)', EMERALD = '#0E7C66', MINT = '#7FD8BE', GOLD = '#C9A227', IVORY = '#FAF8F3', MIST = '#B9C4D0';
 
 /** The sign of a dental practice: a white tooth on emerald. */
 const PracticeSign = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
@@ -69,7 +69,7 @@ const Building = () => (
     <path d="M70 76h340" stroke={LINE} strokeWidth="3" />
     {[MIST, MIST, MIST].map((c, i) => <circle key={i} cx={92 + i * 18} cy="58" r="5" fill={c} opacity="0.6" />)}
     <circle cx="352" cy="58" r="6" fill={GOLD} className="fa-pulse" />
-    <text x="364" y="63" fontSize="14" fontWeight="700" fill={IVORY}>LIVE</text>
+    <text x="364" y="63" fontSize="14" fontWeight="700" fill="var(--art-ink)">LIVE</text>
     {[[96, 104, 74, MINT], [112, 126, 54, MIST], [112, 148, 82, MIST], [128, 170, 46, GOLD], [112, 192, 66, MIST], [96, 214, 38, MINT]].map(([x, y, w, c]) => (
       <path key={String(y)} d={`M${x} ${y}h${w}`} stroke={String(c)} strokeWidth="7" strokeLinecap="round" opacity="0.85" />
     ))}
@@ -150,7 +150,7 @@ const SeriesArt = ({ name, className = '', small }: { name: ArtName; className?:
         <pattern id={`${id}d`} width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill={LINE} opacity="0.6" /></pattern>
         <radialGradient id={`${id}g`} cx="50%" cy="45%" r="60%"><stop offset="0" stopColor={glow} stopOpacity="0.38" /><stop offset="1" stopColor={glow} stopOpacity="0" /></radialGradient>
       </defs>
-      <rect width="480" height="300" fill={NAVY} /><rect width="480" height="300" fill={`url(#${id}d)`} /><rect width="480" height="300" fill={`url(#${id}g)`} />
+      <rect width="480" height="300" fill="var(--art-bg)" /><rect width="480" height="300" fill={`url(#${id}d)`} /><rect width="480" height="300" fill={`url(#${id}g)`} />
       <Scene small={small} />
     </svg>
   );

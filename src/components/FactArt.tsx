@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 // Drawings for the fun facts, in the same style as the homepage steps. The lower third stays
 // quiet because the title sits on it. They stand still for visitors who ask to reduce motion.
-const NAVY = '#0F1B2D', PANEL = '#1B2C43', LINE = '#2C4059', EMERALD = '#0E7C66', MINT = '#7FD8BE', GOLD = '#C9A227', IVORY = '#FAF8F3', MIST = '#B9C4D0';
+const NAVY = '#0F1B2D', PANEL = 'var(--art-panel)', LINE = 'var(--art-line)', EMERALD = '#0E7C66', MINT = '#7FD8BE', GOLD = '#C9A227', IVORY = '#FAF8F3', MIST = '#B9C4D0';
 
 const Art = ({ id, glow = EMERALD, children }: { id: string; glow?: string; children: ReactNode }) => (
   <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="fact-art absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105">
@@ -10,7 +10,7 @@ const Art = ({ id, glow = EMERALD, children }: { id: string; glow?: string; chil
       <pattern id={`${id}-dots`} width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill={LINE} opacity="0.6" /></pattern>
       <radialGradient id={`${id}-glow`} cx="50%" cy="36%" r="55%"><stop offset="0" stopColor={glow} stopOpacity="0.45" /><stop offset="1" stopColor={glow} stopOpacity="0" /></radialGradient>
     </defs>
-    <rect width="400" height="400" fill={NAVY} />
+    <rect width="400" height="400" fill="var(--art-bg)" />
     <rect width="400" height="400" fill={`url(#${id}-dots)`} />
     <rect width="400" height="400" fill={`url(#${id}-glow)`} />
     {children}
@@ -80,14 +80,14 @@ const thoughts = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 4], [2, 5], [3, 6], [4, 6]
 /** A light bulb full of connected ideas, with the switch stuck on. */
 export const BrainArt = () => (
   <Art id="fa4" glow={GOLD}>
-    <path d="M200 30a82 82 0 0 0-50 147c12 10 17 20 18 33h64c1-13 6-23 18-33a82 82 0 0 0-50-147z" fill={PANEL} stroke={IVORY} strokeWidth="5" />
+    <path d="M200 30a82 82 0 0 0-50 147c12 10 17 20 18 33h64c1-13 6-23 18-33a82 82 0 0 0-50-147z" fill={PANEL} stroke="var(--art-stroke)" strokeWidth="5" />
     {thoughts.map(([a, b]) => <path key={`${a}-${b}`} d={`M${ideas[a].join(' ')}L${ideas[b].join(' ')}`} stroke={MINT} strokeWidth="2.5" opacity="0.7" />)}
     {ideas.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="8" fill={i % 3 ? MINT : GOLD} className="fa-pulse" style={{ animationDelay: `${i * 0.35}s` }} />)}
     <path d="M172 222h56M177 235h46" stroke={MIST} strokeWidth="7" strokeLinecap="round" />
     <g transform="translate(316 206)">
       <rect x="-34" y="-18" width="68" height="36" rx="18" fill={EMERALD} />
       <circle cx="16" r="13" fill={IVORY} />
-      <text x="-22" y="5" fill={IVORY} fontSize="13" fontWeight="700">ON</text>
+      <text x="-22" y="5" fill="#FAF8F3" fontSize="13" fontWeight="700">ON</text>
     </g>
   </Art>
 );

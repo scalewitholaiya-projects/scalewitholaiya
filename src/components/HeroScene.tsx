@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import {
-  ACESFilmicToneMapping, AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, DirectionalLight, DoubleSide, ExtrudeGeometry, Group,
-  InstancedMesh, MathUtils, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, Path, PerspectiveCamera, PlaneGeometry, PMREMGenerator,
+  ACESFilmicToneMapping, AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, ExtrudeGeometry, Group,
+  InstancedMesh, MathUtils, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NormalBlending, Object3D, Path, PerspectiveCamera, PlaneGeometry, PMREMGenerator,
   PointLight, Points, PointsMaterial, Raycaster, Scene, Shape, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3,
   WebGLRenderer, type Material,
 } from 'three';
@@ -14,6 +14,8 @@ import { abutmentGeometry, alignerEdge, alignerGeometry, bracketGeometry, bracke
 
 type Props = {
   step: number;
+  /** White mode. The scene changes its colours without starting again. */
+  light: boolean;
   /** Simple line drawings for the four steps, on a 24 by 24 grid. */
   icons: string[];
   onTurn: (by: number) => void;
@@ -72,12 +74,13 @@ function rimGeometry() {
  * The top of the homepage: a dental arch that shows the four steps. Brackets light up (answer), a bead runs the wire (track),
  * aligners follow one another (follow up), and an implant crown settles (book). Drag to turn, or tap a step.
  */
-const HeroScene = ({ step, icons, onTurn, onPick, onReady }: Props) => {
+const HeroScene = ({ step, light, icons, onTurn, onPick, onReady }: Props) => {
   const holder = useRef<HTMLDivElement>(null);
-  const live = useRef({ step, onTurn, onPick, onReady, draw: () => {} });
-  live.current = { ...live.current, step, onTurn, onPick, onReady };
+  const live = useRef({ step, light, onTurn, onPick, onReady, draw: () => {}, paint: () => {} });
+  live.current = { ...live.current, step, light, onTurn, onPick, onReady };
 
   useEffect(() => { live.current.draw(); }, [step]);
+  useEffect(() => { live.current.paint(); }, [light]);
 
   useEffect(() => {
     const box = holder.current!;
@@ -109,6 +112,12 @@ const HeroScene = ({ step, icons, onTurn, onPick, onReady }: Props) => {
     // Everything in the middle is drawn in millimetres, then brought down to size.
     const gold = new MeshStandardMaterial({ color: '#DDB23A', metalness: 1, roughness: 0.24, emissive: '#6B4E08', emissiveIntensity: 0.55 });
     const pearl = new MeshPhysicalMaterial({ color: '#F4EFE4', roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.14 });
+    // On white, each tooth is shaded a little at its edge, so its shape stays clear.
+    const edge = { value: 0 };
+    pearl.onBeforeCompile = (shader) => {
+      shader.uniforms.edge = edge;
+      shader.fragmentShader = `uniform float edge;\n${shader.fragmentShader}`.replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, vec3(0.20, 0.42, 0.40), edge * pow(1.0 - abs(dot(normalize(vViewPosition), normalize(vNormal))), 2.2));\n#include <opaque_fragment>');
+    };
     const steel = new MeshStandardMaterial({ color: '#E8EDEF', metalness: 0.85, roughness: 0.3, emissive: '#8FA3AD', emissiveIntensity: 0.22 });
     const jade = new MeshPhysicalMaterial({ color: '#0B5E4E', roughness: 0.18, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.06, side: DoubleSide });
     const mark = new Group();
@@ -162,7 +171,7 @@ const HeroScene = ({ step, icons, onTurn, onPick, onReady }: Props) => {
       const line = new MeshBasicMaterial({ color: '#D6FFF2', transparent: true, depthWrite: false, toneMapped: false });
       tray.add(new Mesh(trayShape, clear), ...lips.map((lip) => new Mesh(lip, line)));
       smile.add(tray);
-      return { tray, strength, line };
+      return { tray, strength, line, clear };
     });
 
     // The implant: post, gold joint and crown, which comes down to fill the space.
@@ -193,7 +202,8 @@ const HeroScene = ({ step, icons, onTurn, onPick, onReady }: Props) => {
       piece.rotation.set(Math.PI / 2, 0, (i / icons.length) * Math.PI * 2 + gap);
       ring.add(piece);
     });
-    circle(RADIUS + 0.42, 0.007, new MeshBasicMaterial({ color: MINT, transparent: true, opacity: 0.3 }));
+    const outer = new MeshBasicMaterial({ color: MINT, transparent: true, opacity: 0.3 });
+    circle(RADIUS + 0.42, 0.007, outer);
 
     // Each step is a large brace bracket sliding along the wire.
     const padShape = new RoundedBoxGeometry(0.86, 0.86, 0.17, 4, 0.13);
@@ -221,7 +231,7 @@ const HeroScene = ({ step, icons, onTurn, onPick, onReady }: Props) => {
     // Enquiries running along the path, and quiet dust behind.
     const sparks = new InstancedMesh(new SphereGeometry(0.032, 10, 10), new MeshBasicMaterial({ toneMapped: false }), SPARKS);
     const seeds = Array.from({ length: SPARKS }, (_, i) => ({ at: (i / SPARKS) * Math.PI * 2 + Math.random() * 0.12, speed: 0.22 + (i % 4) * 0.045, lift: (Math.random() - 0.5) * 0.22, out: (Math.random() - 0.5) * 0.3 }));
-    const mint = new MeshBasicMaterial({ color: MINT }).color, sun = new MeshBasicMaterial({ color: '#F0D98A' }).color;
+    const mint = new Color(MINT), sun = new Color('#F0D98A'), leaf = new Color('#14A084'), honey = new Color('#C9A227');
     seeds.forEach((_, i) => sparks.setColorAt(i, i % 3 ? mint : sun));
     tilt.add(sparks);
     const dots = new Float32Array(170 * 3);
@@ -229,6 +239,31 @@ const HeroScene = ({ step, icons, onTurn, onPick, onReady }: Props) => {
     const cloud = new BufferGeometry(); cloud.setAttribute('position', new BufferAttribute(dots, 3));
     const dust = new Points(cloud, new PointsMaterial({ color: '#F0D98A', size: 0.028, transparent: true, opacity: 0.6, blending: AdditiveBlending, depthWrite: false }));
     scene.add(dust);
+
+    // A soft shadow keeps the arch on the ground when the page is white.
+    const shade = new Mesh(new PlaneGeometry(6.4, 4.6), new MeshBasicMaterial({ map: halo.material.map, color: '#0B4F42', transparent: true, opacity: 0.34, depthWrite: false }));
+    shade.rotation.x = -Math.PI / 2;
+    shade.position.y = -0.02;
+    tilt.add(shade);
+    const paint = () => {
+      const { light } = live.current;
+      renderer.toneMappingExposure = light ? 1.02 : 0.92;
+      scene.environmentIntensity = light ? 0.8 : 0.62;
+      edge.value = light ? 0.72 : 0;
+      green.intensity = light ? 14 : 40; warm.intensity = light ? 18 : 34;
+      outer.color.set(light ? EMERALD : MINT);
+      seeds.forEach((_, i) => sparks.setColorAt(i, i % 3 ? (light ? leaf : mint) : light ? honey : sun));
+      sparks.instanceColor!.needsUpdate = true;
+      dust.material.color.set(light ? '#14A084' : '#F0D98A'); dust.material.opacity = light ? 0.35 : 0.6;
+      dust.material.blending = halo.material.blending = light ? NormalBlending : AdditiveBlending;
+      dust.material.needsUpdate = halo.material.needsUpdate = true;
+      halo.material.color.set(light ? '#E0B93A' : '#F0D98A');
+      (bead.material as MeshBasicMaterial).color.set(light ? '#D9A91E' : '#FFE9A8');
+      trays.forEach(({ clear, line }) => { clear.color.set(light ? '#5FBFA9' : '#BFEFE0'); line.color.set(light ? '#0E7C66' : '#D6FFF2'); });
+      shade.visible = light;
+      live.current.draw();
+      if (!frame) draw(0);
+    };
 
     const look = { x: 0, y: 0 };
     const quarter = (Math.PI * 2) / icons.length;
@@ -319,6 +354,7 @@ const HeroScene = ({ step, icons, onTurn, onPick, onReady }: Props) => {
     };
     const run = () => { if (!still && !frame && onScreen && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(loop); } };
     live.current.draw = () => { if (still) draw(1); };
+    live.current.paint = paint;
 
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = box;
@@ -363,13 +399,14 @@ const HeroScene = ({ step, icons, onTurn, onPick, onReady }: Props) => {
     canvas.addEventListener('pointercancel', cancel);
 
     resize();
+    paint();
     run();
     live.current.onReady();
 
     return () => {
       cancelAnimationFrame(frame);
       onScreen = false;
-      live.current.draw = () => {};
+      live.current.draw = live.current.paint = () => {};
       sizes.disconnect(); watcher.disconnect();
       document.removeEventListener('visibilitychange', run);
       window.removeEventListener('pointermove', move);
