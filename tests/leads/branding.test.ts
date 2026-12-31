@@ -1,7 +1,7 @@
 // The two brand kits, and the free one for clients who pay $1,000 or more at once (agreed 31 December 2026). Every person here is made up.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { GIFT_FROM, KIT_DIFFERENCE, KIT_PRICES, bringsBranding, freeBrandingAnswer, kitCostAnswer, kits } from '../../src/content/brand-kits.ts';
+import { GIFT_FROM, KIT_DIFFERENCE, KIT_PRICES, bringsBranding, freeBrandingAnswer, kitCostAnswer, kitTermsAnswer, kits } from '../../src/content/brand-kits.ts';
 import { SMALL, STAGES_OF, TESTS, agreement, proposal, quotation, type Block, type Build, type Facts, type QuoteFacts } from '../../src/content/papers.ts';
 import { packages, pricingFaqs, startSmall } from '../../src/content/pricing.ts';
 import { SERVICES } from '../../src/content/sales.ts';
@@ -22,6 +22,10 @@ describe('the brand kits', () => {
     assert.deepEqual([KIT_PRICES, KIT_DIFFERENCE, GIFT_FROM, kits.map((k) => k.price)], [{ small: 350, full: 950 }, 600, 1000, ['$350', '$950']]);
     for (const p of ['$350', '$950', 'five post designs', 'either packaging or signs']) assert.ok(kitCostAnswer.includes(p), p);
     assert.deepEqual(startSmall.find((s) => s.name === 'Brand Kits')!.prices.map((p) => p.price), ['$350', '$950']);
+  });
+  test('a paid kit’s payment, time and changes, as agreed', () => {
+    for (const t of [/half before we start and half when your kit is ready/, /Small Brand Kit takes one week and the Full Brand Kit takes three/, /small kit has one round of changes and the full kit has two/]) assert.match(kitTermsAnswer, t);
+    assert.deepEqual(kits.map((k) => k.terms), ['Ready in one week, with one round of changes.', 'Ready in three weeks, with two rounds of changes.']);
   });
   test('both gifts say “$1,000 or more”, and nothing says “above”', () => {
     const all = JSON.stringify([freeWebsiteAnswer, freeBrandingAnswer, pricingFaqs, startSmall, packages]);

@@ -130,7 +130,7 @@ export const startSmall: { name: string; summary: string; prices: { label: strin
     name: 'Brand Kits',
     summary: 'Patients see your practice before they meet you. Look like the one they’d trust.',
     prices: kits.map((kit) => ({ label: kit.name, price: kit.price })),
-    includes: [`Small: ${smallKit}`, `Full: ${fullKit}`, `The small kit is free if you pay ${giftFrom} at once for another service and your branding needs fixing`],
+    includes: [`Small: ${smallKit}`, `Full: ${fullKit}`, 'One week for the small kit, three for the full one', 'Half before we start and half when it’s ready', `The small kit is free if you pay ${giftFrom} at once for another service and your branding needs fixing`],
     link: { href: '/build-my-brand', label: 'Build My Brand' },
   },
   {
