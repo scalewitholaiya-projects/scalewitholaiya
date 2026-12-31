@@ -91,7 +91,7 @@ export const WEEKS: Week[] = [
   { monday: '2027-02-22', about: 'All seven tools', film: 'One desk video', min: 210,
     posts: [pic('What owners told me'), short(2, 'Which free tool fits you?'), street(5, 'Interview 6'), mail] },
   { monday: '2027-03-01', about: 'The best of the seven', film: 'Two desk videos', min: 210,
-    posts: [pic('The audit: what you get for $499'), short(2, 'First desk video', 'video'), short(5, 'Second desk video', 'video'), mail] },
+    posts: [pic('The Lost Patient Audit: what you get for $499'), short(2, 'First desk video', 'video'), short(5, 'Second desk video', 'video'), mail] },
   { monday: '2027-03-08', about: 'A week off', film: 'Nothing. Eid is expected about 10 March', min: 90,
     posts: [{ day: 2, kind: 'picture', title: 'A greeting for Eid, on the day itself' }, mail] },
   { monday: '2027-03-15', about: 'The second best', film: 'Lesson 4, and two clips from it', min: 300,

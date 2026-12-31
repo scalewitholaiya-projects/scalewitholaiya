@@ -95,7 +95,7 @@ const Footer = () => {
               <h4 className="font-semibold text-foreground mb-4">Services</h4>
               <nav className="flex flex-col gap-3" aria-label="Services">
                 <Link href="/pricing" className="footer-link text-quiet hover:text-primary transition">All Services &amp; Pricing</Link>
-                <Link href="/#services" className="footer-link text-quiet hover:text-primary transition">AI Growth Audit</Link>
+                <Link href="/#services" className="footer-link text-quiet hover:text-primary transition">The Lost Patient Audit</Link>
                 <Link href="/#services" className="footer-link text-quiet hover:text-primary transition">AI Business Growth Engine</Link>
                 <Link href="/#services" className="footer-link text-quiet hover:text-primary transition">Managed AI Services</Link>
                 <Link href="/#services" className="footer-link text-quiet hover:text-primary transition">AI Training &amp; Workshops</Link>

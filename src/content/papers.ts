@@ -1,6 +1,7 @@
 // The words of every proposal, quotation and agreement. The lead card fills in the client's own details.
 // Changing a word here changes only papers made after that. One that has gone keeps the words it went with.
 import { KIT_DIFFERENCE, smallKit } from './brand-kits.ts';
+import { auditGuarantee, auditPromise } from './pricing.ts';
 import { checkedFirst, isBuild, isStarter } from './sales.ts';
 
 /** One piece of a paper. The page and the PDF both draw from these. **Two stars** make words bold. */
@@ -458,7 +459,9 @@ const careRows = (f: Pick<Facts, 'care'>): Rows => [
 
 /** "site": a free website comes with it. "own": it is a website. "done": how we both know it's finished. */
 /** "job": he names it himself, and writes how both sides know it's finished. */
-interface Small { work: string; what?: Rows; not: string; cancel: string[]; late: string; ready: string; site?: boolean; own?: boolean; kit?: boolean; travel?: boolean; done?: string; job?: boolean }
+interface Small { work: string; what?: Rows; not: string; cancel: string[]; late: string; ready: string; site?: boolean; own?: boolean; kit?: boolean; travel?: boolean; done?: string; job?: boolean;
+  /** The audit, with its money-back guarantee. */
+  audit?: boolean }
 const NOTICE = 'With less notice there’s normally no refund, but you can';
 const SESSION = `Cancel at least 48 hours before and you get a full refund. ${NOTICE} move it once at no extra cost.`;
 const KIT_LOGO: Rows[number] = ['Logo', 'We show you different ideas, and you pick one. You get it in versions for light and dark backgrounds, and for small and large sizes'];
@@ -498,10 +501,29 @@ export const SMALL: Record<string, Small> = {
     not: '', ready: 'the day it’s ready',
     late: 'Once the work has started, we keep a fair part of the price for what’s already done.',
     cancel: ['Cancel before the work starts and you get everything back.', 'After that, we keep a fair part of the price for what’s already done. We tell you how we worked it out, and send you the rest.', 'If the work leaves out something promised above, we’ll add it at no extra cost.', 'If we’re waiting for something from you, the date moves by the same number of days.'] },
-  audit: { work: 'We find out where you lose enquiries and time, and what to fix first, before you build anything.', what: [['A review of your enquiries', 'How you get, answer and follow them up. One business, up to 3 channels'], ['Two working calls', 'Up to 60 minutes each'], ['A written report', 'Up to 10 pages: what to fix first, and what to do next'], ['A call to go through it', 'Up to 45 minutes']],
+  // The website's words for this are in pricing.ts. Its guarantee is below, in auditRule.
+  audit: { work: auditPromise.replace('In 10 working days,', 'Within 10 working days of our first working call,'), audit: true,
+    what: [['A review of your enquiries', 'How you get, answer and follow them up. One practice, up to 3 channels'], ['A message sent the way a patient would', 'One on each of those channels, to see when the reply comes and what it says. We tell you before we send them'], ['Two working calls', 'Up to 60 minutes each'], ['A written report', 'Up to 10 pages: where patients slip away, what it costs you, and what to fix first'],
+      ['Three replies, ready to use', 'Written for your practice, and they come with the report: one for a price question, one for a late-night message, and one for “let me think about it”. One round of changes'], ['A call to go through it', 'Up to 45 minutes']],
     not: 'Building anything, software, adverts, and visits in person', ready: 'the day the report is due',
-    late: 'Once our first working call has happened, there’s no refund for the audit.',
-    cancel: ['Cancel before our first working call and you get everything back.', 'After that call, there’s no refund for the audit. If you never get the report, you get all your money back.', 'If the report leaves out something promised above, tell us and we’ll add it at no extra cost.', 'Buy a build within 60 days of getting the report, and we take what you paid for it off its price.', 'We keep what you tell us private, and we don’t promise a sales result.'] },
+    late: 'Once our first working call has happened, there’s no refund if you change your mind. The guarantee on this page still stands.',
+    cancel: ['Cancel before our first working call and you get everything back.', 'After that call, there’s no refund if you change your mind. The guarantee above still stands. If you never get the report, you get all your money back.', 'If the report leaves out something promised above, tell us and we’ll add it at no extra cost.', 'Buy a build within 60 days of getting the report, and we take what you paid for the audit off its price. If you’ve had that money back, there’s nothing to take off.', 'We keep what you tell us private. Your patients’ names and details stay with you.'] },
+};
+/** The guarantee, as one rule. The price on the quotation is also the amount we have to find. */
+export const AUDIT_BACK = 7, AUDIT_WAIT = 30;
+const auditRule = (paid: string): Block[] => {
+  const price = paid.replace(/\.00$/, '');
+  return [
+    { t: 'h2', text: 'The guarantee' }, { t: 'p', text: `**${auditGuarantee(price)}**` },
+    { t: 'table', cols: [5.6, 11.2], rows: [
+      ['How we work it out', 'We multiply three numbers from a normal month:\n1. The patients who wrote to you and got no reply, or went quiet and never heard from you again.\n2. How many patients usually book when you do follow up.\n3. What one new patient is worth to you.'],
+      ['Whose numbers they are', 'Yours. You agree each one with us on the second working call, and the report shows the whole sum'],
+      [`If it’s less than ${price}`, `We send back the full ${price} within ${AUDIT_BACK} days of giving you the report. You don’t have to ask. You keep the report and the three replies`],
+      ['Your part', 'Answer our questions, bring ten recent enquiries with the names taken out, and join both working calls'],
+      ['If your part isn’t done yet', `We wait, and the report’s date moves by the same number of days. If something is still missing ${AUDIT_WAIT} days after our first working call, we write the report from what we have. The guarantee then no longer applies`],
+      ['What it covers', 'What we find. It’s not a promise of new patients or more income'],
+    ] },
+  ];
 };
 export interface QuoteFacts {
   /** What else could cost them money: a room or anything else we charge for, software, and what a web address and hosting cost a year. */
@@ -548,6 +570,7 @@ export function quotation(f: QuoteFacts): Block[] {
     ...(f.travel ? [{ t: 'p', text: '**Travel.** The travel cost above is all you pay for our travel. If anything about the trip changes the cost, we agree it with you in writing first.' } as Block] : []),
     { t: 'p', text: f.naira ? '**A fixed price.** This price is in naira, and it won’t change if you say yes by the date above.' : '**Paying.** This price is in United States dollars. You pay by bank transfer.' },
     { t: 'p', text: '**Our whole price.** The total above is all you pay us for this work.' },
+    ...(s.audit ? auditRule(f.price) : []),
     costs([['Software', f.tools || 'None. You don’t need to buy any for this work'],
       ...(s.site || s.own ? [[`Web address and hosting${s.own ? '' : ', for the free website'}`, `About ${f.hosting} a year. You pay the company that provides them, not us. If you already have both, there’s nothing new to pay`]] : []),
       ...(s.travel ? [...(f.travel ? [] : [['Our travel', 'Nothing. It’s included']]), ['A room, food or anything else for the day', f.extra ? 'We charge only what’s in the price above. Anything you arrange yourself is yours to pay' : 'We don’t charge for any. Anything you arrange yourself is yours to pay']] : []),
