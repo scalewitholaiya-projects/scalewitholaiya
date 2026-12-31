@@ -16,11 +16,11 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
     title: 'Free Resources | Scale with Olaiya',
-    description: 'Seven free tools to grow your business with practical AI, from Ismail Olaiya.',
-    keywords: ['AI business resources', 'free offer builder', 'free business tools', 'Ismail Olaiya'],
+    description: 'Three free tools to grow your business with practical AI, from Ismail Olaiya.',
+    keywords: ['AI business resources', 'free follow-up calculator', 'free website check', 'free business tools', 'Ismail Olaiya'],
     openGraph: {
         title: 'Free Resources | Scale with Olaiya',
-        description: 'Seven free tools to grow your business with practical AI.',
+        description: 'Three free tools to grow your business with practical AI.',
         type: 'website',
         url: 'https://www.scalewitholaiya.com/shop',
     },
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 
 const ShopPage = async () => {
   const [products, week] = await Promise.all([getAllProducts(), thisWeeksTool()]);
-  // The tool his videos and posts are about this week comes first. Without one, it's the Offer Builder.
+  // The tool his videos and posts are about this week comes first. Without one, it's the Follow-Up Calculator.
   const [main, ...otherTools] = toolsFrom(week);
 
   return (
@@ -40,7 +40,7 @@ const ShopPage = async () => {
             <div className="min-w-0">
               <p className="text-sm/6 text-quiet">Practical AI. Principled growth.</p>
               <h1 className="mt-3 text-balance text-5xl font-semibold tracking-tight md:text-6xl">Free tools to grow with AI</h1>
-              <p className="mt-4 max-w-xl text-lg text-quiet">Seven simple tools to help you find where AI can grow your business. {week && week !== 'offer' ? `This week, start with the ${main.title}.` : 'Start with your offer.'}</p>
+              <p className="mt-4 max-w-xl text-lg text-quiet">Three simple tools to help you find where AI can grow your business. {week ? 'This week, start' : 'Start'} with the {main.title}.</p>
               <div className="mt-8">
                 <Button asChild size="lg" className="tools-main-button h-16 px-8 text-lg font-semibold sm:px-10 sm:text-xl"><a href={`/${main.id}`}>{main.button}</a></Button>
                 <p className="mt-4 text-sm text-quiet">Free to use. Just tell us your name and email to start.</p>
@@ -52,7 +52,7 @@ const ShopPage = async () => {
 
         <section id="free-tools" className="scroll-mt-16 py-16 md:py-24">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <article className="relative grid gap-8 rounded-3xl border-2 border-[#C9A227] bg-card p-5 shadow-2xl sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-10">
+            <article className="relative grid grid-cols-1 gap-8 rounded-3xl border-2 border-[#C9A227] bg-card p-5 shadow-2xl sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-10">
               <p className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#C9A227] px-5 py-1.5 text-sm font-semibold text-[#0F1B2D]">{week ? 'Start here: this week’s tool' : 'Start here: our main tool'}</p>
               <div className="flex flex-col justify-center pt-4 lg:pt-0">
                 <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#C9A227] text-[#0F1B2D]"><main.icon className="h-7 w-7" aria-hidden="true" /></span>
@@ -67,12 +67,12 @@ const ShopPage = async () => {
             </article>
 
             <header className="mx-auto mb-12 mt-20 max-w-3xl text-center md:mt-28">
-              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Six more free tools you can use now</h2>
-              <p className="mt-4 text-lg text-muted-foreground">Try the small samples, then open the full tool. Your name and email unlock all seven.</p>
+              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Two more free tools you can use now</h2>
+              <p className="mt-4 text-lg text-muted-foreground">Try the small samples, then open the full tool. Your name and email unlock all three.</p>
             </header>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-6">
+            <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
               {otherTools.map((tool, i) => (
-                <article key={tool.id} className={`glow flex flex-col overflow-hidden rounded-2xl border border-border bg-card lg:col-span-2`}>
+                <article key={tool.id} className={`glow flex flex-col overflow-hidden rounded-2xl border border-border bg-card`}>
                   <ToolPreview tool={tool.id} />
                   <div className="flex flex-grow flex-col p-6">
                     <h3 className="flex items-center gap-3 text-2xl font-semibold"><tool.icon className="h-6 w-6 flex-shrink-0 text-primary" aria-hidden="true" />{tool.title}</h3>

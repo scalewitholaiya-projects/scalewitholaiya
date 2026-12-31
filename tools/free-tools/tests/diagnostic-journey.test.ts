@@ -340,16 +340,17 @@ describe('growth plan journey', { skip, concurrency: 2 }, () => {
     await context.close();
   });
 
-  test('direct links start fresh, and the other four tools lead here in a new tab', async () => {
+  test('direct links start fresh, and a tool on hold is linked only from another one on hold', async () => {
     const { page, context } = await site.visitor();
     for (const path of ['results', 'summary', 'money', 'job/2', 'area/3', 'anything']) {
       await page.goto(`${site.base}/diagnostic/${path}`);
       assert.equal(await h1(page), 'There’s nothing here yet');
     }
-    for (const tool of ['assessment', 'calculator', 'checklist', 'prompts']) {
+    for (const tool of ['assessment', 'calculator', 'prompts']) { await page.goto(`${site.base}/${tool}`); await button(page, 'See an example first').click(); assert.equal(await page.locator('a[href="/diagnostic"], a[href="/offer"], a[href="/checklist"]').count(), 0, tool); }
+    for (const tool of ['checklist']) {
       await page.goto(`${site.base}/${tool}`);
       const link = page.locator('a[href="/diagnostic"]');
-      await button(page, tool === 'prompts' ? 'See an example first' : 'See an example first').click();
+      await button(page, 'See an example first').click();
       assert.equal(await link.count(), 1, tool);
       assert.equal(await link.getAttribute('target'), '_blank');
     }

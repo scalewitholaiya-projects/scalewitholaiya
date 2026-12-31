@@ -1,6 +1,7 @@
 // The words of every proposal, quotation and agreement. The lead card fills in the client's own details.
 // Changing a word here changes only papers made after that. One that has gone keeps the words it went with.
 import { KIT_DIFFERENCE, smallKit } from './brand-kits.ts';
+import { CARE_NAMES, PACKAGE_NAMES, mid } from './names.ts';
 import { auditGuarantee, auditPromise } from './pricing.ts';
 import { checkedFirst, isBuild, isStarter } from './sales.ts';
 
@@ -20,7 +21,7 @@ export type Build = 'starter' | 'smaller' | 'accelerator' | 'transformation' | '
 type Rows = [string, string][];
 
 const WEB = 'One page that says what you do and who it’s for, with a WhatsApp button, your contact details and a place for reviews. One round of changes. You pay for the web address and hosting';
-/** What the Full Website includes, and where it stops. The Website with CRM starts from the same list. */
+/** What the full website includes, and where it stops. The one with the CRM starts from the same list. */
 const SITE_ROWS: Rows = [
   ['Pages', 'Up to 7, such as Home, About, Services, Products, Articles, Reviews and Contact'],
   ['Words and pictures', 'We write the first version from what you tell us, and you check every fact. You give us your logo and your pictures'],
@@ -75,8 +76,8 @@ export const SCOPE: Record<Build, Rows> = {
     ['Fixes after launch', 'Free for 7 days after handover, on anything in this table'],
   ],
   transformation: [
-    ['Everything in Accelerator', 'With the same limits, unless this table says otherwise'],
-    ['A free website, our gift', 'The same one-page website as in Accelerator. One for the whole business, not one for each department'],
+    [`Everything in ${mid(PACKAGE_NAMES.accelerator.name)}`, 'With the same limits, unless this table says otherwise'],
+    ['A free website, our gift', `The same one-page website as in ${mid(PACKAGE_NAMES.accelerator.name)}. One for the whole business, not one for each department`],
     ['Departments', 'Up to 3: {departments}'],
     ['AI assistants', 'Up to 4, each with one job: {assistants}'],
     ['Automation for whole departments', 'Up to 3 processes in each department, written down before we build'],
@@ -199,13 +200,13 @@ export const BUILD_TIME: Record<Build, string> = { starter: '3 weeks', smaller: 
 /** Monthly Care plans, with the lines that go into the agreement. "low" and "high" are the price range in dollars a month. */
 export type CareKey = 'light' | 'essential' | 'growth' | 'managed';
 export const CARE: Record<string, { name: string; low: number; high?: number; rows: Rows }> = {
-  light: { name: 'Light Care', low: 100, high: 100, rows: [['A full check of your system', 'Once a month'], ['Fixes when something stops working', 'We start within 2 working days'], ['Updates to what your system says', 'Up to 3 answers or messages a month'], ['Help by message', 'Up to 30 minutes a month']] },
-  essential: { name: 'Essential Care', low: 300, high: 500, rows: [['Checks on your system', 'Once a week'], ['Fixes when something stops working', 'We start within 1 working day'], ['Updates to what your AI knows', 'Up to 10 answers a month'], ['Help by message', 'Up to 2 hours a month']] },
-  growth: { name: 'Growth Care', low: 750, high: 1500, rows: [['Everything in Essential Care', 'Up to 20 answers a month'], ['Improvements to your AI assistant', 'Up to 2 a month, agreed with you'], ['A monthly count of your enquiries, with any gaps sent to your team to fix', 'One count a month'], ['A plain report', 'One a month, and a 30-minute call']] },
-  managed: { name: 'Fully Managed AI', low: 2000, rows: [['Everything in Growth Care', 'For up to 3 assistants or automations'], ['New improvements', 'Up to 4 a month, agreed with you'], ['Planning', 'One 60-minute call a month']] },
+  light: { name: CARE_NAMES.light, low: 100, high: 100, rows: [['A full check of your system', 'Once a month'], ['Fixes when something stops working', 'We start within 2 working days'], ['Updates to what your system says', 'Up to 3 answers or messages a month'], ['Help by message', 'Up to 30 minutes a month']] },
+  essential: { name: CARE_NAMES.essential, low: 300, high: 500, rows: [['Checks on your system', 'Once a week'], ['Fixes when something stops working', 'We start within 1 working day'], ['Updates to what your AI knows', 'Up to 10 answers a month'], ['Help by message', 'Up to 2 hours a month']] },
+  growth: { name: CARE_NAMES.growth, low: 750, high: 1500, rows: [[`Everything in ${mid(CARE_NAMES.essential)}`, 'Up to 20 answers a month'], ['Improvements to your AI assistant', 'Up to 2 a month, agreed with you'], ['A monthly count of your enquiries, with any gaps sent to your team to fix', 'One count a month'], ['A plain report', 'One a month, and a 30-minute call']] },
+  managed: { name: CARE_NAMES.managed, low: 2000, rows: [[`Everything in ${mid(CARE_NAMES.growth)}`, 'For up to 3 assistants or automations'], ['New improvements', 'Up to 4 a month, agreed with you'], ['Planning', 'One 60-minute call a month']] },
 };
 
-/** Light Care fits a system with one assistant or none, so it is only for a Starter. */
+/** The Monthly Check-Up fits a system with one assistant or none, so it is only for the first package, with or without its assistant. */
 export const careFits = (plan: string | undefined, service: string | undefined) => plan !== 'light' || isStarter(service);
 export const careRange = (plan: string) => { const { low, high } = CARE[plan], usd = (n: number) => `$${n.toLocaleString('en-US')}`; return high === low ? usd(low) : high ? `between ${usd(low)} and ${usd(high)}` : `from ${usd(low)}`; };
 

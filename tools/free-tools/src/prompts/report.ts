@@ -10,7 +10,7 @@ const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 export interface ReportView {
   headline: string; lead: string; notices: string[];
   numbers: { value: string; label: string }[];
-  actions: { icon: string; title: string; text: string; measure: string; checklist: boolean }[];
+  actions: { icon: string; title: string; text: string; measure: string }[];
   /** The visitor's own next step, if they wrote one. */
   next: string;
   items: { id: string; title: string; category: string; prompt: string; template: string; open: string }[];
@@ -33,14 +33,14 @@ export function buildReport(r: Result, planStart = ''): ReportView {
   const start = parseDate(planStart);
   const on = (day: number) => dates(start, day, day).split(' to ')[0];
   const first = r.items[0].title;
-  const views: Record<ActionId, Omit<ReportView['actions'][number], 'checklist'>> = {
+  const views: Record<ActionId, ReportView['actions'][number]> = {
     fill: { icon: 'O1', title: 'Fill in the empty spaces', text: `Look for the square brackets. ${r.open === 1 ? 'There is 1 left' : `There are ${r.open} left`}. Only use the prompt? Then the template’s spaces can wait.`, measure: 'Empty spaces left' },
     try: {
       icon: 'A3', title: r.careful ? 'Practise with made-up details' : 'Try the first one today',
       text: r.careful ? `Start with “${first}”. ${COPY.caution}` : `Copy “${first}” into your AI tool, or fill in the template yourself. Read every word before you use it.`,
       measure: 'Minutes it took, and what you had to fix',
     },
-    system: { icon: 'O4', title: 'See if a system could do the first draft', text: `You need this every ${e.often === 'daily' ? 'day' : 'week'}. Our free time back checklist shows if it’s worth handing over, and what to check first.`, measure: 'Times you needed it this week' },
+    system: { icon: 'O4', title: 'See if a system could do the first draft', text: `You need this every ${e.often === 'daily' ? 'day' : 'week'}. Count how long it takes for a week first. That shows if it’s worth handing over.`, measure: 'Times you needed it this week' },
     keep: { icon: 'C1', title: 'Keep the version that worked', text: 'Save your finished wording next to the prompt. If you ever need it again, you won’t start from nothing.', measure: 'Changes you made before you used it' },
     count: { icon: 'S1', title: 'Count how often you need it', text: 'Put a mark on paper each time you write something like this. After a week, you’ll know if it’s worth making easier.', measure: 'Times you needed it this week' },
   };
@@ -60,7 +60,7 @@ export function buildReport(r: Result, planStart = ''): ReportView {
       { value: String(r.items.length), label: r.items.length === 1 ? 'prompt in your pack' : 'prompts in your pack' },
       { value: String(r.open), label: r.open === 1 ? 'space left to fill in' : 'spaces left to fill in' },
     ],
-    actions: r.actions.map((id) => ({ ...views[id], checklist: id === 'system' })),
+    actions: r.actions.map((id) => views[id]),
     next: e.next.trim(),
     items: r.items.map((i) => {
       const open = [...new Set([...i.open.prompt, ...i.open.template])];

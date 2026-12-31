@@ -15,10 +15,10 @@ export const WATCHED: Place[] = ['tiktok', 'instagram', 'youtube'];
 export const CAME_FROM = ['WhatsApp', 'Event', 'Referral', 'Found by you', 'Instagram', 'TikTok', 'YouTube', 'Newsletter', 'Flyer or card', 'Other'];
 export const BY_HAND: Record<string, Place> = { 'found by you': 'found', newsletter: 'newsletter', 'flyer or card': 'print', whatsapp: 'whatsapp', event: 'event', referral: 'friend', instagram: 'instagram', tiktok: 'tiktok', youtube: 'youtube' };
 
-/** Where a link can open. */
+/** Where a link can open. A tool on hold isn't here, and an old link to one opens the free tools page. */
 export const PAGES: [path: string, name: string][] = [
-  ['', 'The front page'], ['book', 'Book a Growth Call'], ['shop', 'All the free tools'], ['offer', 'Offer Builder'], ['assessment', 'Business Check'], ['calculator', 'Follow-Up Calculator'], ['checklist', 'Time Back Checklist'],
-  ['prompts', 'Ready-Made Prompts'], ['diagnostic', '30-Day Growth Plan'], ['website-check', 'Website Check'], ['pricing', 'Services'], ['websites', 'Websites'], ['build-my-brand', 'Build My Brand'],
+  ['', 'The front page'], ['book', 'Book a Growth Call'], ['shop', 'All the free tools'], ['calculator', 'Follow-Up Calculator'], ['website-check', 'Website Check'], ['prompts', 'Ready-Made Prompts'],
+  ['assessment', 'Business Check, for owners who bought the audit'], ['pricing', 'Services'], ['websites', 'Websites'], ['build-my-brand', 'Build My Brand'],
 ];
 
 /** What an hour can go to when it isn't for a client. "week": the hours the plan gives it. */

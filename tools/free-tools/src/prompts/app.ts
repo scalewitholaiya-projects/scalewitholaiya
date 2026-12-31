@@ -338,8 +338,7 @@ function resultsScreen(r: Result): Node[] {
     body(
       h('section', {}, h('h2', {}, 'What to do first'), h('ol', { class: 'priorities' }, v.actions.map((a, i) => h('li', { class: 'card' },
         h('div', { class: 'fix-head' }, h('span', { class: 'number', 'aria-hidden': 'true' }, String(i + 1)), h('h3', {}, a.title), icon(a.icon)),
-        h('p', { class: 'fix' }, a.text), h('p', {}, h('strong', {}, 'What to count: '), a.measure),
-        a.checklist && h('p', { class: 'no-print' }, h('a', { href: '/checklist', target: '_blank', rel: 'noopener' }, 'Open the time back checklist')))))),
+        h('p', { class: 'fix' }, a.text), h('p', {}, h('strong', {}, 'What to count: '), a.measure))))),
       v.next && h('section', { class: 'card' }, h('h2', {}, 'Your own next step'), h('p', { class: 'words' }, v.next)),
       h('section', {}, h('h2', {}, 'Your prompts and templates'),
         v.items.map((i, n) => h('article', { class: 'card pack-item' }, h('p', { class: 'eyebrow' }, `${i.category} · ${i.id}`), h('h2', { class: 'h3' }, i.title),
@@ -359,9 +358,8 @@ function resultsScreen(r: Result): Node[] {
         pdf: () => buildPdf(r, state.planStart), text: () => reportText(r, state.planStart), mail: mailCard('prompts', () => reportText(r, state.planStart), r.sample),
         edit: 'Edit my answers', onedit: () => go('/pack'), onrestart: startAgain,
       }),
-      h('p', { class: 'no-print' }, 'Not sure what to fix first? ', h('a', { href: '/assessment', target: '_blank', rel: 'noopener' }, 'Try the free business check'),
-        '. Losing customers who asked? ', h('a', { href: '/calculator', target: '_blank', rel: 'noopener' }, 'See what follow-up could be worth'),
-        '. Want one plan for all of it? ', h('a', { href: '/diagnostic', target: '_blank', rel: 'noopener' }, 'Build my 30-day plan'), '. Not sure your offer is clear? ', h('a', { href: '/offer', target: '_blank', rel: 'noopener' }, 'Build a better one'), '.')),
+      h('p', { class: 'no-print' }, 'Losing customers who asked? ', h('a', { href: '/calculator', target: '_blank', rel: 'noopener' }, 'See what follow-up could be worth'),
+        '. Not sure what people see on your website? ', h('a', { href: '/website-check', target: '_blank', rel: 'noopener' }, 'Check it free'), '.')),
     questionsCard('prompts', state.sample),
     invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: state.sample }),
   ];

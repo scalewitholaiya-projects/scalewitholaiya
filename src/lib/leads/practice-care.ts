@@ -45,7 +45,7 @@ export function practiceBuilds(given: Billing, take: Take, now = Date.now()) {
   return { built, cared };
 }
 
-/** Made-up clients at different points: doing well with a report due, on Light Care, paused, ending, and closing. */
+/** Made-up clients at different points: doing well with a report due, on the Monthly Check-Up, paused, ending, and closing. */
 export function practiceCare(make: (name: string, business: string, days: number) => Lead, billing: Billing, take: Take, now = Date.now()): Lead[] {
   const { cared } = practiceBuilds(billing, take, now), today = lagosDay(now), on = (days: number) => lagosDay(now + days * DAY), at = (d: string) => Date.parse(`${d}T10:00:00Z`);
   const step = (lead: Lead, action: string, body: Body = {}, ago = 0) => careStep(lead, action, body, now - ago * DAY);
@@ -62,7 +62,7 @@ export function practiceCare(make: (name: string, business: string, days: number
   step(grace, 'careMonth', { k: 2, set: { came: 71, booked: 16, waiting: 2, number: 5, suggest: 'Ask happy clients for a photo of the finished kitchen, and add the best three to the page', words: 'More people booked, and only two were left waiting at the end of the month. The holiday mistake was mine to catch sooner, and it can’t happen again.' } });
   signs(grace, { use: 'green', wait: 'green', talk: 'green', number: 'green' });
 
-  // Light Care, second month. This month's check is still to do.
+  // The Monthly Check-Up, second month. This month's check is still to do.
   const helen = cared(make('Helen Price', 'Price and Daughters', 120), 'starter', 'USD', 'light', 100, 2, 7, { address: '19 Mill Lane, Leeds, United Kingdom', keeper: 'Anna, your sales manager', missed: 9 });
   note(helen, 32, 'check', ''); step(helen, 'careMonth', { k: 0, set: { came: 31, waiting: 1 } }); step(helen, 'careMonth', { k: 0, sent: on(-6) }, 6);
   note(helen, 1, 'fix', 'The enquiry form asks for the phone number twice'); signs(helen, { use: 'green', wait: 'green' });

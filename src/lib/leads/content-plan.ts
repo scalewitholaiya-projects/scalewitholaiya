@@ -1,7 +1,7 @@
 // Module 2: the content list, and who said yes to being filmed. What he can press, and what is kept. No secrets and no internet here.
 import { randomUUID } from './id.ts';
 import { DOWN_DAYS, KINDS, SHOWS, STAGES, START_HERE, TOOL_WORDS, WEEKS, type Kind, type Planned, type Shows, type Stage, type Week } from '../../content/calendar.ts';
-import type { ToolId } from '../../content/free-tools.ts';
+import { isPublic, openTool, type ToolId } from '../../content/tool-state.ts';
 import { add, mondayOf } from './days.ts';
 import { Refused, isDay } from './deal.ts';
 import { lagosDay } from './score.ts';
@@ -39,10 +39,11 @@ export function contentOf(docs: Docs): Content {
   };
 }
 
-/** The free tool that stands first on the website this week. Nothing means the usual order. */
+/** The free tool that stands first on the website this week. A week about a tool on hold leads to the one that takes its place. Nothing means the usual order. */
 export function toolOfWeek(docs: Docs, now = Date.now()): ToolId | undefined {
   const monday = mondayOf(lagosDay(now)), w = WEEKS.find((x) => x.monday === monday), chosen = docs.content?.tools?.[monday];
-  return w?.tool ?? (isTool(chosen) ? chosen : undefined);
+  const tool = w?.tool ?? (isTool(chosen) ? chosen : undefined);
+  return tool && openTool(tool);
 }
 /** The week to open first: this one, or the next one that has a plan. */
 export const weekToShow = (c: Content, now = Date.now()) => { const monday = mondayOf(lagosDay(now)); return (c.weeks.find((w) => w.monday >= monday) ?? c.weeks.at(-1))?.monday ?? monday; };
@@ -98,7 +99,7 @@ export const CONTENT_ACTIONS: Record<string, (b: Body, now: number) => Step> = {
     const monday = b.week, tool = b.tool;
     if (!isDay(monday) || mondayOf(monday) !== monday) throw new Refused('Please choose a week.');
     if (WEEKS.find((w) => w.monday === monday)?.tool) throw new Refused('This week already has its tool.');
-    if (tool && !isTool(tool)) throw new Refused('Please choose from the list.');
+    if (tool && !(isTool(tool) && isPublic(tool))) throw new Refused('Please choose from the list.');
     return { doc: 'content', change: (d) => { const t = (d.tools ??= {}); if (tool) t[monday] = tool; else delete t[monday]; } };
   },
 

@@ -62,7 +62,7 @@ export const proofMissing = (p: Proof): string[] => [
   ...(!p.words ? [p.kind === 'story' ? 'two sentences from them' : 'their exact words'] : []), ...(!p.name ? ['the name they want shown'] : []), ...(!p.where.length ? ['where it may be shown'] : []), ...(!p.bought ? ['what they bought'] : []), ...(!p.year ? ['the year'] : []),
   ...(p.kind === 'story' ? POINTS.filter((x) => !p.story?.[x.key]).map((x) => x.name.charAt(0).toLowerCase() + x.name.slice(1)) : []),
 ];
-/** "AI Growth Starter, 2027", so nobody thinks an old review is about something else. */
+/** "The Never-Closed Front Desk, 2027", so nobody thinks an old review is about something else. */
 export const boughtText = (p: Pick<Proof, 'bought' | 'year'>) => [p.bought, p.year].filter(Boolean).join(', ');
 /** The line under their name on the website. A free extra is always said there. */
 export const underName = (p: Proof) => [p.business, boughtText(p), p.got && `Also got from us: ${p.got.replace(/\.$/, '')}`].filter(Boolean).join('. ');

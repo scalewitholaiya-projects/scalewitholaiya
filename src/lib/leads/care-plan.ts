@@ -2,8 +2,9 @@
 // Nothing here changes a card, and there are no secrets or internet, so the practice page and the morning email work it out the same way.
 import { CLOSING, LIMITS, NOTICE_DAYS, SIGNS, SIGN_DAYS, careMessages, type CareKind, type CareLimit, type CareWords, type Colour, type SignKey } from '../../content/care.ts';
 import { CARE, type Block, type CareKey } from '../../content/papers.ts';
+import { OLD_CARE_NAMES } from '../../content/names.ts';
 import { isBuild } from '../../content/sales.ts';
-import { careAmount, counts, dateText, money } from './deal.ts';
+import { careAmount, counts, dateText, money, wentOut } from './deal.ts';
 import { careFrom, plusMonths } from './invoice.ts';
 import { DAY, lagosDay } from './score.ts';
 import type { Care, CareEntry, CareMonth, CarePage, Deal, Lead, Money, OneSale, Payment } from './types.ts';
@@ -20,7 +21,7 @@ export function caresOf(lead: Lead): CareClient[] {
   if (!deal) return [];
   return [deal, ...deal.past].filter((s) => s.service === 'care' && !s.lost && (s.agreedAt || s.signedAt || s.paperAt)).map((sale) => {
     const plan = (Object.hasOwn(LIMITS, sale.plan?.care ?? '') ? sale.plan!.care : 'essential') as CareKey;
-    return { lead, deal, sale, care: { ...EMPTY(), ...sale.care }, plan, limit: LIMITS[plan], name: CARE[plan].name, build: deal.past.filter((s) => isBuild(s.service) && s.signedAt).at(-1) };
+    return { lead, deal, sale, care: { ...EMPTY(), ...sale.care }, plan, limit: LIMITS[plan], name: wentOut(sale) && !sale.called ? OLD_CARE_NAMES[plan] : CARE[plan].name, build: deal.past.filter((s) => isBuild(s.service) && s.signedAt).at(-1) };
   });
 }
 export const findCare = (lead: Lead, sale?: number) => caresOf(lead).find((c) => sale === undefined || c.sale.sale === sale);
@@ -76,7 +77,7 @@ export function usedIn(c: CareClient, m: Pick<Month, 'from' | 'to'>): Used[] {
   ].filter((u) => u.most || u.used);
 }
 const lastCheck = (c: CareClient, upTo = '9') => c.care.log.filter((e) => e.kind === 'check' && e.on <= upTo).sort((a, b) => a.on.localeCompare(b.on));
-/** The day the next check is due. Light Care has one a month, in its first week. */
+/** The day the next check is due. The Monthly Check-Up has one a month, in its first week. */
 export function checkDue(c: CareClient, today: string): string | undefined {
   const m = monthOf(c, monthNow(c, today));
   if (!m) return undefined;

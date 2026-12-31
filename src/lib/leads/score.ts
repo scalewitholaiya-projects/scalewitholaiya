@@ -2,6 +2,7 @@
 // To change a point, change it here. Wait for about 20 scored calls first, because fewer can mislead.
 import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { KIT_PRICES } from '../../content/brand-kits.ts';
+import { PACKAGE_NAMES, SESSION_NAME, WORKSHOP_NAME } from '../../content/names.ts';
 import { PROPOSAL_DAYS, SERVICES, auditCredit, isBuild } from '../../content/sales.ts';
 import { workNext } from './work-plan.ts';
 import { DEALS, type Group, type Lead, type NextStep, type Tool } from './types.ts';
@@ -62,11 +63,13 @@ export function score(lead: Lead, now = Date.now()): Scored {
 }
 
 /** Where the conversation could start. Ismail still diagnoses before he recommends. */
-const AUDIT = `${SERVICES.audit.name}, $${auditCredit}`, WORKSHOP = 'Team workshop, from $1,299.99', SESSION = 'Strategy Session, $99.99 online', STARTER = 'Starter, from $3,214';
+const AUDIT = `${SERVICES.audit.name}, $${auditCredit}`, usd = (n: number) => `$${n.toLocaleString('en-US')}`;
+const WORKSHOP = `${WORKSHOP_NAME}, from ${usd(SERVICES['workshop-online'].price)}`, SESSION = `${SESSION_NAME}, ${usd(SERVICES['session-online'].price)} online`, PAGE = `${SERVICES['site-page'].name}, ${usd(SERVICES['site-page'].price)}`;
+const PACKAGE = (k: keyof typeof PACKAGE_NAMES) => `${PACKAGE_NAMES[k].name}, from ${usd(SERVICES[k].price)}`;
 /** Where each free tool leads, for someone who skipped the questions. From the Module 3 plan. */
 const AFTER: Record<Tool, (alone: boolean) => string> = {
-  offer: () => `${SESSION}, or a Landing Page, $150`, diagnostic: () => AUDIT, assessment: () => AUDIT, calculator: () => `${AUDIT}, then ${STARTER}`,
-  'website-check': () => 'Landing Page, $150, or Full Website, $1,500', prompts: (alone) => (alone ? SESSION : WORKSHOP), checklist: (alone) => (alone ? SESSION : WORKSHOP),
+  offer: () => `${SESSION}, or ${PAGE}`, diagnostic: () => AUDIT, assessment: () => AUDIT, calculator: () => `${AUDIT}, then ${PACKAGE('starter')}`,
+  'website-check': () => `${PAGE}, or ${SERVICES['site-full'].name}, ${usd(SERVICES['site-full'].price)}`, prompts: (alone) => (alone ? SESSION : WORKSHOP), checklist: (alone) => (alone ? SESSION : WORKSHOP),
 };
 const newestTool = (lead: Lead) => (Object.entries(lead.tools) as [Tool, { startedAt: string }][]).sort((a, b) => b[1].startedAt.localeCompare(a[1].startedAt))[0]?.[0];
 /** The audit comes before a build, because it shows which one they need and its price comes off. */
@@ -76,7 +79,7 @@ export function service(lead: Lead): string {
   if (help === 'self') return 'Free tools and the newsletter';
   if (help === 'teach') return !team || team === '1' ? SESSION : WORKSHOP;
   if (help === 'build') {
-    return `${AUDIT}, then ${team === '50+' ? 'Transformation, from $10,000' : problem === 'enquiries' || problem === 'closing' ? 'Accelerator, from $4,999' : STARTER}`;
+    return `${AUDIT}, then ${PACKAGE(team === '50+' ? 'transformation' : problem === 'enquiries' || problem === 'closing' ? 'accelerator' : 'starter')}`;
   }
   return help === 'unsure' ? AUDIT : tool ? AFTER[tool](team === '1') : 'Not known yet';
 }

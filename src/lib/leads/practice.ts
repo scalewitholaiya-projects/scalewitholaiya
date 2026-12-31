@@ -22,7 +22,7 @@ function practiceSales(now: number, make: (name: string, days: number, tools: To
   const build = { team: '11-50', problem: 'followup', often: 'weekly', timing: '30days', decides: 'together', help: 'build' } as Lead['answers'];
   const won = sale('Zara', 'Zara Dental', 12, { ...build, what: 'Dental clinic' }, [
     ['sheet', { sheet: numbers }, 12], ['deal', { service: 'starter', currency: 'NGN', startOn: day(4) }, 12], ['naira', PRACTICE_RATE(now - 12 * DAY), 12], ['scoping', {}, 12], ['proposalSent', { holdsUntil: day(3) }, 11],
-    ['doubt', { key: 'before' }, 9], ['agreed', {}, 6], ['payNew', { what: 'First half of AI Growth Starter', amount: 2_249_800, part: 0, number: 'SWO-2027-000', due: day(-5) }, 6], ['signed', {}, 5],
+    ['doubt', { key: 'before' }, 9], ['agreed', {}, 6], ['payNew', { what: 'First half of the Never-Closed Front Desk', amount: 2_249_800, part: 0, number: 'SWO-2027-000', due: day(-5) }, 6], ['signed', {}, 5],
   ]);
   markPaid(won, won.deal!.payments[0].id, { at: iso(now - 0.3 * DAY), ref: 'made-up-reference', amount: 2_249_800, how: 'paystack' }, iso(now - 0.3 * DAY));
   refresh(won, now);

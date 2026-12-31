@@ -2,6 +2,7 @@
 // tested on made-up leads. Rules it keeps: one sequence at a time, never the same email twice, a reply
 // or a booking stops the invitations, and nothing goes to anyone who didn't agree to that kind of email.
 import { DAY_1, DAY_10, DAY_3, DAY_5, DAY_7, DAY_7_ANSWERED, checkIn, day14, invite, oneQuestion, quiet, unfinished, type Mail } from '../../content/lead-emails.ts';
+import { isOnHold } from '../../content/tool-state.ts';
 import { DAY, score, track } from './score.ts';
 import { RESTING, SALES, TOOL_NAMES, type Lead, type Tool } from './types.ts';
 
@@ -48,7 +49,8 @@ export function dueEmail(lead: Lead, now = Date.now()): Due | null {
   // 2. Started, never finished anything: once, after a day. Not if it is already a week old.
   const open = tools[0];
   if (open && !finished.length && !lead.answeredAt) {
-    if (!lead.sent.unfinished && passed(open.start, 1, now) && now - open.start < 7 * DAY) return { key: 'unfinished', label: 'Unfinished tool', mail: unfinished(open.tool, TOOL_NAMES[open.tool]), marketing: false };
+    // A tool on hold can't be started again, so there is nothing to remind them of.
+    if (!lead.sent.unfinished && !isOnHold(open.tool) && passed(open.start, 1, now) && now - open.start < 7 * DAY) return { key: 'unfinished', label: 'Unfinished tool', mail: unfinished(open.tool, TOOL_NAMES[open.tool]), marketing: false };
     if (!passed(open.start, 3, now)) return null;
   }
 

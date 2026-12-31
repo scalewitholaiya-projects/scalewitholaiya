@@ -206,7 +206,7 @@ function resultsScreen(result: Result): Node[] {
         pdf: () => buildPdf(result, state.planStart), text: () => reportText(result, state.planStart), mail: mailCard('assessment', () => reportText(result, state.planStart), result.sample),
         edit: 'Edit my answers', onedit: () => go('/summary'), onrestart: startAgain,
       }),
-      h('p', { class: 'no-print' }, 'Want your sales and your time in one plan too? ', h('a', { href: '/diagnostic', target: '_blank', rel: 'noopener' }, 'Build my 30-day plan'), '. Not sure your offer is clear? ', h('a', { href: '/offer', target: '_blank', rel: 'noopener' }, 'Build a better one'), '.')),
+      h('p', { class: 'no-print' }, 'Losing customers who asked? ', h('a', { href: '/calculator', target: '_blank', rel: 'noopener' }, 'See what follow-up could be worth'), '. Not sure what people see on your website? ', h('a', { href: '/website-check', target: '_blank', rel: 'noopener' }, 'Check it free'), '.')),
     questionsCard('assessment', state.sample),
     invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: state.sample }),
   ];

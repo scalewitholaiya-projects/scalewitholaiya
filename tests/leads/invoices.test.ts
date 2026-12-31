@@ -51,10 +51,10 @@ describe('the first invoice', () => {
     assert.match(said!, /SWO-\d{4}-001 has gone to amina@example\.com/);
     const [p] = await c.bills();
     assert.deepEqual([p.bill.no, p.amount, p.currency, p.part, p.status, Boolean(p.bill.mailed)], [`SWO-${year}-001`, 2249800, 'NGN', 0, 'open', true]);
-    assert.match(p.bill.lines[0].what, /^First half of AI Growth Starter, under our agreement of /);
+    assert.match(p.bill.lines[0].what, /^First half of the Never-Closed Front Desk, under our agreement of /);
     assert.deepEqual(toClients().map((m) => m.to), [['amina@example.com']]);
     assert.equal(notes().length, 1);
-    assert.match(notes()[0].text, /Next in line: Second half of AI Growth Starter/);
+    assert.match(notes()[0].text, /Next in line: Second half of the Never-Closed Front Desk/);
     for (const again of [sendDue(c.id), sendDue(c.id), dailyRun()]) await again;
     assert.equal(toClients().length, 1);
     assert.equal((await c.bills()).length, 1);
@@ -193,7 +193,7 @@ describe('the next one', () => {
     assert.equal(bills[1].bill.why, 'when it passes your tests, before final handover');
     assert.equal(lineUp(await c.now(), await getBilling()).length, 0);
   });
-  test('Transformation goes 40, 30 and 30, each at its own point', async () => {
+  test('the biggest package goes 40, 30 and 30, each at its own point', async () => {
     const c = await client('Bisi', 'transformation', 'USD'); await c.press('paperSent');
     await c.press('reached', { part: 1 }); await c.press('reached', { part: 2 });
     assert.deepEqual((await c.bills()).map((p) => p.amount), [4000, 3000, 3000]);

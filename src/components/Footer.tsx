@@ -7,6 +7,8 @@ import { Instagram, Youtube, Linkedin, Loader2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { BrandLogo, BrandMark } from "./brand/BrandMark";
+import { AUDIT_NAME } from "@/content/pricing";
+import { PACKAGE_NAMES, WORKSHOP_NAME } from "@/content/names";
 import { channels } from "@/content/series";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
@@ -95,10 +97,12 @@ const Footer = () => {
               <h4 className="font-semibold text-foreground mb-4">Services</h4>
               <nav className="flex flex-col gap-3" aria-label="Services">
                 <Link href="/pricing" className="footer-link text-quiet hover:text-primary transition">All Services &amp; Pricing</Link>
-                <Link href="/#services" className="footer-link text-quiet hover:text-primary transition">The Lost Patient Audit</Link>
-                <Link href="/#services" className="footer-link text-quiet hover:text-primary transition">AI Business Growth Engine</Link>
-                <Link href="/#services" className="footer-link text-quiet hover:text-primary transition">Managed AI Services</Link>
-                <Link href="/#services" className="footer-link text-quiet hover:text-primary transition">AI Training &amp; Workshops</Link>
+                <Link href="/pricing#start-small" className="footer-link text-quiet hover:text-primary transition">{AUDIT_NAME}</Link>
+                <Link href="/pricing#growth-engine" className="footer-link text-quiet hover:text-primary transition">{PACKAGE_NAMES.starter.name}</Link>
+                <Link href="/pricing#growth-engine" className="footer-link text-quiet hover:text-primary transition">{PACKAGE_NAMES.accelerator.name}</Link>
+                <Link href="/pricing#growth-engine" className="footer-link text-quiet hover:text-primary transition">{PACKAGE_NAMES.transformation.name}</Link>
+                <Link href="/pricing#monthly-care" className="footer-link text-quiet hover:text-primary transition">Monthly Care</Link>
+                <Link href="/pricing#start-small" className="footer-link text-quiet hover:text-primary transition">{WORKSHOP_NAME}</Link>
                 <Link href="/build-my-brand" className="footer-link text-quiet hover:text-primary transition">Build My Brand</Link>
                 <Link href="/websites" className="footer-link text-quiet hover:text-primary transition">Websites</Link>
                 <Link href="/events" className="footer-link text-quiet hover:text-primary transition">Events</Link>

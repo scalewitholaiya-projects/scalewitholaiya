@@ -2,9 +2,10 @@
 // The same steps run on the practice page. Nothing here sends anything: the invoice goes through the sales step that was there already.
 import { ANSWERS, QUESTIONS, ROUNDS, STEPS, accountsFor, type StepKey } from '../../content/project.ts';
 import { TESTS, type Build } from '../../content/papers.ts';
-import { SERVICES, isBuild } from '../../content/sales.ts';
+import { PACKAGE_NAMES } from '../../content/names.ts';
+import { isBuild } from '../../content/sales.ts';
 import { iso, log, refresh } from './card.ts';
-import { Refused, dateText, dealOf, isDay, money } from './deal.ts';
+import { Refused, dateText, dealOf, isDay, money, saleName } from './deal.ts';
 import { clientOf, planOf } from './papers.ts';
 import { lagosDay } from './score.ts';
 import type { Deal, Lead, OneSale, Work, WorkTest } from './types.ts';
@@ -73,7 +74,7 @@ export const WORK_ACTIONS: Record<string, (lead: Lead, deal: Deal, b: Body, now:
     sale.work = newWork(lead, sale, now);
     // Opening the project is the handover from sales, so the card no longer asks for it.
     if (sale === deal && lead.stage === 'won') { deal.handedOver ??= iso(now); if (!lead.next?.own) delete lead.next; }
-    log(lead, 'change', `Started the project for ${SERVICES[sale.service!].name}`, iso(now));
+    log(lead, 'change', `Started the project for ${saleName(sale)}`, iso(now));
   },
   workSet(_lead, deal, b) {
     const { work, service } = workOf(deal, b), c: Body = b.set ?? {};
@@ -84,7 +85,7 @@ export const WORK_ACTIONS: Record<string, (lead: Lead, deal: Deal, b: Body, now:
     if ('holidayDrop' in c) work.holidays = work.holidays.filter((d) => d !== c.holidayDrop);
     if ('department' in c && service === 'transformation') {
       const { at, name } = c.department ?? {}, given = text(name, 60);
-      if (!Number.isInteger(at) || at < 0 || at > 2 || at > work.departments.length || !given) throw new Refused('A Transformation has up to three departments, each with a name.');
+      if (!Number.isInteger(at) || at < 0 || at > 2 || at > work.departments.length || !given) throw new Refused(`${PACKAGE_NAMES.transformation.name} has up to three departments, each with a name.`);
       if (at === work.departments.length) work.tests.push(...tests(service, at));
       work.departments[at] = given;
     }

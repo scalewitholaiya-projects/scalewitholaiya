@@ -150,8 +150,8 @@ describe('the lead card for someone he contacted first', () => {
     const audit = startSmall[0].prices[0].price, session = startSmall[1].prices[0].price, workshop = startSmall[2].prices[0].price;
     for (const t of ['diagnostic', 'assessment', 'calculator'] as const) assert.ok(tool(t).startsWith('The Lost Patient Audit') && tool(t).includes(audit), t);
     assert.ok(tool('calculator').includes(packages[0].price.replace(/^From/, 'from'))); assert.ok(tool('offer').includes(session)); for (const t of ['prompts', 'checklist'] as const) { assert.ok(tool(t).includes(workshop)); assert.ok(tool(t, { team: '1' }).includes(session)); }
-    assert.match(tool('website-check'), /\$150, or Full Website, \$1,500/); assert.deepEqual([SITE_PRICES['site-page'], SITE_PRICES['site-full']], [150, 1500]);
-    assert.match(service(lead({ answers: { help: 'build', problem: 'closing' } })), /^The Lost Patient Audit, \$499, then Accelerator/); assert.equal(service(lead()), 'Not known yet');
+    assert.match(tool('website-check'), /^The One-Week Patient Page, \$150, or The Website Patients Trust, \$1,500/); assert.deepEqual([SITE_PRICES['site-page'], SITE_PRICES['site-full']], [150, 1500]);
+    assert.match(service(lead({ answers: { help: 'build', problem: 'closing' } })), /^The Lost Patient Audit, \$499, then The Never-Forget Follow-Up System/); assert.equal(service(lead()), 'Not known yet');
   });
 });
 

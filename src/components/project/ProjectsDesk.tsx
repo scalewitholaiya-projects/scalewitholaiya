@@ -6,8 +6,7 @@ import type { Act, Card as LeadData } from '@/components/leads/shared';
 import { useDesk } from '@/components/leads/useDesk';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { SERVICES } from '@/content/sales';
-import { dateText } from '@/lib/leads/deal';
+import { dateText, saleName } from '@/lib/leads/deal';
 import { lagosDay } from '@/lib/leads/score';
 import type { Lead } from '@/lib/leads/types';
 import { PHASES, looksOf, nameOf, nextOf, paidPart, phaseOf, projectsOf, testState, testsOf, toStart, type Project, type Tab } from '@/lib/leads/work-plan';
@@ -39,7 +38,7 @@ export function Desk({ leads: cards, banner, tab, setTab, open, setOpen, act, bi
 
   const row = (p: Project) => { const next = nextOf(p), t = testsOf(p.work), ok = t.filter((x) => testState(x) === 'passed').length, mine = looksOf(p).filter((l) => l.who === 'you' && l.now), late = next?.planned && next.planned < lagosDay(Date.now()); return (
     <li key={`${p.lead.id}${p.sale.sale}`}><button onClick={() => { setOpen({ id: p.lead.id, sale: p.sale.sale }); window.scrollTo({ top: 0 }); }} className="group grid w-full gap-x-6 gap-y-3 px-4 py-5 text-left hover:bg-muted/60 sm:px-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1.5fr)_minmax(0,1.2fr)_1.25rem] md:items-center">
-      <span className="min-w-0"><span className="block truncate text-lg font-semibold">{nameOf(p.lead)}</span><span className="block truncate text-sm text-muted-foreground">{SERVICES[p.service].name}</span></span>
+      <span className="min-w-0"><span className="block truncate text-lg font-semibold">{nameOf(p.lead)}</span><span className="block truncate text-sm text-muted-foreground">{saleName(p.sale)}</span></span>
       <span className="block"><Bar p={p} /><span className="mt-2 block text-sm"><span className="text-muted-foreground">Next: </span>{next ? <>{next.name.split(':')[0]}, <span className={late ? 'font-semibold text-amber-700 dark:text-amber-400' : ''}>{next.planned ? short(next.planned) : 'date to agree'}</span></> : 'nothing left'}</span></span>
       <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm md:block"><Chip look={mine.length ? 'wait' : 'good'}>{mine.length ? `${mine.length} for you` : 'On track'}</Chip><span className="text-muted-foreground md:mt-1.5 md:block">{PHASES[phaseOf(p)]}. {ok} of {t.length} tests passed</span></span>
       <ArrowRight className="hidden h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 md:block" aria-hidden />
@@ -55,7 +54,7 @@ export function Desk({ leads: cards, banner, tab, setTab, open, setOpen, act, bi
         {tab === 'now' ? (live.length ? <ul className="divide-y">{live.map(row)}</ul> : none('A build shows here once you start its project.'))
           : tab === 'done' ? (done.length ? <ul className="divide-y">{done.map(row)}</ul> : none('A project moves here once every step is done, your access is removed and no fix is open.'))
             : waiting.length ? <ul className="divide-y">{waiting.map(({ lead, sale }) => { const paid = paidPart(lead.deal!, sale.sale, 0); return <li key={`${lead.id}${sale.sale}`} className="flex flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
-              <div><p className="text-lg font-semibold">{nameOf(lead)}</p><p className="text-sm text-muted-foreground">{SERVICES[sale.service!].name}. Signed {dateText(lagosDay(sale.signedAt!))}{sale.startOn ? `, starts ${dateText(sale.startOn)}` : ''}</p><p className="mt-2"><Chip look={paid ? 'good' : 'wait'}>{paid ? 'First payment received' : 'First payment not here yet'}</Chip></p></div>
+              <div><p className="text-lg font-semibold">{nameOf(lead)}</p><p className="text-sm text-muted-foreground">{saleName(sale)}. Signed {dateText(lagosDay(sale.signedAt!))}{sale.startOn ? `, starts ${dateText(sale.startOn)}` : ''}</p><p className="mt-2"><Chip look={paid ? 'good' : 'wait'}>{paid ? 'First payment received' : 'First payment not here yet'}</Chip></p></div>
               <Button onClick={async () => { if (await act('workStart', { id: lead.id, sale: sale.sale })) { setOpen({ id: lead.id, sale: sale.sale }); setTab('now'); } }}>Start their project</Button></li>; })}</ul>
               : none('Nobody is waiting to start. A client shows here once they’ve signed their agreement.')}
       </CardContent></Card>
