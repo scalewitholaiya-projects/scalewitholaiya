@@ -87,6 +87,7 @@ describe('free tools on hold', () => {
   test('three are public, the Business Check needs its link, and three wait', () => { assert.deepEqual([[...PUBLIC].sort(), [...ON_HOLD].sort(), isPublic('assessment')], [['calculator', 'prompts', 'website-check'], ['checklist', 'diagnostic', 'offer'], false]); });
   test('nothing people read sends them to a tool that waits', () => {
     const files = ['src/components/AiNews.tsx', 'src/components/Footer.tsx', 'src/content/ai-in-business.ts', 'src/content/series.ts', 'src/content/lead-emails.ts', 'src/content/business.ts', 'src/app/sitemap.ts', ...['assessment', 'calculator', 'prompts', 'website-check'].map((t) => `tools/free-tools/src/${t}/app.ts`)];
+    const map = readFileSync(new URL('../../src/app/sitemap.ts', import.meta.url), 'utf8'); for (const t of [...ON_HOLD, 'assessment']) assert.ok(!map.includes(`'${t}'`), t);
     for (const f of files) assert.doesNotMatch(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'), /(href(=|: ?)["']|\/\/www\.scalewitholaiya\.com|LINKS\.|\[')\/?(offer|checklist|diagnostic)\b/, f);
   });
 });

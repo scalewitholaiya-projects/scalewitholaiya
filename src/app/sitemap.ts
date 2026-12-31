@@ -40,7 +40,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const staticPages: MetadataRoute.Sitemap = [
         { url: URL, lastModified: new Date(), changeFrequency: 'monthly', priority: 1.0 },
         ...PUBLIC.map((tool) => ({ url: `${URL}/${tool}`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.9 })),
-        ...['assessment', 'calculator', 'checklist', 'prompts', 'diagnostic', 'website-check'].map((tool) => ({ url: `${URL}/${tool}`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.9 })),
         { url: `${URL}/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.9 },
         { url: `${URL}/diary`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
         { url: `${URL}/pricing`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
