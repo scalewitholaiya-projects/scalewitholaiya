@@ -6,6 +6,7 @@ import { ArrowDown, Check, Globe, Minus, StarIcon } from 'lucide-react';
 import BrandLogos from '@/components/BrandLogos';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import { LeadLine } from '@/components/LeadLine';
 import NetField from '@/components/NetField';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -29,16 +30,10 @@ const CallButton = ({ children = 'Book a Growth Call', ...props }: React.Compone
   <Button asChild {...props}><a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">{children}</a></Button>
 );
 
-/** "Booked: a ready patient gets a time" shows "Booked:" in bold. */
-const Line = ({ text }: { text: string }) => {
-  const at = text.indexOf(': ');
-  return at < 0 ? <span>{text}</span> : <span><strong className="font-semibold text-foreground">{text.slice(0, at + 1)}</strong>{text.slice(at + 1)}</span>;
-};
-
 const Ticks = ({ items }: { items: string[] }) => (
   <ul className="space-y-3 text-sm">
     {items.map((item) => (
-      <li key={item} className="flex items-start gap-3"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" /><Line text={item} /></li>
+      <li key={item} className="flex items-start gap-3"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" /><LeadLine text={item} /></li>
     ))}
   </ul>
 );
