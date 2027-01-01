@@ -1,6 +1,6 @@
 // The project tracker, Module 6: every planned date, what has passed, and what waits for whom. Nothing here changes a card,
 // and there are no secrets or internet, so the practice page and the morning email work it out the same way.
-import { FIXED_HOLIDAYS, FREE_DAYS, STEPS, type Step, type StepKey } from '../../content/project.ts';
+import { FIXED_HOLIDAYS, FREE_DAYS, stepsFor, type Step, type StepKey } from '../../content/project.ts';
 import { canThree, isBuild, partsOf } from '../../content/sales.ts';
 import type { Build } from '../../content/papers.ts';
 import { DAY, lagosDay } from './score.ts';
@@ -58,8 +58,8 @@ export function planOfWork(work: Work, service: Build): Planned[] {
     if (s.after) return !from ? undefined : s.key === 'closing' ? add(from, FREE_DAYS) : open(add(from, s.day!), work.holidays);
     return s.day ? workingDayFrom(work.start, s.day + work.waited, work.holidays) : undefined;
   };
-  const hand = STEPS[service].find((s) => s.key === 'handover')!, handed = work.dates.handover?.done ?? at(hand, undefined);
-  return STEPS[service].map((s) => { const planned = at(s, handed), d = work.dates[s.key]; return { ...s, ...(planned && { planned }), ...(d?.plan && { typed: d.plan }), ...(d?.done && { done: d.done }), ...(d?.told && { told: d.told }) }; });
+  const steps = stepsFor(service, work.path), hand = steps.find((s) => s.key === 'handover')!, handed = work.dates.handover?.done ?? at(hand, undefined);
+  return steps.map((s) => { const planned = at(s, handed), d = work.dates[s.key]; return { ...s, ...(planned && { planned }), ...(d?.plan && { typed: d.plan }), ...(d?.done && { done: d.done }), ...(d?.told && { told: d.told }) }; });
 }
 /** The last working day of the build, and which one today is. */
 export function dayCount(p: Pick<Project, 'work' | 'service'>, today: string): { day: number; of: number } | undefined {

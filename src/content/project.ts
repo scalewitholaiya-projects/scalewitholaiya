@@ -1,5 +1,6 @@
 // Module 6: what the project tracker starts with. The tests and stage names come from the signed papers, so they are never typed twice.
 import type { Build } from './papers.ts';
+import type { Pathway } from './pathways.ts';
 
 export type StepKey = 'one' | 'two' | 'three' | 'testing' | 'tested' | 'handover' | 'strange' | 'chats' | 'closing' | 'number';
 /** "day": the working day it is planned for, counted from the start, or days after handover. "tell": it counts as finished only once the client is told in writing. */
@@ -37,6 +38,8 @@ export const STEPS: Record<Build, Step[]> = {
     ...AFTER,
   ],
 };
+/** The same steps, in the words of the client's pathway. A project from before the pathways keeps the words it began with. */
+export const stepsFor = (service: Build, path?: Pathway): Step[] => (path !== 'general' ? STEPS[service] : STEPS[service].map((s) => ({ ...s, name: s.name.replace('made-up patient', 'made-up customer').replace('without patient names', 'without customers’ names').replace(/their front desk/g, 'their team') })));
 /** How many approved answers the proposal includes. */
 export const ANSWERS: Record<Build, number> = { starter: 30, smaller: 0, accelerator: 50, transformation: 60, 'site-crm': 0 };
 /** Free fixes, counted from handover, or from the day a department goes live. */
@@ -60,7 +63,22 @@ export const QUESTIONS: [topic: string, ask: string][] = [
   ['Problems', 'I have a complaint. Who do I speak to?'], ['Problems', 'Can I get a refund?'], ['Problems', 'Something went wrong. What now?'],
   ['Details', 'What do you do with my details?'], ['Details', 'How do I stop your messages?'],
 ];
-export const TOPICS = [...new Set(QUESTIONS.map(([t]) => t))];
+/** What patients ask a dental practice most. A dentist approves every answer. None of them asks for advice, because the assistant never gives any. */
+export const DENTAL_QUESTIONS: [topic: string, ask: string][] = [
+  ['Prices', 'How much are braces?'], ['Prices', 'How much are clear aligners?'], ['Prices', 'How much is one implant?'], ['Prices', 'What does the price include?'], ['Prices', 'Can I pay in parts?'], ['Prices', 'Do you take my insurance?'], ['Prices', 'How much is the first visit?'],
+  ['Treatments', 'Which treatments do you offer?'], ['Treatments', 'Braces or aligners: which one suits me?'], ['Treatments', 'How long does treatment take?'], ['Treatments', 'How often would I need to come in?'], ['Treatments', 'Do you treat children and teenagers?'], ['Treatments', 'Do you whiten teeth?'],
+  ['Time', 'When are you open?'], ['Time', 'Are you open on public holidays?'], ['Time', 'How soon can I see a dentist?'],
+  ['Place', 'Where are you?'], ['Place', 'Is there parking?'],
+  ['Booking', 'How do I book a first visit?'], ['Booking', 'Can I change or cancel my visit?'], ['Booking', 'What should I bring?'],
+  ['Trust', 'Which dentist would I see?'], ['Trust', 'Are your dentists licensed?'], ['Trust', 'Can I read reviews from patients?'],
+  ['Urgent', 'I’m in pain. What do I do?'], ['Urgent', 'My brace or aligner broke. What now?'], ['Urgent', 'Who do I call when you’re closed?'],
+  ['Problems', 'I have a complaint. Who do I speak to?'],
+  ['Details', 'What do you do with my details?'], ['Details', 'How do I stop your messages?'],
+];
+export const questionsFor = (path?: Pathway) => (path === 'dental' ? DENTAL_QUESTIONS : QUESTIONS);
+/** What the question about pain must always do, whatever the dentist writes. It stands beside the answers. */
+export const URGENT = 'The answers under Urgent give no advice. They offer a person and the contact that the practice approved for pain.';
+export const topicsFor = (path?: Pathway) => [...new Set(questionsFor(path).map(([t]) => t))];
 
 export const ROUNDS = { one: 'Round 1', two: 'Round 2', site: 'Website round', extra: 'Outside the proposal' } as const;
 export type Round = keyof typeof ROUNDS;

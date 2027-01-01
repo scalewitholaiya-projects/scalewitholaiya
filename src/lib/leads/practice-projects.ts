@@ -70,5 +70,8 @@ export function practiceProjects(make: (name: string, business: string, days: nu
   finish(tunde, ['one', 'two']); step(tunde, 'workTests', { who: 'us', dept: 0, on: on(-12) }); step(tunde, 'workTests', { who: 'them', dept: 0, on: on(-10) }); step(tunde, 'workSet', { set: { live: { at: 0, on: on(-9) } } });
 
   const kunle = signed(make('Kunle Ajayi', 'Ajayi Fitness', 20), 'starter', 'NGN', -6, { keeper: 'Tolu, at your front desk', tools: 'WhatsApp Business' }, '3 Allen Avenue, Ikeja, Lagos, Nigeria', { enquiries: 50, bought: 9, missed: 15, worth: 60_000, software: 70_000 });
-  return [amina, grace, helen, tunde, kunle];
+  // A dental practice, in its second week. Its questions, tests and steps speak about patients.
+  const dana = signed(make('Dana Aziz', 'Azure Dental', 24), 'starter', 'USD', 9, { keeper: 'Rana, at your front desk', tools: 'WhatsApp Business' }, 'Made-up Road 1, Dubai, United Arab Emirates', { enquiries: 60, bought: 9, missed: 18, worth: 1500, software: 50 });
+  step(dana, 'workStart', {}, 9); finish(dana, ['one']);
+  return [amina, grace, helen, tunde, kunle, dana];
 }

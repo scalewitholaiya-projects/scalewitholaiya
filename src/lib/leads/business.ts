@@ -5,13 +5,15 @@ import { AIMS, BUILDS_AT_ONCE, BY_HAND, CARE_GUESS, CLIENT_WEEK, COSTS, EVERY, F
 import type { WhyKey } from '../../content/care.ts';
 import { POTS, type Pot } from '../../content/ways.ts';
 import { STAGES_OF, type Build } from '../../content/papers.ts';
-import { SERVICES, isBuild } from '../../content/sales.ts';
+import { isBuild, nameFor } from '../../content/sales.ts';
 import { caresOf, stateOf } from './care-plan.ts';
 import { add, mondayOf, nextMonth, weekdayOf } from './days.ts';
 import { Refused, counts, isDay, monthOf as salesIn, money, priceOf, saleName } from './deal.ts';
 import { incomeOf } from './income.ts';
 import type { Pathway } from '../../content/pathways.ts';
 import { wordsFor } from './check.ts';
+import { pathOf } from './pathway.ts';
+import { isSale, sidesOf, type Side } from './sides.ts';
 import { HEADLINES, check, type Headline } from '../../../tools/free-tools/src/lost-patient-check/model.ts';
 import { DAY, lagosDay } from './score.ts';
 import { TOOL_NAMES, type Lead, type Money, type OneSale, type Payment, type Tool } from './types.ts';
@@ -221,6 +223,7 @@ export interface Numbers {
   received: Sum & { count: number; back: Sum }; unearned: Sum; /** What he may use, in this month. */ earned: Sum; spent: Sum; kept: Sum; keptAbout?: number; gotAbout?: number;
   before: { month: string; received: Sum; kept: Sum }[];
   repeats: Sum & { clients: number; ending: number; paused: number };
+  /** The two pathways, and whatever has none yet. */ sides: Side[];
   leads: { count: number; hot: number }; places: PlaceLine[]; known: number;
   calls: number; proposals: number; won: number; year: { calls: number; won: number };
   room: Room; hours: { client: number; work: Record<WorkKey, number> };
@@ -242,7 +245,7 @@ export function placesIn(leads: Lead[], r: Records, inside: (day: string) => boo
     const fresh = from.filter((l) => here(l.createdAt));
     return {
       ...(place && { place }), name: place ? PLACES[place] : 'Not known', views: total(r.views), taps: total(r.taps), leads: fresh.length, hot: fresh.filter((l) => l.hotAt || l.group === 'hot').length,
-      calls: from.reduce((n, l) => n + l.history.filter((h) => h.kind === 'call' && h.text === 'The Growth Call took place' && here(h.at)).length, 0), won: from.flatMap(salesOf).filter((s) => here(s.wonAt)).length,
+      calls: from.reduce((n, l) => n + l.history.filter((h) => h.kind === 'call' && h.text === 'The Growth Call took place' && here(h.at)).length, 0), won: from.flatMap(salesOf).filter((s) => isSale(s) && here(s.wonAt)).length,
       spent: both((cur) => cents(r.costs.filter((c) => place && c.place === place && c.cur === cur).reduce((n, c) => n + spentIn(c), 0))),
     };
   };
@@ -261,7 +264,7 @@ export function toolsIn(leads: Lead[], inside: (day: string) => boolean): ToolLi
     const top = [...places].sort((a, b) => b[1] - a[1])[0];
     return {
       tool, name: TOOL_NAMES[tool], opened: mine.length, finished: many((l) => l.tools[tool]!.finishedAt), answered: many((l, since) => l.answeredAt && l.answeredAt >= since),
-      calls: many((l, since) => l.history.some((h) => h.kind === 'call' && h.at >= since && h.text.startsWith('Booked a Growth Call')) || (l.call?.bookedAt ?? '') >= since), won: many((l, since) => salesOf(l).some((s) => s.wonAt && s.wonAt >= since)),
+      calls: many((l, since) => l.history.some((h) => h.kind === 'call' && h.at >= since && h.text.startsWith('Booked a Growth Call')) || (l.call?.bookedAt ?? '') >= since), won: many((l, since) => salesOf(l).some((s) => isSale(s) && s.wonAt! >= since)),
       ...(top && { from: PLACES[top[0]] }),
     };
   }).sort((a, b) => b.won - a.won || b.calls - a.calls || b.opened - a.opened);
@@ -312,17 +315,19 @@ export function numbersOf(leads: Lead[], r: Records, o: { month?: string; now?: 
   const paidBy = (l: Lead, inside: (d: string) => boolean = () => true) => both((cur) => cents((l.deal?.payments ?? []).filter((p) => counts(p) && p.currency === cur && inside(lagosDay(p.paid!.at))).reduce((n, p) => n + p.paid!.amount, 0)));
   const clients = leads.filter((l) => l.deal?.payments.some(counts)), each = clients.map((l) => about(paidBy(l), rate)), first = (l: Lead) => (l.deal?.payments ?? []).filter(counts).map((p) => lagosDay(p.paid!.at)).sort()[0];
 
-  const offers = [...new Set(jobs.filter((j) => j.done && j.spent).map((j) => j.sale.service!))].map((service): Offer => {
-    const done = jobs.filter((j) => j.sale.service === service && j.done && j.spent), hours = cents(done.reduce((n, j) => n + j.spent, 0));
+  // The same work has its own name for each pathway, so each has its own line.
+  const sold = (j: OpenJob) => nameFor(j.sale.service, pathOf(j.lead, j.sale)) || j.sale.service!;
+  const offers = [...new Set(jobs.filter((j) => j.done && j.spent && j.sale.service !== 'audit-free').map(sold))].map((name): Offer => {
+    const done = jobs.filter((j) => sold(j) === name && j.done && j.spent), service = done[0].sale.service!, hours = cents(done.reduce((n, j) => n + j.spent, 0));
     const sum = done.reduce((s, j) => plus(s, both((cur) => paidFor(j.lead, j.sale.sale).filter((p) => p.currency === cur).reduce((n, p) => n + p.paid!.amount, 0))), { usd: 0, ngn: 0 }), all = about(sum, rate);
-    return { service, name: SERVICES[service]?.name ?? service, jobs: done.length, hours, ...(all !== undefined && hours > 0 && { hour: cents(all / hours) }) };
+    return { service, name, jobs: done.length, hours, ...(all !== undefined && hours > 0 && { hour: cents(all / hours) }) };
   }).sort((a, b) => (b.hour ?? 0) - (a.hour ?? 0));
 
   const ai = (c: Cost) => c.kind === 'ai';
   const result: Numbers = {
     month, over: month < this_, received: { ...got, count: payments.length, back: sent(month) }, unearned: both((cur) => unearned(leads, r, cur, now)), earned: earnedIn(got, leads, r, month, now), spent: out, kept: keep, keptAbout: about(keep, rate), gotAbout: about(got, rate), before: months,
     repeats: { ...repeats, clients: income.USD.repeats.filter((x) => !x.until).length + income.NGN.repeats.filter((x) => !x.until).length, ending: income.USD.repeats.filter((x) => x.until).length + income.NGN.repeats.filter((x) => x.until).length, paused: income.USD.paused.length + income.NGN.paused.length },
-    leads: { count: fresh.length, hot: fresh.filter((l) => l.hotAt || l.group === 'hot').length }, places, known: fresh.filter((l) => placeOf(l)).length,
+    sides: sidesOf(leads, (d) => d.startsWith(month)), leads: { count: fresh.length, hot: fresh.filter((l) => l.hotAt || l.group === 'hot').length }, places, known: fresh.filter((l) => placeOf(l)).length,
     calls: sales.held, proposals: sales.proposals, won: sales.won, year, room,
     hours: { client: mine.filter((h) => h.card).reduce((n, h) => n + h.min, 0), work: Object.fromEntries((Object.keys(WORK) as WorkKey[]).map((k) => [k, mine.filter((h) => h.work === k).reduce((n, h) => n + h.min, 0)])) as Record<WorkKey, number> },
     retention: { on: started.length - stopped.length, stopped: stopped.length, why: stopped.map((c) => c.care.stop!.why).filter((w): w is NonNullable<typeof w> => Boolean(w)) },
@@ -347,6 +352,8 @@ export function numbersOf(leads: Lead[], r: Records, o: { month?: string; now?: 
   // Once he has done one review, a missed one shows from Friday until it's done or the next Friday comes.
   if (Object.keys(r.ways.reviews).length && !r.ways.reviews[reviewWeek(r.ways, now)]?.at && (day === 5 || day === 6 || day === 0 || reviewWeek(r.ways, now) === lastWeek)) need(day === 5 ? 'It’s Friday. Do your review, or the 20-minute one.' : 'Friday’s review isn’t done yet. The short one takes 20 minutes.', 'ways?tab=friday', 'Open the review');
   for (const f of toTakeDown(r.content.filmed)) need(f.by < today ? `Take ${f.name}’s interview down today. You promised it by ${shortDay(f.by)}.` : `${f.name} asked you to take their interview down. Do it by ${shortDay(f.by)}.`, 'content?tab=interviews', 'Open interviews');
+  const open = real.filter((l) => !l.pathway && l.stage !== 'stop' && lagosDay(l.createdAt) >= add(today, -30)).length;
+  if (open) need(`${count(open, 'new lead has', 'new leads have')} no pathway yet. Choose dental or every other business on each card.`, 'leads', 'Open leads');
   const meet = dueProspects(r.prospects.list, now).length;
   if (meet) need(`${count(meet, 'business is', 'businesses are')} due for a visit, an introduction or a look today.`, 'prospects', 'Open prospects');
   for (const d of r.ways.decisions) if (d.again && d.again <= today && !d.over) need(`You said you’d look at this again: ${d.chose}`, 'ways?tab=decisions', 'Open decisions');

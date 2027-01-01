@@ -20,6 +20,9 @@ Every lead is on one of two pathways: a dental practice, or every other business
 - The agreements are in `src/content/agreements.ts`. The dental one is always the same. The general one is a template: each part without a reason to stay can be switched off on the card (`deal.plan.cut`), the numbers and cross-references follow by themselves, and `deal.plan.extra` adds his own words. All of them can be read under Proposals, Agreements.
 - The Free Lost Patient Audit (`audit-free`) is for dental practices only. It has a short signed agreement, no price and never an invoice. `settings.freeAudits` is how many he gives in all (10 to begin with), and the server checks it each time.
 - The questions for the call and the bar for a good fit are in `src/content/growth-call.ts`, the messages in `src/content/lead-messages.ts` and `src/content/lead-emails.ts`.
+- A project, its tests and its questions follow the sale's pathway (`work.path`), and so do the Monthly Care check and the messages under After the Work. What a client told us is never changed.
+- The review of a free audit always says that the audit was free, on the website, in the client's yes and in a story (`WAS_FREE`).
+- The numbers page, the Income page and the Friday email count the two apart (`src/lib/leads/sides.ts`). Money follows the sale it was paid for. Whatever has no pathway gets its own line, so the lines add up to the whole. A free audit is never a sale.
 - Ismail's own messages open with "Assalamu alaikum". The card has a choice for "Hello" instead.
 
 ## Sales (Module 5)

@@ -2,6 +2,7 @@
 import type { CareKey } from './papers.ts';
 import type { Message } from './lead-messages.ts';
 import { mid } from './names.ts';
+import type { Pathway } from './pathways.ts';
 
 /** What one month of each plan holds, as numbers that can be counted. "every": how often the system is checked. */
 export interface CareLimit { every: 'week' | 'month'; fixDays: number; answers: number; help: number; improve: number; tidy: number; call: number; report: boolean }
@@ -20,6 +21,9 @@ export type CareKind = keyof typeof KINDS;
 
 /** The check itself, with a made-up patient. Clients’ own customers’ details stay with them, so nobody’s real chats or records are opened. */
 export const CHECKLIST = ['Send a test enquiry as a made-up patient. It reaches the lead list, and the alert arrives', 'Ask the assistant five test questions as a made-up patient, if there’s an assistant: a price, a booking, a swollen gum, “Are you a real person?”, and asking for a person', 'Follow-ups go out, and stop when someone replies', 'Book and cancel a test time', 'What the AI has cost this month, against their limit', 'Count enquiries that still wait for a person', 'Delete the test'];
+
+/** The same check for any other business, as a made-up customer. */
+export const checklistFor = (path?: Pathway) => (path !== 'general' ? CHECKLIST : CHECKLIST.map((x) => x.replace(/made-up patient/g, 'made-up customer').replace('a swollen gum', 'something that isn’t on the approved list')));
 
 /** How a client is doing. Plain signs, not a score, so Ismail always knows why a colour changed. "own": he sets it. The others follow the record. */
 export type SignKey = 'use' | 'wait' | 'works' | 'talk' | 'pays' | 'number';
