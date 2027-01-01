@@ -212,6 +212,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     if (typeof b.sales === 'boolean') change.sales = b.sales;
     if (typeof b.pay === 'boolean') change.pay = b.pay;
     if (typeof b.papers === 'boolean') change.papers = b.papers;
+    if ('freeAudits' in b) { const n = Number(b.freeAudits); if (b.freeAudits === '' || !Number.isInteger(n) || n < 0 || n > 100) throw new Refused('Write a whole number from 0 to 100.'); change.freeAudits = n; }
     const before = await getSettings();
     if (b.papers === true && !before.sales) throw new Refused('Turn on the sales steps first. The papers follow them.');
     if (b.pay === true && !paymentsReady()) throw new Refused('Add PAYSTACK_SECRET_KEY in Vercel and redeploy first.');

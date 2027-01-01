@@ -7,14 +7,16 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { CARE, OUR_AGREE, SIGNER, SMALL, careFits, careRange } from '@/content/papers';
-import { isBuild } from '@/content/sales';
+import { CARE, OUR_AGREE, SIGNER, careFits, careRange, smallOf, type CareKey } from '@/content/papers';
+import { careName } from '@/content/names';
+import { isAudit, isBuild, isFree } from '@/content/sales';
 import { dateText } from '@/lib/leads/deal';
 import { unsure } from '@/lib/leads/invoice';
-import { NAMES, clientOf, draw, exact, holdsOf, paperState, planOf, refsOf, type PaperState, type PaperView } from '@/lib/leads/papers';
+import { nameOf, clientOf, draw, exact, holdsOf, paperState, planOf, refsOf, type Draft, type PaperState, type PaperView } from '@/lib/leads/papers';
 import { lagosDay } from '@/lib/leads/score';
 import type { Billing, Lead, PaperKind, PaperRef } from '@/lib/leads/types';
 import { cn } from '@/lib/utils';
+import { AgreementParts } from './Agreements';
 import { PaperSheet } from './PaperSheet';
 import { PenRecord, SignedCopy } from './PenRecord';
 import { SendScan } from './SendScan';
@@ -50,8 +52,8 @@ const PLACE = {
   told: 'You run a cleaning company with 12 staff. People ask for prices by WhatsApp, and replies depend on who is free.', tools: 'WhatsApp Business, and the AI service that writes replies', keeper: 'Bisi, your office manager',
 };
 /** Everything a paper needs that isn't on the call sheet. Each box saves when he leaves it. */
-function Details({ card, act }: { card: Card; act: Act }) {
-  const lead = card as Lead, d = card.deal!, c = clientOf(lead), p = planOf(lead), service = d.service ?? '', build = isBuild(service), small = SMALL[service];
+function Details({ card, act, parts }: { card: Card; act: Act; parts?: Draft['parts'] }) {
+  const lead = card as Lead, d = card.deal!, c = clientOf(lead), p = planOf(lead), service = d.service ?? '', build = isBuild(service), free = isFree(service), dental = d.path === 'dental', small = smallOf(service, d.path);
   const naira = d.currency === 'NGN', unit = naira ? 'naira' : 'dollars';
   const who = (k: string) => (v: string) => act('paperPlan', { id: card.id, client: { [k]: v } });
   const plan = (k: string) => (v: string) => act('paperPlan', { id: card.id, plan: { [k]: v } });
@@ -81,31 +83,32 @@ function Details({ card, act }: { card: Card; act: Act }) {
         <Box className="sm:col-span-2" label="Which software that is" value={p.tools ?? ''} save={plan('tools')} hint={PLACE.tools} />
         <Box label="What you need access to" value={p.access ?? ''} save={plan('access')} />
         <Box label="Who will look after the system" value={p.keeper ?? ''} save={plan('keeper')} hint={PLACE.keeper} />
-        <Box area className="sm:col-span-2" label="Services that hold their customers’ details, with the country each one keeps them in" value={p.holders ?? ''} save={plan('holders')} />
-        <Pick label="Offer Monthly Care in the agreement?" value={p.care ?? ''} onChange={(v) => void plan('care')(v)} options={[['', 'No'], ...Object.entries(CARE).filter(([k]) => careFits(k, service)).map(([k, v]): [string, string] => [k, `${v.name}, ${careRange(k)} a month`])]} />
+        <Box area className="sm:col-span-2" label={`Services that hold their ${dental ? 'patients' : 'customers'}’ details, with the country each one keeps them in`} value={p.holders ?? ''} save={plan('holders')} />
+        <Pick label="Offer Monthly Care in the agreement?" value={p.care ?? ''} onChange={(v) => void plan('care')(v)} options={[['', 'No'], ...Object.entries(CARE).filter(([k]) => careFits(k, service)).map(([k, v]): [string, string] => [k, `${careName(k as CareKey, d.path)}, ${careRange(k)} a month`])]} />
         {p.care && <Box type="number" label={`Its price in dollars a month${naira ? '. They see naira' : ''}`} value={p.carePrice === undefined ? '' : String(p.carePrice)} save={plan('carePrice')} hint={String(CARE[p.care].low)} />}
+        {parts && <AgreementParts card={card} act={act} parts={parts} />}
       </>}
       {small && <>
-        <p className={cn(h, 'mt-3')}>What the quotation says</p>
+        <p className={cn(h, 'mt-3')}>{free ? 'What the agreement says' : 'What the quotation says'}</p>
         {small.job && <Box className="sm:col-span-2" label="A short name for the job. It goes on the quotation and the invoice" value={p.job ?? ''} save={plan('job')} hint="Instagram as a second way to enquire" />}
-        <Box area className="sm:col-span-2" label="The work" value={p.work ?? ''} save={plan('work')} hint={small.job ? 'Messages to your Instagram page reach the same lead list, with the same alert to your phone' : undefined} />
-        <Box type={service === 'audit' || small.own || small.kit || small.job ? 'date' : 'text'} label={service === 'audit' ? 'The report is ready by' : small.job ? 'It’s ready by' : small.kit ? 'The kit is ready by' : small.own ? 'The website is ready by' : 'Day, time and place'} value={p.ready ?? ''} save={plan('ready')} hint="Thursday 4 March 2027, 10 AM to 1 PM, Lagos time" />
+        {!free && <Box area className="sm:col-span-2" label="The work" value={p.work ?? ''} save={plan('work')} hint={small.job ? 'Messages to your Instagram page reach the same lead list, with the same alert to your phone' : undefined} />}
+        <Box type={isAudit(service) || small.own || small.kit || small.job ? 'date' : 'text'} label={isAudit(service) ? 'The report is ready by' : small.job ? 'It’s ready by' : small.kit ? 'The kit is ready by' : small.own ? 'The website is ready by' : 'Day, time and place'} value={p.ready ?? ''} save={plan('ready')} hint="Thursday 4 March 2027, 10 AM to 1 PM, Lagos time" />
         {small.job && <Box className="sm:col-span-2" label="How you’ll both know it’s finished" value={p.done ?? ''} save={plan('done')} hint="A test message from Instagram is on your lead list, and the alert reached your phone" />}
         {small.site && <Box type="date" label="The free website is ready by" value={p.siteBy ?? ''} save={plan('siteBy')} />}
         {small.travel && <><Box label="Travel: who, from where and to where" value={p.travelFor ?? ''} save={plan('travelFor')} hint="Ismail, Lagos to Ibadan and back" /><Box type="number" label={`What the travel costs, in ${unit}`} value={p.travelCost === undefined ? '' : String(p.travelCost)} save={plan('travelCost')} /></>}
         {small.travel && <><Box label="A room, food or anything else you charge for" value={p.extraFor ?? ''} save={plan('extraFor')} hint="Room for the day, in Ibadan" /><Box type="number" label={`What that costs, in ${unit}`} value={p.extraCost === undefined ? '' : String(p.extraCost)} save={plan('extraCost')} /></>}
         {(small.site || small.own) && <Box className="sm:col-span-2" type="number" label={`About what a web address and hosting cost a year, in ${unit}. They pay that themselves`} value={p.hosting === undefined ? '' : String(p.hosting)} save={plan('hosting')} />}
-        <Box className="sm:col-span-2" label="Software they need to pay for, with what it costs. Leave it empty if there’s none, and the quotation says so" value={p.buy ?? ''} save={plan('buy')} hint="ChatGPT Plus, $20 a month for each person" />
+        {!free && <Box className="sm:col-span-2" label="Software they need to pay for, with what it costs. Leave it empty if there’s none, and the quotation says so" value={p.buy ?? ''} save={plan('buy')} hint="ChatGPT Plus, $20 a month for each person" />}
         <Box area className="sm:col-span-2" label="What isn’t included" value={p.not ?? ''} save={plan('not')} />
       </>}
-      {service === 'care' && <Pick label="Which plan" value={p.care ?? ''} onChange={(v) => void plan('care')(v)} options={[['', 'Choose one'], ...Object.entries(CARE).map(([k, v]): [string, string] => [k, `${v.name}, ${careRange(k)} a month`])]} />}
+      {service === 'care' && <Pick label="Which plan" value={p.care ?? ''} onChange={(v) => void plan('care')(v)} options={[['', 'Choose one'], ...Object.keys(CARE).map((k): [string, string] => [k, `${careName(k as CareKey, d.path)}, ${careRange(k)} a month`])]} />}
     </div>
   );
 }
 
 /** Ismail reads both papers, types his own name and sends them. Nobody else can do this for him. */
 function SendBox({ card, act, build, again, on, onClose }: { card: Card; act: Act; build: boolean; again: boolean; on: boolean; onClose: () => void }) {
-  const lead = card as Lead, d = card.deal!, c = clientOf(lead), cur = d.currency ?? 'USD';
+  const lead = card as Lead, d = card.deal!, free = isFree(d.service), signs = build || free, c = clientOf(lead), cur = d.currency ?? 'USD';
   const [name, setName] = useState('');
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -113,15 +116,15 @@ function SendBox({ card, act, build, again, on, onClose }: { card: Card; act: Ac
   const line = (k: string, v: string) => <div className="flex justify-between gap-6 border-b py-2 last:border-0"><dt className="text-muted-foreground">{k}</dt><dd className="break-words text-right font-medium">{v}</dd></div>;
   return (
     <form className="mt-4 rounded-xl border border-primary/50 bg-primary/5 p-5 text-sm" onSubmit={async (e) => { e.preventDefault(); setBusy(true); if (await act('paperSend', { id: card.id, name, agree, again })) onClose(); setBusy(false); }}>
-      <p className="text-base font-semibold">{build ? 'Sign the agreement, and send the proposal' : 'Send the quotation'}</p>
-      <dl className="mt-3">{line('To', `${c.signer}, ${c.email}`)}{line('For', c.legal || c.signer)}{line('Price', `${exact(total, cur)}${d.auditOff && build ? `, less ${exact(d.auditOff, cur)} for the audit` : ''}${d.offer ? `, with ${d.offer.share}% off` : ''}`)}{line('They can say yes until', dateText(holdsOf(d)))}</dl>
-      {build ? <>
-        <p className="mt-4 leading-relaxed">The proposal goes now. The agreement you sign here goes by itself when they say yes, word for word, and it binds you once they sign it too. Until then you can take both back.</p>
+      <p className="text-base font-semibold">{free ? 'Sign the free audit agreement, and send it' : build ? 'Sign the agreement, and send the proposal' : 'Send the quotation'}</p>
+      <dl className="mt-3">{line('To', `${c.signer}, ${c.email}`)}{line('For', c.legal || c.signer)}{line('Price', free ? 'Free' : `${exact(total, cur)}${d.auditOff && build ? `, less ${exact(d.auditOff, cur)} for the audit` : ''}${d.offer ? `, with ${d.offer.share}% off` : ''}`)}{line(free ? 'They can sign until' : 'They can say yes until', dateText(holdsOf(d)))}</dl>
+      {signs ? <>
+        <p className="mt-4 leading-relaxed">{free ? 'The agreement goes now, with your signature on it. It binds you once they sign it too, and no invoice ever follows. Until then you can take it back.' : 'The proposal goes now. The agreement you sign here goes by itself when they say yes, word for word, and it binds you once they sign it too. Until then you can take both back.'}</p>
         <label className="mt-4 block font-medium">Type your full name to sign<Input className="mt-1 font-normal" value={name} autoComplete="off" placeholder={SIGNER.name} onChange={(e) => setName(e.target.value)} /></label>
         <label className="mt-3 flex items-start gap-3"><Checkbox className="mt-0.5" checked={agree} onCheckedChange={(v) => setAgree(v === true)} /><span>{OUR_AGREE}</span></label>
       </> : <p className="mt-4 leading-relaxed">It goes now. When they say yes, their invoice goes by itself. Read the part called “What else you could pay” first, because it has to name every cost.</p>}
       {!on && <p className="mt-3 font-medium text-amber-700 dark:text-amber-400">Online papers are switched off, so nothing can go yet. Turn them on under Proposals, Settings.</p>}
-      <div className="mt-4 flex flex-wrap gap-2"><Button type="submit" size="sm" disabled={busy || !on || draft.missing.length > 0 || (build && (!agree || name.trim().toLowerCase() !== SIGNER.name.toLowerCase()))}>{busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : build ? <PenLine className="mr-1.5 h-4 w-4" /> : <Send className="mr-1.5 h-4 w-4" />}{build ? 'Sign and send' : 'Send it'}</Button><Button type="button" size="sm" variant="outline" onClick={onClose}>Not now</Button></div>
+      <div className="mt-4 flex flex-wrap gap-2"><Button type="submit" size="sm" disabled={busy || !on || draft.missing.length > 0 || (signs && (!agree || name.trim().toLowerCase() !== SIGNER.name.toLowerCase()))}>{busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : signs ? <PenLine className="mr-1.5 h-4 w-4" /> : <Send className="mr-1.5 h-4 w-4" />}{signs ? 'Sign and send' : 'Send it'}</Button><Button type="button" size="sm" variant="outline" onClick={onClose}>Not now</Button></div>
     </form>
   );
 }
@@ -141,9 +144,9 @@ function Row({ card, act, r }: { card: Card; act: Act; r: PaperRef }) {
           : `Sent to ${r.to.email}${r.mailed ? ` on ${dayTime(r.mailed)}` : ''}. ${r.opened ? `Opened on ${dayTime(r.opened)}.` : 'Not opened yet.'} They have until ${dateText(r.until!)}.${r.pen?.sent ? ` A signed copy came on ${dayTime(r.pen.sent)}.` : r.pen ? ` ${r.pen.by === 'them' ? 'They chose' : 'You chose'} paper on ${day(r.pen.at)}, and nothing has come back yet.` : ''}`;
   return (
     <li className={cn('rounded-xl border p-4 text-sm', ['stopped', 'replaced'].includes(state) && 'opacity-60', state === 'waits' && 'border-dashed')}>
-      <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{NAMES[r.kind]} <span className="tabular-nums text-muted-foreground">{r.no}</span></p><PaperChip state={state} pen={r.pen} /></div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{nameOf(card as Lead, r)} <span className="tabular-nums text-muted-foreground">{r.no}</span></p><PaperChip state={state} pen={r.pen} /></div>
       <p className="mt-1.5 leading-relaxed text-muted-foreground">{said}</p>
-      {r.signed && <p className="mt-1.5 text-muted-foreground">{[['name', 'Name them'], ['pictures', 'Show pictures'], ['results', 'Share results']].map(([k, w]) => `${w}: ${r.signed!.ticks[k] ? 'yes' : 'no'}`).join('. ')}.{r.signed.ticks.care ? ' They want Monthly Care after handover.' : ''}</p>}
+      {r.signed && <p className="mt-1.5 text-muted-foreground">{([['name', 'Name them'], ['pictures', 'Show pictures'], ['results', 'Share results'], ['video', 'A video review']]).filter(([k]) => k in r.signed!.ticks).map(([k, w]) => `${w}: ${r.signed!.ticks[k] ? 'yes' : 'no'}`).join('. ') || 'Nothing to show'}.{r.signed.ticks.care ? ' They want Monthly Care after handover.' : ''}</p>}
       {lost && <p className="mt-2 font-medium text-amber-700 dark:text-amber-400">The email may not have gone. Check with them before you send it again.</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={() => setSee(true)}><Eye className="mr-1.5 h-4 w-4" />See it</Button>
@@ -172,9 +175,9 @@ function Row({ card, act, r }: { card: Card; act: Act; r: PaperRef }) {
 export function PapersPanel({ card, act, billing, on }: { card: Card; act: Act; billing?: Billing; on: boolean }) {
   const lead = card as Lead, d = card.deal, [box, setBox] = useState<'' | 'send' | 'back'>(''), [see, setSee] = useState<PaperKind | null>(null);
   const refs = refsOf(d), now = refs.filter((r) => !r.stopped), before = [...refs.filter((r) => r.stopped), ...(d?.past ?? []).flatMap((s) => refsOf(s))];
-  const build = isBuild(d?.service), over = ['won', 'lost', 'notfit', 'stop'].includes(card.stage), done = now.some((r) => r.signed || (r.yes && r.kind === 'quotation'));
+  const build = isBuild(d?.service), free = isFree(d?.service), over = ['won', 'lost', 'notfit', 'stop'].includes(card.stage), done = now.some((r) => r.signed || (r.yes && r.kind === 'quotation'));
   const draft = useMemo(() => (d?.service && !now.length ? draw(lead) : undefined), [d, lead, now.length]);
-  const title = build || !d?.service ? 'Proposal and agreement' : 'Quotation', kinds: PaperKind[] = build ? ['proposal', 'agreement'] : ['quotation'];
+  const title = build || !d?.service ? 'Proposal and agreement' : free ? 'Free audit agreement' : 'Quotation', kinds: PaperKind[] = build ? ['proposal', 'agreement'] : free ? ['agreement'] : ['quotation'];
   if (!d?.service && !before.length) return <Part title="Proposal and agreement"><p className="text-sm text-muted-foreground">Choose the service and where the client is under Sale. The papers then fill themselves in.</p></Part>;
   return (
     <Part title={title} action={d?.service && !over && !now.length && <div className="flex flex-wrap gap-2">{kinds.map((k) => <Button key={k} size="sm" variant="outline" onClick={() => setSee(k)}><Eye className="mr-1.5 h-4 w-4" />See the {k}</Button>)}</div>}>
@@ -184,13 +187,13 @@ export function PapersPanel({ card, act, billing, on }: { card: Card; act: Act; 
           : <div className="rounded-lg border border-amber-500/60 p-4 text-sm"><p>Their page will say that {now.length > 1 ? 'these are' : 'this is'} closed. You can then change the details here, look again and send {now.length > 1 ? 'new ones with new numbers' : 'a new one with a new number'}.</p><div className="mt-3 flex gap-2"><Button size="sm" onClick={async () => { if (await act('paperBack', { id: card.id })) setBox(''); }}>Yes, take {now.length > 1 ? 'them' : 'it'} back</Button><Button size="sm" variant="ghost" onClick={() => setBox('')}>Leave {now.length > 1 ? 'them' : 'it'}</Button></div></div>}
       </div>}
       {d?.service && !now.length && !over && draft && <>
-        <p className="mb-4 text-sm text-muted-foreground">{build ? 'These fill both papers in, with your approved words around them.' : 'These fill the quotation in, with your approved words around them.'} Nothing here needs Word or Excel.</p>
-        <Details card={card} act={act} />
+        <p className="mb-4 text-sm text-muted-foreground">{build ? 'These fill both papers in, with your approved words around them.' : free ? 'These fill the agreement in. Your practice gets the same audit as one that pays.' : 'These fill the quotation in, with your approved words around them.'} Nothing here needs Word or Excel.</p>
+        <Details card={card} act={act} parts={draft.parts} />
         {draft.missing.length > 0 ? <div className="mt-4 flex gap-3 rounded-lg bg-muted/60 p-4 text-sm"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden /><div><p className="font-medium">Still needed before {build ? 'they' : 'it'} can go</p><ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted-foreground">{draft.missing.map((m) => <li key={m}>{m.charAt(0).toUpperCase() + m.slice(1)}</li>)}</ul></div></div>
           : box === 'send' ? <SendBox card={card} act={act} build={build} again={refs.length > 0} on={on} onClose={() => setBox('')} />
-            : <div className="mt-4 flex flex-wrap items-center gap-3"><Button size="sm" onClick={() => setBox('send')}>{build ? 'Sign and send' : 'Send the quotation'}</Button><p className="text-sm text-muted-foreground">Everything’s filled in. Look at {build ? 'both papers' : 'it'} first.</p></div>}
+            : <div className="mt-4 flex flex-wrap items-center gap-3"><Button size="sm" onClick={() => setBox('send')}>{build || free ? 'Sign and send' : 'Send the quotation'}</Button><p className="text-sm text-muted-foreground">Everything’s filled in. Look at {build ? 'both papers' : 'it'} first.</p></div>}
       </>}
-      {billing && !billing.on && now.length > 0 && !d?.payments.length && <p className="mt-3 text-sm text-muted-foreground">Invoices are switched off, so no invoice follows by itself.</p>}
+      {billing && !billing.on && !free && now.length > 0 && !d?.payments.length && <p className="mt-3 text-sm text-muted-foreground">Invoices are switched off, so no invoice follows by itself.</p>}
       {before.length > 0 && <details className="mt-4 rounded-lg border p-4"><summary className="cursor-pointer text-sm font-semibold">Earlier papers</summary><ul className="mt-4 space-y-3">{before.map((r) => <Row key={r.id} card={card} act={act} r={r} />)}</ul></details>}
       {see && <LookAt act={act} ask={{ id: card.id, kind: see }} onClose={() => setSee(null)} />}
     </Part>

@@ -106,7 +106,7 @@ describe('the words', () => {
     assert.equal(greeted('Hi Ben,\n\nThank you', 'hello'), 'Hello Ben,\n\nThank you');
   });
   test('every offer with a dental word in its name has a general one, and no general name has one', () => {
-    for (const [key, s] of Object.entries(SERVICES)) { assert.doesNotMatch(nameFor(key, 'general')!, /patient|practice|front desk/i, key); assert.equal(nameFor(key), s.name); }
+    for (const [key, s] of Object.entries(SERVICES)) { if (s.free) continue; assert.doesNotMatch(nameFor(key, 'general')!, /patient|practice|front desk/i, key); assert.equal(nameFor(key), s.name); }
     assert.doesNotMatch(JSON.stringify(GENERAL_NAMES), /patient|practice|dental|front desk/i);
   });
   test('the practice page shows both, and someone who is not set yet', () => {

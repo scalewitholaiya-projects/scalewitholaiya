@@ -3,7 +3,7 @@
 import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { KIT_PRICES } from '../../content/brand-kits.ts';
 import type { Pathway } from '../../content/pathways.ts';
-import { PROPOSAL_DAYS, SERVICES, auditCredit, isBuild, nameFor } from '../../content/sales.ts';
+import { PROPOSAL_DAYS, SERVICES, auditCredit, isBuild, nameFor, isFree } from '../../content/sales.ts';
 import { checkOf, checkPoints } from './check.ts';
 import { workNext } from './work-plan.ts';
 import { DEALS, type Group, type Lead, type NextStep, type Tool } from './types.ts';
@@ -135,7 +135,7 @@ function saleStep(lead: Lead, now: number): NextStep | undefined {
   if (lead.stage === 'proposal') {
     const n = d?.followUps ?? 0;
     if (n >= PROPOSAL_DAYS.length) return { what: 'No answer after five messages. Move the card to Lost, with the reason “No reply”', who, due: workingDay(now, 1) };
-    return { what: n === 0 ? 'Ask if the proposal opened, and fix the 15-minute walk-through' : `Proposal follow-up ${n + 1} of ${PROPOSAL_DAYS.length}`, who, due: by(d?.sentAt, PROPOSAL_DAYS[n]) };
+    return { what: n === 0 ? (isFree(d?.service) ? 'Ask if the agreement opened, and answer their questions' : 'Ask if the proposal opened, and fix the 15-minute walk-through') : `${isFree(d?.service) ? 'Free audit' : 'Proposal'} follow-up ${n + 1} of ${PROPOSAL_DAYS.length}`, who, due: by(d?.sentAt, PROPOSAL_DAYS[n]) };
   }
   if (lead.stage === 'deciding') return { what: 'Answer their doubt, then ask what they’ve decided', who, due: workingDay(Date.parse(lead.stageAt), 0) };
   if (lead.stage === 'agreed' && d?.paperAt && !d.signedAt) return { what: 'Check that the agreement has come back signed', who, due: workingDay(Date.parse(d.paperAt), 2) };

@@ -16,6 +16,9 @@ Every lead is on one of two pathways: a dental practice, or every other business
 
 - The names of every service on both pathways are in `src/content/names.ts` and `src/content/sales.ts` (`nameFor`). The prices are the same.
 - A sale follows the card until its first price goes out (`src/lib/leads/pathway.ts`). From then on it keeps the pathway it went out with, in `deal.path`. Nothing goes out while the pathway is not set.
+- Every paper is written once, in `src/content/papers.ts`. `src/content/paper-words.ts` turns our own words into a dental practice's, or the audit's words into any business's. What a client told us is never changed.
+- The agreements are in `src/content/agreements.ts`. The dental one is always the same. The general one is a template: each part without a reason to stay can be switched off on the card (`deal.plan.cut`), the numbers and cross-references follow by themselves, and `deal.plan.extra` adds his own words. All of them can be read under Proposals, Agreements.
+- The Free Lost Patient Audit (`audit-free`) is for dental practices only. It has a short signed agreement, no price and never an invoice. `settings.freeAudits` is how many he gives in all (10 to begin with), and the server checks it each time.
 - The questions for the call and the bar for a good fit are in `src/content/growth-call.ts`, the messages in `src/content/lead-messages.ts` and `src/content/lead-emails.ts`.
 - Ismail's own messages open with "Assalamu alaikum". The card has a choice for "Hello" instead.
 

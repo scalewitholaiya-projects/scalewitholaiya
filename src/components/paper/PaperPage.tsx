@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { ArrowDown, ArrowRight, Check, Download, Loader2, PenLine, Smartphone, Upload } from 'lucide-react';
 import { BrandLogo } from '@/components/brand/BrandMark';
 import { PLAIN, label, quiet } from '@/components/invoice/InvoiceSheet';
-import { AGREE, YES_WORDS, type Block } from '@/content/papers';
+import { AGREE, AGREE_FREE, YES_WORDS, type Block } from '@/content/papers';
 import { dateText } from '@/lib/leads/deal';
 import { COMPANY } from '@/lib/leads/invoice';
 import type { PaperView } from '@/lib/leads/papers';
@@ -26,8 +26,8 @@ const Problem = ({ text }: { text: string }) => <p role="alert" className={cn('m
 
 /** Where they are: the proposal, the agreement, the first invoice. */
 function Way({ view }: { view: Shown }) {
-  const steps = view.kind === 'quotation' ? ['Quotation', 'Your invoice'] : ['Proposal', 'Agreement', 'First invoice'];
-  const at = view.kind === 'agreement' ? (view.state === 'signed' ? 2 : 1) : view.state === 'agreed' ? 1 : 0;
+  const steps = view.free ? ['Agreement', 'Your audit'] : view.kind === 'quotation' ? ['Quotation', 'Your invoice'] : ['Proposal', 'Agreement', 'First invoice'];
+  const at = view.free ? (view.state === 'signed' ? 1 : 0) : view.kind === 'agreement' ? (view.state === 'signed' ? 2 : 1) : view.state === 'agreed' ? 1 : 0;
   return <ol className="mx-auto mb-6 flex max-w-[820px] flex-wrap items-center gap-x-2 gap-y-2 px-6 pt-6 text-[13px] sm:gap-x-3 sm:text-sm sm:px-0 sm:pt-0">{steps.map((s, i) => <li key={s} aria-current={i === at ? 'step' : undefined} className={cn('flex items-center gap-2', i > at ? 'text-[#5B6B7C]' : 'font-semibold text-[#0F1B2D]')}>{i > 0 && <span aria-hidden className="mr-1 h-px w-2 bg-[#0F1B2D]/25 sm:w-10" />}<span className={cn('flex h-6 w-6 items-center justify-center rounded-full text-xs tabular-nums', i < at ? 'bg-[#0E7C66] text-white' : i === at ? 'bg-[#0F1B2D] text-[#FAF8F3]' : 'border border-[#0F1B2D]/30')}>{i < at ? <Check className="h-3.5 w-3.5" aria-label="Done" /> : i + 1}</span>{s}</li>)}</ol>;
 }
 
@@ -46,7 +46,7 @@ function OnPaper({ view, press, step, copy, onOnline }: { view: Shown; press: Pr
   const choose = async () => { setBusy(true); setProblem(await press({ do: 'pen' })); setBusy(false); };
   const online = <button type="button" className="mt-6 block font-semibold text-[#0E7C66] underline underline-offset-4" onClick={onOnline}>{quote ? 'Say yes online instead' : 'Sign online instead'}</button>;
   if (view.pen?.sent) return (
-    <div className="mt-6"><p className="flex items-start gap-3 rounded-2xl bg-[#E8F3EF] p-5 leading-relaxed"><Check className="mt-0.5 h-5 w-5 shrink-0 text-[#0E7C66]" aria-hidden /><span><span className="font-semibold">We have your signed copy, sent on {dateText(lagosDay(view.pen.sent))}.</span> Ismail checks it, and then {quote ? 'your invoice comes by email' : 'you get a copy and your first invoice by email'}. There’s nothing more to do now.</span></p>
+    <div className="mt-6"><p className="flex items-start gap-3 rounded-2xl bg-[#E8F3EF] p-5 leading-relaxed"><Check className="mt-0.5 h-5 w-5 shrink-0 text-[#0E7C66]" aria-hidden /><span><span className="font-semibold">We have your signed copy, sent on {dateText(lagosDay(view.pen.sent))}.</span> Ismail checks it, and then {quote ? 'your invoice comes by email' : view.free ? 'you get a copy by email' : 'you get a copy and your first invoice by email'}. There’s nothing more to do now.</span></p>
       <Problem text={problem} />
       <div className="mt-5"><SendScan step={step} className={quiet} onProblem={setProblem}>Send a better copy</SendScan></div></div>
   );
@@ -121,7 +121,7 @@ function SignIt({ view, ticks, onTick, press }: { view: Shown; ticks: Ticks; onT
       <form className="mt-6" onSubmit={sign}>
         <label className="font-medium">Type your full name<input className={cn(input, 'max-w-md')} value={name} autoComplete="name" maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
         <div aria-hidden className="mt-4 flex h-20 max-w-md items-end border-b border-[#0F1B2D] pb-2 font-display text-[44px] font-medium italic leading-none text-[#0E7C66]"><span className="truncate pr-2">{name}</span></div>
-        <div className="mt-4"><TickBox on={agree} onChange={setAgree}>{AGREE}</TickBox></div>
+        <div className="mt-4"><TickBox on={agree} onChange={setAgree}>{view.free ? AGREE_FREE : AGREE}</TickBox></div>
         {sent && <div className="mt-5 rounded-2xl bg-[#FAF8F3] p-5"><label className="font-medium">The 6-digit code we emailed to {view.to.email}<input ref={box} className={cn(input, 'max-w-[13rem] text-center text-2xl tracking-[0.35em] tabular-nums')} value={code} inputMode="numeric" autoComplete="one-time-code" maxLength={6} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} /></label>
           <p className="mt-3 text-sm text-[#4C5A6A]">It works for 15 minutes. Look in your spam folder too. <button type="button" className="font-semibold text-[#0E7C66] underline underline-offset-4" disabled={Boolean(busy)} onClick={() => void ask()}>Send a new code</button></p></div>}
         <Problem text={problem} />
@@ -152,12 +152,12 @@ function Next({ view, sample, onOpen }: { view: Shown; sample?: boolean; onOpen?
   if (view.state !== 'agreed' && !signed) return null;
   return (
     <Panel title={signed ? 'Signed. Thank you' : quote ? 'Thank you' : 'Thank you. Now your agreement'}>
-      <p className="mt-3 leading-relaxed text-[#33424F]">{signed && view.theirs?.pen ? `We have the agreement you signed by hand. Your copy is on its way to ${view.to.email}, and your first invoice comes in its own email. We start once the first payment and the things in the proposal have arrived.` : signed ? `Your signed copy is on its way to ${view.to.email} as a PDF, and your first invoice comes in its own email. We start once the first payment and the things in the proposal have arrived.` : quote ? `Your invoice with the bank details is on its way to ${view.to.email}.` : `It’s on its way to ${view.to.email}, and you can also open it here. Ismail has signed it, so it only needs you.`}</p>
+      <p className="mt-3 leading-relaxed text-[#33424F]">{signed && view.free ? `Your signed copy is on its way to ${view.to.email} as a PDF. There’s no invoice, because this audit is free. Ismail writes to you next, to choose the time of our first working call.` : signed && view.theirs?.pen ? `We have the agreement you signed by hand. Your copy is on its way to ${view.to.email}, and your first invoice comes in its own email. We start once the first payment and the things in the proposal have arrived.` : signed ? `Your signed copy is on its way to ${view.to.email} as a PDF, and your first invoice comes in its own email. We start once the first payment and the things in the proposal have arrived.` : quote ? `Your invoice with the bank details is on its way to ${view.to.email}.` : `It’s on its way to ${view.to.email}, and you can also open it here. Ismail has signed it, so it only needs you.`}</p>
       <div className="mt-6 flex flex-wrap gap-3 empty:hidden">
         {onOpen ? <button className={solid} onClick={onOpen}>Read and sign the agreement<ArrowRight className="h-4 w-4" aria-hidden /></button> : view.next?.agreement && <a className={solid} href={view.next.agreement}>Read and sign the agreement<ArrowRight className="h-4 w-4" aria-hidden /></a>}
         {view.next?.invoice && <a className={solid} href={view.next.invoice}>Open your {quote ? '' : 'first '}invoice<ArrowRight className="h-4 w-4" aria-hidden /></a>}
       </div>
-      {sample && signed && <p className="mt-5 text-sm text-[#5B6B7C]">This was a sample, so nothing was signed, saved or sent. For a real client, the signed copy and the first invoice would go now.</p>}
+      {sample && signed && <p className="mt-5 text-sm text-[#5B6B7C]">This was a sample, so nothing was signed, saved or sent. For a real client, the signed copy{view.free ? '' : ' and the first invoice'} would go now.</p>}
     </Panel>
   );
 }
@@ -182,7 +182,7 @@ export function pretend(view: Shown): AskPaper {
     if (b.do === 'yes') return { view: { ...view, state: 'agreed', yes: { name: String(b.name), at: now() }, next: {} } };
     if (b.do === 'sign') {
       if (String(b.name).trim().toLowerCase() !== view.to.name.toLowerCase()) throw new Error(`This agreement is for ${view.to.name} to sign. If someone else should sign it, message Ismail and he’ll change it.`);
-      return { view: { ...view, state: 'signed', theirs: { name: view.to.name, role: view.to.role, email: view.to.email, at: now(), how: '', words: AGREE, hash: view.hash } as Signature, ticks: b.ticks as Ticks, next: {} } };
+      return { view: { ...view, state: 'signed', theirs: { name: view.to.name, role: view.to.role, email: view.to.email, at: now(), how: '', words: view.free ? AGREE_FREE : AGREE, hash: view.hash } as Signature, ticks: b.ticks as Ticks, next: {} } };
     }
     return {};
   };

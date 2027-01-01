@@ -114,6 +114,8 @@ export interface PaperPlan {
   care?: string; carePrice?: number; work?: string; ready?: string; not?: string; siteBy?: string; travelFor?: string; travelCost?: number; extraFor?: string; extraCost?: number; hosting?: number; buy?: string;
   /** A small job: its name, how both sides know it's finished, and the hours he counted for himself. No client sees the hours. */
   job?: string; done?: string; hours?: number;
+  /** The general agreement: the parts he took out for this client, and what else they agreed. A dental practice's agreement never changes. */
+  cut?: string[]; extra?: string;
 }
 /** One signature or yes, and everything that shows who gave it. "hash" is the fingerprint of the exact words they saw. */
 export interface Signature { name: string; role?: string; email: string; at: string; how: string; words: string; hash: string; ip?: string; agent?: string; ticks?: Record<string, boolean>;
@@ -137,6 +139,8 @@ export interface PaperRef {
 }
 export interface Paper {
   id: string; card: string; sale: number; kind: PaperKind; no: string; date: string; title: string; to: { legal: string; name: string; role: string; email: string };
+  /** The agreement of a free audit: no invoice follows it. */
+  free?: boolean;
   /** The blocks of the paper as one text, and its SHA-256 fingerprint. */
   text: string; hash: string; madeAt: string;
   ours?: Signature; yes?: Signature; theirs?: Signature;
@@ -329,13 +333,15 @@ export interface Settings {
   pay: boolean;
   /** Proposals and agreements that clients answer and sign online. */
   papers: boolean;
+  /** How many free audits he gives in all, to his first dental practices. */
+  freeAudits: number;
   /** The last official rate that was used, so a big move can be pointed out. */
   rate?: { value: number; date: string };
   calendly?: string;
   lastRun?: string;
   lastRunNote?: string;
 }
-export const DEFAULT_SETTINGS: Settings = { sending: 'off', questions: false, sales: false, pay: false, papers: false, alertTo: 'info@scalewitholaiya.com' };
+export const DEFAULT_SETTINGS: Settings = { sending: 'off', questions: false, sales: false, pay: false, papers: false, freeAudits: 10, alertTo: 'info@scalewitholaiya.com' };
 
 /** Where clients send money, in one currency. Kept only in the private database, and typed in only by Ismail. */
 export interface Bank {

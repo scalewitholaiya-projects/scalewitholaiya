@@ -80,9 +80,14 @@ export function practicePaperClients(make: (name: string, business: string, days
   const helen = fill(make('Helen Price', 'Price and Daughters', 14), 'starter', 'USD', 8, 6, { told: 'You sell garden rooms. Enquiries come by phone and email, and the second message often never goes.', address: '19 Mill Lane, Leeds, United Kingdom', keeper: 'Anna, your sales manager', care: 'essential' });
   const hers = sent(helen, 7); yes(helen, hers[0], 5);
   signPaper(helen, helen.deal!.papers![1], hers[1], by(hers[1], now - 4 * DAY, { name: true, pictures: true, care: true }), now - 4 * DAY); practiceClientsAnswer(helen, now - 4 * DAY); practiceDue(helen, billing, take, now - 4 * DAY);
+  // A dental practice with both papers ready to read, and a free audit that waits for its signature.
+  const sara = fill(make('Sara Haddad', 'Palm Smile Dental', 2), 'starter', 'USD', 0, 15, { told: 'You see about 40 enquiries a month for braces, aligners and implants. Most arrive in the evening, when your front desk has gone home.', address: 'Jumeirah Beach Road, Dubai, United Arab Emirates', keeper: 'Rana, who runs your front desk' });
+  sara.deal!.sheet.fit = 'A patient can ask for a person at any point, and your front desk gets an alert.'; sara.deal!.sheet.worth = 1500; savePlan(sara, { plan: { fit: 'A patient can ask for a person at any point, and your front desk gets an alert.' }, client: { role: 'Owner and dentist' } });
+  const omar = make('Omar Nasser', 'Riyadh Aligner Clinic', 6); dealStep(omar, 'deal', { service: 'audit-free', startOn: on(5) }, now - 2 * DAY);
+  savePlan(omar, { client: { legal: 'Riyadh Aligner Clinic (made up)', address: 'King Fahd Road, Riyadh, Saudi Arabia', role: 'Owner and dentist' }, plan: { ready: on(19) } }); sent(omar, 1);
   // One small extra after a finished first package, ready to send.
   const sola = practiceBuilds(billing, take, now).built(make('Sola Bright', 'Bright Dental', 120), 'starter', 'USD', on(-40), { address: '5 Marina Road, Accra, Ghana', keeper: 'Efua, at your front desk', missed: 11 });
   dealStep(sola, 'newSale', {}, now - DAY); dealStep(sola, 'deal', { service: 'small', currency: 'USD', price: 480 }, now - DAY);
   savePlan(sola, { plan: { hours: 8, job: 'Instagram as a second way to enquire', work: 'Messages to your Instagram page reach the same lead list as your website form, with the same alert to your phone.', ready: on(16), done: 'A test message from Instagram is on your lead list, and the alert reached your phone', not: 'Answers written by AI, adverts, and posts on your page' } });
-  return [amina, sola, grace, kunle, ngozi, helen];
+  return [sara, amina, omar, sola, grace, kunle, ngozi, helen];
 }
