@@ -69,7 +69,8 @@ const Footer = () => {
     }
 
   return (
-    <footer className="relative bg-[#F1F8F5] dark:bg-[#0B1422] border-border border-t pt-24 pb-12 overflow-hidden">
+    <div className={general ? "dark" : undefined}>
+    <footer className="relative bg-[#F1F8F5] text-foreground dark:bg-[#0B1422] border-border border-t pt-24 pb-12 overflow-hidden">
       <BrandMark className="pointer-events-none absolute -bottom-24 -right-16 h-[28rem] w-auto text-[#E3EFEB] dark:text-[#121E33]" arrowClassName="fill-[#D3E6E0] dark:fill-[#17263F]" title="" />
       <div className="relative container mx-auto px-6 z-10">
         <div className="max-w-7xl mx-auto">
@@ -95,7 +96,7 @@ const Footer = () => {
             <div className="col-span-1 md:col-span-2">
               <h4 className="font-semibold text-foreground mb-4">Company</h4>
               <nav className="flex flex-col gap-3" aria-label="Company">
-                <Link href="/about" className="footer-link text-quiet hover:text-primary transition">About Me</Link>
+                {!general && <Link href="/about" className="footer-link text-quiet hover:text-primary transition">About Me</Link>}
                 {!general && <Link href="/#process" className="footer-link text-quiet hover:text-primary transition">My Process</Link>}
                 <Link href="/keynote" className="footer-link text-quiet hover:text-primary transition">Speaking</Link>
                 {general ? <a href="https://wa.me/2348100985574" target="_blank" rel="noopener noreferrer" className="footer-link text-quiet hover:text-primary transition">Contact</a> : <Link href="/#contact" className="footer-link text-quiet hover:text-primary transition">Contact</Link>}
@@ -134,7 +135,7 @@ const Footer = () => {
               </nav>
             </div>
 
-            <div className="col-span-2 md:col-span-2">
+            <div id="newsletter" className="col-span-2 scroll-mt-28 md:col-span-2">
               <h4 className="font-semibold text-foreground mb-4">Newsletter</h4>
               <p className="text-quiet mb-4 text-sm">Practical AI ideas for your {general ? 'business' : 'practice'}. No spam.</p>
                 <form onSubmit={handleSubscribe} className="space-y-3">
@@ -168,6 +169,7 @@ const Footer = () => {
         `}</style>
       </div>
     </footer>
+    </div>
   );
 };
 

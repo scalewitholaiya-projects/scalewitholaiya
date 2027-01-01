@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { SmileRow } from '@/components/dental/Drawings';
 import { BrandLogo } from '@/components/brand/BrandMark';
 import { BOOKING_LINK } from '@/content/booking';
 import { MAIN, OTHER } from '@/content/tool-state';
@@ -14,38 +12,36 @@ export const metadata: Metadata = {
   openGraph: { title, description, type: 'website', url: 'https://www.scalewitholaiya.com/start', images: [{ url: 'https://www.scalewitholaiya.com/share.png', width: 1200, height: 630, alt: 'Scale with Olaiya. Practical AI. Principled growth.' }] },
 };
 
-/** Four chats: one that bought, and three that went quiet. */
-const Chats = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 320 92" className={className} aria-hidden="true">
-    {[0, 1, 2, 3].map((i) => (
-      <g key={i} transform={`translate(${16 + i * 76} ${[20, 8, 8, 20][i]})`}>
-        <path d="M10 0H50A10 10 0 0 1 60 10V34A10 10 0 0 1 50 44H24L10 58V44A10 10 0 0 1 0 34V10A10 10 0 0 1 10 0Z" fill={i === 0 ? '#FFFFFF' : 'none'} stroke={i === 0 ? '#FFFFFF' : '#C9A227'} strokeWidth="2.4" strokeDasharray={i === 0 ? undefined : '6 5'} />
-        {i === 0 && <path d="M19 22L27 30L42 14" fill="none" stroke="#0E7C66" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />}
-      </g>
-    ))}
+/** One chat: their question, and the answer that never came. */
+const Chat = ({ ask, className }: { ask: string; className?: string }) => (
+  <svg viewBox="0 0 320 120" className={className} aria-hidden="true" fontFamily="inherit">
+    <path d="M26 6H212A16 16 0 0 1 228 22V44A16 16 0 0 1 212 60H44L24 76V60A16 16 0 0 1 10 44V22A16 16 0 0 1 26 6Z" fill="#FAF8F3" />
+    <text x="119" y="39" textAnchor="middle" fontSize="17" fontWeight="600" fill="#0F1B2D">{ask}</text>
+    <path d="M140 72H294A15 15 0 0 1 309 87V103A15 15 0 0 1 294 118H140A15 15 0 0 1 125 103V87A15 15 0 0 1 140 72Z" fill="none" stroke="#E0B93A" strokeWidth="2.4" strokeDasharray="7 6" />
+    {[0, 1, 2].map((n) => <circle key={n} cx={197 + n * 20} cy="95" r="4.5" fill="#E0B93A" opacity="0.85" />)}
   </svg>
 );
 
 const doors = [
-  { href: `/${MAIN}`, name: 'I run a dental practice', text: 'They asked about braces, aligners or implants. Then they went quiet.', look: 'bg-[#0E7C66] text-white', soft: 'text-[#E3F3EE]', Art: SmileRow },
-  { href: `/${OTHER}`, name: 'I run another business', text: 'They asked your price. Then they went quiet.', look: 'bg-[#0F1B2D] text-white ring-1 ring-inset ring-white/15', soft: 'text-[#D5DCE4]', Art: Chats },
+  { href: `/${MAIN}`, name: 'I run a dental practice', text: 'They asked about braces, aligners or implants. Then they went quiet.', look: 'bg-[#0E7C66] text-white', soft: 'text-[#E3F3EE]', ask: 'How much are braces?' },
+  { href: `/${OTHER}`, name: 'I run another business', text: 'They asked your price. Then they went quiet.', look: 'bg-[#1B2C43] text-white ring-1 ring-inset ring-[#C9A227]/60', soft: 'text-[#D5DCE4]', ask: 'How much is it?' },
 ];
 
 export default function StartPage() {
   return (
-    <main className="top-band flex min-h-[100svh] flex-col">
+    <main className="dark top-band flex min-h-[100svh] flex-col">
       <div className="container mx-auto flex max-w-4xl flex-grow flex-col px-5 py-7 sm:py-10">
-        <Link href="/" aria-label="Scale with Olaiya, home" className="mx-auto"><BrandLogo className="h-12 w-auto text-foreground sm:h-14" /></Link>
+        <p className="mx-auto"><BrandLogo className="h-12 w-auto text-foreground sm:h-14" /></p>
         <div className="my-auto py-7">
           <h1 className="text-balance text-center text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">What did last month <span className="font-accent font-medium italic text-primary">cost you?</span></h1>
           <p className="mx-auto mt-4 max-w-xl text-balance text-center text-lg text-soft">Some people asked you, and never heard back. Choose your door. Two minutes later, you’ll see the number.</p>
           <div className="mt-7 grid gap-4 md:grid-cols-2 md:gap-6">
-            {doors.map(({ href, name, text, look, soft, Art }) => (
+            {doors.map(({ href, name, text, look, soft, ask }) => (
               <a key={href} href={href} className={cn('group flex flex-col rounded-[2rem] p-6 transition-transform duration-300 hover:-translate-y-1 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#C9A227] sm:p-8 motion-reduce:transition-none', look)}>
-                <Art className="mx-auto h-16 w-full max-w-[16rem] sm:h-24" />
+                <Chat ask={ask} className="mx-auto h-24 w-full max-w-[17rem] sm:h-28" />
                 <span className="mt-4 font-display text-3xl font-semibold leading-tight">{name}</span>
                 <span className={cn('mt-2', soft)}>{text}</span>
-                <span className="mt-auto pt-6"><span className="flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 font-semibold text-[#0F1B2D]">See my number<ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span></span>
+                <span className="mt-auto pt-6"><span className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#FAF8F3] px-6 font-semibold text-[#0F1B2D]">See my number<ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span></span>
               </a>
             ))}
           </div>

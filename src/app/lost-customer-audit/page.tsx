@@ -25,7 +25,7 @@ export default function LostCustomerAuditPage() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow">
-        <section className="top-band">
+        <section className="dark top-band">
           <div className="container mx-auto max-w-4xl px-6 pb-14 pt-28 md:pb-20 md:pt-32">
             <p className="inline-flex items-center gap-2.5 rounded-3xl bg-foreground/5 px-4 py-1.5 text-sm font-medium ring-1 ring-inset ring-foreground/15"><span className="h-2 w-2 flex-none rounded-full bg-[#C9A227]" />{a.name}</p>
             <h1 className="mt-6 text-balance text-5xl font-semibold leading-[1.02] tracking-tight md:text-6xl">Find out where your customers <span className="font-accent font-medium italic text-primary">slip away.</span></h1>
@@ -56,7 +56,7 @@ export default function LostCustomerAuditPage() {
             <div className="mt-6 space-y-4 leading-relaxed text-muted-foreground">{a.guarantee.map((x) => <p key={x}>{x}</p>)}</div>
           </section>
 
-          <section className="mt-16 rounded-3xl bg-[#0F1B2D] p-6 text-white sm:p-10">
+          <section className="mt-16 rounded-3xl bg-[#0F1B2D] dark:bg-[#0B5E4E] p-6 text-white sm:p-10">
             <h2 className="max-w-2xl text-balance text-3xl font-semibold leading-tight md:text-4xl">Someone asked you last night. Did they hear back?</h2>
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#D5DCE4]">On a free 20-minute call, we look at your numbers with you, and you know the first thing to fix. {a.privacy}</p>
             <div className="mt-7"><Call gold /></div>
