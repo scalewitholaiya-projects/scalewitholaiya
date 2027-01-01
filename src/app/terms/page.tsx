@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LegalPage, { LegalSection, legalLink, legalList } from '@/components/LegalPage';
+import { GENERAL_NAMES, SESSION_NAME, bare } from '@/content/names';
 
 export const metadata: Metadata = {
   title: 'Terms of Service | Scale with Olaiya',
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 const TermsPage = () => (
   <LegalPage
     title="Terms of Service"
-    updated="31 December 2026"
+    updated="1 January 2027"
     intro="These terms explain what you can expect from us, and what we ask of you, when you use our website or services."
   >
     <LegalSection title="1. Who we are">
@@ -23,8 +24,9 @@ const TermsPage = () => (
 
     <LegalSection title="2. What we offer">
       <p>
-        We offer AI training and workshops, the Lost Patient Audit, one-to-one sessions such as the One-Sitting Practice Plan, websites, AI growth systems, Monthly Care, events and
-        business resources. What is included in your service is what we describe on this website or agree with you in writing.
+        We offer AI training and workshops, the Lost Patient Audit for dental practices and the {bare(GENERAL_NAMES.audit)} for every other business, one-to-one sessions such as
+        the {bare(SESSION_NAME)} and the {bare(GENERAL_NAMES.session)}, websites, AI growth systems, Monthly Care, events and business resources.
+        Some services have one name for dental practices and another for every other business. The prices and these terms are the same for both. What is included in your service is what we describe on this website or agree with you in writing.
         A written agreement signed with you comes first if it differs from these terms.
       </p>
     </LegalSection>
@@ -41,7 +43,7 @@ const TermsPage = () => (
 
     <LegalSection title="4. Refunds, cancellations and rescheduling">
       <p>We want this to be fair to both sides. To cancel, reschedule or ask for a refund, email or WhatsApp us using the details below.</p>
-      <h3 className="text-lg font-semibold text-foreground">One-to-one sessions, such as the One-Sitting Practice Plan</h3>
+      <h3 className="text-lg font-semibold text-foreground">One-to-one sessions, such as the {bare(SESSION_NAME)} and the {bare(GENERAL_NAMES.session)}</h3>
       <ul className={legalList}>
         <li>Cancel at least 48 hours before your session and we will refund you in full.</li>
         <li>With less than 48 hours’ notice, we do not normally give a refund, but you can move your session once at no extra cost.</li>
@@ -61,7 +63,7 @@ const TermsPage = () => (
       <h3 className="text-lg font-semibold text-foreground">Monthly retainers and project work</h3>
       <ul className={legalList}>
         <li>Cancelling a retainer stops future payments. We do not normally refund a month that has already started.</li>
-        <li>The Lost Patient Audit has a money-back guarantee. If we can’t show you at least the price you paid slipping away in a normal month, we send that money back. Your quotation has the full rule, including your part in it.</li>
+        <li>The Lost Patient Audit and {GENERAL_NAMES.audit} each have the same money-back guarantee. If we can’t show you at least the price you paid slipping away in a normal month, we send that money back. Your quotation has the full rule, including your part in it.</li>
         <li>For audits, websites, AI systems and managed services, the refund terms in your written agreement or quotation apply.</li>
       </ul>
       <h3 className="text-lg font-semibold text-foreground">If we cancel or fall short</h3>
