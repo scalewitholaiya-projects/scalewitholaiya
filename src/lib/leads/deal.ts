@@ -623,7 +623,7 @@ export function monthOf(leads: Pick<Lead, 'history' | 'deal'>[], month: string):
   return {
     held: leads.reduce((n, l) => n + l.history.filter((h) => h.kind === 'call' && h.text === 'The Growth Call took place' && during(h.at)).length, 0),
     proposals: sales.filter((d) => during(d.sentAt)).length,
-    won: sales.filter((d) => during(d.wonAt)).length,
+    won: sales.filter((d) => during(d.wonAt) && !isFree(d.service)).length,
     lost: lost.length,
     doubts: count(deals.flatMap((d) => d.doubts.filter((x) => during(x.at)).map((x) => EIGHT.find((e) => e.key === x.key)?.doubt ?? x.key))).slice(0, 3),
     reasons: count(lost.map((d) => LOST[d.lost!.reason])),

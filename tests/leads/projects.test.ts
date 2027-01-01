@@ -1,7 +1,7 @@
 // The project tracker, Module 6: it follows a signature, keeps the plan's dates, and never lets an invoice go before the tests have passed. Every person here is made up.
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
-import { TESTS } from '../../src/content/papers.ts';
+import { testsFor } from '../../src/content/papers.ts';
 import { ANSWERS, QUESTIONS, STEPS } from '../../src/content/project.ts';
 import { act } from '../../src/lib/leads/admin.ts';
 import { PRACTICE_BILLING, takeFrom } from '../../src/lib/leads/practice-invoices.ts';
@@ -26,8 +26,8 @@ beforeEach(async () => {
 });
 const toClients = () => world.sent.filter((m) => !m.to.includes('info@scalewitholaiya.com'));
 
-async function client(service = 'starter', { sign = true, start = true, pay = true, plan = {} as object } = {}) {
-  const { id } = await act('add', { pathway: 'dental', name: 'Amina Bello', email: 'amina@example.com', source: 'Event', contact: 'talk' }) as Lead;
+async function client(service = 'starter', { sign = true, start = true, pay = true, plan = {} as object, pathway = 'dental' } = {}) {
+  const { id } = await act('add', { pathway, name: 'Amina Bello', email: 'amina@example.com', source: 'Event', contact: 'talk' }) as Lead;
   await changeLead(id, (l) => { l.stage = 'held'; l.business.name = 'Bright Rooms Cleaning'; });
   const press = async (action: string, body: object = {}) => { const got = await act(action, { id, ...body }) as Lead & { lead?: Lead }; return got.lead ?? got; };
   const now = async () => (await getLead(id))!, work = async () => (await now()).deal!.work!;
@@ -83,7 +83,7 @@ describe('starting a project', () => {
     await c.press('signed'); await c.press('workStart');
     const w = await c.work();
     assert.equal(w.start, today); assert.equal(w.decides, 'Amina Bello'); assert.equal(w.keeper, 'Bisi'); assert.equal(w.number.before, 12);
-    assert.deepEqual(w.tests.map((t) => t.text), TESTS.starter);
+    assert.deepEqual(w.tests.map((t) => t.text), testsFor('starter', 'dental'));
     assert.equal(w.answers.length, QUESTIONS.length); assert.equal(w.access.length, 8);
     await assert.rejects(c.press('workStart'), /started already/);
     assert.ok(looksOf(await project(c)).some((l) => l.now && /first payment hasn’t arrived/.test(l.text)));
@@ -166,7 +166,7 @@ describe('the tests and the invoice that follows them', () => {
 
 describe('what the lists refuse', () => {
   test('an answer needs words before its yes, and new words need a new yes', async () => {
-    const c = await client();
+    const c = await client('starter', { pathway: 'general' });
     await assert.rejects(c.row('answers', 1, { state: 'approved' }), /Write the answer/);
     await assert.rejects(c.row('answers', 0, { answer: 'From ₦45,000', state: 'approved' }), /\[brackets\]/);
     await c.row('answers', 1, { answer: 'All products.', state: 'approved' });
@@ -223,7 +223,7 @@ describe('the morning email and the words for a client', () => {
     const make = (name: string, business: string, days: number) => { const l = blankLead({ name, email: 'x@example.com' }, 'x', new Date(Date.now() - days * DAY).toISOString()); l.business.name = business; l.pathway = 'dental'; l.stage = 'ready'; return l; };
     for (const at of [0, 1, 2, 3, 4, 5, 6]) {
       const leads = practiceProjects(make, PRACTICE_BILLING(Date.now() + at * DAY), takeFrom({}), Date.now() + at * DAY);
-      assert.deepEqual(leads.map((l) => projectsOf(l).map(phaseOf)[0]), ['testing', 'building', 'settling', 'testing', undefined], `day ${at}`);
+      assert.deepEqual(leads.map((l) => projectsOf(l).map(phaseOf)[0]), ['testing', 'building', 'settling', 'testing', undefined, 'building'], `day ${at}`);
     }
   });
 });

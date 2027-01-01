@@ -1,5 +1,8 @@
 // After the work, on the practice page. Every business is made up, and each one went through the same steps as a real one.
 import { PACKAGE_NAMES } from '../../content/names.ts';
+import { FREE_AUDIT } from '../../content/sales.ts';
+import { iso } from './card.ts';
+import { dealStep } from './deal.ts';
 import { careStep } from './care.ts';
 import type { Take } from './invoice.ts';
 import { practiceBuilds } from './practice-care.ts';
@@ -39,5 +42,8 @@ export function practiceResults(make: (name: string, business: string, days: num
   const kemi = come('Kemi Oni', 'Kemi’s Kitchen', 20, { name: 'Bola Sanni, their accountant', kind: 'partner' }); step(kemi, 'sentThanks', { on: on(-18) }, 18);
   const halima = come('Halima Yusuf', 'Halima Events', 1);
   for (const [lead, first] of [[esi, 'Instagram'], [laura, 'Google'], [ngozi, 'WhatsApp']] as const) lead.source = { first, latest: first };
-  return [esi, laura, ngozi, tunde, kemi, halima];
+  // One free audit, given for an honest review that hasn't been asked for yet.
+  const omar = make('Omar Nasser', 'Riyadh Aligner Clinic', 20), at = iso(now - 12 * DAY); omar.stage = 'won'; omar.pathway = 'dental'; omar.source = { first: 'Event', latest: 'Event' };
+  dealStep(omar, 'deal', { service: 'audit-free' }, now - 15 * DAY); Object.assign(omar.deal!, { path: 'dental', agreedAt: at, signedAt: at, wonAt: at, called: FREE_AUDIT, plan: { ...omar.deal!.plan, ready: on(-3) } });
+  return [esi, laura, ngozi, tunde, kemi, halima, omar];
 }

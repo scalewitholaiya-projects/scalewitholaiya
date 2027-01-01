@@ -1,7 +1,8 @@
 // After the work, Module 7: whose year is up, what each client lets him show, their stories and who sent whom.
 // Nothing here changes a card, and there are no secrets or internet, so the practice page and the morning email work it out the same way.
 import type { Block } from '../../content/papers.ts';
-import { HONEST, THANKS, POINTS, askMessage, yearMessage } from '../../content/results.ts';
+import { HONEST, THANKS, POINTS, WAS_FREE, askMessage, yearMessage } from '../../content/results.ts';
+import { FREE_AUDIT, isFree } from '../../content/sales.ts';
 import { caresOf } from './care-plan.ts';
 import { dateText, saleName } from './deal.ts';
 import { plusMonths } from './invoice.ts';
@@ -64,12 +65,15 @@ export const proofMissing = (p: Proof): string[] => [
 ];
 /** "The Never-Closed Front Desk, 2027", so nobody thinks an old review is about something else. */
 export const boughtText = (p: Pick<Proof, 'bought' | 'year'>) => [p.bought, p.year].filter(Boolean).join(', ');
+/** It is about a free audit. Nobody can take that out of what visitors read. */
+export const wasFree = (p: Pick<Proof, 'bought'>) => p.bought === FREE_AUDIT;
 /** The line under their name on the website. A free extra is always said there. */
-export const underName = (p: Proof) => [p.business, boughtText(p), p.got && `Also got from us: ${p.got.replace(/\.$/, '')}`].filter(Boolean).join('. ');
-export const askWords = (lead: Lead, p: Proof) => askMessage({ first: firstOf(lead.name), words: p.words || '[their exact words]', name: p.name || '[name]', where: p.where, ...(p.business && { business: p.business }), ...(boughtText(p) && { bought: boughtText(p) }), ...(p.picture && { picture: p.picture }) });
+export const underName = (p: Proof) => [p.business, boughtText(p), wasFree(p) && WAS_FREE, p.got && `Also got from us: ${p.got.replace(/\.$/, '')}`].filter(Boolean).join('. ');
+export const askWords = (lead: Lead, p: Proof) => askMessage({ first: firstOf(lead.name), words: p.words || '[their exact words]', name: p.name || '[name]', where: p.where, ...(p.business && { business: p.business }), ...(boughtText(p) && { bought: `${boughtText(p)}${wasFree(p) ? `. ${WAS_FREE}` : ''}` }), ...(p.picture && { picture: p.picture }) });
 /** What they ticked in their signed agreement. An empty box means no, until they give a new yes. */
-export function boxesOf(lead: Lead): { name: boolean; pictures: boolean; results: boolean; no: string } | undefined {
+export function boxesOf(lead: Lead): { name: boolean; pictures: boolean; results: boolean; no: string; /** A free audit: its agreement asks for the results as numbers, and the video is their choice. */ free?: boolean; video?: boolean } | undefined {
   const signed = [...(lead.deal?.past ?? []), ...(lead.deal ? [lead.deal] : [])].flatMap((s) => s.papers ?? []).filter((r) => r.signed).at(-1);
+  if (signed && 'video' in signed.signed!.ticks) return { name: Boolean(signed.signed!.ticks.name), pictures: false, results: true, video: Boolean(signed.signed!.ticks.video), free: true, no: signed.no };
   return signed && { name: Boolean(signed.signed!.ticks.name), pictures: Boolean(signed.signed!.ticks.pictures), results: Boolean(signed.signed!.ticks.results), no: signed.no };
 }
 /** Everything this client ever bought and paid for, newest first, for the box that says what a review is about. */
@@ -80,9 +84,11 @@ export function storyBlocks(p: Proof): Block[] {
     t(s.who), h('The problem'), t(s.problem), h('What we built'), ...(lines(s.built).length > 1 ? [{ t: 'ul', items: lines(s.built) } as Block] : [t(s.built)]),
     h('Their number'), { t: 'table', cols: [2.6, 7.4, 6.8], head: true, rows: [['', 'The number', 'How it was counted'], ['Before', s.before || 'Still to write', s.beforeHow || 'Still to write'], ['After', s.after || 'Still to write', s.afterHow || 'Still to write']] },
     h('What didn’t change'), t(s.same), { t: 'box', title: 'In their words', lines: [`“${p.words || 'Still to write.'}”`, [p.name, p.business].filter(Boolean).join(', ') || 'Name to add'] },
-    ...(p.got ? [{ t: 'p', text: `They also got this from us, beyond what they paid for: ${p.got}` } as Block] : []), { t: 'p', text: `**${HONEST}**` },
+    ...(wasFree(p) ? [{ t: 'p', text: `**${WAS_FREE}.**` } as Block] : []), ...(p.got ? [{ t: 'p', text: `They also got this from us, beyond what they paid for: ${p.got}` } as Block] : []), { t: 'p', text: `**${HONEST}**` },
   ];
 }
+/** Free audits whose report day has passed, with no review written down yet. "late": the seven days in the agreement are over. */
+export const reviewsDue = (leads: Lead[], now = Date.now()) => { const today = lagosDay(now); return leads.flatMap((lead) => (lead.stage === 'stop' ? [] : [...(lead.deal ? [lead.deal] : []), ...(lead.deal?.past ?? [])].filter((s) => isFree(s.service) && s.signedAt && !s.lost).filter(() => !(lead.proofs ?? []).some((p) => p.kind === 'review' && wasFree(p))).flatMap((s) => { const on = s.plan?.ready; return on && /^\d{4}-\d\d-\d\d$/.test(on) && on <= today ? [{ lead, on, late: add(on, 7) <= today }] : []; }))); };
 
 // ---------- who sent whom ----------
 
@@ -103,6 +109,7 @@ export function resultLooks(leads: Lead[], now = Date.now()): ResultLook[] {
     for (const p of lead.proofs ?? []) if (proofState(p) === 'down') { const by = add(p.down!.on, DOWN_DAYS); say(p.kind === 'story' ? 'stories' : 'reviews', `They asked you to stop showing their ${p.kind === 'story' ? 'story' : 'words'}. Take it down everywhere by ${dateText(by)}`, true); }
     if (lead.sentBy && !lead.sentBy.thanked) say('referrals', `${lead.sentBy.name} sent them. Say thank you`, apart(lagosDay(Date.parse(lead.createdAt)), today) >= 2);
   }
+  for (const r of reviewsDue(leads, now)) out.push({ id: r.lead.id, name: nameOf(r.lead), tab: 'reviews', text: `Their free audit was due on ${dateText(r.on)}. ${r.late ? 'The seven days for their honest review are over, so ask once more' : 'Once you’ve gone through it with them, ask for their honest review'}`, now: true });
   return out;
 }
 /** For the morning email. */

@@ -163,6 +163,8 @@ export interface Work {
   /** Working days we waited for the client. Every planned date after the start moves by them. */
   waited: number;
   decides?: string; keeper?: string; alerts?: string; holidays: string[];
+  /** Whose words its steps, questions and tests use. It is fixed on the day the project starts. */
+  path?: Pathway;
   /** The biggest package has up to three departments, each with its own tests and its own day it went live. */
   departments: string[]; live: string[];
   dates: Partial<Record<StepKey, WorkDate>>;

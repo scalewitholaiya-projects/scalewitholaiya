@@ -1,8 +1,8 @@
 // The project tracker's steps, Module 6. A project follows a signed agreement, and lives on the sale it belongs to.
 // The same steps run on the practice page. Nothing here sends anything: the invoice goes through the sales step that was there already.
-import { ANSWERS, QUESTIONS, ROUNDS, STEPS, accountsFor, type StepKey } from '../../content/project.ts';
-import { TESTS, type Build } from '../../content/papers.ts';
-import { PACKAGE_NAMES } from '../../content/names.ts';
+import { ANSWERS, ROUNDS, accountsFor, questionsFor, stepsFor, type StepKey } from '../../content/project.ts';
+import { testsFor, type Build } from '../../content/papers.ts';
+import type { Pathway } from '../../content/pathways.ts';
 import { isBuild } from '../../content/sales.ts';
 import { iso, log, refresh } from './card.ts';
 import { Refused, dateText, dealOf, isDay, money, saleName } from './deal.ts';
@@ -16,7 +16,7 @@ const text = (v: unknown, most = 200) => (typeof v === 'string' ? v.replace(/\r/
 const day = (v: unknown, what: string) => { if (!isDay(v)) throw new Refused(`Please choose a date for ${what}.`); return v; };
 const id = () => crypto.randomUUID().slice(0, 8);
 const lastName = (s: string) => s.split(',')[0].trim();
-const tests = (service: Build, dept: number): WorkTest[] => TESTS[service].map((t) => ({ id: id(), dept, text: t }));
+const tests = (service: Build, dept: number, path?: Pathway): WorkTest[] => testsFor(service, path).map((t) => ({ id: id(), dept, text: t }));
 
 /** What a new project knows already, from the signed papers and the call sheet. */
 export function newWork(lead: Lead, sale: OneSale, now = Date.now()): Work {
@@ -25,12 +25,12 @@ export function newWork(lead: Lead, sale: OneSale, now = Date.now()): Work {
   const departments = service === 'transformation' ? departmentsOf(plan.departments) : [];
   const keeper = plan.keeper && lastName(plan.keeper);
   return {
-    madeAt: iso(now), start, waited: 0, decides: (sale.papers ?? []).find((p) => p.signed)?.signed!.name ?? clientOf(lead).signer, ...(keeper && { keeper, alerts: keeper }), holidays: usualHolidays(start, service === 'transformation' ? 300 : 120),
+    madeAt: iso(now), start, waited: 0, ...(sale.path && { path: sale.path }), decides: (sale.papers ?? []).find((p) => p.signed)?.signed!.name ?? clientOf(lead).signer, ...(keeper && { keeper, alerts: keeper }), holidays: usualHolidays(start, service === 'transformation' ? 300 : 120),
     departments: service === 'transformation' ? (departments.length ? departments : ['First department']) : [], live: [], dates: {},
     access: accountsFor(service).map(([account, role]) => ({ id: id(), account, owner: clientOf(lead).legal || lead.name, role })),
-    answers: (ANSWERS[service] ? QUESTIONS : []).map(([topic, ask]) => ({ id: id(), topic, ask, state: 'waiting' })), changes: [], fixes: [],
-    tests: service === 'transformation' ? (departments.length ? departments : ['']).flatMap((_, i) => tests(service, i)) : tests(service, 0),
-    number: { what: 'People a month who never hear from them a second time', ...(s.missed !== undefined && { before: s.missed, beforeOn: lagosDay(lead.call?.start ?? sale.signedAt!) }) },
+    answers: (ANSWERS[service] ? questionsFor(sale.path) : []).map(([topic, ask]) => ({ id: id(), topic, ask, state: 'waiting' })), changes: [], fixes: [],
+    tests: service === 'transformation' ? (departments.length ? departments : ['']).flatMap((_, i) => tests(service, i, sale.path)) : tests(service, 0, sale.path),
+    number: { what: sale.path === 'dental' ? 'Patients a month who ask about treatment and never hear from them a second time' : 'People a month who never hear from them a second time', ...(s.missed !== undefined && { before: s.missed, beforeOn: lagosDay(lead.call?.start ?? sale.signedAt!) }) },
   };
 }
 
@@ -85,8 +85,8 @@ export const WORK_ACTIONS: Record<string, (lead: Lead, deal: Deal, b: Body, now:
     if ('holidayDrop' in c) work.holidays = work.holidays.filter((d) => d !== c.holidayDrop);
     if ('department' in c && service === 'transformation') {
       const { at, name } = c.department ?? {}, given = text(name, 60);
-      if (!Number.isInteger(at) || at < 0 || at > 2 || at > work.departments.length || !given) throw new Refused(`${PACKAGE_NAMES.transformation.name} has up to three departments, each with a name.`);
-      if (at === work.departments.length) work.tests.push(...tests(service, at));
+      if (!Number.isInteger(at) || at < 0 || at > 2 || at > work.departments.length || !given) throw new Refused(`${saleName(workOf(deal, b).sale)} has up to three departments, each with a name.`);
+      if (at === work.departments.length) work.tests.push(...tests(service, at, work.path));
       work.departments[at] = given;
     }
     if ('live' in c && service === 'transformation') { const { at, on } = c.live ?? {}; if (!work.departments[at]) throw new Refused('Choose one of the departments.'); for (let i = 0; i < at; i++) work.live[i] ??= ''; work.live[at] = on ? day(on, 'when it went live') : ''; }
@@ -99,7 +99,7 @@ export const WORK_ACTIONS: Record<string, (lead: Lead, deal: Deal, b: Body, now:
   },
   /** A date typed over the plan, the day a step was finished, or the day they were told in writing. */
   workDate(lead, deal, b, now) {
-    const { work, service, sale } = workOf(deal, b), step = STEPS[service].find((s) => s.key === b.step), today = lagosDay(now);
+    const { work, service, sale } = workOf(deal, b), step = stepsFor(service, work.path).find((s) => s.key === b.step), today = lagosDay(now);
     if (!step) throw new Refused('That step is not in this project.');
     const had = work.dates[step.key as StepKey] ?? {}, d = { ...had };
     for (const key of ['plan', 'done', 'told'] as const) if (key in b) {
@@ -128,7 +128,7 @@ export const WORK_ACTIONS: Record<string, (lead: Lead, deal: Deal, b: Body, now:
       if (list === 'answers' && rows.length >= ANSWERS[service]) throw new Refused(`Their package includes up to ${ANSWERS[service]} answers. More than that needs a quotation.`);
       if (list !== 'answers' && rows.length >= MOST[list]) throw new Refused('This list is full.');
       if (list === 'tests' && service !== 'transformation') throw new Refused('Their tests are the ones in the signed agreement, so none can be added.');
-      row = { id: id(), ...(list === 'answers' && { state: 'waiting', topic: 'Services' }), ...(['changes', 'fixes'].includes(list) && { on: today }), ...(list === 'changes' && { round: 'one' }) };
+      row = { id: id(), ...(list === 'answers' && { state: 'waiting', topic: work.path === 'dental' ? 'Treatments' : 'Services' }), ...(['changes', 'fixes'].includes(list) && { on: today }), ...(list === 'changes' && { round: 'one' }) };
       if (list === 'tests') { const n = Number(b.dept); if (!work.departments[n]) throw new Refused('Choose one of the departments.'); row.dept = n; }
       rows.push(row);
     }

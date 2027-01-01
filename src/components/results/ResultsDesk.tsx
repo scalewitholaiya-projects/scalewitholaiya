@@ -11,10 +11,10 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Card as Panel, CardContent } from '@/components/ui/card';
-import { PLACES, POINTS, downMessage, introMessage, storyMessage } from '@/content/results';
+import { PLACES, downMessage, introMessage, pointsFor, reviewMessage, storyMessage } from '@/content/results';
 import { type Review } from '@/content/reviews';
 import { dateText } from '@/lib/leads/deal';
-import { PROOF_STATES, YEAR_STATES, askWords, boughtList, boughtText, boxesOf, firstOf, proofMissing, proofState, resultLooks, sentOf, storyBlocks, underName, unknownSender, yearBlocks, yearMissing, yearState, yearWords, yearsOf, type ProofState, type ResultTab, type Year } from '@/lib/leads/results-plan';
+import { PROOF_STATES, YEAR_STATES, askWords, boughtList, boughtText, boxesOf, firstOf, proofMissing, proofState, resultLooks, reviewsDue, sentOf, storyBlocks, underName, unknownSender, yearBlocks, yearMissing, yearState, yearWords, yearsOf, type ProofState, type ResultTab, type Year } from '@/lib/leads/results-plan';
 import { lagosDay } from '@/lib/leads/score';
 import type { Lead, Place, Proof } from '@/lib/leads/types';
 import { nameOf } from '@/lib/leads/work-plan';
@@ -60,7 +60,7 @@ export function Desk({ leads: cards, wall, banner, tab, setTab, open, setOpen, a
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3"><Figure name="Years to review" value={years.filter((y) => ['due', 'soon'].includes(yearState(y, now))).length} note="Due now, or up within two weeks" /><Figure name="Written yeses" value={proofs.filter(({ p }) => proofState(p) === 'yes').length} note="Reviews and stories you may show" /><Figure name="Sent by someone" value={sent.length} note={sent.some((s) => s.bought) ? `${sent.filter((s) => s.bought).length} of them bought something` : 'None of them has bought yet'} /></div>
       {urgent.length > 0 && <div className="mb-8 rounded-2xl border border-[#C9A227]/70 bg-card p-5"><h2 className="text-lg font-semibold">Waits for you</h2><ul className="mt-3 divide-y">{urgent.map((l) => <li key={l.id + l.text}><button className="group flex w-full items-start justify-between gap-4 py-2.5 text-left text-sm leading-relaxed" onClick={() => setTab(l.tab)}><span className="flex min-w-0 flex-1 gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A227]" aria-hidden /><span className="flex-1"><span className="font-medium">{l.name}.</span> {l.text}</span></span><ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden /></button></li>)}</ul></div>}
       <div role="group" aria-label="Choose a view" className="mb-6 flex flex-wrap gap-2">{(Object.keys(TABS) as ResultTab[]).map((t) => <Button key={t} size="sm" variant={tab === t ? 'default' : 'outline'} aria-pressed={tab === t} onClick={() => setTab(t)}>{TABS[t]}{waits(t) > 0 ? ` (${waits(t)})` : ''}</Button>)}</div>
-      {tab === 'year' ? <Years years={years} setOpen={setOpen} /> : tab === 'referrals' ? <Referrals leads={leads} cards={cards} act={act} /> : <Proofs key={tab} kind={tab === 'stories' ? 'story' : 'review'} list={proofs.filter(({ p }) => p.kind === (tab === 'stories' ? 'story' : 'review'))} leads={leads} act={act} setOpen={setOpen} />}
+      {tab === 'year' ? <Years years={years} setOpen={setOpen} /> : tab === 'referrals' ? <Referrals leads={leads} cards={cards} act={act} /> : <Proofs key={tab} kind={tab === 'stories' ? 'story' : 'review'} list={proofs.filter(({ p }) => p.kind === (tab === 'stories' ? 'story' : 'review'))} leads={leads} cards={cards} act={act} setOpen={setOpen} />}
     </div>
   );
 }
@@ -111,11 +111,13 @@ function YearView({ y, card, act }: { y: Year; card: Card; act: Act }) {
 
 // ---------- reviews and stories ----------
 
-function Proofs({ kind, list, leads, act, setOpen }: { kind: Proof['kind']; list: { lead: Lead; p: Proof }[]; leads: Lead[]; act: Act; setOpen: (o: Open) => void }) {
+function Proofs({ kind, list, leads, cards, act, setOpen }: { kind: Proof['kind']; list: { lead: Lead; p: Proof }[]; leads: Lead[]; cards: Card[]; act: Act; setOpen: (o: Open) => void }) {
   const [who, setWho] = useState(''), clients = leads.filter((l) => boughtList(l).length && l.stage !== 'stop').sort((a, b) => nameOf(a).localeCompare(nameOf(b))), one = kind === 'story' ? 'story' : 'review';
   const start = async () => { const got = await act('proofNew', { id: who, kind }); const made = (got?.lead ?? got)?.proofs?.at(-1); if (made) setOpen({ id: who, proof: made.id }); };
+  const free = kind === 'review' ? reviewsDue(leads) : [];
   return (
     <div>
+      {free.length > 0 && <section className="mb-8"><H>Ask for the honest review</H><Note className="mt-1">These practices had a free audit. Send this after the call where you go through the report. If they can’t give one after all, that’s fine, and they never pay.</Note><div className="mt-4 grid gap-6 lg:grid-cols-2">{free.map((r) => <div key={r.lead.id} className="rounded-2xl border bg-card p-5"><p className="mb-3 font-semibold">{nameOf(r.lead)}</p><MessageBox lead={cards.find((c) => c.id === r.lead.id)!} message={reviewMessage(firstOf(r.lead.name), boxesOf(r.lead)?.video)} act={act} /></div>)}</div></section>}
       <Panel><CardContent className="p-0">{list.length ? <ul className="divide-y">{[...list].reverse().map(({ lead, p }) => { const s = proofState(p), left = proofMissing(p); return (
         <Row key={p.id} onClick={() => setOpen({ id: lead.id, proof: p.id })}>
           <span className="min-w-0"><span className="block truncate text-lg font-semibold">{nameOf(lead)}</span><span className="block text-sm text-muted-foreground">{boughtText(p) || 'What it was for: to write'}</span></span>
@@ -123,7 +125,7 @@ function Proofs({ kind, list, leads, act, setOpen }: { kind: Proof['kind']; list
           <span className="text-sm"><Chip look={LOOK[s]}>{PROOF_STATES[s]}</Chip><span className="mt-1.5 block text-muted-foreground">{s === 'yes' ? `${short(p.yes!.on)}${p.shown ? '. On your website' : ''}` : s === 'draft' && left.length ? `${left.length} to write` : s === 'asked' ? `Asked ${short(p.asked)}` : s === 'down' ? `Asked ${short(p.down!.on)}` : ''}</span></span>
         </Row>); })}</ul> : <None>{kind === 'story' ? 'No client story yet. The best time is after their day 30, when they have a number.' : 'No review on record yet. The best time to ask is after their day 30.'}</None>}</CardContent></Panel>
       <form className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border bg-muted/40 p-5" onSubmit={(e) => { e.preventDefault(); void start(); }}><Pick label={`Write down a new ${one} from`} className="min-w-56 flex-1" value={who} onChange={setWho} options={[['', clients.length ? 'Choose a client' : 'No client has bought anything yet'], ...clients.map((l): [string, string] => [l.id, `${nameOf(l)}${l.name !== nameOf(l) ? `, ${l.name}` : ''}`])]} /><Button type="submit" disabled={!who}>Start it</Button></form>
-      <Note className="mt-4">{kind === 'story' ? 'One page, eight points. The client reads and approves every word before anyone else sees it.' : 'Never pay for a review, and never tie one to a discount or a gift. Their yes covers the exact words, the name, the business, any picture and where it’s shown.'}</Note>
+      <Note className="mt-4">{kind === 'story' ? 'One page, eight points. The client reads and approves every word before anyone else sees it.' : 'Never pay for a review, and never tie one to a discount or a gift. A free audit is the one exception: its agreement asks for an honest review, good or bad, and we always say that the audit was free. Their yes covers the exact words, the name, the business, any picture and where it’s shown.'}</Note>
     </div>
   );
 }
@@ -148,7 +150,7 @@ function ProofView({ lead, card, p, wall, act, onGone }: { lead: Lead; card: Car
             {['asked', 'yes'].includes(s) && !p.shown && <Button size="sm" variant="outline" onClick={() => setChange(true)}>Change it, and ask again</Button>}
           </> : <>
             {change && <p className="rounded-lg border border-amber-500/60 p-4 text-sm">The first change you save here clears {p.yes ? 'their yes' : 'your question'}, because it was about exactly these words.</p>}
-            {story && <div className="space-y-4"><H>The eight points</H>{POINTS.map((x) => <Box key={x.key} area={x.area} label={x.name} value={p.story?.[x.key] ?? ''} save={(v) => set({ story: { [x.key]: v } })} hint={x.hint} />)}</div>}
+            {story && <div className="space-y-4"><H>The eight points</H>{pointsFor(lead.pathway).map((x) => <Box key={x.key} area={x.area} label={x.name} value={p.story?.[x.key] ?? ''} save={(v) => set({ story: { [x.key]: v } })} hint={x.hint} />)}</div>}
             <Box area label={story ? 'Two sentences from them, exactly as they wrote them' : 'Their exact words'} value={p.words} save={(v) => set({ words: v })} hint="Copy them from their message. Don’t improve them" />
             <div className="grid gap-3 sm:grid-cols-2">{text('name', 'Name, as they want it shown')}{text('business', 'Business, as they want it shown')}
               <label className="block text-sm font-medium">What they bought<Input key={p.bought ?? ''} list="bought" className="mt-1 font-normal" defaultValue={p.bought ?? ''} placeholder={things[0] ?? 'The Never-Closed Front Desk'} onBlur={(e) => { if (e.target.value !== (p.bought ?? '')) void set({ bought: e.target.value }); }} /><datalist id="bought">{things.map((t) => <option key={t} value={t} />)}</datalist></label>
@@ -160,7 +162,7 @@ function ProofView({ lead, card, p, wall, act, onGone }: { lead: Lead; card: Car
         </section>
 
         <div className="space-y-6">
-          {boxes && <section className="rounded-2xl border bg-card p-5 text-sm"><H>In their agreement</H><ul className="mt-3 space-y-1.5">{([['Name them', boxes.name], ['Show pictures', boxes.pictures], ['Share results', boxes.results]] as [string, boolean][]).map(([name, on]) => <li key={name} className="flex justify-between gap-4"><span>{name}</span><span className="font-medium">{on ? 'Yes' : 'No'}</span></li>)}</ul><Note className="mt-3">An empty box means no. A new yes, for exactly this, counts over it.</Note></section>}
+          {boxes && <section className="rounded-2xl border bg-card p-5 text-sm"><H>In their agreement</H><ul className="mt-3 space-y-1.5">{((boxes.free ? [['Name them', boxes.name], ['Share the results as numbers', true], ['A review on video', Boolean(boxes.video)]] : [['Name them', boxes.name], ['Show pictures', boxes.pictures], ['Share results', boxes.results]]) as [string, boolean][]).map(([name, on]) => <li key={name} className="flex justify-between gap-4"><span>{name}</span><span className="font-medium">{on ? 'Yes' : 'No'}</span></li>)}</ul><Note className="mt-3">{boxes.free ? 'This was a free audit, and everything you publish says so. They still see and approve the exact words first.' : 'An empty box means no. A new yes, for exactly this, counts over it.'}</Note></section>}
           <section className="space-y-4 rounded-2xl border bg-card p-5"><H>Their written yes</H>
             {s === 'yes' && <><p className="flex items-start gap-2 text-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden /><span><span className="font-medium">“{p.yes!.words}”</span><span className="block text-muted-foreground">{dateText(p.yes!.on)}. Kept in: {p.yes!.kept}</span></span></p>
               {!story && p.where.includes('site') && (p.shown ? <div className="rounded-xl bg-muted/60 p-4 text-sm"><p>It’s with the reviews on your website. Change its stars or gold words under Testimonials.</p><Button size="sm" variant="outline" className="mt-3" disabled={busy} onClick={() => void take()}>Take it off my website</Button></div>
@@ -201,7 +203,7 @@ function Referrals({ leads, cards, act }: { leads: Lead[]; cards: Card[]; act: A
       <div className="space-y-8">
         <section><H>Who sends people</H>{by.length ? <ul className="mt-3 divide-y border-y text-sm">{by.map(([name, list]) => <li key={name} className="flex justify-between gap-4 py-3"><span className="font-medium">{name}</span><span className="text-right text-muted-foreground">{list.length} sent, {list.filter((x) => x.bought).length} bought</span></li>)}</ul> : <Note className="mt-2">Nobody yet.</Note>}
           <Note className="mt-3">Thank them yourself, whether or not their friend buys. There’s no fee and no discount, and a new client pays the same price. Paid partners stay off, as you chose.</Note></section>
-        <section><H>Ask for an introduction</H><Note className="mt-1">Once, after a good day 30. Never in the same message as a review.</Note><Pick label="Which client" className="mt-3" value={ask} onChange={setAsk} options={[['', 'Choose a client'], ...clients.map((l): [string, string] => [l.id, nameOf(l)])]} />{to && <div className="mt-4"><MessageBox key={ask} lead={to} message={introMessage(firstOf(to.name))} act={act} /></div>}</section>
+        <section><H>Ask for an introduction</H><Note className="mt-1">Once, after a good day 30. Never in the same message as a review.</Note><Pick label="Which client" className="mt-3" value={ask} onChange={setAsk} options={[['', 'Choose a client'], ...clients.map((l): [string, string] => [l.id, nameOf(l)])]} />{to && <div className="mt-4"><MessageBox key={ask} lead={to} message={introMessage(firstOf(to.name), to.pathway)} act={act} /></div>}</section>
       </div>
     </div>
   );

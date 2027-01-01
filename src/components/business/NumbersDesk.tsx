@@ -13,6 +13,7 @@ import { nextMonth, numbersOf, type Numbers, type PlaceLine, type Sum } from '@/
 import { dateText, money } from '@/lib/leads/deal';
 import { monthText } from '@/lib/leads/income';
 import { lagosDay } from '@/lib/leads/score';
+import { emptySide, type Side } from '@/lib/leads/sides';
 import { cn } from '@/lib/utils';
 import { Empty, Panel, Title, WithBusiness, sumText, sums } from './shared';
 import { PotsTable } from './WaysDesk';
@@ -30,6 +31,7 @@ export function Numbers_({ b, act, foot, first }: { b: Business; act: Act; foot?
       <Title name="Your numbers" action={<Pick label="Month" className="w-52" value={month} onChange={setMonth} options={Array.from({ length: 12 }, (_, i) => nextMonth(here, -i)).map((m) => [m, monthText(m)])} />}>{n.over ? `${monthText(month)}, the whole month.` : `${monthText(month)}, so far.`} Only money that arrived counts. Dollars and naira are never added together.</Title>
       <Six n={n} />
       <Needs n={n} />
+      <Panel title="Your two kinds of client" className="mt-6" note="The same numbers, with dental practices and every other business apart. Money is what arrived, before anything that went back. A free audit is never counted as a sale." action={<More href="/admin-olaiya/leads">Leads</More>}><Sides sides={n.sides} /></Panel>
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Panel title="Where people find you" note={n.leads.count ? `${n.known} of ${n.leads.count} new leads this month came from a place you know.` : 'New leads in this month, by the link they came through.'} action={<More href="/admin-olaiya/links">Links and views</More>}><Places n={n} /></Panel>
         <Panel title="What an hour of your work earns" note="Money received for finished work, divided by the hours you wrote down. Before your costs." action={<More href="/admin-olaiya/hours">Hours</More>}><Offers n={n} /></Panel>
@@ -85,9 +87,22 @@ export function Places({ n, wide }: { n: { places: PlaceLine[] }; wide?: boolean
   );
 }
 
+/** The two pathways, each on its own line. A card with no pathway yet gets a line too, so nothing is hidden. */
+export function Sides({ sides }: { sides: Side[] }) {
+  const th = 'py-2 pl-3 text-right font-semibold', list = sides.filter((s) => s.path || !emptySide(s));
+  const cells = (s: Side): [string, string][] => [['New leads', num(s.leads)], ['Hot', num(s.hot)], ['Growth Calls', num(s.calls)], ['Paid audits', num(s.audits)], ['Free audits', num(s.free)], ['Sales', num(s.won)], ['Received', sumText(s.received)]];
+  return (
+    <>
+      <table className="hidden w-full text-left text-sm tabular-nums sm:table"><thead><tr className="border-b text-xs text-muted-foreground"><th className="py-2 font-semibold">Pathway</th>{cells(list[0]).map(([h]) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+        <tbody>{list.map((s) => <tr key={s.name} className={cn('border-b last:border-0', !s.path && 'text-muted-foreground')}><td className="py-2.5 font-medium">{s.name}</td>{cells(s).map(([h, v], i) => <td key={h} className={cn('py-2.5 pl-3 text-right', i === 6 && 'font-semibold')}>{v}</td>)}</tr>)}</tbody></table>
+      <div className="space-y-6 text-sm sm:hidden">{list.map((s) => <div key={s.name}><p className="border-b pb-2 font-semibold">{s.name}</p><dl className="divide-y">{cells(s).map(([h, v]) => <div key={h} className="flex justify-between gap-6 py-2"><dt className="text-muted-foreground">{h}</dt><dd className="text-right font-semibold tabular-nums">{v}</dd></div>)}</dl></div>)}</div>
+    </>
+  );
+}
+
 const Offers = ({ n }: { n: Numbers }) => (!n.offers.length ? <Empty>No finished work has hours yet. Write down your hours from your first client, and this tells you which offer pays you best.</Empty> : (
   <table className="w-full text-left text-sm tabular-nums"><thead><tr className="border-b text-xs text-muted-foreground"><th className="py-2 font-semibold">Offer</th><th className="py-2 pl-3 text-right font-semibold">Finished</th><th className="py-2 pl-3 text-right font-semibold">Hours</th><th className="py-2 pl-3 text-right font-semibold">An hour earns</th></tr></thead>
-    <tbody>{n.offers.map((o) => <tr key={o.service} className="border-b last:border-0"><td className="py-2.5 font-medium">{o.name}</td><td className="py-2.5 pl-3 text-right">{o.jobs}</td><td className="py-2.5 pl-3 text-right">{Math.round(o.hours)}</td><td className="whitespace-nowrap py-2.5 pl-3 text-right font-semibold">{o.hour === undefined ? 'No rate' : `About ${money(Math.round(o.hour), 'USD')}`}</td></tr>)}</tbody></table>));
+    <tbody>{n.offers.map((o) => <tr key={o.name} className="border-b last:border-0"><td className="py-2.5 font-medium">{o.name}</td><td className="py-2.5 pl-3 text-right">{o.jobs}</td><td className="py-2.5 pl-3 text-right">{Math.round(o.hours)}</td><td className="whitespace-nowrap py-2.5 pl-3 text-right font-semibold">{o.hour === undefined ? 'No rate' : `About ${money(Math.round(o.hour), 'USD')}`}</td></tr>)}</tbody></table>));
 
 function Behind({ n, rate }: { n: Numbers; rate?: Business['rate'] }) {
   const each = (s: Sum, by: number): Sum => ({ usd: Math.round((s.usd / by) * 100) / 100, ngn: Math.round(s.ngn / by) }), win = Boolean(n.winning.usd || n.winning.ngn), r = n.retention, ai = Boolean(n.ai.usd || n.ai.ngn);

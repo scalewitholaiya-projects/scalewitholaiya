@@ -1,8 +1,9 @@
 // The steps after the work, Module 7: a written yes, a year in review and who sent whom. None of them sends anything.
 import { KINDS, PLACES, POINTS } from '../../content/results.ts';
+import { FREE_AUDIT } from '../../content/sales.ts';
 import { iso, log, refresh } from './card.ts';
 import { Refused, dateText, isDay } from './deal.ts';
-import { boughtText, proofMissing, proofState, yearsOf } from './results-plan.ts';
+import { boughtList, boughtText, proofMissing, proofState, yearsOf } from './results-plan.ts';
 import { lagosDay } from './score.ts';
 import type { Lead, Place, Proof, SentBy, YearReview } from './types.ts';
 
@@ -12,12 +13,14 @@ const past = (v: unknown, what: string, today: string) => { if (!isDay(v)) throw
 const find = (lead: Lead, id: unknown): Proof => { const p = lead.proofs?.find((x) => x.id === id); if (!p) throw new Refused('That record is no longer there.'); return p; };
 const what = (p: Proof) => (p.kind === 'story' ? 'client story' : 'review');
 
+/** Their only work with us was the free audit, so everything they say is about that one, and the page must say it was free. */
+const onlyFree = (lead: Lead) => { const had = boughtList(lead); return had.length === 1 && had[0] === FREE_AUDIT; };
 type Step = (lead: Lead, b: Body, now: number) => void;
 export const RESULT_ACTIONS: Record<string, Step> = {
   proofNew(lead, b, now) {
     if (!['review', 'story'].includes(b.kind)) throw new Refused('Choose a review or a client story.');
     if ((lead.proofs ?? []).length >= 20) throw new Refused('This card holds 20 of these already.');
-    (lead.proofs ??= []).push({ id: crypto.randomUUID().slice(0, 12), kind: b.kind, madeAt: iso(now), words: '', name: lead.name, ...(lead.business.name && { business: lead.business.name }), where: [], year: lagosDay(now).slice(0, 4) });
+    (lead.proofs ??= []).push({ id: crypto.randomUUID().slice(0, 12), kind: b.kind, madeAt: iso(now), words: '', name: lead.name, ...(lead.business.name && { business: lead.business.name }), where: [], ...(onlyFree(lead) && { bought: FREE_AUDIT }), year: lagosDay(now).slice(0, 4) });
   },
   /** Their yes is for these exact words. A change after it needs a new yes. */
   proofSet(lead, b, now) {
@@ -27,6 +30,7 @@ export const RESULT_ACTIONS: Record<string, Step> = {
     if ('words' in set) next.words = text(set.words, 2000);
     if ('name' in set) next.name = text(set.name, 80);
     for (const [k, most] of [['business', 120], ['picture', 200], ['bought', 120], ['got', 200]] as const) if (k in set) put(next, k, text(set[k], most));
+    if (onlyFree(lead) && next.bought !== FREE_AUDIT) throw new Refused(`This practice had only the free audit, so what they bought stays “${FREE_AUDIT}”. Every visitor has to see that it was free.`);
     if ('year' in set) { if (set.year && !/^20\d\d$/.test(String(set.year))) throw new Refused('Write the year with four numbers.'); put(next, 'year', String(set.year || '')); }
     if ('where' in set) next.where = (Object.keys(PLACES) as Place[]).filter((k) => Array.isArray(set.where) && set.where.includes(k));
     if (set.story && p.kind === 'story') { const s: Body = { ...next.story }; for (const { key } of POINTS) if (key in set.story) put(s, key, text(set.story[key], 1200)); next.story = s; }

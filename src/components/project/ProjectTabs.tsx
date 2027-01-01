@@ -6,7 +6,7 @@ import { StepButton } from '@/components/invoice/InvoicePanel';
 import { Box, CopyButton, Pick, type Act, type Card } from '@/components/leads/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ANSWERS, FREE_DAYS, ROUNDS, TOPICS, type Round } from '@/content/project';
+import { ANSWERS, FREE_DAYS, ROUNDS, URGENT, topicsFor, type Round } from '@/content/project';
 import { SERVICES } from '@/content/sales';
 import { dateText, money } from '@/lib/leads/deal';
 import { lineUp } from '@/lib/leads/invoice';
@@ -114,18 +114,18 @@ export function Answers({ p, go }: TabProps) {
   const row = (id: string, set: Record<string, unknown>) => go('workRow', { list: 'answers', row: id, set });
   return (
     <div>
-      <div className="flex flex-col items-start gap-4 lg:flex-row lg:justify-between"><Note>{p.service === 'site-crm' && 'This website has no assistant, so you can leave this page empty. If they add one later: '}Their assistant may say only what’s approved here. When an approved answer changes, it goes back to Waiting, because new words need a new yes. {approved(work)} of the {work.answers.length} here are approved, and their package includes up to {most}.</Note><CopyButton text={answersText(work)} label="Copy the list for them to check" /></div>
+      <div className="flex flex-col items-start gap-4 lg:flex-row lg:justify-between"><Note>{p.service === 'site-crm' && 'This website has no assistant, so you can leave this page empty. If they add one later: '}Their assistant may say only what’s approved here. When an approved answer changes, it goes back to Waiting, because new words need a new yes. {approved(work)} of the {work.answers.length} here are approved, and their package includes up to {most}.{work.path === 'dental' ? ` A dentist approves each one. ${URGENT}` : ''}</Note><CopyButton text={answersText(work)} label="Copy the list for them to check" /></div>
       <div className="mt-4 flex flex-wrap gap-2">{([['', `All (${work.answers.length})`], ['waiting', `Waiting (${many('waiting')})`], ['change', `Change it (${many('change')})`], ['approved', `Approved (${many('approved')})`]] as const).map(([k, l]) => <Button key={k} size="sm" variant={only === k ? 'default' : 'outline'} aria-pressed={only === k} onClick={() => setOnly(k)}>{l}</Button>)}</div>
       <ul className="mt-5 divide-y border-t">{list.map(({ a, i }) => <li key={a.id} className="grid grid-cols-1 gap-x-5 gap-y-2 px-1 py-4 lg:grid-cols-[2rem_8rem_1.2fr_2fr_10.5rem_2rem] lg:items-start">
         <span className="hidden pt-2 text-sm tabular-nums text-muted-foreground lg:block">{i + 1}</span>
-        <Choose label="Topic" value={a.topic} options={[...new Set([...TOPICS, a.topic])].map((t) => [t, t])} save={(topic) => row(a.id, { topic })} />
+        <Choose label="Topic" value={a.topic} options={[...new Set([...topicsFor(work.path), a.topic])].map((t) => [t, t])} save={(topic) => row(a.id, { topic })} />
         <Cell area label="They ask" value={a.ask} save={(v) => row(a.id, { ask: v })} bold /><Cell area label="The answer" value={a.answer} hint="Their answer, in their own words" save={(answer) => row(a.id, { answer })} />
         <span className="flex flex-row flex-wrap items-center gap-2 lg:flex-col lg:items-start"><Chip look={SAYS[a.state][1]}>{SAYS[a.state][0]}</Chip>
           {a.state === 'approved' ? <span className="text-xs leading-relaxed text-muted-foreground">{a.by}, {short(a.on)}. <button className="underline underline-offset-2" onClick={() => void row(a.id, { state: 'waiting' })}>Undo</button></span>
             : <span className="flex gap-1.5">{a.answer && <Button size="sm" className="h-8" onClick={() => void row(a.id, { state: 'approved' })}>They approved</Button>}{a.answer && a.state !== 'change' && <Button size="sm" className="h-8" variant="ghost" onClick={() => void row(a.id, { state: 'change' })}>Change it</Button>}</span>}</span>
         <Bin label={a.ask} onClick={() => go('workDrop', { list: 'answers', row: a.id })} />
       </li>)}{!list.length && <li className="py-12 text-center text-muted-foreground">Nothing here.</li>}</ul>
-      <Add label="Another question their customers ask" value={ask} set={setAsk} press="Add this question" onAdd={() => go('workRow', { list: 'answers', set: { ask } })} />
+      <Add label={`Another question their ${work.path === 'dental' ? 'patients' : 'customers'} ask`} value={ask} set={setAsk} press="Add this question" onAdd={() => go('workRow', { list: 'answers', set: { ask } })} />
     </div>
   );
 }

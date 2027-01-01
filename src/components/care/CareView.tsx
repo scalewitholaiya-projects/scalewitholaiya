@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { CHECKLIST, CLOSING, KINDS, NOTICE_DAYS, SIGNS, WHY, type CareKind, type Colour, type SignKey } from '@/content/care';
+import { CLOSING, KINDS, NOTICE_DAYS, SIGNS, WHY, checklistFor, type CareKind, type Colour, type SignKey } from '@/content/care';
 import { HEALTH, STATES, careLooks, checkDue, endChoices, healthOf, lookDue, messagesOf, monthName, monthNow, monthOf, openFixes, paidMonths, priceDue, priceFrom, reportBlocks, reportDue, reportMissing, signsOf, stateOf, usedIn, type CareClient, type CareState, type CareTab, type Month } from '@/lib/leads/care-plan';
 import { careAmount, dateText, money } from '@/lib/leads/deal';
 import { lagosDay } from '@/lib/leads/score';
@@ -57,7 +57,7 @@ function Add({ c, go }: { c: CareClient; go: Go }) {
         <label className="block text-sm font-medium">{kind === 'fix' ? 'They told you on' : 'On'}<Input type="date" className="mt-1 font-normal" value={on} max={today()} onChange={(e) => setOn(e.target.value)} /></label>
       </div>
       {kind === 'check' && <>
-        <ul className="mt-4 grid gap-x-8 gap-y-1.5 text-sm text-muted-foreground sm:grid-cols-2">{CHECKLIST.map((x) => <li key={x} className="relative pl-5 before:absolute before:left-1 before:top-[0.6em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-[#C9A227]">{x}</li>)}</ul>
+        <ul className="mt-4 grid gap-x-8 gap-y-1.5 text-sm text-muted-foreground sm:grid-cols-2">{checklistFor(c.sale.path ?? c.lead.pathway).map((x) => <li key={x} className="relative pl-5 before:absolute before:left-1 before:top-[0.6em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-[#C9A227]">{x}</li>)}</ul>
         <div role="group" aria-label="How the check went" className="mt-4 flex flex-wrap gap-2"><Button type="button" size="sm" variant={ok ? 'default' : 'outline'} aria-pressed={ok} onClick={() => setOk(true)}>It all passed</Button><Button type="button" size="sm" variant={ok ? 'outline' : 'default'} aria-pressed={!ok} onClick={() => setOk(false)}>I found a problem</Button></div></>}
       <div className={cn('mt-4 grid gap-3', count && 'sm:grid-cols-[1fr_9.75rem]')}><label className="block text-sm font-medium">{kind === 'check' && ok ? 'Anything to remember' : 'In a few words'}<Input className="mt-1 font-normal" value={what} onChange={(e) => setWhat(e.target.value)} placeholder={hint[kind]} /></label>
         {count && <label className="block text-sm font-medium">{count}<Input inputMode="numeric" className="mt-1 font-normal" value={n} onChange={(e) => setN(e.target.value)} /></label>}</div>
