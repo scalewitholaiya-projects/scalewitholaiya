@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 import { BrandLogo } from '@/components/brand/BrandMark';
+import Lean from '@/components/Lean';
+import NetField from '@/components/NetField';
 import { BOOKING_LINK } from '@/content/booking';
 import { MAIN, OTHER } from '@/content/tool-state';
 import { cn } from '@/lib/utils';
@@ -29,20 +31,23 @@ const doors = [
 
 export default function StartPage() {
   return (
-    <main className="dark top-band flex min-h-[100svh] flex-col">
-      <div className="container mx-auto flex max-w-4xl flex-grow flex-col px-5 py-7 sm:py-10">
+    <main className="dark top-band relative flex min-h-[100svh] flex-col overflow-hidden">
+      <NetField />
+      <div className="container relative mx-auto flex max-w-4xl flex-grow flex-col px-5 py-7 sm:py-10">
         <p className="mx-auto"><BrandLogo className="h-12 w-auto text-foreground sm:h-14" /></p>
         <div className="my-auto py-7">
           <h1 className="text-balance text-center text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">What did last month <span className="font-accent font-medium italic text-primary">cost you?</span></h1>
           <p className="mx-auto mt-4 max-w-xl text-balance text-center text-lg text-soft">Some people asked you, and never heard back. Choose your door. Two minutes later, you’ll see the number.</p>
           <div className="mt-7 grid gap-4 md:grid-cols-2 md:gap-6">
-            {doors.map(({ href, name, text, look, soft, ask }) => (
-              <a key={href} href={href} className={cn('group flex flex-col rounded-[2rem] p-6 transition-transform duration-300 hover:-translate-y-1 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#C9A227] sm:p-8 motion-reduce:transition-none', look)}>
+            {doors.map(({ href, name, text, look, soft, ask }, i) => (
+              <Lean key={href} turn={i ? -7 : 7} tip={2} across={16} down={10} className="grid">
+              <a href={href} className={cn('group flex flex-col rounded-[2rem] p-6 shadow-[0_30px_50px_-20px_rgba(0,0,0,0.6)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#C9A227] sm:p-8', look)}>
                 <Chat ask={ask} className="mx-auto h-24 w-full max-w-[17rem] sm:h-28" />
                 <span className="mt-4 font-display text-3xl font-semibold leading-tight">{name}</span>
                 <span className={cn('mt-2', soft)}>{text}</span>
                 <span className="mt-auto pt-6"><span className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#FAF8F3] px-6 font-semibold text-[#0F1B2D]">See my number<ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span></span>
               </a>
+              </Lean>
             ))}
           </div>
           <p className="mt-5 text-center text-sm text-soft">Both are free. You see your number before we ask who you are.</p>

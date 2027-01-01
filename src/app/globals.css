@@ -546,7 +546,7 @@ animation: fadeInUp 0.8s ease-out forwards;
 
   /* A 3D piece at the top of a page, over its flat drawing */
   .scene-3d { position: relative; }
-  .scene-3d-flat { transition: opacity 0.5s; }
+  .scene-3d-flat { transition: opacity 0.25s; }
   /* Browsers without 3D graphics keep the drawing, so it turns and leans too, with a thick edge */
   .scene-3d.is-moving .scene-3d-flat { perspective: 1100px; touch-action: pan-y; }
   .scene-3d.is-moving .scene-3d-flat > div { transform: rotateX(calc(14deg + var(--lx, 0deg))) rotateY(calc(-16deg + var(--ly, 0deg))); transition: transform 0.5s ease-out; }
@@ -554,14 +554,28 @@ animation: fadeInUp 0.8s ease-out forwards;
   .scene-3d.is-ready .scene-3d-flat > div > svg { animation: none; filter: none; }
   @keyframes flat-sway { 0%, 100% { transform: perspective(1100px) rotateY(-7deg) rotateX(2deg) translateY(-5px); } 50% { transform: perspective(1100px) rotateY(12deg) rotateX(-3deg) translateY(6px); } }
   .scene-3d.is-ready .scene-3d-flat { opacity: 0; }
-  .scene-3d-canvas { position: absolute; inset: -9% -6%; opacity: 0; cursor: grab; touch-action: pan-y; transition: opacity 0.7s; }
+  .scene-3d-canvas { position: absolute; inset: -9% -6%; opacity: 0; cursor: grab; touch-action: pan-y; transition: opacity 0.6s 0.2s; }
   .scene-3d-canvas:active { cursor: grabbing; }
   .scene-3d.is-ready .scene-3d-canvas { opacity: 1; }
 
   /* Something flat that leans towards the mouse or a finger */
   .lean-3d { perspective: 1200px; touch-action: pan-y; }
   .lean-3d > * { transform: rotateX(calc(var(--rx, 0deg) + var(--lx, 0deg))) rotateY(calc(var(--ry, 0deg) + var(--ly, 0deg))); transform-style: preserve-3d; transition: transform 0.5s ease-out; }
-  @media (prefers-reduced-motion: reduce) { .lean-3d > * { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .lean-3d > * { transition: none; transform: none; } }
+
+  /* The moving background behind the top of a page that people come to read */
+  .top-net { position: absolute; inset: 0 0 auto; height: min(34rem, 100%); overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
+
+  /* Brand boards standing in 3D, one in front at a time */
+  .fan-3d { --bw: 16.5rem; --fx: 15%; position: relative; height: calc(var(--bw) * 0.75 + 4.5rem); perspective: 1200px; touch-action: pan-y; }
+  .fan-3d-room { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(calc(4deg + var(--lx, 0deg))) rotateY(calc(-9deg + var(--ly, 0deg))); transition: transform 0.5s ease-out; }
+  .fan-3d-board { position: absolute; left: calc(50% - var(--bw) / 2); top: 2.5rem; width: var(--bw); aspect-ratio: 4 / 3; overflow: hidden; cursor: pointer; border-radius: 1rem; background: #1B2C43; border: 2px solid rgba(201, 162, 39, 0.5); box-shadow: 5px 6px 0 #0A121F, 0 30px 50px -18px rgba(0, 0, 0, 0.65); transition: transform 0.9s cubic-bezier(0.3, 0.8, 0.3, 1), opacity 0.9s, border-color 0.5s; }
+  .fan-3d-board.is-front { border-color: #C9A227; transform: translateZ(70px); }
+  .fan-3d-board.is-next { transform: translate3d(var(--fx), -9%, -60px) rotateY(-16deg); opacity: 0.85; }
+  .fan-3d-board.is-back { transform: translate3d(0, -17%, -210px); opacity: 0.55; }
+  .fan-3d-board.is-last { transform: translate3d(calc(var(--fx) * -1), -9%, -60px) rotateY(16deg); opacity: 0.85; }
+  @media (min-width: 640px) { .fan-3d { --bw: 23rem; --fx: 40%; } }
+  @media (prefers-reduced-motion: reduce) { .fan-3d-room { transition: none; transform: none; } .fan-3d-board { transition: none; } }
 
   /* Things to try in "Three Steps, Start to Finish" */
   .play-3d { perspective: 1100px; }

@@ -54,6 +54,11 @@ section { margin-block: 2.6rem; }
 
 /* The big moments: white with a soft gradient, like the tops of the website's other pages */
 .band { background: radial-gradient(46rem 34rem at 82% 30%, rgb(127 216 190 / .2), transparent 70%), radial-gradient(34rem 24rem at 100% 100%, rgb(201 162 39 / .1), transparent 70%), #fff; color: var(--slate); padding-block: 2.4rem; border-bottom: 1px solid var(--sand); }
+/* The website's moving background, behind the words */
+.band { position: relative; }
+.band > .wrap { position: relative; }
+.net { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .45; color: var(--emerald); }
+[data-look=general] .net { opacity: .7; color: #7fd8be; }
 .band.invite { border-top: 1px solid var(--sand); }
 .hero { display: grid; gap: 2rem; align-items: center; }
 .hero > * { min-width: 0; }

@@ -5,6 +5,7 @@ import { ArrowRight, CalendarClock, Check, Clock, MonitorPlay, Video } from 'luc
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CheckBand from '@/components/CheckBand';
+import Lean from '@/components/Lean';
 import NetField from '@/components/NetField';
 import SeriesArt from '@/components/SeriesArt';
 import { Button } from '@/components/ui/button';
@@ -52,7 +53,7 @@ const SeriesPage = async ({ params }: Props) => {
                 <Button asChild size="lg" variant="outline" className="border-foreground/60 bg-transparent text-foreground hover:bg-foreground hover:text-background"><a href="#newsletter">Tell Me When It Starts</a></Button>
               </div>
             </div>
-            <SeriesArt name={series.slug} className="aspect-[8/5] w-full rounded-2xl border border-foreground/10 shadow-2xl" />
+            <Lean turn={-13} tip={5}><SeriesArt name={series.slug} className="aspect-[8/5] w-full rounded-2xl border border-foreground/10 shadow-2xl" /></Lean>
           </div>
         </section>
 

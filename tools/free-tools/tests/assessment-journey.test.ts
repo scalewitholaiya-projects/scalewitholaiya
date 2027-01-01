@@ -123,7 +123,8 @@ describe('visitor journey', { skip, concurrency: 2 }, () => {
     assert.equal(link.origin + link.pathname, 'https://wa.me/2348100985574');
     assert.deepEqual([...link.searchParams], [['text', COPY.inviteRequest]]);
     await page.keyboard.press('Escape');
-    assert.equal(await page.locator('dialog').count(), 0);
+    // The browser tells the page a moment after it has closed the box.
+    await page.locator('dialog').waitFor({ state: 'detached', timeout: 1000 });
     assert.deepEqual(errors, []);
     await context.close();
   });

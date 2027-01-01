@@ -2,6 +2,7 @@
 
 import { useShoppingCart } from 'use-shopping-cart';
 import Header from '@/components/Header';
+import TopNet from '@/components/TopNet';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -39,8 +40,9 @@ const CheckoutPage = () => {
         return (
             <div className="flex flex-col min-h-screen">
                 <Header />
-                <main className="flex-grow flex items-center justify-center text-center">
-                    <div className="container mx-auto px-4">
+                <main className="relative flex-grow flex items-center justify-center text-center">
+                    <TopNet />
+                    <div className="container relative mx-auto px-4">
                         <Package className="mx-auto h-16 w-16 text-muted-foreground mb-4" />
                         <h1 className="text-3xl font-semibold mb-2">Your Cart is Empty</h1>
                         <p className="text-muted-foreground mb-6">Looks like you haven't added anything to your cart yet.</p>
@@ -61,8 +63,9 @@ const CheckoutPage = () => {
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      <main className="flex-grow pt-24">
-        <section id="checkout" className="py-12 md:py-20">
+      <main className="relative flex-grow pt-24">
+        <TopNet />
+        <section id="checkout" className="relative py-12 md:py-20">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 <header className="mx-auto max-w-2xl text-center">
                   <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">Checkout</h1>

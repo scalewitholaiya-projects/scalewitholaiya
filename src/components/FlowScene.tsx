@@ -113,7 +113,7 @@ const FlowScene = ({ kind, onReady, onLost }: SceneProps & { kind: FlowKind }) =
           const card = new Group(), won = i === chats.length - 1;
           // Ivory on the way in. On the way out: emerald, gold for the last one, or red when it was lost.
           const before = new MeshStandardMaterial({ color: back ? MIST : IVORY, roughness: 0.55 });
-          const after = bad ? new MeshStandardMaterial({ color: '#B4452F', roughness: 0.5 }) : won || back ? gold.clone() : green.clone();
+          const after = bad ? new MeshStandardMaterial({ color: '#B4452F', roughness: 0.5 }) : won || back ? new MeshStandardMaterial({ color: '#D9AE2B', metalness: 0.25, roughness: 0.5, emissive: '#5A4206', emissiveIntensity: 0.3 }) : green.clone();
           const body = new Mesh(plate, before); card.add(body);
           const words = (map: ReturnType<typeof face>, behind: boolean) => { const m = new Mesh(new PlaneGeometry(WIDE, TALL), new MeshBasicMaterial({ map, transparent: true })); m.position.z = (behind ? -1 : 1) * (THICK / 2 + 0.018); if (behind) m.rotation.y = Math.PI; card.add(m); };
           const dark = !bad && (won || back);

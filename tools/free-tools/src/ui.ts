@@ -3,13 +3,21 @@ import { announce, copyText, h, saveFile } from './dom.ts';
 import { icon, logo } from './art.ts';
 import { parseDate } from './dates.ts';
 import { CONTACT, whatsappLink } from './contact.ts';
-import { PRICES_PAGE, SITES_PAGE } from './side.ts';
+import { DENTAL, PRICES_PAGE, SITES_PAGE } from './side.ts';
+import { startPoints, startWires } from './net.ts';
 
 export const heading = (...parts: (Node | string)[]) => h('h1', { tabindex: '-1' }, parts);
 export const button = (label: string, onclick: () => void, kind = 'secondary') => h('button', { type: 'button', class: kind, onclick }, label);
 export type Part = Node | string | null | false | undefined;
 /** White section with a soft gradient, across the full width. */
-export const band = (...parts: (Part | Part[])[]) => h('div', { class: 'band' }, h('div', { class: 'wrap' }, parts));
+export const band = (...parts: (Part | Part[])[]) => h('div', { class: 'band' }, net(), h('div', { class: 'wrap' }, parts));
+/** The website's moving background. It starts once it's on the page, and cleans up after itself when a new screen takes its place. */
+function net(): Node | null {
+  if (typeof IntersectionObserver === 'undefined' || typeof ResizeObserver === 'undefined') return null;
+  const canvas = h('canvas', { class: 'net no-print', 'aria-hidden': 'true' }) as HTMLCanvasElement;
+  requestAnimationFrame(() => { if (canvas.isConnected) (DENTAL ? startWires : startPoints)(canvas); });
+  return canvas;
+}
 export const body = (...parts: (Part | Part[])[]) => h('div', { class: 'wrap body' }, parts);
 
 /** Opens a pop-up. Escape closes it and focus returns to the button that opened it. */
@@ -55,7 +63,7 @@ export const PRICES = { small: [PRICES_PAGE, 'See what this costs'], sites: [SIT
 
 /** The offer of help after a full result. Switched off in the made-up example. */
 export function invitation(o: { heading: string; body: string; message: string; diy: string; paid: string; sample: boolean; prices?: keyof typeof PRICES }): HTMLElement {
-  return h('div', { class: 'band invite no-print' }, h('div', { class: 'wrap' },
+  return h('div', { class: 'band invite no-print' }, net(), h('div', { class: 'wrap' },
     h('h2', {}, o.heading),
     h('p', { class: 'intro' }, o.body),
     o.sample
