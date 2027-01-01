@@ -1,8 +1,9 @@
 // Puts someone from /build-my-brand on their lead card. No secrets here, so the practice page uses it too.
-import { BRAND_WORDING, POINTS_NOTICE, SAVE_NOTICE, missing, type BrandAnswers } from '../../content/brand-brief.ts';
+import { BRAND_WORDING, POINTS_NOTICE, SAVE_NOTICE, isDental, missing, type BrandAnswers } from '../../content/brand-brief.ts';
 import { WHATSAPP_ASK } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import type { Place } from '../../content/business.ts';
 import { iso, log, move, refresh } from '../leads/card.ts';
+import { takeSide } from '../leads/pathway.ts';
 import type { Brand, Lead } from '../leads/types.ts';
 
 export const BRAND_SOURCE = 'Build My Brand';
@@ -31,6 +32,8 @@ export function putBrand(card: Lead, given: GivenBrand, isNew: boolean, fresh: R
 
   const a = given.answers;
   card.answers = { ...card.answers, what: a.does as string, ...(a.timing && { timing: a.timing as string }), ...(a.decides && { decides: a.decides as string }) };
+  // What kind of business it is says which side they belong on. A side he has set himself stays.
+  if (a.field) takeSide(card, isDental(a) ? 'dental' : 'general');
   card.business.name ||= (a.brand as string).slice(0, 120);
   if (given.phone) card.phone = given.phone;
   if (!isNew && first) card.source.latest = BRAND_SOURCE;

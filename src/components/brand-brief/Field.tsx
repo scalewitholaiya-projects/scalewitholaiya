@@ -37,7 +37,7 @@ export function Field({ q, value, onChange, problem }: { q: Question; value?: An
     if (!many) return onChange(v);
     let next = picked.includes(v) ? picked.filter((x) => x !== v) : [...picked, v];
     // "Nothing yet" and "You choose for me" can't stand beside other answers.
-    const alone = ['Nothing yet', 'choose'];
+    const alone = ['Nothing yet', 'none', 'choose'];
     if (!picked.includes(v)) next = alone.includes(v) ? [v] : next.filter((x) => !alone.includes(x));
     onChange(next.length ? next : undefined);
   };

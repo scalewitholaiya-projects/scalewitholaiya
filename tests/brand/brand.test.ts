@@ -2,8 +2,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, beforeEach, describe, test } from 'node:test';
-import { BRAND_WORDING, POINTS_NOTICE, QUESTIONS, STEPS, asked, briefText, cleanBrand, missing, unmet } from '../../src/content/brand-brief.ts';
+import { BRAND_WORDING, OFFER_ASKS, POINTS_NOTICE, QUESTIONS, STEPS, WHY_NOTICE, asked, briefText, cleanBrand, missing, offerGaps, unmet, worded } from '../../src/content/brand-brief.ts';
 import { brandFollowUps } from '../../src/content/brand-messages.ts';
+import { BRANDS_BUILT } from '../../src/content/brands-built.ts';
+import { askText, draftOffer, offerText } from '../../src/lib/brand/offer.ts';
 import { BRAND_SOURCE, MOST_BRANDS, putBrand } from '../../src/lib/brand/card.ts';
 import { readBrand } from '../../src/lib/brand/read.ts';
 import { saveBrand } from '../../src/lib/brand/run.ts';
@@ -21,9 +23,9 @@ before(async () => { world = await fakes(); });
 after(() => world.close());
 beforeEach(() => world.clear());
 
-const start = { brand: 'Sunbird Bakes', does: 'We bake celebration cakes for families.', stage: 'trading' };
+const start = { brand: 'Sunbird Bakes', does: 'We bake celebration cakes for families.', field: 'food', stage: 'trading' };
 const full = {
-  ...start, offers: 'Celebration cakes\nCupcakes', customer: 'Parents planning a birthday', say: 'Kind, quick, tasty', feel: ['Warm', 'Playful'], have: ['A logo'],
+  ...start, offers: 'Celebration cakes\nCupcakes', customer: 'Parents planning a birthday', after: 'Now they can enjoy their party', say: 'Kind, quick, tasty', feel: ['Warm', 'Playful'], have: ['A logo'],
   places: ['WhatsApp', 'Packaging'], items: ['Logo', 'Business cards'], tagline: 'write', timing: '30days', decides: 'me', love: ['orange', 'cream'], pphone: '0800 000 0000',
 };
 const send = (answers: object, more: object = {}) => readBrand({ name: 'Zainab', email: 'Zainab@Example.com', phone: '08000000001', whatsapp: true, answers, ...more });
@@ -42,8 +44,11 @@ describe('the questions', () => {
     for (const id of ['timing', 'decides']) for (const o of QUESTIONS.find((q) => q.id === id)!.options!) assert.equal(seven.find((q) => q.id === id)!.options.find((x) => x.value === o.value)?.label, o.label);
   });
   test('nothing on the page uses a dash as punctuation, and no real client is named', () => {
-    const all = JSON.stringify([STEPS, POINTS_NOTICE]);
+    const all = JSON.stringify([STEPS, POINTS_NOTICE, WHY_NOTICE, BRANDS_BUILT]);
     assert.ok(!/[—–]/.test(all));
+    assert.ok(!/nigeria|naira|lagos|abuja|₦/i.test(all));
+    // The working draft is an inside note, so the page never mentions it.
+    assert.ok(!/grand slam|value equation|draft offer|free offer/i.test(all));
   });
   test('the notice about points says what the Privacy Policy says', async () => {
     const policy = await readFile(new URL('../../src/app/privacy-policy/page.tsx', import.meta.url), 'utf8');
@@ -61,7 +66,7 @@ describe('the questions', () => {
     assert.ok(!('sizes' in cleanBrand({ ...start, sizes: 'x' })), 'no packaging, no sizes');
   });
   test('each step knows what is still needed, and the card knows what print waits for', () => {
-    assert.deepEqual(unmet(STEPS[0], {}).map((q) => q.id), ['brand', 'does', 'stage']);
+    assert.deepEqual(unmet(STEPS[0], {}).map((q) => q.id), ['brand', 'does', 'field', 'stage']);
     for (const s of STEPS) assert.deepEqual(unmet(s, cleanBrand(full)), [], s.id);
     const ids = missing(cleanBrand(full)).map((q) => q.id);
     for (const id of ['folder', 'sizes', 'pemail', 'prices', 'people', 'registered']) assert.ok(ids.includes(id), id);
@@ -69,6 +74,46 @@ describe('the questions', () => {
     assert.ok(!asked(QUESTIONS.find((q) => q.id === 'folder')!, start));
     const text = briefText(cleanBrand(full), { name: 'Zainab' });
     for (const s of ['BRAND BRIEF: Sunbird Bakes', 'From Zainab', 'Brand today: I’m trading, with no proper logo yet', 'Colours they love: Orange, Cream', '- Pack sizes']) assert.ok(text.includes(s), s);
+  });
+});
+
+describe('the draft offer only Ismail sees', () => {
+  const cake = cleanBrand({ ...full, inside: 'A tasting\nThe cake', tired: 'Cakes that look nothing like the picture\nThey never reply', after: 'Now they can take photos they’re proud of', notice: 'Where did you get that cake?', proof: ['pictures', 'words'], mend: 'We remake it', way: 'Choose\nApprove\nWe deliver', urgent: 'month', spend: 'gladly' });
+  const smile = cleanBrand({ brand: 'Palm Court Dental', does: 'We straighten teeth.', field: 'dental', stage: 'rebrand', offers: 'Aligners', after: 'Smile in every photo', proof: ['none'] });
+  const part = (d: ReturnType<typeof draftOffer>, id: string) => d.parts.find((p) => p.id === id)!.lines;
+  test('the promise uses their own words, said to the customer', () => {
+    assert.equal(part(draftOffer(cake), 'promise')[0].text, 'Take photos you’re proud of, without cakes that look nothing like the picture.');
+    assert.equal(part(draftOffer(smile), 'promise')[0].text, 'Smile in every photo.');
+  });
+  test('proof, a guarantee, a limit and a price are never made up', () => {
+    const d = draftOffer(smile);
+    for (const id of ['proof', 'mend', 'now', 'price']) { assert.ok(part(d, id).some((l) => l.from === 'gap'), id); assert.ok(!part(d, id).some((l) => l.from === 'theirs'), id); }
+    assert.equal(part(draftOffer(cake), 'mend')[0].text, 'We remake it');
+    assert.ok(d.ready < draftOffer(cake).ready);
+  });
+  test('a claim nobody can prove is pointed out', () => {
+    assert.equal(draftOffer(cake).watch.length, 0);
+    assert.equal(draftOffer({ ...cake, after: 'Get guaranteed results and 90% less stress' }).watch.length, 1);
+  });
+  test('every kind of business gets names and ideas, and a brand from before these questions still works', () => {
+    for (const o of QUESTIONS.find((q) => q.id === 'field')!.options!) { const d = draftOffer({ ...cake, field: o.value }); assert.ok(d.names.length >= 2 && part(d, 'extras').some((l) => l.from === 'idea'), o.value); }
+    const old = draftOffer({ brand: 'Old One', does: 'We sell soap.', stage: 'new', offers: 'Soap' });
+    assert.ok(old.asks.length > 20 && offerText({ brand: 'Old One' }).includes('STILL MISSING'));
+  });
+  test('the missing questions can be sent as a message about the brand, in words that fit', () => {
+    const text = askText('Noor Hadi', draftOffer(smile).asks);
+    assert.ok(text.startsWith('Hi Noor,') && !/offer\b/i.test(text.replace(/What do you offer\?/, '')));
+    assert.match(text, /What exactly|what exactly/); assert.match(text, /patient/);
+    assert.ok(!/patient/.test(askText('Sam', offerGaps({ field: 'food' }).map((q) => q.ask))));
+    for (const id of OFFER_ASKS) assert.ok(QUESTIONS.some((q) => q.id === id), id);
+    assert.equal(worded(QUESTIONS.find((q) => q.id === 'customer')!, smile).ask, 'Who is your best patient?');
+  });
+});
+
+describe('the brands on show', () => {
+  test('every picture is there, and every name is used once', async () => {
+    assert.equal(new Set(BRANDS_BUILT.map((b) => b.id)).size, BRANDS_BUILT.length);
+    for (const b of BRANDS_BUILT) for (const src of [b.logo.src, ...b.shots.map((x) => x.src), ...(b.before ? [b.before.src] : [])]) assert.ok((await readFile(new URL(`../../public${src}`, import.meta.url))).length > 1000, src);
   });
 });
 
@@ -149,6 +194,13 @@ describe('from the page to the lead card', () => {
     for (let i = 2; i < MOST_BRANDS; i++) assert.ok(await saveBrand(send({ ...start, brand: `B${i}` })!));
     assert.equal(await saveBrand(send({ ...start, brand: 'One too many' })!), null);
     assert.equal((await card()).brands!.length, MOST_BRANDS);
+  });
+  test('the kind of business picks the side, and never moves a card he has sorted', () => {
+    const at = (answers: object, pathway?: string) => { const lead = { id: 'a', name: 'A', email: 'a@example.com', business: {}, answers: {}, tools: {}, source: {}, may: {}, stage: 'new', readiness: {}, checks: {}, sent: {}, followUps: 0, history: [], ...(pathway && { pathway }) } as never; putBrand(lead, send(answers)!, true, { id: 'b', key: 'k' }); return (lead as { pathway?: string }).pathway; };
+    assert.equal(at({ ...start, field: 'dental' }), 'dental');
+    assert.equal(at(start), 'general');
+    assert.equal(at({ ...start, field: 'dental' }, 'general'), 'general');
+    assert.equal(at({ ...start, field: '' }), undefined);
   });
   test('someone who stopped all emails stays stopped, and Ismail is told', async () => {
     await saveSettings({ sending: 'on' });

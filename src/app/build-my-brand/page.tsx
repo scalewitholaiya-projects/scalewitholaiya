@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowDown, Check } from 'lucide-react';
+import { BrandsBuilt } from '@/components/brand-brief/BrandsBuilt';
 import { BriefForm } from '@/components/brand-brief/BriefForm';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
@@ -9,7 +10,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Button } from '@/components/ui/button';
 import { freeBrandingAnswer, giftFrom, kitCostAnswer, kitTermsAnswer, kits } from '@/content/brand-kits';
 
-const description = 'Register your brand and answer six short steps about your business. We use your answers to design your logo, colours, fonts and everything you print or post.';
+const description = 'See the brands we’ve built, then tell us about yours. We use your answers to design your logo, colours, fonts and everything you print or post.';
 export const metadata: Metadata = {
   title: 'Build My Brand | Scale with Olaiya',
   description,
@@ -49,11 +50,13 @@ const BuildMyBrandPage = () => (
           <div className="mx-auto max-w-6xl">
             <p className="font-medium text-primary">Build My Brand</p>
             <h1 className="mt-3 max-w-3xl text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">Tell us about your business. <span className="text-primary">We’ll build the brand.</span></h1>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-quiet">Six short steps cover what a designer needs to know, from how you spell your name to what goes on your business card. Most questions are optional.</p>
-            <Button asChild size="lg" className="mt-8"><a href="#questions">Register my brand<ArrowDown /></a></Button>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-quiet">Your brand should look as good as what you sell. Nine short steps tell us who you serve, what they love about you and how you want to feel. Most questions are optional, and you can stop and come back.</p>
+            <div className="mt-8 flex flex-wrap gap-3"><Button asChild size="lg"><a href="#questions">Register my brand<ArrowDown /></a></Button><Button asChild size="lg" variant="outline"><a href="#brands">See brands we’ve built</a></Button></div>
           </div>
         </div>
       </section>
+
+      <BrandsBuilt />
 
       <section id="questions" className="ambient scroll-mt-16 py-10 sm:py-16">
         <div className="container mx-auto px-4 sm:px-6"><div className="mx-auto max-w-6xl"><BriefForm /></div></div>

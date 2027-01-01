@@ -6,9 +6,9 @@ import { brake } from '@/lib/leads/guard';
 
 export const dynamic = 'force-dynamic';
 
-// Filling in the page once saves about seven times.
+// Filling in the page once saves about ten times.
 const tooMany = brake(60);
-const LARGEST = 80_000;
+const LARGEST = 160_000;
 
 /** Saves someone's brand answers from /build-my-brand to their lead card. */
 export async function POST(request: Request) {

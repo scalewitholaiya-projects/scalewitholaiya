@@ -23,8 +23,20 @@ export interface Question {
   when?: { id: string; is: string[] }[];
   /** Print waits for it, so the lead card lists it as missing. The words finish "I still need…". */
   chase?: string;
+  /** The words a dental practice sees instead. The answers and their values stay the same. */
+  dental?: { ask?: string; hint?: string; example?: string };
 }
 export interface Step { id: string; name: string; title: string; intro: string; questions: Question[] }
+
+/** What kind of business it is. It picks the words people see, and which side of the admin they land on. */
+export const FIELDS: Option[] = [
+  { value: 'dental', label: 'Dental practice' }, { value: 'health', label: 'Other health and care' }, { value: 'beauty', label: 'Beauty and hair' },
+  { value: 'fitness', label: 'Fitness and wellbeing' }, { value: 'food', label: 'Food and drink' }, { value: 'shop', label: 'A shop or products' },
+  { value: 'teach', label: 'Teaching and training' }, { value: 'family', label: 'Children and family' }, { value: 'pro', label: 'Advice, law, money or business services' },
+  { value: 'property', label: 'Homes and property' }, { value: 'repair', label: 'Building, fixing and making' }, { value: 'clean', label: 'Cleaning and laundry' },
+  { value: 'events', label: 'Events, photos and decor' }, { value: 'tech', label: 'Websites, design and technology' }, { value: 'other', label: 'Something else' },
+];
+export const isDental = (a: BrandAnswers) => a.field === 'dental';
 
 const same = (...labels: string[]): Option[] => labels.map((label) => ({ value: label, label }));
 
@@ -42,6 +54,7 @@ export const STEPS: Step[] = [
     questions: [
       { id: 'brand', ask: 'Your brand’s name', short: 'Name as it should appear', hint: 'Spell it exactly as it should appear, capitals and spaces included.', kind: 'text', most: 80, need: 'Please type your brand’s name.' },
       { id: 'does', ask: 'In one sentence, what do you do, and for whom?', short: 'What they do', kind: 'text', most: 300, need: 'Please tell us what you do.', example: 'We bake celebration cakes for families in our town.' },
+      { id: 'field', ask: 'Which is closest to your business?', short: 'Kind of business', hint: 'The questions after this use words that fit your answer.', kind: 'one', need: 'Please choose the closest one.', options: FIELDS },
       { id: 'stage', ask: 'Where is your brand today?', short: 'Brand today', kind: 'one', need: 'Please choose the one that fits best.', options: [
         { value: 'new', label: 'I’m starting from nothing' }, { value: 'trading', label: 'I’m trading, with no proper logo yet' },
         { value: 'rebrand', label: 'I have a brand and want a new look' }, { value: 'extend', label: 'I like my brand and need more made from it' },
@@ -49,13 +62,67 @@ export const STEPS: Step[] = [
     ],
   },
   {
-    id: 'business', name: 'Business', title: 'What are we building for?', intro: 'A good logo starts with what you sell and who buys it.',
+    id: 'business', name: 'Business', title: 'What are we building for?', intro: 'A good brand starts with what you sell and how you sell it.',
     questions: [
-      { id: 'offers', ask: 'What do you offer?', short: 'What they offer', hint: 'List everything, with the main one first. Add the small things people also buy from you, because the brand has to fit those too.', kind: 'area', need: 'Please list at least one thing you offer.' },
-      { id: 'customer', ask: 'Who is your best customer?', short: 'Best customer', hint: 'Picture one real person. If you teach or care for children, give their ages and say who pays.', kind: 'area', need: 'Please describe your best customer.' },
-      { id: 'where', ask: 'Where are they?', short: 'Where customers are', kind: 'text', most: 200, example: 'Abuja, and online across Nigeria' },
-      { id: 'why', ask: 'Why do they choose you?', short: 'Why people choose them', hint: 'What do people thank you for?', kind: 'area' },
-      { id: 'rivals', ask: 'Who else could they buy from?', short: 'Who else is out there', hint: 'Names or links. We make sure you don’t end up looking like them.', kind: 'area' },
+      { id: 'offers', ask: 'What do you offer?', short: 'What they offer', hint: 'List everything, with the main one first. Add the small things people also buy from you, because the brand has to fit those too.', kind: 'area', need: 'Please list at least one thing you offer.', dental: { hint: 'List your treatments, with the one you’d most like more of first. Braces, aligners, implants, whitening, check-ups and so on.' } },
+      { id: 'inside', ask: 'When someone pays for the main one, what exactly do they get?', short: 'What’s included', hint: 'Every part of it, one on each line.', kind: 'area', example: 'A tasting\nThe cake, made the same day\nDelivery and setting up', dental: { ask: 'When a patient chooses that treatment, what exactly is included?', example: 'The first visit and scans\nThe braces\nEvery adjustment visit\nA retainer at the end' } },
+      { id: 'mainprice', ask: 'What does the main one cost?', short: 'Main price', hint: 'Only we see this. A $30 brand and a $3,000 brand shouldn’t look the same. A range is fine.', kind: 'text', most: 160, example: '$250 to $400' },
+      { id: 'where', ask: 'Where are your customers?', short: 'Where customers are', kind: 'text', most: 200, example: 'Dubai, and online everywhere', dental: { ask: 'Where do your patients come from?', example: 'Jumeirah and the areas around it' } },
+      { id: 'why', ask: 'Why do people choose you?', short: 'Why people choose them', hint: 'What do they thank you for?', kind: 'area' },
+      { id: 'rivals', ask: 'Who else could they buy from?', short: 'Who else is out there', hint: 'Names or links. We make sure you don’t end up looking like them.', kind: 'area', dental: { ask: 'Which other practices could they go to?' } },
+      { id: 'growing', ask: 'Are more people asking for what you do than last year?', short: 'More people asking', kind: 'one', options: [
+        { value: 'more', label: 'Yes, more than last year' }, { value: 'same', label: 'About the same' }, { value: 'fewer', label: 'Fewer than last year' }, { value: 'unsure', label: 'Not sure yet' },
+      ] },
+    ],
+  },
+  {
+    id: 'customers', name: 'Customers', title: 'Who is it for?', intro: 'A brand works when the right person looks at it and feels you understand them.',
+    questions: [
+      { id: 'customer', ask: 'Who is your best customer?', short: 'Best customer', hint: 'Picture one real person. If you teach or care for children, give their ages and say who pays. No names, please.', kind: 'area', need: 'Please describe your best customer.', dental: { ask: 'Who is your best patient?', hint: 'The kind of person you’d love more of: their age, their life and who pays. No names or health details, please.' } },
+      { id: 'tired', ask: 'What are they tired of by the time they find you?', short: 'Tired of', hint: 'The worry, mess or waste they want to end. Put each one on its own line.', kind: 'area', example: 'Cakes that look nothing like the picture\nSellers who stop replying', dental: { hint: 'What bothers them before they come in. Put each one on its own line.', example: 'Hiding their teeth in photos\nNever getting a clear price' } },
+      { id: 'after', ask: 'How is life better for them afterwards?', short: 'Life afterwards', hint: 'Finish the sentence: “Now they can…”', kind: 'area', need: 'Please tell us how life is better for them.', example: 'Enjoy the party and take photos they’re proud of', dental: { example: 'Smile in every photo without thinking about it' } },
+      { id: 'notice', ask: 'What would they love other people to notice or say?', short: 'What others notice', kind: 'text', most: 240, example: '“Where did you get that cake?”', dental: { example: '“Your smile looks so natural.”' } },
+      { id: 'urgent', ask: 'How soon do they usually want it sorted?', short: 'How soon they want it', kind: 'one', options: [
+        { value: 'now', label: 'Straight away' }, { value: 'month', label: 'Within a few weeks' }, { value: 'someday', label: 'Someday, it’s nice to have' }, { value: 'unsure', label: 'Not sure' },
+      ] },
+      { id: 'spend', ask: 'How do your best customers feel about paying for good work?', short: 'Paying for good work', kind: 'one', options: [
+        { value: 'gladly', label: 'They pay gladly when it’s right' }, { value: 'compare', label: 'They compare, then pay for the better one' }, { value: 'cheapest', label: 'Most choose the cheapest' }, { value: 'unsure', label: 'Not sure yet' },
+      ], dental: { ask: 'How do your best patients feel about paying for good work?' } },
+      { id: 'gather', ask: 'Where do these people already spend time?', short: 'Where to find them', hint: 'Groups, places, pages or events, online or not. One on each line.', kind: 'area', example: 'Parents’ WhatsApp groups\nThe Saturday market' },
+    ],
+  },
+  {
+    id: 'experience', name: 'Experience', title: 'What is it like to buy from you?', intro: 'Your brand should promise what people really get. Skip anything you’re not sure about.',
+    questions: [
+      { id: 'way', ask: 'How does it work, in about three steps?', short: 'How it works', hint: 'One short step on each line.', kind: 'area', example: 'Choose your flavour\nApprove the drawing\nWe deliver and set up', dental: { example: 'Come in for a scan\nSee your plan and the full price\nStart your treatment' } },
+      { id: 'first', ask: 'What is the first good thing they get, and how soon?', short: 'First good thing', kind: 'text', most: 240, example: 'A drawing of their cake, the next day', dental: { example: 'A picture of their new smile, at the first visit' } },
+      { id: 'finish', ask: 'How long does the whole thing take?', short: 'How long it takes', kind: 'text', most: 160, example: 'About two weeks', dental: { example: 'Usually 12 to 18 months for braces' } },
+      { id: 'effort', ask: 'What do they have to do, bring or wait for?', short: 'What they have to do', hint: 'One thing on each line.', kind: 'area', example: 'Choose a date\nPay half before we start', dental: { example: 'Come in every six weeks\nWear a retainer afterwards' } },
+      { id: 'handle', ask: 'What do you take off their hands?', short: 'What they handle', hint: 'The things they’d otherwise have to sort out. One on each line.', kind: 'area', example: 'Collecting the cake\nSetting up the table', dental: { example: 'The insurance forms\nReminders before each visit' } },
+      { id: 'extra', ask: 'Are there little extras you already give?', short: 'Extras they give', hint: 'Anything that makes people smile. One on each line.', kind: 'area', example: 'A free candle set\nA message the day after', dental: { example: 'A whitening kit at the end\nA call the evening after treatment' } },
+      { id: 'unseen', ask: 'What do you do with care that most people never see?', short: 'Care people never see', hint: 'The quiet steps behind your work. This often becomes the heart of a brand.', kind: 'area', example: 'We test every recipe three times before we sell it', dental: { example: 'We plan every case with two dentists' } },
+      { id: 'mend', ask: 'If something isn’t right, what do you do about it today?', short: 'When something isn’t right', hint: 'Only what you really do now.', kind: 'area', example: 'We remake it or give the money back', dental: { example: 'We check it again at no charge within a year' } },
+    ],
+  },
+  {
+    id: 'choosing', name: 'Trust', title: 'What helps people say yes?', intro: 'The brand has to answer these before anyone asks you out loud.',
+    questions: [
+      { id: 'worry', ask: 'What nearly stops people from choosing you?', short: 'What nearly stops them', hint: 'Choose up to three.', kind: 'many', most: 3, options: [
+        { value: 'trust', label: 'They don’t know if they can trust us' }, { value: 'price', label: 'The price' }, { value: 'time', label: 'How long it takes' }, { value: 'effort', label: 'The effort on their side' },
+        { value: 'risk', label: 'Worry that it may go wrong' }, { value: 'other', label: 'They compare us with others' }, { value: 'later', label: 'They put it off' },
+      ] },
+      { id: 'doubt', ask: 'What do they ask or say before they decide?', short: 'What they say first', hint: 'In their words, one on each line. No names, please.', kind: 'area', example: 'Can I see something you’ve made before?\nWill it arrive on time?', dental: { hint: 'In patients’ words, one on each line. No names or health details, please.', example: 'Does it hurt?\nCan I pay in parts?' } },
+      { id: 'proof', ask: 'What can you show people today?', short: 'Proof they have', hint: 'Only what’s real and yours to show.', kind: 'many', options: [
+        { value: 'words', label: 'Kind words from customers' }, { value: 'pictures', label: 'Pictures of finished work' }, { value: 'numbers', label: 'Results you can count' }, { value: 'years', label: 'Years of experience' },
+        { value: 'training', label: 'Training or certificates' }, { value: 'sample', label: 'A sample they can try' }, { value: 'none', label: 'Nothing yet' },
+      ] },
+      { id: 'notfor', ask: 'Who is it not right for?', short: 'Not right for', hint: 'Saying this kindly makes the right people trust you more.', kind: 'text', most: 240, example: 'Anyone who needs it the same day', dental: { example: 'Anyone who needs emergency care tonight' } },
+      { id: 'stall', ask: 'When someone asks and doesn’t buy, what usually happens?', short: 'Why people don’t buy', kind: 'one', options: [
+        { value: 'quiet', label: 'They ask the price, then go quiet' }, { value: 'think', label: 'They say they’ll think about it' }, { value: 'cheaper', label: 'They find someone cheaper' },
+        { value: 'late', label: 'We reply too late' }, { value: 'few', label: 'Not many people ask in the first place' }, { value: 'unsure', label: 'Not sure' },
+      ], dental: { ask: 'When someone asks and doesn’t book, what usually happens?' } },
+      { id: 'room', ask: 'How many new customers can you look after well in a month?', short: 'Room each month', kind: 'text', most: 120, example: 'About 12 cakes', dental: { ask: 'How many new patients can you look after well in a month?', example: 'About 15 new braces or aligner patients' } },
+      { id: 'season', ask: 'Are there times of year when more people want this?', short: 'Busy times', kind: 'text', most: 200, example: 'Wedding season and the end of the school year', dental: { example: 'Before summer, and before weddings' } },
     ],
   },
   {
@@ -91,7 +158,7 @@ export const STEPS: Step[] = [
         { value: 'keep', label: 'Yes, keep it' }, { value: 'improve', label: 'Yes, but improve it' }, { value: 'write', label: 'No, please write one' }, { value: 'none', label: 'I don’t want one' },
       ] },
       { id: 'tagwords', ask: 'What is it now?', short: 'Tagline words', kind: 'text', most: 160, when: [{ id: 'tagline', is: ['keep', 'improve'] }] },
-      { id: 'languages', ask: 'Which languages will your brand use?', short: 'Languages', kind: 'text', most: 120, example: 'English and Yoruba' },
+      { id: 'languages', ask: 'Which languages will your brand use?', short: 'Languages', kind: 'text', most: 120, example: 'English and Arabic' },
       { id: 'timing', ask: 'When do you need it?', short: 'When', kind: 'one', need: 'Please choose one. “Not sure” is fine.', options: [
         // The same values as the seven questions, so the lead card can use them.
         { value: '30days', label: 'Within 30 days' }, { value: 'quarter', label: 'In the next three months' }, { value: 'exploring', label: 'Just exploring' }, { value: 'unsure', label: 'Not sure' },
@@ -131,8 +198,10 @@ export const POINTS_NOTICE = {
   text: 'They help Ismail decide who to help first and which service may fit. He reads every answer himself, and points never change a price or whether you get a reply.',
 };
 export const SAVE_NOTICE = 'We save your answers each time you move to the next step, and may email you about your brand.';
+/** Why there are questions about the business in a form about a brand. */
+export const WHY_NOTICE = 'Your answers help us shape how your brand looks and how it presents what you sell. Please leave out the names and private details of the people you serve.';
 /** Saved with each brand. Raise it when any wording above changes. */
-export const BRAND_WORDING = 'v1, 29 December 2026';
+export const BRAND_WORDING = 'v2, 1 January 2027';
 
 const list = (a?: Answer) => (Array.isArray(a) ? a : a ? [a] : []);
 export const asked = (q: Question, a: BrandAnswers): boolean => !q.when || q.when.some(({ id, is }) => {
@@ -141,6 +210,8 @@ export const asked = (q: Question, a: BrandAnswers): boolean => !q.when || q.whe
   return asked(from, a) && list(a[id]).some((v) => is.includes(v));
 });
 export const filled = (a?: Answer) => list(a).some((v) => v.trim());
+/** The question in the words that fit their business. */
+export const worded = (q: Question, a: BrandAnswers): Question => (q.dental && isDental(a) ? { ...q, ...q.dental } : q);
 const labelIn = (q: Question, v: string) => q.options?.find((o) => o.value === v)?.label ?? v;
 export const words = (q: Question, a: BrandAnswers) => list(a[q.id]).map((v) => labelIn(q, v)).join(q.kind === 'many' || q.kind === 'colours' ? ', ' : '\n');
 
@@ -165,6 +236,11 @@ export function cleanBrand(given: unknown): BrandAnswers {
   for (const q of QUESTIONS) if (!asked(q, kept)) delete kept[q.id];
   return kept;
 }
+
+/** The answers the working draft on the lead card is made from. It is an inside note, so the page never mentions it. */
+export const OFFER_ASKS = ['offers', 'inside', 'mainprice', 'customer', 'tired', 'after', 'notice', 'urgent', 'spend', 'gather', 'growing', 'way', 'first', 'finish', 'effort', 'handle', 'extra', 'unseen', 'mend', 'worry', 'doubt', 'proof', 'notfor', 'stall', 'room', 'season'];
+/** The ones they left empty, in the words that fit their business. */
+export const offerGaps = (a: BrandAnswers): Question[] => OFFER_ASKS.map((id) => QUESTIONS.find((q) => q.id === id)!).filter((q) => !filled(a[q.id])).map((q) => worded(q, a));
 
 /** Every answer as plain words, to copy, keep or start the design work from. */
 export function briefText(a: BrandAnswers, who?: { name: string; email?: string; phone?: string }): string {
