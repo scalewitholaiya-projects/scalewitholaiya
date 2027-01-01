@@ -1,5 +1,5 @@
 // The check's pictures: a chat that goes quiet, the wire that fills as they answer, and one tooth for every person who asked.
-// The check for every other business has a chat bubble in place of each tooth, and a dot in place of each bracket.
+// The check for every other business has a chat bubble in place of each tooth, and a plain row of steps in place of the wire.
 // The teeth and the bracket have the same shapes as the ones on the website (src/components/dental/Drawings.tsx).
 import { calm } from '../art.ts';
 import { h, s } from '../dom.ts';
@@ -12,15 +12,15 @@ const bracket = (x: number, y: number, k = 1) => s('g', { transform: `translate(
 
 const BUBBLE = 'M-7 1H7A4 4 0 0 1 11 5V14A4 4 0 0 1 7 18H-1L-6.5 23.5V18H-7A4 4 0 0 1-11 14V5A4 4 0 0 1-7 1Z';
 const tick = () => s('path', { d: 'M-4.4 9.6L-1.2 12.8L4.8 6.4', class: 'bubble-tick' });
-const dot = (x: number, y: number) => s('circle', { cx: x, cy: y, r: 7, class: 'dot' });
 type Look = Words['LOOK'];
 
-/** One bracket for each question, on one gold wire. It fills as they answer. */
-export function wire(total: number, done: number, look: Look): SVGElement {
+/** One bracket for each question, on one gold wire, or one plain step for each. It fills as they answer. */
+export function wire(total: number, done: number, look: Look): Element {
+  if (look !== 'dental') return h('div', { class: 'progress seven', 'aria-hidden': 'true' }, Array.from({ length: total }, (_, i) => h('span', { class: i < done ? 'done' : '' })));
   const x = (i: number) => 24 + (i * 292) / (total - 1), y = (i: number) => { const t = i / (total - 1); return 12 + 56 * t * (1 - t); };
   return s('svg', { viewBox: '0 0 340 40', class: 'wire', 'aria-hidden': 'true' },
     s('path', { d: 'M4 8Q170 44 336 8', class: 'wire-line' }),
-    Array.from({ length: total }, (_, i) => s('g', { class: i < done ? 'on' : '' }, look === 'dental' ? bracket(x(i), y(i), 1.15) : dot(x(i), y(i)))));
+    Array.from({ length: total }, (_, i) => s('g', { class: i < done ? 'on' : '' }, bracket(x(i), y(i), 1.15))));
 }
 
 /** A phone with one chat on it. The lines arrive one by one, unless they asked for less motion. */
