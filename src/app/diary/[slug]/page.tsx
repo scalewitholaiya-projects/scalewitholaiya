@@ -5,6 +5,7 @@ import { ArrowRight, CalendarClock, Check, Clock, MonitorPlay, Video } from 'luc
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CheckBand from '@/components/CheckBand';
+import NetField from '@/components/NetField';
 import SeriesArt from '@/components/SeriesArt';
 import { Button } from '@/components/ui/button';
 import { channels, diaryLinks, seriesList } from '@/content/series';
@@ -38,8 +39,9 @@ const SeriesPage = async ({ params }: Props) => {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow pt-16">
-        <section className="dark top-band">
-          <div className="container mx-auto grid items-center gap-10 px-6 py-12 md:py-20 lg:grid-cols-2 lg:gap-14">
+        <section className="dark top-band relative overflow-hidden">
+          <NetField />
+          <div className="container relative mx-auto grid items-center gap-10 px-6 py-12 md:py-20 lg:grid-cols-2 lg:gap-14">
             <div>
               <Link href="/diary" className="text-sm font-medium text-quiet hover:text-foreground">← The Diary</Link>
               <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">{series.title}</h1>

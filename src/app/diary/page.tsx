@@ -4,7 +4,9 @@ import { ArrowRight, Play } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CheckBand from '@/components/CheckBand';
-import SeriesArt, { DiaryBook } from '@/components/SeriesArt';
+import Diary3D from '@/components/Diary3D';
+import NetField from '@/components/NetField';
+import SeriesArt from '@/components/SeriesArt';
 import SeriesPlaybook from '@/components/SeriesPlaybook';
 import { Button } from '@/components/ui/button';
 import { channels, diaryLinks } from '@/content/series';
@@ -17,8 +19,9 @@ const DiaryPage = () => (
   <div className="flex min-h-screen flex-col">
     <Header />
     <main className="flex-grow pt-16">
-      <section className="dark top-band overflow-hidden">
-        <div className="container mx-auto grid items-center gap-10 px-6 py-14 md:py-20 lg:grid-cols-2 lg:gap-14">
+      <section className="dark top-band relative overflow-hidden">
+        <NetField />
+        <div className="container relative mx-auto grid items-center gap-10 px-6 py-14 md:py-20 lg:grid-cols-2 lg:gap-14">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-foreground/20 px-4 py-2 text-sm font-medium">
               <span className="h-2 w-2 rounded-full bg-[#C9A227]" />Four new series coming soon
@@ -34,7 +37,7 @@ const DiaryPage = () => (
               </Button>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-xl lg:max-w-none"><DiaryBook /></div>
+          <div className="mx-auto w-full max-w-xl lg:max-w-none"><Diary3D /></div>
         </div>
       </section>
 

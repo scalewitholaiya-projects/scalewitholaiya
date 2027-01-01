@@ -8,8 +8,9 @@ import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import { GuaranteeBox } from '@/components/GuaranteeBox';
 import { LeadLine } from '@/components/LeadLine';
+import Flow3D from '@/components/Flow3D';
 import NetField from '@/components/NetField';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Questions } from '@/components/Questions';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { GoogleIcon } from '@/components/ui/icons';
@@ -70,11 +71,16 @@ const ServicesPage = ({ side }: { side: Pathway }) => {
         <section className={cn('top-band relative overflow-hidden', general && 'dark')}>
           <div className="hero-glow" aria-hidden="true" />
           <NetField />
-          <div className={cn('container relative mx-auto px-6 pb-14 text-center md:pb-20', general ? 'pt-28 md:pt-32' : 'pt-14 md:pt-20')}>
-            <h1 className="mx-auto max-w-4xl text-4xl font-semibold tracking-tight md:text-6xl">Services and Prices for <span className="text-primary">{general ? 'Your Business' : 'Your Dental Practice'}</span></h1>
-            <p className="mx-auto mt-5 max-w-2xl text-lg text-quiet">{general ? 'We set up a system in your business that answers every enquiry quickly, and follows up until they buy or say no.' : 'We set up a system in your practice that answers every braces, aligner and implant enquiry quickly, and follows up until they book or say no.'}</p>
-            <p className="mx-auto mt-4 max-w-2xl text-quiet">Not sure where to start? <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">Book the free 20-minute Growth Call</a>. If we’re a good fit, the ${AUDIT_PRICE} {say('Lost Patient Audit')} comes next.</p>
-            <nav aria-label="Ways to work with me" className="mx-auto mt-10 grid max-w-4xl gap-4 text-left sm:grid-cols-3">
+          <div className={cn('container relative mx-auto px-6 pb-14 md:pb-20', general ? 'pt-28 md:pt-32' : 'pt-14 md:pt-20')}>
+            <div className="grid items-center gap-x-8 gap-y-4 lg:grid-cols-2">
+            <div className="min-w-0">
+            <h1 className="text-balance text-4xl font-semibold tracking-tight md:text-6xl">Services and Prices for <span className="text-primary">{general ? 'Your Business' : 'Your Dental Practice'}</span></h1>
+            <p className="mt-5 max-w-xl text-lg text-quiet">{general ? 'We set up a system in your business that answers every enquiry quickly, and follows up until they buy or say no.' : 'We set up a system in your practice that answers every braces, aligner and implant enquiry quickly, and follows up until they book or say no.'}</p>
+            <p className="mt-4 max-w-xl text-quiet">Not sure where to start? <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">Book the free 20-minute Growth Call</a>. If we’re a good fit, the ${AUDIT_PRICE} {say('Lost Patient Audit')} comes next.</p>
+            </div>
+            <Flow3D kind={general ? 'services' : 'services-dental'} className="mx-auto w-full min-w-0 max-w-xl lg:max-w-none" />
+            </div>
+            <nav aria-label="Ways to work with me" className="mt-10 grid gap-4 sm:grid-cols-3">
               {paths.map((p) => (
                 <a key={p.href} href={p.href} className="glow group flex items-start justify-between gap-3 rounded-2xl border border-foreground/15 bg-white/90 dark:bg-[#1B2C43]/80 p-5 transition hover:border-primary">
                   <span><span className="block font-semibold">{p.title}</span><span className="mt-1 block text-sm text-quiet">{p.text}</span></span>
@@ -244,14 +250,7 @@ const ServicesPage = ({ side }: { side: Pathway }) => {
               <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Frequently Asked Questions</h2>
               <p className="mt-3 text-muted-foreground">Straight answers about the services, the prices and what happens next.</p>
             </header>
-            <Accordion type="single" collapsible className="mx-auto mt-10 w-full max-w-4xl space-y-4">
-              {pricingFaqs.map((faq, index) => (
-                <AccordionItem id={faq.id} key={faq.question} value={`item-${index}`} className="scroll-mt-24 rounded-lg border border-border bg-card p-1">
-                  <AccordionTrigger className="p-4 text-left text-lg font-semibold lining-nums hover:no-underline">{faq.question}</AccordionTrigger>
-                  <AccordionContent className="p-4 pt-0"><p className="text-base text-muted-foreground">{faq.answer}</p></AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+            <Questions faqs={pricingFaqs} className="mx-auto mt-10 w-full max-w-4xl space-y-4" />
             <p className="mt-10 text-center text-muted-foreground">Still have a question? <a href="https://wa.me/2348100985574" target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">Ask me on WhatsApp</a></p>
           </div>
         </section>

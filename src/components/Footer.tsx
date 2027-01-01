@@ -8,6 +8,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { BrandLogo, BrandMark } from "./brand/BrandMark";
+import NetField from "./NetField";
 import { AUDIT_NAME } from "@/content/pricing";
 import { GENERAL_NAMES, PACKAGE_NAMES, WORKSHOP_NAME } from "@/content/names";
 import { BOOKING_LINK } from "@/content/booking";
@@ -72,6 +73,7 @@ const Footer = () => {
     <div className={general ? "dark" : undefined}>
     <footer className="relative bg-[#F1F8F5] text-foreground dark:bg-[#0B1422] border-border border-t pt-24 pb-12 overflow-hidden">
       <BrandMark className="pointer-events-none absolute -bottom-24 -right-16 h-[28rem] w-auto text-[#E3EFEB] dark:text-[#121E33]" arrowClassName="fill-[#D3E6E0] dark:fill-[#17263F]" title="" />
+      <NetField />
       <div className="relative container mx-auto px-6 z-10">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-12 gap-8">
