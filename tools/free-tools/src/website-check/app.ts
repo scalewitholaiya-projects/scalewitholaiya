@@ -6,13 +6,14 @@ import { formatCompleted, localTimestamp } from '../dates.ts';
 import { detailsScreen, known, showWho } from '../details.ts';
 import { announce, h } from '../dom.ts';
 import { mailCard } from '../mail.ts';
+import { CHECK_PAGE, DENTAL, SITES_PAGE, address as pageOf, say } from '../side.ts';
 import { questionsCard } from '../questions/card.ts';
 import { WHATSAPP_BUTTON, band, body, bulletList, button, heading, invitation, keepSection, setUpPage, showErrors, clearError } from '../ui.ts';
 import { pageScene } from './art.ts';
 import { COPY, PROBLEMS, SAMPLE, type CheckId, type Reading } from './data.v1.ts';
 import { STATE, buildPdf, buildView, reportText, type Result } from './report.ts';
 
-const BASE = '/website-check';
+const BASE = pageOf('website-check');
 const main = document.getElementById('main')!;
 let address = '';
 let result: Result | null = null;
@@ -51,12 +52,12 @@ const again = () => { result = null; problem = ''; turn++; go(''); };
 
 /** The one question this tool asks. */
 function addressForm(label = COPY.start): HTMLElement {
-  const input = h('input', { type: 'text', id: 'address', inputmode: 'url', autocomplete: 'url', autocapitalize: 'none', spellcheck: 'false', maxlength: 300, placeholder: 'yourbusiness.com', 'aria-describedby': 'address-error', oninput: () => clearError('address') });
+  const input = h('input', { type: 'text', id: 'address', inputmode: 'url', autocomplete: 'url', autocapitalize: 'none', spellcheck: 'false', maxlength: 300, placeholder: say('yourbusiness.com'), 'aria-describedby': 'address-error', oninput: () => clearError('address') });
   input.value = address;
   return h('form', { novalidate: true, class: 'address-form', onsubmit: (event: Event) => {
     event.preventDefault();
     const typed = input.value.trim().replace(/\s+/g, '');
-    if (showErrors({ address: /^(https?:\/\/)?[^/\s@:]+\.[^/\s@:.]{2,}(\/\S*)?$/i.test(typed) ? undefined : 'Please type your web address, like yourbusiness.com.' })) return;
+    if (showErrors({ address: /^(https?:\/\/)?[^/\s@:]+\.[^/\s@:.]{2,}(\/\S*)?$/i.test(typed) ? undefined : say('Please type your web address, like yourbusiness.com.') })) return;
     begin(typed);
   } }, h('div', { class: 'field', id: 'field-address' }, h('label', { for: 'address' }, COPY.ask), h('div', { class: 'address-row' }, input, h('button', { type: 'submit', class: 'primary' }, label)), h('p', { class: 'error', id: 'address-error' })));
 }
@@ -74,7 +75,7 @@ function landing(): Node[] {
       h('p', { class: 'quiet' }, COPY.reassurance)), pageScene())),
     body(h('section', {}, h('h2', {}, 'What you’ll walk away with'), h('ul', { class: 'gains' },
       h('li', {}, icon('F1'), h('div', {}, h('h3', {}, 'The first things to fix'), h('p', {}, 'Up to three, in order, with how to do each one.'))),
-      h('li', {}, icon('A3'), h('div', {}, h('h3', {}, 'Ten things a customer needs'), h('p', {}, 'What your page already does well, and what we couldn’t find.'))),
+      h('li', {}, icon('A3'), h('div', {}, h('h3', {}, say('Ten things a customer needs')), h('p', {}, 'What your page already does well, and what we couldn’t find.'))),
       h('li', {}, icon('D3'), h('div', {}, h('h3', {}, 'One number to watch'), h('p', {}, 'So you can tell whether each change helped.')))))),
   ];
 }
@@ -92,10 +93,10 @@ function noWebsite(): Node[] {
   return [
     band(h('p', { class: 'eyebrow' }, 'No website yet?'), heading('Let’s help you ', h('em', {}, 'build one')),
       h('p', { class: 'intro' }, 'Our team builds websites that are clear, work well on phones and make it easy for people to contact you. See what we built for ourselves.'),
-      h('div', { class: 'buttons' }, link('/websites', 'See our websites and prices', 'primary'), link(whatsappLink(COPY.buildMessage), WHATSAPP_BUTTON, 'secondary'))),
+      h('div', { class: 'buttons' }, link(SITES_PAGE, 'See our websites and prices', 'primary'), link(whatsappLink(COPY.buildMessage), WHATSAPP_BUTTON, 'secondary'))),
     body(h('section', {}, h('h2', {}, 'Not ready for a website?'),
-      h('p', {}, 'That’s fine. Many businesses do well with Instagram and WhatsApp alone. If you run a dental practice, the free Lost Patient Check shows what the people who already asked you may have cost you, and it doesn’t need a website.'),
-      h('div', { class: 'buttons' }, link('/lost-patient-check', 'See what last month cost me', 'secondary'), link('/prompts', 'Get ready-made words', 'secondary')))),
+      h('p', {}, `That’s fine. Many ${say('businesses')} do well with Instagram and WhatsApp alone. The free Lost ${DENTAL ? 'Patient' : 'Customer'} Check shows what the people who already asked you may have cost you, and it doesn’t need a website.`),
+      h('div', { class: 'buttons' }, link(CHECK_PAGE, 'See what last month cost me', 'secondary'), link(pageOf('prompts'), 'Get ready-made words', 'secondary')))),
   ];
 }
 
@@ -124,7 +125,7 @@ function resultScreen(r: Result): Node[] {
             !r.sample && (state === 'no' || state === 'told') && h('button', { type: 'button', class: 'link no-print', onclick: () => correct(check.id) }, state === 'no' ? 'I do have this' : 'Undo')))))),
       h('details', {}, h('summary', {}, 'What this covers'), bulletList(COPY.scope)),
       keepSection({ warning: COPY.leaving, file: `${r.sample ? 'example-' : ''}website-check-${r.completedAt.slice(0, 10)}.pdf`, pdf: () => buildPdf(r), text: () => reportText(r), mail: mailCard('website-check', () => reportText(r), r.sample), edit: 'Check another page', onedit: again, onrestart: () => { address = ''; again(); } }),
-      h('p', { class: 'no-print' }, 'Need the words? ', link('/prompts', 'Get ready-made prompts'), '. Losing customers who asked? ', link('/lost-patient-check', 'See what last month cost you'), '. Thinking of a new website? ', link('/websites', 'See what we build'), '.')),
+      h('p', { class: 'no-print' }, 'Need the words? ', link(pageOf('prompts'), 'Get ready-made prompts'), say('. Losing customers who asked? '), link(CHECK_PAGE, 'See what last month cost you'), '. Thinking of a new website? ', link(SITES_PAGE, 'See what we build'), '.')),
     questionsCard('website-check', r.sample, r.sample ? undefined : { website: r.reading.host, missing: buildView({ ...r, have: [] }).missing }),
     invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: r.sample, prices: 'sites' }),
   ].filter(Boolean) as Node[];

@@ -86,9 +86,9 @@ describe('website check', { skip }, () => {
     await page.goto(`${site.base}/website-check`);
     await button(page, 'I don’t have a website').click();
     assert.equal(await h1(page), 'Let’s help you build one');
-    assert.equal(await page.getByRole('link', { name: 'See our websites and prices' }).getAttribute('href'), '/websites');
+    assert.equal(await page.getByRole('link', { name: 'See our websites and prices' }).getAttribute('href'), '/services/websites');
     assert.match(await page.getByRole('link', { name: /WhatsApp/ }).getAttribute('href'), /wa\.me\/2348100985574\?text=/);
-    assert.equal(await page.getByRole('link', { name: 'See what last month cost me' }).getAttribute('href'), '/lost-patient-check');
+    assert.equal(await page.getByRole('link', { name: 'See what last month cost me' }).getAttribute('href'), '/lost-customer-check');
     await context.close();
   });
 

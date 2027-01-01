@@ -1,5 +1,5 @@
 import { seriesList } from '@/content/series';
-import { PUBLIC } from '@/content/tool-state';
+import { PUBLIC, TWO_VERSIONS, toolPage } from '@/content/tool-state';
 
 import { MetadataRoute } from 'next';
 import { getAllPosts } from '@/lib/blog-posts';
@@ -40,6 +40,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const staticPages: MetadataRoute.Sitemap = [
         { url: URL, lastModified: new Date(), changeFrequency: 'monthly', priority: 1.0 },
         ...PUBLIC.map((tool) => ({ url: `${URL}/${tool}`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.9 })),
+        ...TWO_VERSIONS.filter((tool) => PUBLIC.includes(tool)).map((tool) => ({ url: `${URL}${toolPage(tool, 'dental')}`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.9 })),
+        { url: `${URL}/start`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
+        { url: `${URL}/services`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
+        { url: `${URL}/services/websites`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
+        { url: `${URL}/shop/dental`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
         { url: `${URL}/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.9 },
         { url: `${URL}/diary`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
         { url: `${URL}/pricing`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },

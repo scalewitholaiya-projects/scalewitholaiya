@@ -2,6 +2,7 @@
 import { EMERALD, GOLD, IVORY, MIST, NAVY, PAPER, beforeAfter, card, fade, move, person, text, tick } from '../art.ts';
 import type { Pose } from '../art.ts';
 import { s } from '../dom.ts';
+import { DENTAL } from '../side.ts';
 
 export type SceneName = 'blank' | 'clear' | 'find' | 'fill';
 
@@ -36,7 +37,7 @@ const SCENES: Record<SceneName, { today: string; after: string; labels: [string,
         fade(0, 1, text(16, 46, 'Use only this price: 120.', IVORY, 14), text(16, 64, 'Under 65 words. Don’t guess.', IVORY, 14))),
       s('g', { transform: 'translate(90 112)' }, s('rect', { width: 250, height: 86, rx: 14, ...PAPER }),
         text(16, 25, 'AI tool', '#5B6B7C', 12),
-        fade(1, 0, text(16, 50, '“It’s 85, with free delivery!”', NAVY, 14), text(16, 71, 'Made up', '#96330f', 13)),
+        fade(1, 0, text(16, 50, DENTAL ? '“It’s 85, for everything!”' : '“It’s 85, with free delivery!”', NAVY, 14), text(16, 71, 'Made up', '#96330f', 13)),
         fade(0, 1, text(16, 50, '“It costs 120.”', NAVY, 14), text(16, 71, 'Your real price', EMERALD, 13), tick(224, 45))),
     ],
   },
@@ -59,9 +60,9 @@ const SCENES: Record<SceneName, { today: string; after: string; labels: [string,
     labels: ['Template', 'Filled in'],
     draw: () => [
       s('g', { transform: 'translate(20 14)' }, card(320, 192),
-        ...gap(18, 22, 130, 'what you sell', 'The big cake'), text(160, 40, 'costs', NAVY, 14),
+        ...gap(18, 22, 130, DENTAL ? 'the treatment' : 'what you sell', DENTAL ? 'A first visit' : 'The big cake'), text(160, 40, 'costs', NAVY, 14),
         ...gap(206, 22, 92, 'price', '45'),
-        text(18, 87, 'and includes', NAVY, 14), ...gap(118, 69, 180, 'what they get', 'a name and candles'),
+        text(18, 87, 'and includes', NAVY, 14), ...gap(118, 69, 180, 'what they get', DENTAL ? 'a look and a scan' : 'a name and candles'),
         text(18, 134, 'Does that fit what you need?', NAVY, 14),
         line(18, 158, 120, '#D3E4DF')),
       fade(0, 1, tick(318, 184)),

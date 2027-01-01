@@ -1,6 +1,7 @@
 // Turns a finished pack into sentences. Screen, PDF, email and plain-text copy
 // all use this, so they cannot disagree. Pure: dates come in as arguments.
 import { dates, formatCompleted, parseDate } from '../dates.ts';
+import { say } from '../side.ts';
 import { CHECKS, COPY, COPY_VERSION, QUESTIONS, SAMPLE_REPLY } from './data.v1.ts';
 import { bestMatches } from './model.ts';
 import type { ActionId, Entry, Result } from './model.ts';
@@ -90,8 +91,8 @@ export function buildReport(r: Result, planStart = ''): ReportView {
     ],
     derivation: [
       ...(matches.length ? matches.map((m) => `${m.card.title}: ${m.points} points. ${m.reasons.join('. ')}.`) : ['You chose from the full list, so there was nothing to match.']),
-      'Matching gives 4 points for the part of your business, 2 for each of your words it mentions (6 at most), and 2 for the kind of help. Little words like “the” don’t count.',
-      'Points only help you find a prompt. They say nothing about your business.',
+      say('Matching gives 4 points for the part of your business, 2 for each of your words it mentions (6 at most), and 2 for the kind of help. Little words like “the” don’t count.'),
+      say('Points only help you find a prompt. They say nothing about your business.'),
       `Matching rules ${r.rulesVersion}, wording ${COPY_VERSION}.`,
     ],
     inputs: answers(e),

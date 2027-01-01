@@ -1,5 +1,5 @@
 import type {NextConfig} from 'next';
-import { BY_LINK, MAIN, ON_HOLD, TOOL_STATE } from './src/content/tool-state';
+import { BY_LINK, ON_HOLD, TOOL_STATE, TWO_VERSIONS, WHERE_NOW } from './src/content/tool-state';
 
 const freeTools = [...Object.keys(TOOL_STATE).filter((tool) => !ON_HOLD.some((held) => held === tool)), 'questions'];
 
@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
       // A private proposal for a client. Not in the menu or the sitemap.
       { source: '/peritus', destination: '/peritus/index.html' },
       { source: '/ramadan', destination: '/ramadan/index.html' },
+      // The dental versions come first, because the general ones answer to every address below theirs.
+      ...TWO_VERSIONS.flatMap((tool) => [`/${tool}/dental`, `/${tool}/dental/:path*`].map((source) => ({ source, destination: `/free-tools/${tool}-dental.html` }))),
       ...freeTools.flatMap((tool) => [
         { source: `/${tool}`, destination: `/free-tools/${tool}.html` },
         { source: `/${tool}/:path*`, destination: `/free-tools/${tool}.html` },
@@ -54,10 +56,11 @@ const nextConfig: NextConfig = {
       // Short addresses to say out loud. They all lead to the brand questions.
       ...['brand', 'build-a-brand', 'buildmybrand'].map((name) => ({ source: `/${name}`, destination: '/build-my-brand', permanent: false })),
       // Free tools on hold. Nothing is deleted: change their word in src/content/tool-state.ts to bring one back.
-      ...ON_HOLD.flatMap((tool) => [`/${tool}`, `/${tool}/:path*`].map((source) => ({ source, destination: '/shop', permanent: false }))),
+      ...ON_HOLD.flatMap((tool) => [`/${tool}`, `/${tool}/:path*`, `/free-tools/${tool}.html`].map((source) => ({ source, destination: WHERE_NOW(tool), permanent: false }))),
       // Addresses that are easy to say in a video.
       { source: '/plan', destination: '/shop', permanent: false },
-      { source: '/check', destination: `/${MAIN}`, permanent: false },
+      // Videos speak to every kind of owner, so this one opens the page with two doors.
+      { source: '/check', destination: '/start', permanent: false },
       // The 2x Revenue Roadmap offer has closed.
       { source: '/2x-revenueroadmap', destination: '/pricing', permanent: false },
       // Page to Purpose has ended. Old links go to the Diary.

@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import type { Pathway } from '../content/pathways.ts';
+import { TOOLS_PAGE } from '../content/tool-state.ts';
 import { FREE_TITLE } from '../../tools/free-tools/src/lost-patient-check/report.ts';
 
 // The email people get when they finish a free tool. It is off until RESEND_API_KEY is set in Vercel.
@@ -18,6 +20,7 @@ export const TOOLS: Record<string, { subject: string; intro: string }> = {
   'lost-customer-check': { subject: 'Your Lost Customer Check, and the five messages', intro: 'Here’s what last month cost you, and five messages you can send today.' },
   offer: { subject: 'Your offer and the words to send', intro: 'Here’s the offer you built, with your words ready to send.' },
   assessment: { subject: 'Your Business Check result', intro: 'Here’s your Business Check result and what to fix first.' },
+  // On hold since Jan 1, 2027.
   calculator: { subject: 'Your Follow-Up Calculator result', intro: 'Here’s what better follow-up could be worth to you.' },
   checklist: { subject: 'Your Time Back plan', intro: 'Here’s the job to hand over first, and your plan for it.' },
   prompts: { subject: 'Your Ready-Made Prompts', intro: 'Here are the prompts you put together.' },
@@ -44,7 +47,11 @@ const firstName = (name: string) => {
   return /^[\p{L}\p{M}’'-]{1,30}$/u.test(first) ? first : '';
 };
 
-export function buildEmail(tool: string, name: string, result: string) {
+/** The side of someone who used one of the two checks. The other tools say it themselves. */
+const SIDE: Record<string, Pathway> = { 'lost-patient-check': 'dental', 'lost-customer-check': 'general' };
+
+export function buildEmail(tool: string, name: string, result: string, side?: Pathway) {
+  const more = `${SITE}${TOOLS_PAGE[SIDE[tool] ?? side ?? 'general']}`;
   const { subject, intro } = TOOLS[tool];
   const hello = firstName(name) ? `Hello ${firstName(name)},` : 'Hello,';
   const words = withoutLinks(result.replace(/\r\n?/g, '\n')).trim();
@@ -70,23 +77,23 @@ export function buildEmail(tool: string, name: string, result: string) {
 <tr><td style="padding:0 32px 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E9F4F0;border-radius:12px"><tr><td style="padding:22px 24px">
 <p style="margin:0 0 6px;font-weight:bold">Want a hand with this?</p><p style="margin:0 0 16px">Reply to this email or message me on WhatsApp. I’m happy to help.<br>Ismail Olaiya</p>
 <a href="https://wa.me/2348100985574" style="display:inline-block;background:#0E7C66;color:#FFFFFF;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Message me on WhatsApp</a>
-<p style="margin:16px 0 0"><a href="${SITE}/shop" style="color:#0E7C66;font-weight:bold">See the other free tools</a></p></td></tr></table></td></tr>
+<p style="margin:16px 0 0"><a href="${more}" style="color:#0E7C66;font-weight:bold">See the other free tools</a></p></td></tr></table></td></tr>
 <tr><td style="border-top:1px solid #E4DFD2;padding:20px 32px 28px;font-size:13px;line-height:1.5;color:#55606E">${escape(why)}<br>Scale with Olaiya Limited, Lagos, Nigeria. <a href="${SITE}/privacy-policy" style="color:#55606E">Privacy Policy</a></td></tr>
 </table></td></tr></table></body></html>`;
 
-  const text = `${hello}\n\n${intro}\n\n${words}${free && `\n\nOpen the three messages: ${free}`}\n\n----------\n\nWant a hand with this? Reply to this email or message me on WhatsApp: https://wa.me/2348100985574\nIsmail Olaiya\n\nMore free tools: ${SITE}/shop\n\n${why}\nScale with Olaiya Limited, Lagos, Nigeria. ${SITE}/privacy-policy\n`;
+  const text = `${hello}\n\n${intro}\n\n${words}${free && `\n\nOpen the three messages: ${free}`}\n\n----------\n\nWant a hand with this? Reply to this email or message me on WhatsApp: https://wa.me/2348100985574\nIsmail Olaiya\n\nMore free tools: ${more}\n\n${why}\nScale with Olaiya Limited, Lagos, Nigeria. ${SITE}/privacy-policy\n`;
   return { subject, html, text };
 }
 
 /** True only when the email service has accepted the email. */
-export async function sendResult(o: { tool: string; name: string; email: string; result: string; copy: number }): Promise<boolean> {
+export async function sendResult(o: { tool: string; name: string; email: string; result: string; copy: number; side?: Pathway }): Promise<boolean> {
   const day = new Date().toISOString().slice(0, 10);
   // The service sends one email for each key in 24 hours. That caps how many any one address can be sent.
   const key = createHash('sha256').update(`${o.tool}|${o.email.toLowerCase()}|${day}|${o.copy}`).digest('hex');
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': `result-${key}` },
-    body: JSON.stringify({ from: FROM, to: [o.email], reply_to: REPLY_TO, ...buildEmail(o.tool, o.name, o.result), tags: [{ name: 'tool', value: o.tool }] }),
+    body: JSON.stringify({ from: FROM, to: [o.email], reply_to: REPLY_TO, ...buildEmail(o.tool, o.name, o.result, o.side), tags: [{ name: 'tool', value: o.tool }] }),
     signal: AbortSignal.timeout(9000),
   });
   if (!response.ok) console.error(`Results email: not accepted (${response.status})`);

@@ -31,7 +31,7 @@ export const server = createServer(async (req, res) => {
       res.writeHead(302, { ...HEADERS, Location: '/offer' });
       return res.end();
     }
-    for (const [tool, page] of [['/lost-patient-check', 'lost-patient-check.html'], ['/lost-customer-check', 'lost-customer-check.html'], ['/offer', 'offer.html'], ['/assessment', 'assessment.html'], ['/calculator', 'calculator.html'], ['/checklist', 'checklist.html'], ['/prompts', 'prompts.html'], ['/diagnostic', 'diagnostic.html'], ['/website-check', 'website-check.html'], ['/questions', 'questions.html']]) {
+    for (const [tool, page] of [['/website-check/dental', 'website-check-dental.html'], ['/prompts/dental', 'prompts-dental.html'], ['/assessment/dental', 'assessment-dental.html'], ['/lost-patient-check', 'lost-patient-check.html'], ['/lost-customer-check', 'lost-customer-check.html'], ['/offer', 'offer.html'], ['/assessment', 'assessment.html'], ['/calculator', 'calculator.html'], ['/checklist', 'checklist.html'], ['/prompts', 'prompts.html'], ['/diagnostic', 'diagnostic.html'], ['/website-check', 'website-check.html'], ['/questions', 'questions.html']]) {
       if (path === tool || path.startsWith(`${tool}/`)) return send(200, 'text/html', await readFile(new URL(page, root), 'utf8'));
     }
     if (/^\/src\/fonts\/[a-z-]+\.woff2$/.test(path)) return send(200, 'font/woff2', await readFile(new URL(`.${path}`, root)));

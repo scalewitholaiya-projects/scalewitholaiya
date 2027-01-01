@@ -139,7 +139,7 @@ function resultsScreen(r: Result): Node[] {
         edit: 'Edit my answers', onedit: () => go('/compare'), onrestart: startAgain,
       }),
       h('p', { class: 'no-print' }, 'Not sure this is your biggest problem? ', h('a', { href: '/assessment', target: '_blank', rel: 'noopener' }, 'Try the free business check'),
-        '. Losing customers who asked? ', h('a', { href: '/calculator', target: '_blank', rel: 'noopener' }, 'See what follow-up could be worth'), '. Need the words? ', h('a', { href: '/prompts', target: '_blank', rel: 'noopener' }, 'Get ready-made prompts'), '. Want it all in one place? ', h('a', { href: '/diagnostic', target: '_blank', rel: 'noopener' }, 'Build my 30-day plan'), '. Not sure your offer is clear? ', h('a', { href: '/offer', target: '_blank', rel: 'noopener' }, 'Build a better one'), '.')),
+        '. Losing customers who asked? ', h('a', { href: '/lost-customer-check', target: '_blank', rel: 'noopener' }, 'See what last month cost you'), '. Need the words? ', h('a', { href: '/prompts', target: '_blank', rel: 'noopener' }, 'Get ready-made prompts'), '. Want it all in one place? ', h('a', { href: '/diagnostic', target: '_blank', rel: 'noopener' }, 'Build my 30-day plan'), '. Not sure your offer is clear? ', h('a', { href: '/offer', target: '_blank', rel: 'noopener' }, 'Build a better one'), '.')),
     questionsCard('checklist', state.sample),
     invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: state.sample }),
   ];

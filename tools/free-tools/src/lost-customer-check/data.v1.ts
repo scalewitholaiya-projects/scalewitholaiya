@@ -124,7 +124,7 @@ const nextStep = (a: Answers, r: Result): dental.Step => dental.stepFrom(a, r, {
 export const general: Words = {
   TOOL: 'lost-customer-check', LOOK: 'general', NAME, COPY, HEADLINE_WORDS, CHAT, KEY, CANT_TELL: dental.CANT_TELL, CURRENCY_NAMES: dental.CURRENCY_NAMES, CURRENCIES: ['USD', 'GBP', 'EUR', 'CAD', 'AED', 'SAR'],
   SELLS_ASK, DECIDES_ASK, SPEED_ASK: dental.SPEED_ASK, screenTitles, ask, errors, FORM, MARK_WORDS: dental.MARK_WORDS, MESSAGE_RULES, MISTAKE, READY_TITLE: dental.READY_TITLE,
-  PLAN_MESSAGE, AUDIT_NAME, PLAN_NAME, lastMonth: dental.lastMonth, marks, messages, nextStep, num: dental.num, reveal,
+  PLAN_MESSAGE, PLAN_HREF: '/services#start-small', AUDIT_NAME, PLAN_NAME, lastMonth: dental.lastMonth, marks, messages, nextStep, num: dental.num, reveal,
 };
 /** The audit's price, for a test. */
 export const PRICES = { AUDIT, PLAN };

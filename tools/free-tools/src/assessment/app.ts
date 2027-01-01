@@ -4,6 +4,7 @@ import { detailsScreen, known, showWho } from '../details.ts';
 import { mailCard } from '../mail.ts';
 import { questionsCard } from '../questions/card.ts';
 import { announce, h } from '../dom.ts';
+import { CHECK_PAGE, address, say } from '../side.ts';
 import { icon } from '../art.ts';
 import { band, body, bulletList, button, confirmThen, heading, invitation, keepSection, planSection, setUpPage, showMissing } from '../ui.ts';
 import { phone, ring, scene } from './art.ts';
@@ -15,7 +16,7 @@ import type { Answers, Result } from './scoring.ts';
 import { buildReport, formatCompleted, localTimestamp, reportText } from './report.ts';
 import { buildPdf } from './pdf.ts';
 
-const BASE = '/assessment';
+const BASE = address('assessment');
 const freshState = () => ({
   started: false,
   sample: false,
@@ -77,7 +78,7 @@ function generate(): void {
 
 const sampleBanner = () => state.sample && h('div', { class: 'sample-banner' }, h('p', { class: 'wrap' },
   h('strong', {}, COPY.sampleLabel), ' ',
-  h('button', { type: 'button', class: 'link no-print', onclick: startOwn }, 'Check my own business')));
+  h('button', { type: 'button', class: 'link no-print', onclick: startOwn }, say('Check my own business'))));
 
 const warning = () => h('p', { class: 'quiet no-print' }, `Nothing is saved on this page. ${COPY.refreshWarning}`);
 
@@ -108,14 +109,14 @@ function landing(): Node[] {
       phone())),
     body(
       h('section', {},
-        h('h2', {}, 'What a calmer business looks like'),
-        h('p', {}, 'Pick a part of the business. See how it often looks today, and how it looks with a simple system behind it. The people and prices are made up.'),
-        h('div', { class: 'tabs', role: 'group', 'aria-label': 'Part of the business' }, tabs),
+        h('h2', {}, say('What a calmer business looks like')),
+        h('p', {}, say('Pick a part of the business. See how it often looks today, and how it looks with a simple system behind it. The people and prices are made up.')),
+        h('div', { class: 'tabs', role: 'group', 'aria-label': say('Part of the business') }, tabs),
         picture),
       h('section', {},
         h('h2', {}, 'What you’ll walk away with'),
         h('ul', { class: 'gains' },
-          h('li', {}, icon('O3'), h('div', {}, h('h3', {}, 'Where people slip away'), h('p', {}, 'A clear picture of six parts of your business, side by side.'))),
+          h('li', {}, icon('O3'), h('div', {}, h('h3', {}, 'Where people slip away'), h('p', {}, say('A clear picture of six parts of your business, side by side.')))),
           h('li', {}, icon('D1'), h('div', {}, h('h3', {}, 'The first thing to fix'), h('p', {}, 'Up to three fixes, in order, so you’re not trying to do everything at once.'))),
           h('li', {}, icon('D4'), h('div', {}, h('h3', {}, 'A plan for the next 30 days'), h('p', {}, 'Small steps with dates, and one number to watch.')))))),
   ];
@@ -136,8 +137,8 @@ function profileScreen(): Node[] {
     go(state.editing ? '/summary' : '/area/1');
   };
   return [
-    band(h('p', { class: 'eyebrow' }, 'Before we start'), heading('Tell us about your business'),
-      h('p', { class: 'intro' }, 'Three quick questions, so the words fit the kind of business you run.')),
+    band(h('p', { class: 'eyebrow' }, 'Before we start'), heading(say('Tell us about your business')),
+      h('p', { class: 'intro' }, say('Three quick questions, so the words fit the kind of business you run.'))),
     body(
       h('form', { novalidate: true, onsubmit: submit },
         screens().profileFields(),
@@ -150,7 +151,7 @@ function profileScreen(): Node[] {
 
 function summaryScreen(): Node[] {
   return [
-    band(h('p', { class: 'eyebrow' }, 'Almost there'), heading('Does this look like your business?'),
+    band(h('p', { class: 'eyebrow' }, 'Almost there'), heading(say('Does this look like your business?')),
       h('p', { class: 'intro' }, 'Here is what you told us. Change anything that isn’t right, then see your result.')),
     body(
       screens().answerCards(),
@@ -175,7 +176,7 @@ function resultsScreen(result: Result): Node[] {
       h('p', { class: 'next' }, v.score.band)),
     body(
       h('section', {}, h('h2', {}, 'What your score means'), v.score.lines.map((l) => h('p', {}, l))),
-      h('section', {}, h('h2', {}, 'The six parts of your business'),
+      h('section', {}, h('h2', {}, say('The six parts of your business')),
         areaBars(v)),
       safetyCard(v),
       v.strongest && h('section', {}, h('h2', {}, 'What you already do best'), h('p', {}, v.strongest)),
@@ -187,7 +188,7 @@ function resultsScreen(result: Result): Node[] {
             h('div', {}, h('dt', {}, 'Who'), h('dd', {}, a.owner)),
             h('div', {}, h('dt', {}, 'What to count'), h('dd', {}, a.measure)),
             h('div', {}, h('dt', {}, 'On day 7'), h('dd', {}, a.day7)))))),
-        v.calculator && h('p', { class: 'no-print' }, h('a', { class: 'secondary', href: v.calculator, target: '_blank', rel: 'noopener' }, 'See what fixing this could be worth')),
+        v.check && h('p', { class: 'no-print' }, h('a', { class: 'secondary', href: v.check, target: '_blank', rel: 'noopener' }, 'See what last month cost you')),
         v.checklist && h('p', { class: 'no-print' }, h('a', { class: 'secondary', href: v.checklist, target: '_blank', rel: 'noopener' }, 'Find a job to hand over')),
         v.prompts && h('p', { class: 'no-print' }, h('a', { class: 'secondary', href: v.prompts, target: '_blank', rel: 'noopener' }, 'Get ready-made words to use'))),
       v.toVerify.length > 0 && h('section', {}, h('h2', {}, 'Find out about these'), h('p', {}, 'You weren’t sure about them. Checking your last three examples is usually a good start.'), bulletList(v.toVerify)),
@@ -206,7 +207,7 @@ function resultsScreen(result: Result): Node[] {
         pdf: () => buildPdf(result, state.planStart), text: () => reportText(result, state.planStart), mail: mailCard('assessment', () => reportText(result, state.planStart), result.sample),
         edit: 'Edit my answers', onedit: () => go('/summary'), onrestart: startAgain,
       }),
-      h('p', { class: 'no-print' }, 'Losing customers who asked? ', h('a', { href: '/calculator', target: '_blank', rel: 'noopener' }, 'See what follow-up could be worth'), '. Not sure what people see on your website? ', h('a', { href: '/website-check', target: '_blank', rel: 'noopener' }, 'Check it free'), '.')),
+      h('p', { class: 'no-print' }, say('Losing customers who asked? '), h('a', { href: CHECK_PAGE, target: '_blank', rel: 'noopener' }, 'See what last month cost you'), '. Not sure what people see on your website? ', h('a', { href: address('website-check'), target: '_blank', rel: 'noopener' }, 'Check it free'), '.')),
     questionsCard('assessment', state.sample),
     invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: state.sample }),
   ];

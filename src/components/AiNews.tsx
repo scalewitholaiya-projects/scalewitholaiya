@@ -6,9 +6,9 @@ import type { Story } from '@/lib/ai-news';
 
 /** A question to act on, and the free tool or article that helps with it. */
 const challenges: Record<Story['theme'], { ask: string; href: string; tool: string }> = {
-  work: { ask: 'Which job in your business could AI start, so your people only have to finish it?', href: '/prompts', tool: 'Start with ready-made words' },
+  work: { ask: 'Which job in your business could AI start, so your people only have to finish it?', href: '/prompts/dental', tool: 'Start with ready-made words' },
   customers: { ask: 'When a new customer messages you today, how long do they wait for a reply?', href: '/lost-patient-check', tool: 'See what slow replies cost you' },
-  selling: { ask: 'If someone asked an AI assistant for what you sell, would your offer be clear enough to choose?', href: '/website-check', tool: 'Check what your website says' },
+  selling: { ask: 'If someone asked an AI assistant for what you sell, would your offer be clear enough to choose?', href: '/website-check/dental', tool: 'Check what your website says' },
   safety: { ask: 'Who in your business checks what goes into an AI tool, and what comes out?', href: '/blog/what-ai-should-and-should-not-say-to-your-patients', tool: 'Read what AI should never say' },
   tools: { ask: 'What is one task in your practice that this could change next year?', href: '/lost-patient-check', tool: 'Start where patients slip away' },
 };

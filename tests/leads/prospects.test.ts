@@ -166,6 +166,6 @@ describe('what each free tool brings', () => {
   });
   test('every tool’s result has a button to the prices', () => {
     for (const tool of ['offer', 'assessment', 'calculator', 'checklist', 'prompts', 'diagnostic', 'website-check']) assert.match(readFileSync(new URL(`../../tools/free-tools/src/${tool}/app.ts`, import.meta.url), 'utf8'), /invitation\(\{/, tool);
-    assert.match(readFileSync(new URL('../../tools/free-tools/src/ui.ts', import.meta.url), 'utf8'), /\/pricing#start-small[\s\S]*\/websites/); assert.match(readFileSync(new URL('../../src/app/pricing/page.tsx', import.meta.url), 'utf8'), /id="start-small"/);
+    assert.match(readFileSync(new URL('../../tools/free-tools/src/ui.ts', import.meta.url), 'utf8'), /PRICES_PAGE[\s\S]*SITES_PAGE/); assert.match(readFileSync(new URL('../../src/components/ServicesPage.tsx', import.meta.url), 'utf8'), /id="start-small"/);
   });
 });

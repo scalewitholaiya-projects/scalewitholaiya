@@ -3,6 +3,7 @@ import { announce, copyText, h, saveFile } from './dom.ts';
 import { icon, logo } from './art.ts';
 import { parseDate } from './dates.ts';
 import { CONTACT, whatsappLink } from './contact.ts';
+import { PRICES_PAGE, SITES_PAGE } from './side.ts';
 
 export const heading = (...parts: (Node | string)[]) => h('h1', { tabindex: '-1' }, parts);
 export const button = (label: string, onclick: () => void, kind = 'secondary') => h('button', { type: 'button', class: kind, onclick }, label);
@@ -50,7 +51,7 @@ export const BOOK_BUTTON = 'Book a Growth Call';
 export const WHATSAPP_BUTTON = 'Message Ismail on WhatsApp';
 
 /** Where the prices are. Pressing it is how someone asks, so no tool ever emails a price. */
-export const PRICES = { small: ['/pricing#start-small', 'See what this costs'], sites: ['/websites', 'See our websites and prices'] } as const;
+export const PRICES = { small: [PRICES_PAGE, 'See what this costs'], sites: [SITES_PAGE, 'See our websites and prices'] } as const;
 
 /** The offer of help after a full result. Switched off in the made-up example. */
 export function invitation(o: { heading: string; body: string; message: string; diy: string; paid: string; sample: boolean; prices?: keyof typeof PRICES }): HTMLElement {

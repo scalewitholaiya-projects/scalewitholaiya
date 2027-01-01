@@ -1,7 +1,10 @@
 // Every email the lead system sends by itself, in Ismail's words. Change the wording here and nowhere else.
 // {first} is their first name. Words in [square brackets](link) become links. Each one ends with "Ismail".
 // Rules for these: no invented results, no false deadlines, and every made-up example says it is made up.
+import { asDental } from '../../tools/free-tools/src/side.ts';
 import { GENERAL_NAMES } from './names.ts';
+import type { Pathway } from './pathways.ts';
+import { TWO_VERSIONS } from './tool-state.ts';
 import type { Tool } from '../lib/leads/types.ts';
 import type { Track } from '../lib/leads/score.ts';
 
@@ -11,7 +14,7 @@ const BASE = 'https://www.scalewitholaiya.com';
 export const LINKS = {
   book: 'https://calendly.com/scalewitholaiya/growth-call',
   questions: `${BASE}/questions`,
-  'lost-patient-check': `${BASE}/lost-patient-check`, 'lost-customer-check': `${BASE}/lost-customer-check`, 'win-back': `${BASE}/win-back`, 'win-back-dental': `${BASE}/win-back/dental`, plan: `${BASE}/pricing#start-small`,
+  'lost-patient-check': `${BASE}/lost-patient-check`, 'lost-customer-check': `${BASE}/lost-customer-check`, 'win-back': `${BASE}/win-back`, 'win-back-dental': `${BASE}/win-back/dental`, plan: `${BASE}/pricing#start-small`, 'plan-general': `${BASE}/services#start-small`,
   offer: `${BASE}/offer`, assessment: `${BASE}/assessment`, calculator: `${BASE}/calculator`,
   checklist: `${BASE}/checklist`, prompts: `${BASE}/prompts`, diagnostic: `${BASE}/diagnostic`, 'website-check': `${BASE}/website-check`,
 };
@@ -95,7 +98,7 @@ You can test it this week. Look at your last ten enquiries. How many got a secon
 
 Write once, politely, to the ones who didn’t. Then count how many answer.
 
-Now you have a real number in place of a guess. Put it back into [the calculator](${LINKS.calculator}) and see what changes.` },
+Now you have a real number in place of a guess. The [2-Minute Lost Customer Check](${LINKS['lost-customer-check']}) shows what it may have cost you last month.` },
   checklist: { subject: 'Do the job once more, and write it down', body: `The Time Back Checklist found a job for you to hand over first. Before you hand it over, do it by hand one more time and write down every step as you go.
 
 That page is what a simple system, an AI tool or a new member of staff will follow.
@@ -223,6 +226,15 @@ If you don’t need it, keep the messages and keep counting. They’re yours.` }
 /** The same email for an owner who doesn't run a dental practice: without the line about the Lost Patient Check. */
 export const forGeneral = (mail: Mail): Mail => ({ ...mail, body: mail.body.split(/\n\n/).map((p) => p.replace(/ ?If you run a dental practice\b[^\n]*$/, '')).filter(Boolean).join('\n\n') });
 
+/** Every email goes out in the words of the side they're on, and its links open that side's pages. Someone with no side yet gets the words that fit any business. */
+export function forSide(mail: Mail, side?: Pathway): Mail {
+  if (side !== 'dental') return side ? forGeneral(mail) : mail;
+  // "Business Check" and "WhatsApp Business" are names, so they stay as they are.
+  const words = (t: string) => asDental(t.replace(/Business(?= Check)|(?<=WhatsApp )Business/g, 'B§')).replaceAll('B§', 'Business');
+  const body = TWO_VERSIONS.reduce((t, tool) => t.replaceAll(`${BASE}/${tool})`, `${BASE}/${tool}/dental)`), words(forGeneral(mail).body)).replaceAll(`${BASE}/shop)`, `${BASE}/shop/dental)`);
+  return { subject: words(mail.subject), body };
+}
+
 /** For owners who did the Lost Customer Check, in place of the same five days. */
 export const GENERAL: Record<3 | 5 | 7 | 10 | 14, Mail> = {
   3: { subject: 'The customer who wrote at 9 PM', body: `Here’s a made-up example.
@@ -267,7 +279,7 @@ Try it for one week, and look at what people write back.` },
 
 You know your number now, and you have the messages. If you’ve used them, you’re ahead of where you were two weeks ago.
 
-If you’d like to know what to do after that, we can sit down together once, online, and make one plan for your business. You leave knowing what to do first, and we stay with you for two weeks after it. It’s called ${GENERAL_NAMES.session}. Reply with the word “plan” and I’ll tell you how it works.
+If you’d like to know what to do after that, we can sit down together once, online, and make one plan for your business. You leave knowing what to do first, and we stay with you for two weeks after it. It’s called [${GENERAL_NAMES.session}](${LINKS['plan-general']}).
 
 If you don’t need it, keep the messages and keep counting. They’re yours.` },
 };

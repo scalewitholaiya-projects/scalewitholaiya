@@ -1,4 +1,5 @@
 // The pictures used only by the business check.
+import { DENTAL, say } from '../side.ts';
 import { h, s } from '../dom.ts';
 import { EMERALD, GOLD, IVORY, MINT, MIST, NAVY, SOFT, beforeAfter, card, fade, move, person, text, tick } from '../art.ts';
 import type { Pose } from '../art.ts';
@@ -47,20 +48,20 @@ const SCENES: Record<Area, () => SVGElement[]> = {
       card(200, 32), text(14, 21, name), fade(0, 1, text(118, 21, days[i], EMERALD), tick(180, 16)), fade(1, 0, text(150, 21, '…', '#5B6B7C', 16))));
   },
   Support: () => {
-    const ask = () => [card(196, 34), text(14, 22, 'Where is my order?')];
+    const ask = () => [card(196, 34), text(14, 22, DENTAL ? 'Is my retainer ready?' : 'Where is my order?')];
     return [
       person(48, 130, '#8D5B3E', GOLD),
       move([100, 24], [100, 50], ...ask()),
       move([112, 74], [100, 50, 0, 0], ...ask()),
       move([124, 124], [100, 50, 0, 0], ...ask()),
       fade(1, 0, text(222, 186, 'No reply yet', SOFT, 13, 'middle')),
-      move([150, 150, 0, 0], [130, 104], card(200, 52, EMERALD), text(14, 22, 'It’s on the way. It', IVORY), text(14, 40, 'arrives on Tuesday.', IVORY)),
+      move([150, 150, 0, 0], [130, 104], card(200, 52, EMERALD), text(14, 22, DENTAL ? 'It’s here. Could you' : 'It’s on the way. It', IVORY), text(14, 40, DENTAL ? 'come in on Tuesday?' : 'arrives on Tuesday.', IVORY)),
       fade(0, 1, tick(330, 104)),
     ];
   },
   Operations: () => {
     const from: Pose[] = [[24, 20, 9], [112, 92, -8], [14, 130, -5], [110, 150, 7]];
-    const steps = ['Order in', 'Prepare', 'Check', 'Deliver'];
+    const steps = DENTAL ? ['Arrival', 'Form', 'Room ready', 'Next visit'] : ['Order in', 'Prepare', 'Check', 'Deliver'];
     return [
       fade(0, 1, s('path', { d: 'M62 40v150', stroke: EMERALD, 'stroke-width': 3, 'stroke-dasharray': '4 6' })),
       ...[2, 0, 3, 1].map((step, i) => move(from[i], [44, 16 + step * 49],
@@ -76,7 +77,7 @@ const SCENES: Record<Area, () => SVGElement[]> = {
     s('rect', { x: 20, y: 96, width: 52, height: 42, rx: 10, fill: MINT }), s('circle', { cx: 37, cy: 115, r: 4, fill: NAVY }), s('circle', { cx: 55, cy: 115, r: 4, fill: NAVY }),
     text(46, 176, 'AI', NAVY, 13, 'middle'),
     fade(0.12, 1, person(180, 104, '#D9A77F', EMERALD), text(180, 176, 'You check', NAVY, 13, 'middle')),
-    person(314, 104, '#8D5B3E', GOLD), text(314, 176, 'Customer', NAVY, 13, 'middle'),
+    person(314, 104, '#8D5B3E', GOLD), text(314, 176, say('Customer'), NAVY, 13, 'middle'),
     move([196, 22], [196, 22], card(144, 40),
       fade(1, 0, text(12, 25, 'Price: 50'), s('circle', { cx: 122, cy: 20, r: 10, fill: '#B3401F' }), text(122, 25, '!', '#fff', 14, 'middle')),
       fade(0, 1, text(12, 25, 'Price: 500'), tick(122, 20))),
@@ -95,9 +96,10 @@ export function phone(): HTMLElement {
     [['time', 'Monday, 9:14 pm'], ['them', 'Hi, how much is it?'], ['time', '9:52 pm'], ['them', 'Hello? Are you there?'], ['time', 'Tuesday, 11:30 am'], ['you', 'Sorry, just seeing this!'], ['them', 'It’s OK. I found someone else.']],
     [['time', 'Monday, 9:14 pm'], ['them', 'Hi, how much is it?'], ['you', 'Hi Maryam! Here are our prices. Would Thursday at 10 suit you?'], ['them', 'Perfect. See you then.'], ['time', 'Added to your list for Thursday']],
   ];
+  if (DENTAL) for (const chat of chats) chat[1][1] = 'Hi, how much are braces?';
   const screen = h('div', { class: 'phone-screen' });
-  return beforeAfter('chat', ['You were busy. She didn’t wait.', 'A ready reply you wrote earlier goes out straight away.'],
-    h('div', { class: 'phone', role: 'img', 'aria-label': 'Example chat. Today: a customer asks for a price at night, waits until the next day and buys elsewhere. With a simple system: she gets a ready reply straight away and books.' }, screen),
+  return beforeAfter('chat', ['You were busy. They didn’t wait.', 'A ready reply you wrote earlier goes out straight away.'],
+    h('div', { class: 'phone', role: 'img', 'aria-label': say('Example chat. Today: a customer asks for a price at night, waits until the next day and goes elsewhere. With a simple system: they get a ready reply straight away and book.') }, screen),
     (on) => {
       screen.replaceChildren(...chats[on ? 1 : 0].map(([who, words], i) => {
         const bubble = h('p', { class: who, 'aria-hidden': 'true' }, words);

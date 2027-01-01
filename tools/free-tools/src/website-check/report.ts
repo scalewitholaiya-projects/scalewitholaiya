@@ -1,6 +1,7 @@
 // Turns what the check found into the result on the page, in the email and in the saved file. No screen code.
 import { formatCompleted } from '../dates.ts';
 import { INK, makePdf } from '../pdf.ts';
+import { say } from '../side.ts';
 import { CHECKS, COPY, type Check, type CheckId, type Reading } from './data.v1.ts';
 
 /** "have": things the visitor says they do have, though we missed them. */
@@ -20,7 +21,7 @@ export function buildView(r: Result): View {
   const n = Math.min(3, missing.length);
   return {
     headline: n === 0 ? 'We didn’t find anything urgent to fix' : n === 1 ? 'Fix this one thing first' : `Fix these ${n === 2 ? 'two' : 'three'} things first`,
-    lead: `We opened ${host} and looked for ten things a new customer needs. We found ${found}.${readable ? '' : ' Your page builds itself after it opens, so we couldn’t read all of its words.'}`,
+    lead: `We opened ${host} and looked for ten things a new ${say('customer')} needs. We found ${found}.${readable ? '' : ' Your page builds itself after it opens, so we couldn’t read all of its words.'}`,
     found, first: missing.slice(0, 3), rows, missing: missing.map((m) => m.id),
   };
 }

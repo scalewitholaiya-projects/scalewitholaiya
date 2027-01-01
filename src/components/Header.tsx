@@ -33,14 +33,14 @@ const rest = [
     { href: '/events', label: 'Events' },
 ];
 const otherLinksFor = {
-    dental: [{ href: '/pricing', label: 'Services' }, { href: '/shop', label: 'Free Resources' }, ...rest],
-    general: [{ href: '/lost-customer-audit', label: 'The Audit' }, { href: '/shop', label: 'Free Resources' }, ...rest],
+    dental: [{ href: '/pricing', label: 'Services' }, { href: '/shop/dental', label: 'Free Resources' }, ...rest],
+    general: [{ href: '/services', label: 'Services' }, { href: '/shop', label: 'Free Resources' }, ...rest],
 };
 
 // On these dental pages the picture starts below the menu, so the menu has its own background.
 const solidMenuPages = ['/about', '/pricing'];
 // These pages start with a navy picture behind the menu. On every other general page the menu itself is navy until the visitor scrolls.
-const navyTopPages = ['/shop', '/keynote', '/events', '/win-back', '/lost-customer-audit'];
+const navyTopPages = ['/shop', '/keynote', '/events', '/win-back', '/lost-customer-audit', '/services', '/services/websites'];
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);

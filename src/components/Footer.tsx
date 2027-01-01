@@ -108,7 +108,9 @@ const Footer = () => {
                 {general ? <>
                 <a href={`/${OTHER}`} className="footer-link text-quiet hover:text-primary transition">Lost Customer Check</a>
                 <Link href="/win-back" className="footer-link text-quiet hover:text-primary transition">Three Win-Back Messages</Link>
+                <Link href="/services" className="footer-link text-quiet hover:text-primary transition">All Services &amp; Pricing</Link>
                 <Link href="/lost-customer-audit" className="footer-link text-quiet hover:text-primary transition">{GENERAL_NAMES.audit}</Link>
+                <Link href="/services/websites" className="footer-link text-quiet hover:text-primary transition">Websites</Link>
                 <Link href="/build-my-brand" className="footer-link text-quiet hover:text-primary transition">Build My Brand</Link>
                 <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer" className="footer-link text-quiet hover:text-primary transition">Book a Growth Call</a>
                 </> : <>
@@ -129,7 +131,7 @@ const Footer = () => {
               <h4 className="font-semibold text-foreground mb-4">Resources</h4>
               <nav className="flex flex-col gap-3" aria-label="Resources">
                 {!general && <Link href="/#blog" className="footer-link text-quiet hover:text-primary transition">AI Journal</Link>}
-                <Link href="/shop" className="footer-link text-quiet hover:text-primary transition">Free Resources</Link>
+                <Link href={general ? '/shop' : '/shop/dental'} className="footer-link text-quiet hover:text-primary transition">Free Resources</Link>
                 <Link href="/diary" className="footer-link text-quiet hover:text-primary transition">Diary</Link>
                 {general ? <Link href="/lost-customer-audit#guarantee" className="footer-link text-quiet hover:text-primary transition">How the Guarantee Works</Link> : <Link href="/#faq" className="footer-link text-quiet hover:text-primary transition">FAQs</Link>}
               </nav>

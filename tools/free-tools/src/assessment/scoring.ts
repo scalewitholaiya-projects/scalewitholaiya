@@ -1,5 +1,6 @@
 // Pure rules. No DOM, no clock, no network. Scores are held as whole-number
 // fractions so the 40, 70 and 85 boundaries are exact and never drift.
+import { DENTAL, say } from '../side.ts';
 import {
   AI_USES, ANSWERS, AREAS, ASSET_ID, BANDS, COPY, QUESTIONS, RULES_VERSION, SAFEGUARD_IDS,
 } from './data.v1.ts';
@@ -157,7 +158,7 @@ export function assess(profile: Profile, answers: Answers, completedAt: string, 
     actions = [{
       id: 'SCOPE', kind: 'scope', area: null, topic: 'Check what applies to you', owner,
       text: 'List the jobs you did in the last 30 days. Then answer again for the questions that fit.',
-      measure: 'Questions that fit your business',
+      measure: say('Questions that fit your business'),
       day7: 'Go through the questions again with your list beside you.',
     }];
   } else if (hold || gaps.length) {
@@ -172,7 +173,7 @@ export function assess(profile: Profile, answers: Answers, completedAt: string, 
       {
         id: 'STRESS', kind: 'stress', area: profile.preference === 'Unsure' ? 'Operations' : profile.preference, owner,
         topic: 'Test it on purpose',
-        text: 'Make up one repeated order and one forgotten job. See if your business catches both.',
+        text: DENTAL ? 'Make up one enquiry that comes in twice and one forgotten call back. See if your practice catches both.' : 'Make up one repeated order and one forgotten job. See if your business catches both.',
         measure: 'Made-up mistakes nobody caught', day7,
       },
     ];

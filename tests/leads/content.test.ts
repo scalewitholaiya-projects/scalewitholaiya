@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import { GOES, KINDS, START_HERE, TOOL_WORDS, WEEKS } from '../../src/content/calendar.ts';
 import { PAGES } from '../../src/content/business.ts';
-import { INSTEAD, MAIN, OTHER, ON_HOLD, PUBLIC, isOnHold, isPublic, openTool, type ToolId } from '../../src/content/tool-state.ts';
+import { INSTEAD, MAIN, OTHER, ON_HOLD, PUBLIC, isOnHold, isPublic, openTool, WHERE_NOW, type ToolId } from '../../src/content/tool-state.ts';
 import { businessStep, numbersOf, recordsOf, type Docs } from '../../src/lib/leads/business.ts';
 import { mayGoOut, peopleIn, toTakeDown, toolOfWeek, weekToShow } from '../../src/lib/leads/content-plan.ts';
 import { add, weekdayOf } from '../../src/lib/leads/days.ts';
@@ -33,8 +33,8 @@ describe('the thirteen weeks', () => {
 
 describe('the tool of the week', () => {
   test('it changes at midnight in Lagos, and stops outside the plan', () => {
-    assert.equal(toolOfWeek({}, at('2026-12-30')), undefined); assert.equal(toolOfWeek({}, Date.parse('2027-01-03T22:59:00Z')), undefined); assert.equal(toolOfWeek({}, Date.parse('2027-01-03T23:00:00Z')), 'calculator');
-    assert.equal(toolOfWeek({}, at('2027-01-10')), 'calculator'); assert.equal(toolOfWeek({}, at('2027-01-18')), openTool(WEEKS[2].tool!)); assert.equal(toolOfWeek({}, at('2027-03-02')), undefined); assert.equal(toolOfWeek({}, at('2027-05-01')), undefined);
+    assert.equal(toolOfWeek({}, at('2026-12-30')), undefined); assert.equal(toolOfWeek({}, Date.parse('2027-01-03T22:59:00Z')), undefined); assert.equal(toolOfWeek({}, Date.parse('2027-01-03T23:00:00Z')), 'lost-customer-check');
+    assert.equal(toolOfWeek({}, at('2027-01-10')), 'lost-customer-check'); assert.equal(toolOfWeek({}, at('2027-01-18')), openTool(WEEKS[2].tool!)); assert.equal(toolOfWeek({}, at('2027-03-02')), undefined); assert.equal(toolOfWeek({}, at('2027-05-01')), undefined);
   });
   test('he chooses it only for a week the plan leaves open', () => {
     const d: Docs = {}, w = press(d, 'weekTool', { week: '2027-03-01', tool: MAIN }).weeks.find((x) => x.monday === '2027-03-01')!;
@@ -81,14 +81,14 @@ describe('people who were filmed', () => {
   });
 });
 
-test('the short addresses lead to the right tools', () => { const c = readFileSync(new URL('../../next.config.ts', import.meta.url), 'utf8'); assert.match(c, /'\/plan', destination: '\/shop'/); assert.match(c, /'\/check', destination: `\/\$\{MAIN\}`/); assert.equal(MAIN, 'lost-patient-check'); });
+test('the short addresses lead to the right tools', () => { const c = readFileSync(new URL('../../next.config.ts', import.meta.url), 'utf8'); assert.match(c, /'\/plan', destination: '\/shop'/); assert.match(c, /'\/check', destination: '\/start'/); assert.equal(MAIN, 'lost-patient-check'); });
 
 describe('free tools on hold', () => {
-  test('four are public, two need their link, and three wait', () => { assert.deepEqual([[...PUBLIC].sort(), [...ON_HOLD].sort(), isPublic('assessment') || isPublic('calculator')], [['lost-customer-check', 'lost-patient-check', 'prompts', 'website-check'], ['checklist', 'diagnostic', 'offer'], false]); });
+  test('four are public, one needs its link, and four wait, the calculator among them', () => { assert.deepEqual([[...PUBLIC].sort(), [...ON_HOLD].sort(), isPublic('assessment'), WHERE_NOW('calculator'), ...(['offer', 'checklist', 'diagnostic'] as const).map(WHERE_NOW)], [['lost-customer-check', 'lost-patient-check', 'prompts', 'website-check'], ['calculator', 'checklist', 'diagnostic', 'offer'], false, '/start', '/shop', '/shop', '/shop']); });
   test('nothing people read sends them to a tool that waits', () => {
-    const files = ['src/components/AiNews.tsx', 'src/components/Footer.tsx', 'src/content/ai-in-business.ts', 'src/content/series.ts', 'src/content/lead-emails.ts', 'src/content/business.ts', 'src/app/sitemap.ts', ...['assessment', 'calculator', 'prompts', 'website-check'].map((t) => `tools/free-tools/src/${t}/app.ts`)];
+    const files = ['src/components/AiNews.tsx', 'src/components/Footer.tsx', 'src/content/ai-in-business.ts', 'src/content/series.ts', 'src/content/lead-emails.ts', 'src/content/business.ts', 'src/app/sitemap.ts', ...['assessment', 'prompts', 'website-check'].map((t) => `tools/free-tools/src/${t}/app.ts`)];
     const map = readFileSync(new URL('../../src/app/sitemap.ts', import.meta.url), 'utf8'); for (const t of [...ON_HOLD, 'assessment', 'calculator']) assert.ok(!map.includes(`'${t}'`), t);
-    for (const f of files) assert.doesNotMatch(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'), /(href(=|: ?)["']|\/\/www\.scalewitholaiya\.com|LINKS\.|\[')\/?(offer|checklist|diagnostic)\b/, f);
+    for (const f of files) assert.doesNotMatch(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'), /(href(=|: ?)["']|\/\/www\.scalewitholaiya\.com|LINKS\.|\[')\/?(offer|checklist|diagnostic|calculator)\b/, f);
   });
 });
 
