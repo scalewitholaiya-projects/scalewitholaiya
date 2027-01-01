@@ -1,8 +1,8 @@
 'use client';
 
-import type { PointerEvent } from 'react';
 import { CalendarCheck, Check, Hand, MessagesSquare, MonitorPlay, Presentation, type LucideIcon } from 'lucide-react';
 import { useAutoStep } from '@/hooks/use-auto-step';
+import { leanBy } from '@/lib/lean';
 import { cn } from '@/lib/utils';
 
 type Page = { id: string; tab: string; icon: LucideIcon; title: string; big: string; lines: string[] };
@@ -28,17 +28,6 @@ const FlipCalendar = ({ next }: { next?: NextEvent }) => {
   /** Always turn forwards, straight to the chosen page. */
   const goTo = (i: number) => choose((now) => now + at(i - now));
 
-  const lean = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== 'mouse') return;
-    const box = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty('--ly', `${((event.clientX - box.left) / box.width - 0.5) * 30}deg`);
-    event.currentTarget.style.setProperty('--lx', `${((event.clientY - box.top) / box.height - 0.5) * -12}deg`);
-  };
-  const rest = (event: PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.style.removeProperty('--ly');
-    event.currentTarget.style.removeProperty('--lx');
-  };
-
   const face = (page: Page) => (
     <>
       <p className="flex items-center gap-2 rounded-t-xl bg-[#0E7C66] px-5 pb-3 pt-6 font-semibold text-white sm:px-7 sm:text-lg"><page.icon className="h-5 w-5 flex-none" />{page.title}</p>
@@ -53,7 +42,7 @@ const FlipCalendar = ({ next }: { next?: NextEvent }) => {
 
   return (
     <div ref={ref}>
-      <div className="desk-3d" aria-hidden="true" onPointerMove={lean} onPointerLeave={rest}>
+      <div className="desk-3d" aria-hidden="true" {...leanBy(30, 12)}>
         <div className="desk-3d-shadow" />
         <div className="desk-3d-body">
           <div className="desk-3d-back" />

@@ -1,9 +1,9 @@
 'use client';
 
-import type { PointerEvent } from 'react';
 import { Check, X } from 'lucide-react';
 import { topics } from '@/content/speaking';
 import { useAutoStep } from '@/hooks/use-auto-step';
+import { leanBy } from '@/lib/lean';
 import { cn } from '@/lib/utils';
 
 const COUNT = topics.length;
@@ -20,20 +20,9 @@ const SpeakingStage = () => {
     return now + (move > COUNT / 2 ? move - COUNT : move);
   });
 
-  const lean = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== 'mouse') return;
-    const box = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty('--ly', `${((event.clientX - box.left) / box.width - 0.5) * 16}deg`);
-    event.currentTarget.style.setProperty('--lx', `${((event.clientY - box.top) / box.height - 0.5) * -8}deg`);
-  };
-  const rest = (event: PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.style.removeProperty('--ly');
-    event.currentTarget.style.removeProperty('--lx');
-  };
-
   return (
     <div ref={ref}>
-      <div className="stage-3d" aria-hidden="true" onPointerMove={lean} onPointerLeave={rest}>
+      <div className="stage-3d" aria-hidden="true" {...leanBy(16, 8)}>
         <div className="stage-3d-room">
           <span className="stage-3d-beam" /><span className="stage-3d-beam" />
           <div className="stage-3d-floor" />

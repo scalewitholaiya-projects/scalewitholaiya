@@ -141,11 +141,15 @@ const SeriesArt = ({ name, className = '' }: { name: ArtName; className?: string
   );
 };
 
+/** The tabs of the diary, [name, colour, ink], and what its page says. The 3D diary uses them too. */
+export const diaryTabs = [['Streets', GOLD, NAVY], ['School', EMERALD, IVORY], ['Building', MINT, NAVY], ['Makeover', '#4A5B70', IVORY]];
+export const diaryHabits = ['Start with the owner', 'One job at a time', 'Show what changed', 'Be honest about it'];
+
 /** The open diary at the top of the Diary page, with a tab for each series. */
 export const DiaryBook = () => (
   <svg viewBox="0 0 600 500" role="img" aria-label="An open diary with a photo of Ismail Olaiya and a tab for each series" className="fact-art block h-auto w-full" fontFamily="inherit">
     <defs><clipPath id="diary-photo"><rect x="-74" y="-84" width="148" height="140" /></clipPath></defs>
-    {[['Streets', GOLD, NAVY], ['School', EMERALD, IVORY], ['Building', MINT, NAVY], ['Makeover', '#4A5B70', IVORY]].map(([t, c, ink], i) => (
+    {diaryTabs.map(([t, c, ink], i) => (
       <g key={t} transform={`translate(${508 - (i % 2) * 4} ${96 + i * 80})`}><rect width="90" height="54" rx="10" fill={c} /><text x="82" y="32" textAnchor="end" fontSize="11.5" fontWeight="700" fill={ink}>{t}</text></g>
     ))}
     <rect x="22" y="50" width="506" height="404" rx="20" fill={EMERALD} />
@@ -159,7 +163,7 @@ export const DiaryBook = () => (
     </g>
     {[322, 348, 374, 400].map((y, i) => <path key={y} d={`M70 ${y}q90-6 ${[172, 156, 166, 104][i]} 6`} fill="none" stroke={MIST} strokeWidth="4" strokeLinecap="round" opacity="0.7" />)}
     <text x="304" y="118" fontSize="23" fontWeight="600" fill={NAVY} className="font-display">In every episode</text>
-    {['Start with the owner', 'One job at a time', 'Show what changed', 'Be honest about it'].map((t, i) => (
+    {diaryHabits.map((t, i) => (
       <g key={t} transform={`translate(318 ${164 + i * 52})`}>
         <circle r="12" fill={EMERALD} /><path d="M-5 0l4 4 7-8" fill="none" stroke={IVORY} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         <text x="22" y="6" fontSize="15.5" fontWeight="500" fill={NAVY}>{t}</text><path d="M24 20h142" stroke={MIST} strokeWidth="1.5" opacity="0.7" />

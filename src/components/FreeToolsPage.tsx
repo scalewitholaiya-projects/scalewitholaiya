@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import NetField from '@/components/NetField';
 import ToolPreview from '@/components/ToolPreview';
 import ToolsCarousel from '@/components/ToolsCarousel';
 import { Button } from '@/components/ui/button';
@@ -23,8 +24,9 @@ const FreeToolsPage = async ({ side }: { side: Pathway }) => {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow">
-        <section className={cn('top-band overflow-hidden', general && 'dark')}>
-          <div className="container mx-auto grid items-center gap-10 px-6 pb-14 pt-28 md:pb-20 lg:min-h-[44rem] lg:grid-cols-2 lg:gap-8">
+        <section className={cn('top-band relative overflow-hidden', general && 'dark')}>
+          <NetField />
+          <div className="container relative mx-auto grid items-center gap-10 px-6 pb-14 pt-28 md:pb-20 lg:min-h-[44rem] lg:grid-cols-2 lg:gap-8">
             <div className="min-w-0">
               <p className="text-sm/6 text-quiet">Practical AI. Principled growth.</p>
               <h1 className="mt-3 text-balance text-5xl font-semibold tracking-tight md:text-6xl">{general ? 'Free tools to grow with AI' : 'Free tools for your practice'}</h1>

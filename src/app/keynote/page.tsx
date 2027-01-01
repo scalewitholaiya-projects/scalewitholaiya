@@ -5,6 +5,7 @@ import { Check } from 'lucide-react';
 import Footer from '@/components/Footer';
 import FormatCards from '@/components/FormatCards';
 import Header from '@/components/Header';
+import NetField from '@/components/NetField';
 import PodcastPlayer from '@/components/PodcastPlayer';
 import SessionPlanner from '@/components/SessionPlanner';
 import SpeakingStage from '@/components/SpeakingStage';
@@ -42,8 +43,9 @@ const KeynotePage = async () => {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow">
-        <section className="dark top-band overflow-hidden">
-          <div className="container mx-auto grid items-center gap-12 px-6 pb-16 pt-28 md:pb-20 lg:min-h-[46rem] lg:grid-cols-2 lg:gap-8">
+        <section className="dark top-band relative overflow-hidden">
+          <NetField />
+          <div className="container relative mx-auto grid items-center gap-12 px-6 pb-16 pt-28 md:pb-20 lg:min-h-[46rem] lg:grid-cols-2 lg:gap-8">
             <div className="min-w-0">
               <p className="text-sm/6 text-quiet">{content.subtitle}</p>
               <h1 className="mt-3 text-balance text-5xl font-semibold tracking-tight md:text-6xl">{content.title}</h1>
@@ -106,6 +108,7 @@ const KeynotePage = async () => {
 
         <section id="plan" className="dark top-band relative scroll-mt-16 overflow-hidden py-16 md:py-24">
           <div className="hero-glow" aria-hidden="true" />
+          <NetField />
           <div className="container relative mx-auto max-w-6xl px-6">
             <h2 className={heading}>Plan your session</h2>
             <p className="mb-10 mt-4 text-lg text-quiet">{content.priceInfo}</p>
