@@ -120,7 +120,8 @@ export async function checkDone(given: Checked): Promise<void> {
     hot = false;
     back = stopped(card);
     const headline = card.check?.headline ?? given.headline;
-    card.check = { at: now, answers: given.answers, ...(headline && { headline }) };
+    card.pathway = 'dental';
+    card.check = { at: now, pathway: 'dental', answers: given.answers, ...(headline && { headline }) };
     card.tools[tool] = { startedAt: card.tools[tool]?.startedAt ?? now, finishedAt: now };
     if (!isNew) card.source.latest = name;
     delete card.imported;

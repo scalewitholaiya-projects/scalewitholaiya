@@ -107,7 +107,7 @@ describe('what the internet sends', () => {
 describe('the lead card', () => {
   test('someone who fits is hot, Ismail hears at once, and the website writes nothing to them', async () => {
     await saveSettings({ sending: 'on' }); await run.checkDone(given('Layla', base, { whatsapp: true, headline: 'b', place: 'tiktok' }));
-    const lead = await card('Layla'); assert.equal(lead.group, 'hot'); assert.ok(lead.score! >= HOT && lead.score! <= 100); assert.equal(lead.stage, 'qualified'); assert.equal(lead.source.place, 'tiktok'); assert.equal(lead.phone, '+971500000000'); assert.deepEqual(lead.check!.answers, base); assert.equal(lead.check!.headline, 'b');
+    const lead = await card('Layla'); assert.equal(lead.group, 'hot'); assert.ok(lead.score! >= HOT && lead.score! <= 100); assert.equal(lead.stage, 'qualified'); assert.equal(lead.source.place, 'tiktok'); assert.equal(lead.phone, '+971500000000'); assert.deepEqual(lead.check!.answers, base); assert.equal(lead.check!.headline, 'b'); assert.equal(lead.pathway, 'dental'); assert.equal(lead.check!.pathway, 'dental');
     assert.ok(lead.tools['lost-patient-check']!.finishedAt); assert.match(lead.may.whatsapp!.wording, /STOP/); assert.match(lead.may.contact!.wording, /five messages/); assert.match(lead.next!.what, /personal message/); assert.match(service(lead), /^The Lost Patient Audit, \$499, then /); assert.equal(track(lead), 'replies');
     assert.equal(world.sent.length, 1); assert.deepEqual(world.sent[0].to, ['info@scalewitholaiya.com']); assert.match(world.sent[0].text, /About \$3,150 last month/); assert.match(world.sent[0].text, /12 never got a second message/); assert.equal(dueEmail(lead, Date.now() + 3 * DAY), null);
   });

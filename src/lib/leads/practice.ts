@@ -62,7 +62,7 @@ export function practiceLeads(now = Date.now()): Omit<Lead, 'stopKey'>[] {
   };
   // Three made-up practices that did the Lost Patient Check: one that fits a Growth Call, one too small for it, and one that loses almost nothing.
   const checked = (name: string, days: number, business: string, headline: Headline, answers: CheckAnswers, more: Partial<Lead> = {}) => make(name, days, ['lost-patient-check'], {
-    business: { name: business, sector: 'Dental practice' }, phone: '+971000000000', check: { at: ago(days), headline, answers },
+    business: { name: business, sector: 'Dental practice' }, phone: '+971000000000', pathway: 'dental', check: { at: ago(days), pathway: 'dental', headline, answers },
     may: { contact: { at: ago(days), wording: 'They asked for the five messages (made up)' }, whatsapp: { at: ago(days), wording: '“Ismail may also message me on WhatsApp about this.” (made up)' } },
     history: [{ at: ago(days), kind: 'answers', text: `Finished ${TOOL_NAMES['lost-patient-check']}\n${checkSummary(answers, check(answers))}` }], ...more });
   return [
