@@ -343,6 +343,30 @@ animation: fadeInUp 0.8s ease-out forwards;
     --art-bg: #E6F4EF; --art-panel: #FFFFFF; --art-line: #C3D8D2; --art-ink: #0F1B2D; --art-stroke: #6FA79A; --mind-line: #B9D0CA;
   }
 
+  /* Every page that isn't for dental practices: the same navy tops, on ivory. */
+  .light[data-look="general"] {
+    --background: 43 41% 97%; /* Clarity Ivory */
+    --foreground: 216 50% 12%; /* Ink Navy */
+    --card: 0 0% 100%;
+    --card-foreground: 216 50% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 50% 12%;
+    --primary: 168 80% 27%; /* Growth Emerald on ivory (4.8:1) */
+    --primary-foreground: 43 41% 97%;
+    --secondary: 44 28% 92%;
+    --secondary-foreground: 216 50% 12%;
+    --muted: 44 28% 92%;
+    --muted-foreground: 211 15% 42%; /* Slate */
+    --accent: 44 28% 92%;
+    --accent-foreground: 216 50% 12%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 42 24% 86%;
+    --input: 42 24% 86%;
+    --ring: 168 80% 27%;
+    --art-bg: #0F1B2D; --art-panel: #1B2C43; --art-line: #2C4059; --art-ink: #FAF8F3; --art-stroke: #FAF8F3; --mind-line: #3A5068;
+  }
+
   /* .dark also works on one part of a page, such as a menu over a dark photo. */
   .dark {
     --background: 216 50% 12%; /* Ink Navy */
@@ -712,6 +736,32 @@ animation: fadeInUp 0.8s ease-out forwards;
   .tp-play .tp-4 { animation: tp-rise 0.5s 1.6s both; }
   .tp-play .tp-word { animation: tp-fade 0.35s both; }
   @media (prefers-reduced-motion: reduce) { .tools-3d-ring { transition: none; } .tools-3d-card *, .tools-3d-floor span, .tools-main-button, .tp-play * { animation: none !important; } }
+
+  /* ---------- The normal Scale with Olaiya look, for every page that isn't for dental practices ----------
+     Nothing here may look like a tooth, a brace or a dentist's tool. */
+  [data-look="general"] .top-band { color: #FAF8F3; background: radial-gradient(44rem 32rem at 84% 24%, rgba(14, 124, 102, 0.42), transparent 70%), radial-gradient(32rem 22rem at 100% 100%, rgba(201, 162, 39, 0.14), transparent 70%), #0F1B2D; }
+  [data-look="general"] .top-band .text-soft { color: #D5DCE4; }
+  [data-look="general"] .top-band .text-quiet { color: #B9C4D0; }
+  [data-look="general"] .net-field { opacity: 0.75; }
+  [data-look="general"] .tools-3d-card.is-front { background: #FAF8F3; }
+  [data-look="general"] .tools-3d-floor { position: absolute; left: 50%; bottom: 0; width: min(34rem, 100%); height: 7rem; transform: translateX(-50%); border-radius: 50%; border: 1px solid rgba(201, 162, 39, 0.35); background: radial-gradient(closest-side, rgba(14, 124, 102, 0.55), transparent); }
+  [data-look="general"] .tools-3d-floor span { position: absolute; left: calc(50% - 5px); top: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; background: #C9A227; animation: tools-orbit 11.4s linear infinite; }
+  [data-look="general"] .tools-3d-floor span:nth-child(2) { animation-delay: -3.8s; background: #7FD8BE; }
+  [data-look="general"] .tools-3d-floor span:nth-child(3) { animation-delay: -7.6s; background: #FAF8F3; }
+  [data-look="general"] .desk-3d-page { background: #FAF8F3; color: #0F1B2D; transform: translateZ(2px); box-shadow: 4px 5px 0 #DAD5C8, 8px 10px 0 #C4BEAE, 0 0 60px rgba(201, 162, 39, 0.22); }
+  [data-look="general"] .desk-3d-page.is-turning { z-index: 1; box-shadow: none; backface-visibility: hidden; transform-origin: top; animation: desk-turn 1s cubic-bezier(0.45, 0, 0.3, 1) both; }
+  [data-look="general"] .desk-3d-rings::before, [data-look="general"] .desk-3d-rings span::after { display: none; }
+  [data-look="general"] .desk-3d-rings span { background: none; box-shadow: none; width: 0.55rem; height: 1.8rem; border: 3px solid #C9A227; border-radius: 0.5rem; }
+
+  /* Reviews as a stack of cards */
+  .review-3d { position: relative; height: 28rem; touch-action: pan-y; }
+  .review-3d-card { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; padding: 1.5rem; border-radius: 1.5rem; background: #FAF8F3; color: #0F1B2D; border: 1px solid rgba(201, 162, 39, 0.55); box-shadow: 0 30px 60px -25px rgba(15, 27, 45, 0.55); cursor: grab; }
+  .review-3d-card:active { cursor: grabbing; }
+  .review-3d-behind { position: absolute; inset: 0; z-index: 1; border-radius: 1.5rem; background: #0E7C66; transform: rotate(2.5deg) translate(6px, 8px); }
+  .review-3d-behind.is-far { background: #C9A227; transform: rotate(-3deg) translate(-6px, 10px); }
+  @media (min-width: 640px) { .review-3d { height: 24rem; } .review-3d-card { padding: 2rem 2.25rem; } }
+  .review-3d-card .review-mark { animation: review-mark 0.9s 0.35s cubic-bezier(0.3, 0.8, 0.3, 1) both; }
+  @media (prefers-reduced-motion: reduce) { .review-3d-card .review-mark { animation: none; } }
 
   /* Fun fact drawings on the About page */
   .fact-art .fa-pulse { transform-box: fill-box; transform-origin: center; animation: fa-pulse 3s ease-in-out infinite; }

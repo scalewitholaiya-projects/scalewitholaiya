@@ -22,7 +22,7 @@ export async function WinBackPage({ pathway }: { pathway: Pathway }) {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow">
-        <section className="top-band">
+        <section className={pathway === 'general' ? "dark top-band" : "top-band"}>
           <div className="container mx-auto max-w-4xl px-6 pb-14 pt-28 md:pb-16 md:pt-32">
             <p className="inline-flex items-center gap-2.5 rounded-3xl bg-foreground/5 px-4 py-1.5 text-sm font-medium ring-1 ring-inset ring-foreground/15"><span className="h-2 w-2 flex-none rounded-full bg-[#C9A227]" />{w.eyebrow}</p>
             <h1 className="mt-6 text-balance text-5xl font-semibold leading-[1.02] tracking-tight md:text-6xl">{w.title[0]} <span className="font-accent font-medium italic text-primary">{w.title[1]}</span></h1>
@@ -61,7 +61,7 @@ export async function WinBackPage({ pathway }: { pathway: Pathway }) {
             <p className="mt-3 text-sm text-muted-foreground">WhatsApp opens with your message typed in. Nothing goes until you press send.</p>
           </section>
 
-          <section className="mt-8 rounded-3xl bg-[#0F1B2D] p-6 text-white sm:p-10">
+          <section className="mt-8 rounded-3xl bg-[#0F1B2D] dark:bg-[#0B5E4E] p-6 text-white sm:p-10">
             <h2 className="max-w-2xl text-balance text-3xl font-semibold leading-tight md:text-4xl">{w.end.title}</h2>
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#D5DCE4]">{w.end.text}</p>
             <Button asChild size="lg" className="mt-7 h-14 bg-[#C9A227] px-7 text-base font-semibold text-[#0F1B2D] hover:bg-[#D9B544]"><a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer"><CalendarCheck aria-hidden="true" />Book a free Growth Call</a></Button>

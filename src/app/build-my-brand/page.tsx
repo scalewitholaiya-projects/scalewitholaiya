@@ -42,7 +42,7 @@ const BuildMyBrandPage = () => (
   <div className="flex min-h-screen flex-col">
     <Header />
     <main className="flex-grow pt-16">
-      <section className="top-band relative overflow-hidden">
+      <section className="dark top-band relative overflow-hidden">
         <div className="hero-glow" aria-hidden="true" />
         <NetField />
         <div className="container relative mx-auto px-6 pb-14 pt-14 md:pb-16 md:pt-20">

@@ -26,22 +26,21 @@ import SeriesArt from './SeriesArt';
 import { diaryLinks } from '@/content/series';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 
-const mainNavLinks = [
-  { href: '/about', label: 'About' },
-];
+const mainNavFor = { dental: [{ href: '/about', label: 'About' }], general: [] as { href: string; label: string }[] };
 
 const rest = [
-    { href: '/shop', label: 'Free Resources' },
     { href: '/keynote', label: 'Speaking' },
     { href: '/events', label: 'Events' },
 ];
 const otherLinksFor = {
-    dental: [{ href: '/pricing', label: 'Services' }, ...rest],
-    general: [{ href: '/lost-customer-audit', label: 'The Audit' }, ...rest],
+    dental: [{ href: '/pricing', label: 'Services' }, { href: '/shop', label: 'Free Resources' }, ...rest],
+    general: [{ href: '/lost-customer-audit', label: 'The Audit' }, { href: '/shop', label: 'Free Resources' }, ...rest],
 };
 
-// On these the picture starts below the menu, so the menu has its own background.
-const solidMenuPages = ['/about', '/pricing', '/diary', '/build-my-brand'];
+// On these dental pages the picture starts below the menu, so the menu has its own background.
+const solidMenuPages = ['/about', '/pricing'];
+// These pages start with a navy picture behind the menu. On every other general page the menu itself is navy until the visitor scrolls.
+const navyTopPages = ['/shop', '/keynote', '/events', '/win-back', '/lost-customer-audit'];
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -49,7 +48,9 @@ const Header = () => {
   const pathname = usePathname();
   // The pages that are only for other businesses lead to their check and their audit.
   const general = isGeneralPage(pathname), check = general ? OTHER : MAIN;
-  const otherLinks = general ? otherLinksFor.general : otherLinksFor.dental;
+  const otherLinks = general ? otherLinksFor.general : otherLinksFor.dental, mainNavLinks = general ? mainNavFor.general : mainNavFor.dental;
+  // The front page is for dental practices, so the logo leads everyone else to the page with two doors.
+  const home = general ? '/start' : '/';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -133,10 +134,11 @@ const Header = () => {
     <>
       <header id="heroNav" className={cn(
           "fixed top-0 left-0 right-0 z-30 text-foreground transition-all duration-300",
-          isScrolled ? "bg-background/70 backdrop-blur-lg border-b border-border" : solidMenuPages.includes(pathname) ? "bg-background" : "bg-transparent"
+          general && !isScrolled && "dark",
+          isScrolled ? "bg-background/70 backdrop-blur-lg border-b border-border" : general ? (navyTopPages.includes(pathname) ? "bg-transparent" : "bg-[#0F1B2D]") : solidMenuPages.includes(pathname) ? "bg-background" : "bg-transparent"
       )}>
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3">
+          <Link href={home} className="flex items-center gap-3">
             <BrandLogo className="hidden h-10 w-auto text-foreground min-[350px]:block lg:hidden xl:block xl:h-12" title="Scale with Olaiya, home" />
             {/* Where the full logo would not fit, the guideline asks for the A mark. */}
             <BrandMark className="h-10 w-auto text-foreground min-[350px]:hidden lg:block xl:hidden" title="Scale with Olaiya, home" />
@@ -159,20 +161,20 @@ const Header = () => {
                     <Link href="/diary" className={cn(pathname.startsWith('/diary') ? "text-primary" : "")}>Diary</Link>
                 </NavigationMenuTrigger>
                 <NavigationMenuContent>
-                  <div className="grid w-[580px] grid-cols-2 gap-4 p-4">
+                  <div className="flex w-[680px] flex-wrap justify-center gap-4 p-4 xl:w-[760px]">
                     {diaryLinks.map((component) => {
                        return (
                          <Link
                           key={component.label}
                           href={component.href}
-                          className="dark group relative flex flex-col justify-end overflow-hidden rounded-lg bg-background h-48 p-4 text-white no-underline transition-all duration-300 ease-in-out hover:scale-[1.03] hover:shadow-2xl"
+                          className="dark group relative flex flex-col justify-end overflow-hidden rounded-lg bg-background h-48 w-[calc((100%-2rem)/3)] p-4 text-white no-underline transition-all duration-300 ease-in-out hover:scale-[1.03] hover:shadow-2xl"
                         >
                           <SeriesArt name={component.art} className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105" />
                            <div className="absolute inset-0 bg-gradient-to-t from-[#0F1B2D] via-[#0F1B2D]/90 via-45% to-transparent"></div>
 
                           <div className="relative z-10">
                             <div className="text-base font-semibold leading-tight">{component.label}</div>
-                            <p className="mt-1 line-clamp-2 text-sm leading-snug text-white/80">
+                            <p className="mt-1 line-clamp-3 text-sm leading-snug text-white/80">
                               {component.description}
                             </p>
                           </div>
