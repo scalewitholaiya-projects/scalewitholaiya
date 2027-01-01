@@ -1,12 +1,17 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { MOST_LETTERS, type Answer, type Question } from '@/content/brand-brief';
 import { cn } from '@/lib/utils';
 
 export const box = 'w-full rounded-lg border border-input bg-background px-4 text-base text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[invalid=true]:border-red-500';
 export const Wrong = ({ id, children }: { id: string; children?: string }) => (children ? <p id={id} className="mt-2 text-sm font-medium text-red-700 dark:text-red-300">{children}</p> : null);
+/** Words of their own, beside the ready ones. Commas part them. */
+function Own({ id, label, value, room, onChange }: { id: string; label: string; value: string[]; room: number; onChange: (v: string[]) => void }) {
+  const [typed, setTyped] = useState(value.join(', '));
+  return <input id={id} aria-label={label} placeholder={`${label}, with a comma between them`} value={typed} disabled={room <= 0 && !value.length} maxLength={160} autoComplete="off" onChange={(e) => { setTyped(e.target.value); onChange(e.target.value.split(',').map((w) => w.trim()).filter(Boolean)); }} className={cn(box, 'mt-3 h-12 disabled:opacity-45')} />;
+}
 const Hint = ({ id, children }: { id: string; children?: ReactNode }) => (children ? <p id={id} className="mt-1 text-sm leading-relaxed text-muted-foreground">{children}</p> : null);
 
 /** Everything a question can be: words, one choice, or a few. */
@@ -19,7 +24,7 @@ export function Field({ q, value, onChange, problem }: { q: Question; value?: An
   if (q.kind === 'text' || q.kind === 'area') {
     const shared = { id, name: q.id, value: (value as string) ?? '', placeholder: q.example, 'aria-invalid': Boolean(problem), 'aria-describedby': told, required: Boolean(q.need), maxLength: q.most ?? MOST_LETTERS };
     return (
-      <div className={cn(!q.half && 'sm:col-span-2')}>
+      <div className="sm:col-span-2">
         <label htmlFor={id} className="block font-medium">{title}</label>
         <Hint id={`${id}-hint`}>{q.hint}</Hint>
         {q.kind === 'text'
@@ -32,12 +37,13 @@ export function Field({ q, value, onChange, problem }: { q: Question; value?: An
 
   const many = q.kind !== 'one';
   const picked = many ? ((value as string[]) ?? []) : value ? [value as string] : [];
+  const own = q.own ? picked.filter((v) => !q.options!.some((o) => o.value === v)) : [];
   const full = many && Boolean(q.most) && picked.length >= q.most!;
   const choose = (v: string) => {
     if (!many) return onChange(v);
     let next = picked.includes(v) ? picked.filter((x) => x !== v) : [...picked, v];
-    // "Nothing yet" and "You choose for me" can't stand beside other answers.
-    const alone = ['Nothing yet', 'none', 'choose'];
+    // "Nothing yet", "Not sure" and "You choose for me" can't stand beside other answers.
+    const alone = ['Nothing yet', 'none', 'choose', 'unsure'];
     if (!picked.includes(v)) next = alone.includes(v) ? [v] : next.filter((x) => !alone.includes(x));
     onChange(next.length ? next : undefined);
   };
@@ -60,7 +66,8 @@ export function Field({ q, value, onChange, problem }: { q: Question; value?: An
           );
         })}
       </div>
-      {full && <p className="mt-2 text-sm text-muted-foreground" role="status">That’s {q.most}. Untick one to change your pick.</p>}
+      {q.own && <Own id={`${id}-own`} label={q.own} value={own} room={q.most! - picked.length} onChange={(mine) => { const next = [...picked.filter((v) => !own.includes(v)), ...mine]; onChange(next.length ? next : undefined); }} />}
+      {full && <p className="mt-2 text-sm text-muted-foreground" role="status">That’s {picked.length}. Untick one to change your pick.</p>}
       <Wrong id={`${id}-wrong`}>{problem}</Wrong>
     </fieldset>
   );

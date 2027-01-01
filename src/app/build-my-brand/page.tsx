@@ -50,7 +50,7 @@ const BuildMyBrandPage = () => (
           <div className="mx-auto max-w-6xl">
             <p className="font-medium text-primary">Build My Brand</p>
             <h1 className="mt-3 max-w-3xl text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">Tell us about your business. <span className="text-primary">We’ll build the brand.</span></h1>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-quiet">Your brand should look as good as what you sell. Nine short steps tell us who you serve, what they love about you and how you want to feel. Most questions are optional, and you can stop and come back.</p>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-quiet">Your brand should look as good as what you sell. Seven short steps tell us who you serve, what they love about you and how you want to feel. Most questions are optional, and you can stop and come back.</p>
             <div className="mt-8 flex flex-wrap gap-3"><Button asChild size="lg"><a href="#questions">Register my brand<ArrowDown /></a></Button><Button asChild size="lg" variant="outline"><a href="#brands">See brands we’ve built</a></Button></div>
           </div>
         </div>

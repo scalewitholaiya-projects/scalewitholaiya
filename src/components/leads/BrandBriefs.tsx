@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { ExternalLink } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import { STEPS, asked, briefText, filled, missing, offerGaps, words } from '@/content/brand-brief';
+import { STEPS, briefText, given, missing, offerGaps, words } from '@/content/brand-brief';
 import type { Brand } from '@/lib/leads/types';
 import { CopyButton, day, type Card as LeadData } from './shared';
 
@@ -45,7 +45,7 @@ export function BrandAnswers({ brand, lead, open }: { brand: Brand; lead: LeadDa
       <h4 className="mt-6 font-sans text-base font-semibold">Their brand answers</h4>
       <div className="mt-3"><CopyButton text={briefText(a, lead)} label="Copy the whole brief" /></div>
       {blank.length > 0 && <div className="mt-4 rounded-md bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/40 dark:text-amber-100"><p className="font-semibold">Missing before you print</p><p className="mt-1">{blank.map((q) => q.short).join(', ')}</p></div>}
-      <div className="mt-4 space-y-5">{STEPS.map((s) => { const rows = s.questions.filter((q) => asked(q, a) && filled(a[q.id])); return rows.length > 0 && (
+      <div className="mt-4 space-y-5">{STEPS.map((s) => { const rows = given(s, a); return rows.length > 0 && (
         <div key={s.id}><h4 className="mb-2 font-sans text-sm font-semibold text-primary">{s.name}</h4>
           <dl className="space-y-2.5 text-sm">{rows.map((q) => { const w = words(q, a); const link = q.id === 'folder' ? web(w) : undefined; return (
             <div key={q.id} className="sm:grid sm:grid-cols-[10rem_1fr] sm:gap-4"><dt className="text-muted-foreground">{q.short}</dt><dd className="whitespace-pre-line break-words">{link ? <a href={link} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 underline">{w}<ExternalLink className="h-3.5 w-3.5" /></a> : w}</dd></div>

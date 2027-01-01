@@ -1,4 +1,4 @@
-import { COLOURS, QUESTIONS, words, type BrandAnswers } from '@/content/brand-brief';
+import { COLOURS, question, words, type BrandAnswers } from '@/content/brand-brief';
 import { cn } from '@/lib/utils';
 
 const list = (a: BrandAnswers, id: string) => (Array.isArray(a[id]) ? (a[id] as string[]) : []);
@@ -8,8 +8,8 @@ const Corner = ({ className }: { className: string }) => <span className={cn('ab
 export function BrandSheet({ answers, className }: { answers: BrandAnswers; className?: string }) {
   const name = (answers.brand as string)?.trim();
   const colours = list(answers, 'love').map((v) => COLOURS.find((c) => c.value === v)).filter((c) => c !== undefined);
-  const say = (answers.say as string)?.trim();
-  const items = QUESTIONS.find((q) => q.id === 'items')!;
+  const say = words(question('feels'), answers);
+  const items = question('items');
   // Long names get smaller, so they stay on the paper.
   const size = !name || name.length < 12 ? 'text-5xl' : name.length < 22 ? 'text-4xl' : 'text-2xl';
   return (
@@ -22,7 +22,7 @@ export function BrandSheet({ answers, className }: { answers: BrandAnswers; clas
           {colours.length ? colours.map((c) => <span key={c.value} className="flex-1 border-y border-r border-[#0F1B2D]/10 first:border-l" style={{ backgroundColor: c.colour }} />)
             : <span className="grid flex-1 place-items-center border border-dashed border-[#0F1B2D]/25 text-sm text-[#5B6B7C]">{list(answers, 'love').includes('choose') ? 'We’ll choose your colours' : 'The colours you love'}</span>}
         </div>
-        <p className={cn('mt-6 line-clamp-2 break-words font-display text-2xl italic', say ? 'text-[#0E7C66]' : 'text-[#0F1B2D]/30')}>{say || 'Three words people use'}</p>
+        <p className={cn('mt-6 line-clamp-2 break-words font-display text-2xl italic', say ? 'text-[#0E7C66]' : 'text-[#0F1B2D]/30')}>{say || 'The words people use'}</p>
         {list(answers, 'items').length > 0 && <p className="mt-6 border-t border-[#0F1B2D]/15 pt-4 text-sm leading-relaxed text-[#0F1B2D]/80">{words(items, answers)}</p>}
       </div>
       <figcaption className="mt-4 text-center text-sm text-muted-foreground">Your own answers at a glance. The real design comes later.</figcaption>
