@@ -100,7 +100,7 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, pape
           )}
 
           {checked && (
-            <Part title="Their Lost Patient Check">
+            <Part title={`Their ${TOOL_NAMES[pathwayOf(checked.a) === 'general' ? 'lost-customer-check' : 'lost-patient-check']}`}>
               <dl className="grid gap-x-4 gap-y-2 rounded-lg bg-muted/60 p-4 text-sm sm:grid-cols-[10.5rem_1fr]">{checkRows(checked.a, checked.r).map(([k, v], i) => <div key={k} className="contents"><dt className="text-muted-foreground">{k}</dt><dd className={cn('mb-1 font-medium sm:mb-0', i === 0 && 'text-base font-semibold')}>{v}</dd></div>)}</dl>
               <p className="mt-2 text-sm text-muted-foreground">Done on {day(card.check!.at)}{card.check!.headline ? `, through headline ${card.check!.headline.toUpperCase()}` : ''}. This is the same number they saw. The audit’s own sum can come out higher, because it leaves the forgotten people out of the usual share.</p>
             </Part>
@@ -200,7 +200,7 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, pape
             <div className="grid gap-3 sm:grid-cols-2">{input('name', 'Name')}{input('phone', 'WhatsApp number')}{input('business', 'Business name')}{input('sector', 'Sector')}{input('website', 'Website')}{input('role', 'Role')}{input('language', 'Preferred language')}</div>
             <Button size="sm" variant="outline" className="mt-3" onClick={() => void change({ name: details.name, phone: details.phone, role: details.role, language: details.language, business: { name: details.business, sector: details.sector, website: details.website } })}>Save details</Button>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <Pick label="Pathway" value={card.pathway ?? ''} onChange={(pathway) => void change({ pathway })} options={[['', 'Not set yet'], ...Object.entries(PATHWAYS)]} />
+              <Pick label="Pathway" value={card.pathway ?? ''} onChange={(pathway) => void change({ pathway })} options={[['', 'Not sorted yet'], ...Object.entries(PATHWAYS)]} />
               <Pick label="Your messages to them open with" value={card.greet ?? ''} onChange={(greet) => void change({ greet })} options={[['', 'Assalamu alaikum'], ['hello', 'Hello']]} />
               <Pick label="Where they found you" value={placeOf(lead) ?? ''} onChange={(place) => void change({ place })} options={[['', 'Not known'], ...Object.entries(PLACES)]} />
             </div>

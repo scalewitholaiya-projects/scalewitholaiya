@@ -11,3 +11,5 @@ export function followPath(lead: Lead): void {
 }
 /** The pathway of one sale, or of the card where the sale doesn't say. Nothing means that nobody has said yet, and it is never guessed. */
 export const pathOf = (lead: Pick<Lead, 'pathway'>, sale?: Pick<OneSale, 'path'>): Pathway | undefined => sale?.path ?? lead.pathway;
+/** Cards that wait for him to say which side they belong on. Someone who asked him to stop isn't waiting for anything. */
+export const unsorted = <T extends Pick<Lead, 'pathway' | 'stage'>>(leads: T[]): T[] => leads.filter((l) => !l.pathway && l.stage !== 'stop');

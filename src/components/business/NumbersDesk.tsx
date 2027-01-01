@@ -8,12 +8,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AIMS } from '@/content/business';
 import { WHY } from '@/content/care';
+import { BOTH, SHORT_NAMES, type Pathway } from '@/content/pathways';
 import { POTS, type Pot } from '@/content/ways';
-import { nextMonth, numbersOf, type Numbers, type PlaceLine, type Sum } from '@/lib/leads/business';
+import { SIDE_LOOK, SideTag } from '@/components/side/SideBar';
+import { costOn, nextMonth, numbersOf, placesIn, type Numbers, type PlaceLine, type Sum } from '@/lib/leads/business';
 import { dateText, money } from '@/lib/leads/deal';
 import { monthText } from '@/lib/leads/income';
 import { lagosDay } from '@/lib/leads/score';
-import { emptySide, type Side } from '@/lib/leads/sides';
+import { emptySide, together, type Side } from '@/lib/leads/sides';
+import { todayOf, type TodaySide } from '@/lib/leads/today';
 import { cn } from '@/lib/utils';
 import { Empty, Panel, Title, WithBusiness, sumText, sums } from './shared';
 import { PotsTable } from './WaysDesk';
@@ -26,14 +29,16 @@ export const NumbersDesk = ({ ask, banner, foot }: { ask: Act; banner?: string; 
 export function Numbers_({ b, act, foot, first }: { b: Business; act: Act; foot?: ReactNode; first?: string }) {
   const here = lagosDay(Date.now()).slice(0, 7), [month, setMonth] = useState(first ?? here);
   const n = useMemo(() => numbersOf(b.leads, b.records, { month, rate: b.rate?.value }), [b, month]);
+  const day = useMemo(() => todayOf(b.leads, b.records.prospects.list), [b]), places = useMemo(() => Object.fromEntries(BOTH.map((p) => [p, placesIn(b.leads, b.records, (d) => d.startsWith(month), (w) => w.startsWith(month), (c) => (costOn(c, month) ? c.amount : 0), p)])) as Record<Pathway, PlaceLine[]>, [b, month]);
   return (
     <div>
       <Title name="Your numbers" action={<Pick label="Month" className="w-52" value={month} onChange={setMonth} options={Array.from({ length: 12 }, (_, i) => nextMonth(here, -i)).map((m) => [m, monthText(m)])} />}>{n.over ? `${monthText(month)}, the whole month.` : `${monthText(month)}, so far.`} Only money that arrived counts. Dollars and naira are never added together.</Title>
       <Six n={n} />
+      <Today list={day} />
+      <Panel title="Your two sides" className="mt-6" note={`${n.over ? 'In that month' : 'This month so far'}, except Every month, which is what repeats now. Money is what arrived, before anything that went back. A free audit is never counted as a sale.`}><Sides sides={n.sides} /></Panel>
       <Needs n={n} />
-      <Panel title="Your two kinds of client" className="mt-6" note="The same numbers, with dental practices and every other business apart. Money is what arrived, before anything that went back. A free audit is never counted as a sale." action={<More href="/admin-olaiya/leads">Leads</More>}><Sides sides={n.sides} /></Panel>
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <Panel title="Where people find you" note={n.leads.count ? `${n.known} of ${n.leads.count} new leads this month came from a place you know.` : 'New leads in this month, by the link they came through.'} action={<More href="/admin-olaiya/links">Links and views</More>}><Places n={n} /></Panel>
+        {BOTH.map((p) => <Panel key={p} title={p === 'dental' ? 'Where dentists find you' : 'Where everyone else finds you'} note={p === 'dental' ? 'Paid adverts and cold outreach are your two ways here.' : 'Warm outreach and your content are your two ways here.'} action={<More href={`/admin-olaiya/links?side=${p}`}>Links</More>}><Places n={{ places: places[p] }} noViews={p === 'dental'} /></Panel>)}
         <Panel title="What an hour of your work earns" note="Money received for finished work, divided by the hours you wrote down. Before your costs." action={<More href="/admin-olaiya/hours">Hours</More>}><Offers n={n} /></Panel>
         <Panel title="Behind the numbers"><Behind n={n} rate={b.rate} /></Panel>
         <Pots n={n} shares={b.records.ways.shares} act={act} />
@@ -78,31 +83,49 @@ const Needs = ({ n }: { n: Numbers }) => (
 );
 
 const num = (v?: number) => (v === undefined ? '–' : new Intl.NumberFormat('en-GB').format(v));
-export function Places({ n, wide }: { n: { places: PlaceLine[] }; wide?: boolean }) {
-  if (!n.places.length) return <Empty>Nothing yet. Put your own links in your profiles first, and every new lead shows here.</Empty>;
+export function Places({ n, wide, noViews }: { n: { places: PlaceLine[] }; wide?: boolean; /** Dentists don’t come from content, so nothing was watched. */ noViews?: boolean }) {
+  if (!n.places.length) return <Empty>{noViews ? 'Nothing yet. Use the dental links in your adverts and messages, and every new dental lead shows here.' : 'Nothing yet. Put your own links in your profiles and messages first, and every new lead shows here.'}</Empty>;
   const ads = n.places.some((p) => p.spent.usd || p.spent.ngn), th = 'py-2 pl-3 text-right font-semibold';
   return (
-    <div className="-mx-2 overflow-x-auto px-2"><table className="w-full min-w-[26rem] text-left text-sm tabular-nums"><thead><tr className="border-b text-xs text-muted-foreground"><th className="py-2 font-semibold">Place</th><th className={th}>Views</th><th className={th}>Link opened</th><th className={th}>Leads</th>{wide && <th className={th}>Hot</th>}<th className={th}>Calls</th><th className={th}>Sales</th>{wide && ads && <th className={th}>Spent</th>}</tr></thead>
-      <tbody>{n.places.map((p) => <tr key={p.name} className={cn('border-b last:border-0', !p.place && 'text-muted-foreground')}><td className="py-2.5 font-medium">{p.name}</td>{[p.views, p.taps, p.leads, ...(wide ? [p.hot] : []), p.calls, p.won].map((v, i) => <td key={i} className={cn('py-2.5 pl-3 text-right', i === 2 && 'font-semibold')}>{num(v)}</td>)}{wide && ads && <td className="py-2.5 pl-3 text-right">{p.spent.usd || p.spent.ngn ? sumText(p.spent) : '–'}</td>}</tr>)}</tbody></table></div>
+    <div className="-mx-2 overflow-x-auto px-2"><table className="w-full min-w-[26rem] text-left text-sm tabular-nums"><thead><tr className="border-b text-xs text-muted-foreground"><th className="py-2 font-semibold">Place</th>{!noViews && <th className={th}>Views</th>}<th className={th}>Link opened</th><th className={th}>Leads</th>{wide && <th className={th}>Hot</th>}<th className={th}>Calls</th><th className={th}>Sales</th>{wide && ads && <th className={th}>Spent</th>}</tr></thead>
+      <tbody>{n.places.map((p) => <tr key={p.name} className={cn('border-b last:border-0', !p.place && 'text-muted-foreground')}><td className="py-2.5 font-medium">{p.name}</td>{[...(noViews ? [] : [p.views]), p.taps, p.leads, ...(wide ? [p.hot] : []), p.calls, p.won].map((v, i) => <td key={i} className={cn('py-2.5 pl-3 text-right', i === (noViews ? 1 : 2) && 'font-semibold')}>{num(v)}</td>)}{wide && ads && <td className="py-2.5 pl-3 text-right">{p.spent.usd || p.spent.ngn ? sumText(p.spent) : '–'}</td>}</tr>)}</tbody></table></div>
   );
 }
 
-/** The two pathways, each on its own line. A card with no pathway yet gets a line too, so nothing is hidden. */
+const KIND: Record<string, string> = { 'Hot leads waiting for you': 'Hot lead', 'Calls today': 'Call today', 'Did these calls happen?': 'Call to mark', 'Due today or late': 'Next step' };
+/** Who to contact today, each side in its own column, and the total on top. */
+function Today({ list }: { list: TodaySide[] }) {
+  const all = list.reduce((n, s) => n + s.count, 0), none = list.find((s) => s.key === 'none')!;
+  return (
+    <Panel title={all ? `Who to contact today: ${all}` : 'Who to contact today'} className="mt-6" note="The same list as your morning email.">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">{BOTH.map((p) => { const s = list.find((x) => x.key === p)!, rows = [...s.people.flatMap((x) => x.items.map((i) => ({ ...i, go: `/admin-olaiya/leads?open=${i.id}`, what: KIND[x.title] ?? x.title }))), ...s.meet.map((i) => ({ ...i, go: `/admin-olaiya/prospects?side=${p}`, what: 'New business' }))]; return (
+        <section key={p} className={cn('rounded-2xl border-t-4 bg-muted/30 p-4 sm:p-5', SIDE_LOOK[p].line)}>
+          <h3 className="flex items-baseline justify-between gap-4 font-semibold"><span>{s.name}</span><span className="font-display text-3xl lining-nums">{s.count}</span></h3>
+          {rows.length ? <ul className="mt-2 divide-y border-t text-sm">{rows.slice(0, 6).map((r, i) => <li key={`${r.id}${i}`}><a href={r.go} className="group flex items-start justify-between gap-4 py-3"><span className="min-w-0"><span className="block font-medium">{r.name}</span><span className="block text-muted-foreground">{r.what}: {r.text}</span></span><ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden /></a></li>)}</ul> : <p className="mt-2 border-t pt-3 text-sm text-muted-foreground">Nobody waits for you on this side today.</p>}
+          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1"><More href={`/admin-olaiya/leads?side=${p}`}>{rows.length > 6 ? `See all ${rows.length}` : 'Leads'}</More><More href={`/admin-olaiya/prospects?side=${p}`}>Prospects</More></p>
+        </section>); })}</div>
+      {none.count > 0 && <p className="mt-5 text-sm">{none.count} more {none.count === 1 ? 'waits' : 'wait'} for you, and {none.count === 1 ? 'isn’t' : 'aren’t'} on either side yet. <a href="/admin-olaiya/sort" className="font-semibold text-primary underline underline-offset-4">Sort {none.count === 1 ? 'it' : 'them'}</a></p>}
+    </Panel>
+  );
+}
+
+/** The two sides, each on its own line, and then the two of them as one. People on neither side yet get a line too, so nothing is hidden. */
 export function Sides({ sides }: { sides: Side[] }) {
-  const th = 'py-2 pl-3 text-right font-semibold', list = sides.filter((s) => s.path || !emptySide(s));
-  const cells = (s: Side): [string, string][] => [['New leads', num(s.leads)], ['Hot', num(s.hot)], ['Growth Calls', num(s.calls)], ['Paid audits', num(s.audits)], ['Free audits', num(s.free)], ['Sales', num(s.won)], ['Received', sumText(s.received)]];
+  const th = 'py-2 pl-3 text-right align-bottom font-semibold', list = [...sides.filter((s) => s.path || !emptySide(s)), together(sides)], last = (s: Side) => s.name === 'Together';
+  const cells = (s: Side): [string, string][] => [...(s.met === undefined ? [] : [['Contacted first', num(s.met)] as [string, string]]), ['New leads', num(s.leads)], ['Hot', num(s.hot)], ['Growth Calls', num(s.calls)], ['Paid audits', num(s.audits)], ['Free audits', s.path === 'general' ? '–' : num(s.free)], ['Sales', num(s.won)], ['Received', sumText(s.received)], ...(s.every ? [['Every month', sumText(s.every)] as [string, string]] : [])];
+  const name = (s: Side) => <span className="flex items-center gap-2.5">{s.path && <span aria-hidden className={cn('h-2.5 w-2.5 shrink-0 rounded-full', SIDE_LOOK[s.path].dot)} />}{s.path ? SHORT_NAMES[s.path] : last(s) ? 'Together' : 'Not sorted yet'}</span>;
   return (
     <>
-      <table className="hidden w-full text-left text-sm tabular-nums sm:table"><thead><tr className="border-b text-xs text-muted-foreground"><th className="py-2 font-semibold">Pathway</th>{cells(list[0]).map(([h]) => <th key={h} className={th}>{h}</th>)}</tr></thead>
-        <tbody>{list.map((s) => <tr key={s.name} className={cn('border-b last:border-0', !s.path && 'text-muted-foreground')}><td className="py-2.5 font-medium">{s.name}</td>{cells(s).map(([h, v], i) => <td key={h} className={cn('py-2.5 pl-3 text-right', i === 6 && 'font-semibold')}>{v}</td>)}</tr>)}</tbody></table>
-      <div className="space-y-6 text-sm sm:hidden">{list.map((s) => <div key={s.name}><p className="border-b pb-2 font-semibold">{s.name}</p><dl className="divide-y">{cells(s).map(([h, v]) => <div key={h} className="flex justify-between gap-6 py-2"><dt className="text-muted-foreground">{h}</dt><dd className="text-right font-semibold tabular-nums">{v}</dd></div>)}</dl></div>)}</div>
+      <table className="hidden w-full text-left text-sm tabular-nums lg:table"><thead><tr className="border-b text-xs text-muted-foreground"><th className="py-2 align-bottom font-semibold">Side</th>{cells(list[0]).map(([h]) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+        <tbody>{list.map((s) => <tr key={s.name} className={cn('border-b last:border-0', last(s) ? 'font-semibold' : !s.path && 'text-muted-foreground')}><td className="py-2.5 font-medium">{name(s)}</td>{cells(s).map(([h, v]) => <td key={h} className={cn('py-2.5 pl-3 text-right', h === 'Received' && 'font-semibold')}>{v}</td>)}</tr>)}</tbody></table>
+      <div className="grid gap-x-8 gap-y-6 text-sm sm:grid-cols-2 lg:hidden">{list.map((s) => <div key={s.name}><p className="border-b pb-2 font-semibold">{name(s)}</p><dl className="divide-y">{cells(s).map(([h, v]) => <div key={h} className="flex justify-between gap-6 py-2"><dt className="text-muted-foreground">{h}</dt><dd className="text-right font-semibold tabular-nums">{v}</dd></div>)}</dl></div>)}</div>
     </>
   );
 }
 
 const Offers = ({ n }: { n: Numbers }) => (!n.offers.length ? <Empty>No finished work has hours yet. Write down your hours from your first client, and this tells you which offer pays you best.</Empty> : (
   <table className="w-full text-left text-sm tabular-nums"><thead><tr className="border-b text-xs text-muted-foreground"><th className="py-2 font-semibold">Offer</th><th className="py-2 pl-3 text-right font-semibold">Finished</th><th className="py-2 pl-3 text-right font-semibold">Hours</th><th className="py-2 pl-3 text-right font-semibold">An hour earns</th></tr></thead>
-    <tbody>{n.offers.map((o) => <tr key={o.name} className="border-b last:border-0"><td className="py-2.5 font-medium">{o.name}</td><td className="py-2.5 pl-3 text-right">{o.jobs}</td><td className="py-2.5 pl-3 text-right">{Math.round(o.hours)}</td><td className="whitespace-nowrap py-2.5 pl-3 text-right font-semibold">{o.hour === undefined ? 'No rate' : `About ${money(Math.round(o.hour), 'USD')}`}</td></tr>)}</tbody></table>));
+    <tbody>{n.offers.map((o) => <tr key={`${o.path}${o.name}`} className="border-b last:border-0"><td className="py-2.5 font-medium">{o.name}{o.path && <SideTag side={o.path} className="ml-2" />}</td><td className="py-2.5 pl-3 text-right">{o.jobs}</td><td className="py-2.5 pl-3 text-right">{Math.round(o.hours)}</td><td className="whitespace-nowrap py-2.5 pl-3 text-right font-semibold">{o.hour === undefined ? 'No rate' : `About ${money(Math.round(o.hour), 'USD')}`}</td></tr>)}</tbody></table>));
 
 function Behind({ n, rate }: { n: Numbers; rate?: Business['rate'] }) {
   const each = (s: Sum, by: number): Sum => ({ usd: Math.round((s.usd / by) * 100) / 100, ngn: Math.round(s.ngn / by) }), win = Boolean(n.winning.usd || n.winning.ngn), r = n.retention, ai = Boolean(n.ai.usd || n.ai.ngn);
@@ -131,4 +154,10 @@ function Pots({ n, shares, act }: { n: Numbers; shares: Record<Pot, number>; act
   );
 }
 
-const Months = ({ n }: { n: Numbers }) => <table className="w-full text-left text-sm tabular-nums"><thead><tr className="border-b text-xs text-muted-foreground"><th className="py-2 font-semibold">Month</th><th className="py-2 pl-3 text-right font-semibold">Received</th><th className="py-2 pl-3 text-right font-semibold">Kept</th></tr></thead><tbody>{[...n.before].reverse().map((m) => <tr key={m.month} className={cn('border-b align-top last:border-0', m.month === n.month && 'font-semibold')}><td className="py-2.5">{monthText(m.month)}</td>{[m.received, m.kept].map((s, i) => <td key={i} className="py-2.5 pl-3 text-right">{sums(s).map((v) => <span key={v} className="block">{v}</span>)}</td>)}</tr>)}</tbody></table>;
+const Months = ({ n }: { n: Numbers }) => {
+  const of = (p: Pathway, month: string) => n.sideMonths[p].find((x) => x.month === month)!.received, money_ = (s: Sum) => sums(s).map((v) => <span key={v} className="block">{v}</span>), th = 'py-2 pl-3 text-right align-bottom font-semibold';
+  return (
+    <table className="w-full text-left text-sm tabular-nums"><thead><tr className="border-b text-xs text-muted-foreground"><th className="py-2 align-bottom font-semibold">Month</th>{BOTH.map((p) => <th key={p} className={cn(th, 'max-sm:hidden')}>{SHORT_NAMES[p]}</th>)}<th className={th}>Received, together</th><th className={th}>Kept</th></tr></thead>
+      <tbody>{[...n.before].reverse().map((m) => <tr key={m.month} className={cn('border-b align-top last:border-0', m.month === n.month && 'font-semibold')}><td className="py-2.5">{monthText(m.month)}<span className="mt-0.5 block text-xs font-normal text-muted-foreground sm:hidden">{BOTH.map((p) => `${p === 'dental' ? 'Dental' : 'Other'} ${sumText(of(p, m.month))}`).join(', ')}</span></td>{BOTH.map((p) => <td key={p} className="py-2.5 pl-3 text-right max-sm:hidden">{money_(of(p, m.month))}</td>)}<td className="py-2.5 pl-3 text-right">{money_(m.received)}</td><td className="py-2.5 pl-3 text-right">{money_(m.kept)}</td></tr>)}</tbody></table>
+  );
+};

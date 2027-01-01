@@ -112,7 +112,7 @@ export async function checkPayments(id: string, settings: Settings, now = Date.n
         late: `**${lead.name}** paid ${amount} for ${payment.what}, after you cancelled that payment. Look at it on the card before it counts.`,
         again: `**${lead.name}** seems to have paid twice for ${payment.what}. Look at both in Paystack, and send one back.`,
         odd: `Paystack shows a different amount from the ${amount} we asked **${lead.name}** for. Look at it in Paystack before you count it.`,
-      }[news]], `pay-${t.ref}`).catch(() => console.error('Payments: a note to Ismail could not be sent'));
+      }[news]], `pay-${t.ref}`, ['Open their card', `/admin-olaiya/leads?open=${id}`]).catch(() => console.error('Payments: a note to Ismail could not be sent'));
     }
   }
   return { lead, unsure };

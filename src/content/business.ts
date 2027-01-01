@@ -1,9 +1,10 @@
 // Module 8: the words and limits behind the numbers page, hours and costs, and the links for each place you post.
 import type { CareKey } from './papers.ts';
+import type { Pathway } from './pathways.ts';
 
 /** Every place someone can find you. The first name is the one in the link, such as /from/tiktok. */
 export const PLACES = {
-  tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', whatsapp: 'WhatsApp', newsletter: 'Newsletter', event: 'Talk or event', print: 'Flyer or card', advert: 'Paid advert', friend: 'A friend or client', found: 'You found them',
+  tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', whatsapp: 'WhatsApp', newsletter: 'Newsletter', event: 'Talk or event', print: 'Flyer or card', advert: 'Paid advert', direct: 'Cold outreach', known: 'Warm outreach', friend: 'A friend or client', found: 'You found them',
 } as const;
 export type Place = keyof typeof PLACES;
 /** The places that have a link. Nobody presses a link to be found by him. */
@@ -11,15 +12,26 @@ export const LINKED: Place[] = (Object.keys(PLACES) as Place[]).filter((p) => p 
 export const isPlace = (v: unknown): v is Place => typeof v === 'string' && Object.hasOwn(PLACES, v);
 /** The places that show how often something was watched. */
 export const WATCHED: Place[] = ['tiktok', 'instagram', 'youtube'];
-/** What he picks when he adds someone by hand. */
-export const CAME_FROM = ['WhatsApp', 'Event', 'Referral', 'Found by you', 'Instagram', 'TikTok', 'YouTube', 'Newsletter', 'Flyer or card', 'Other'];
-export const BY_HAND: Record<string, Place> = { 'found by you': 'found', newsletter: 'newsletter', 'flyer or card': 'print', whatsapp: 'whatsapp', event: 'event', referral: 'friend', instagram: 'instagram', tiktok: 'tiktok', youtube: 'youtube' };
+/** Where each side's people come from, decided on Jan 1, 2027: paid ads and cold outreach bring dentists, and warm outreach and content bring everyone else. The first ones are the main ones. */
+export const SIDE_PLACES: Record<Pathway, { main: Place[]; also: Place[] }> = {
+  dental: { main: ['advert', 'direct'], also: ['friend', 'event', 'print', 'whatsapp'] },
+  general: { main: ['known', 'tiktok', 'instagram', 'youtube', 'whatsapp', 'newsletter'], also: ['friend', 'event', 'print'] },
+};
+/** What he picks when he adds someone by hand, with that side's own sources first. */
+export const CAME_FROM: Record<Pathway, string[]> = {
+  dental: ['Paid advert', 'Cold outreach', 'Referral', 'Event', 'WhatsApp', 'Found by you', 'Instagram', 'TikTok', 'YouTube', 'Newsletter', 'Flyer or card', 'Other'],
+  general: ['Warm outreach', 'WhatsApp', 'TikTok', 'Instagram', 'YouTube', 'Newsletter', 'Referral', 'Event', 'Found by you', 'Flyer or card', 'Paid advert', 'Other'],
+};
+export const BY_HAND: Record<string, Place> = { 'paid advert': 'advert', 'cold outreach': 'direct', 'warm outreach': 'known', 'found by you': 'found', newsletter: 'newsletter', 'flyer or card': 'print', whatsapp: 'whatsapp', event: 'event', referral: 'friend', instagram: 'instagram', tiktok: 'tiktok', youtube: 'youtube' };
 
-/** Where a link can open. A tool on hold isn't here, and an old link to one opens the free tools page. */
-export const PAGES: [path: string, name: string][] = [
-  ['', 'The front page'], ['book', 'Book a Growth Call'], ['start', 'Two doors: dental practice, or every other business'], ['lost-patient-check', 'Lost Patient Check'], ['lost-customer-check', 'Lost Customer Check'], ['win-back', 'Three win-back messages'], ['win-back/dental', 'Three win-back messages, for dental practices'], ['shop', 'All the free tools'], ['calculator', 'Follow-Up Calculator'], ['website-check', 'Website Check'], ['prompts', 'Ready-Made Prompts'],
-  ['assessment', 'Business Check, for owners who bought the audit'], ['pricing', 'Services'], ['lost-customer-audit', 'The Lost Customer Audit'], ['websites', 'Websites'], ['build-my-brand', 'Build My Brand'],
+/** Where a link can open, and which side the page speaks to. Without a side it fits both. A tool on hold isn't here, and an old link to one opens the free tools page. */
+export const PAGES: [path: string, name: string, side?: Pathway][] = [
+  ['lost-patient-check', 'Lost Patient Check', 'dental'], ['lost-customer-check', 'Lost Customer Check', 'general'], ['book', 'Book a Growth Call'],
+  ['win-back/dental', 'Three win-back messages', 'dental'], ['win-back', 'Three win-back messages', 'general'], ['', 'The front page', 'dental'], ['pricing', 'Services', 'dental'], ['lost-customer-audit', 'The Lost Customer Audit', 'general'],
+  ['start', 'Two doors: dental practice, or every other business'], ['shop', 'All the free tools'], ['calculator', 'Follow-Up Calculator', 'general'], ['website-check', 'Website Check'], ['prompts', 'Ready-Made Prompts'],
+  ['assessment', 'Business Check, for owners who bought the audit'], ['websites', 'Websites'], ['build-my-brand', 'Build My Brand'],
 ];
+export const pagesFor = (side: Pathway): [path: string, name: string][] => PAGES.filter(([, , s]) => !s || s === side).map(([path, name]) => [path, name]);
 
 /** What an hour can go to when it isn't for a client. "week": the hours the plan gives it. */
 export const WORK = {

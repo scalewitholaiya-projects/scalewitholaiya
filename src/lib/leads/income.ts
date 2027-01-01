@@ -29,7 +29,9 @@ export interface Income {
 }
 const cents = (n: number) => Math.round(n * 100) / 100;
 
-export function incomeOf(leads: Lead[], cur: Money, now = Date.now(), many = 12): Income {
+/** All of it, or only what belongs to one side. "none": what waits for him to choose a side. */
+export function incomeOf(leads: Lead[], cur: Money, now = Date.now(), many = 12, side?: Pathway | 'none'): Income {
+  const mine = (path?: Pathway) => !side || (path ?? 'none') === side;
   const today = lagosDay(now), this_ = today.slice(0, 7), months: InMonth[] = Array.from({ length: many }, (_, i) => ({ month: next(this_, i - many + 1), care: 0, other: 0, back: 0 }));
   const at = (day: string) => months.find((m) => m.month === day.slice(0, 7)), waiting = { count: 0, sum: 0, late: 0, lateSum: 0 };
   const got = new Map<Pathway | undefined, number>(), put = (path: Pathway | undefined, n: number) => got.set(path, (got.get(path) ?? 0) + n);
@@ -37,12 +39,12 @@ export function incomeOf(leads: Lead[], cur: Money, now = Date.now(), many = 12)
   for (const lead of leads) {
     const cares = caresOf(lead), sales = new Set(cares.map((c) => c.sale.sale));
     for (const p of lead.deal?.payments ?? []) {
-      if (p.currency !== cur) continue;
+      if (p.currency !== cur || !mine(pathOfSale(lead, p.sale))) continue;
       if (counts(p)) { const m = at(lagosDay(p.paid!.at)); if (m) m[sales.has(p.sale) || p.service === 'care' ? 'care' : 'other'] += p.paid!.amount; if (m) put(pathOfSale(lead, p.sale), p.paid!.amount); }
       else if (p.status === 'open' && !p.bill?.paused) { waiting.count++; waiting.sum += p.amount; if (p.due && p.due < today) { waiting.late++; waiting.lateSum += p.amount; } }
     }
     for (const c of cares) {
-      if ((c.sale.currency ?? 'USD') !== cur) continue;
+      if ((c.sale.currency ?? 'USD') !== cur || !mine(pathOf(lead, c.sale))) continue;
       for (const b of c.care.back ?? []) if (b.on) { const m = at(b.on); if (m) { m.back += b.amount; put(pathOf(lead, c.sale), -b.amount); } }
       const state = stateOf(c, today), amount = careAmount(c.sale, Math.max(0, monthNow(c, today))) ?? 0;
       if (['on', 'starts'].includes(state)) repeats.push({ c, amount }); else if (state === 'ending') repeats.push({ c, amount, until: c.care.stop!.last }); else if (state === 'paused') paused.push({ c, amount });

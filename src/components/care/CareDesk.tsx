@@ -5,10 +5,14 @@ import { ArrowRight, Loader2 } from 'lucide-react';
 import type { Act, Card as LeadData } from '@/components/leads/shared';
 import { useDesk } from '@/components/leads/useDesk';
 import { Chip, short } from '@/components/project/ProjectTabs';
+import { SideBar } from '@/components/side/SideBar';
+import { useSide } from '@/components/side/useSide';
+import type { Pathway } from '@/content/pathways';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { HEALTH, STATES, careLooks, carePerMonth, caresOf, checkDue, healthOf, monthNow, monthOf, stateOf, type CareClient, type CareState } from '@/lib/leads/care-plan';
 import { careAmount, money } from '@/lib/leads/deal';
+import { pathOf } from '@/lib/leads/pathway';
 import { lagosDay } from '@/lib/leads/score';
 import type { Lead } from '@/lib/leads/types';
 import { nameOf } from '@/lib/leads/work-plan';
@@ -20,8 +24,8 @@ const ORDER: CareState[] = ['paused', 'closing', 'on', 'ending', 'starts', 'wait
 
 /** Every client on Monthly Care: what they need this week, what their month holds, and how it ends. "ask" talks to the website, or to the practice copy. */
 export function CareDesk({ ask, banner, first }: { ask: Act; banner?: string; /** Opens straight on one client, from a link. */ first?: { id?: string } }) {
-  const { data, problem, load, act } = useDesk(ask, banner), [tab, setTab] = useState<keyof typeof TABS>('now'), [open, setOpen] = useState<{ id: string; sale: number } | null>(null);
-  useEffect(() => { if (first?.id && data) { const c = caresOf(data.leads.find((l) => l.id === first.id) as Lead ?? {})[0]; if (c) setOpen((o) => o ?? { id: first.id!, sale: c.sale.sale }); } }, [data === null, first?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { data, problem, load, act } = useDesk(ask, banner), [tab, setTab] = useState<keyof typeof TABS>('now'), [open, setOpen] = useState<{ id: string; sale: number } | null>(null), [, setSide] = useSide();
+  useEffect(() => { if (first?.id && data) { const c = caresOf(data.leads.find((l) => l.id === first.id) as Lead ?? {})[0]; if (c) { const path = pathOf(c.lead, c.sale); if (path) setSide(path); } if (c) setOpen((o) => o ?? { id: first.id!, sale: c.sale.sale }); } }, [data === null, first?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (problem) return <div className="py-16 text-center"><p className="mb-4 text-muted-foreground">{problem}</p><Button variant="outline" onClick={() => void load()}>Try again</Button></div>;
   if (!data) return <Loader2 className="mx-auto my-24 h-8 w-8 animate-spin text-primary" aria-label="Loading" />;
   return <Desk leads={data.leads} banner={banner} tab={tab} setTab={setTab} open={open} setOpen={setOpen} act={act} />;
@@ -29,8 +33,8 @@ export function CareDesk({ ask, banner, first }: { ask: Act; banner?: string; /*
 
 /** The same page, with its cards already loaded. */
 export function Desk({ leads, banner, tab, setTab, open, setOpen, act, start }: { leads: LeadData[]; start?: keyof typeof PAGES; banner?: string; tab: keyof typeof TABS; setTab: (t: keyof typeof TABS) => void; open: { id: string; sale: number } | null; setOpen: (o: { id: string; sale: number } | null) => void; act: Act }) {
-  const today = lagosDay(Date.now()), all = (leads as Lead[]).flatMap(caresOf), live = all.filter((c) => !c.care.ended), done = all.filter((c) => c.care.ended);
-  const mine = (c: CareClient) => careLooks(c).filter((l) => l.now), needs = live.filter((c) => mine(c).length).length, running = live.filter((c) => ['on', 'ending'].includes(stateOf(c, today))).length, month = carePerMonth(live, today);
+  const today = lagosDay(Date.now()), [side] = useSide(), all = (leads as Lead[]).flatMap(caresOf), here = all.filter((c) => pathOf(c.lead, c.sale) === side), live = here.filter((c) => !c.care.ended), done = here.filter((c) => c.care.ended);
+  const mine = (c: CareClient) => careLooks(c).filter((l) => l.now), waits = (p: Pathway) => all.filter((c) => pathOf(c.lead, c.sale) === p && !c.care.ended && mine(c).length).length, needs = live.filter((c) => mine(c).length).length, running = live.filter((c) => ['on', 'ending'].includes(stateOf(c, today))).length, month = carePerMonth(live, today);
   live.sort((a, b) => ORDER.indexOf(stateOf(a, today)) - ORDER.indexOf(stateOf(b, today)) || mine(b).length - mine(a).length);
   const warn = banner && <p className="mb-6 rounded-lg border border-amber-500/60 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">{banner}</p>;
   const shown = open && all.find((c) => c.lead.id === open.id && c.sale.sale === open.sale);
@@ -50,7 +54,8 @@ export function Desk({ leads, banner, tab, setTab, open, setOpen, act, start }: 
   return (
     <div>
       {warn}
-      <div className="mb-6"><h1 className="text-3xl font-bold">Monthly Care</h1><p className="mt-1 text-muted-foreground">{needs ? `${needs} ${needs === 1 ? 'client needs' : 'clients need'} you today.` : live.length ? 'Nobody needs you today.' : 'Nobody is on Monthly Care yet.'}</p></div>
+      <SideBar waits={{ dental: waits('dental'), general: waits('general') }} loose={new Set(all.filter((c) => !pathOf(c.lead, c.sale)).map((c) => c.lead.id)).size} what="client" />
+      <div className="mb-6"><h1 className="text-3xl font-bold">Monthly Care</h1><p className="mt-1 text-muted-foreground">{needs ? `${needs} ${needs === 1 ? 'client needs' : 'clients need'} you today.` : live.length ? 'Nobody needs you today.' : 'Nobody on this side is on Monthly Care yet.'}</p></div>
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3"><Figure name="Under care" value={String(running)} note="Paid up, with their month running" /><Figure name="Need you today" value={String(needs)} note="A check, a fix, a report, a payment or a call" /><Figure name="Comes in each month" value={month.map((x) => money(x.sum, x.cur)).join(' and ') || '$0'} note="Only clients who are paid up and staying" /></div>
       <div role="group" aria-label="Choose a view" className="mb-6 flex flex-wrap gap-2">{(Object.keys(TABS) as (keyof typeof TABS)[]).map((t) => <Button key={t} size="sm" variant={tab === t ? 'default' : 'outline'} aria-pressed={tab === t} onClick={() => setTab(t)}>{TABS[t]}</Button>)}</div>
       <Card><CardContent className="p-0">{tab === 'now' ? (live.length ? <ul className="divide-y">{live.map(row)}</ul> : none('A client shows here once they say yes to a Monthly Care quotation.')) : done.length ? <ul className="divide-y">{done.map(row)}</ul> : none('A client moves here once their care has ended and the closing list is done.')}</CardContent></Card>

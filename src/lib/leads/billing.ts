@@ -14,7 +14,7 @@ import { lagosDay } from './score.ts';
 import { changeLead, getBilling, getLead, getSettings, numberLead, raiseNumber, saveBilling } from './store.ts';
 import type { Bank, BillLine, Billing, Lead, Payment, Settings } from './types.ts';
 
-const OPEN: [string, string] = ['Open your invoices', '/admin-olaiya/invoices'];
+const OPEN = (id: string): [string, string] => ['Open their invoices', `/admin-olaiya/invoices?open=${id}`];
 const text = (v: unknown, most = 200) => (typeof v === 'string' ? v.trim().slice(0, most) : '');
 type Body = Record<string, any>;
 
@@ -45,7 +45,7 @@ async function afterInvoice(settings: Settings, billing: Billing, lead: Lead, pa
     sent ? `Invoice ${pay.bill!.no} went to **${who(pay)}** at ${pay.bill!.to.email}${bySelf ? ', by itself' : ''}.` : `Invoice ${pay.bill!.no} for **${who(pay)}** has its number, but its email may not have gone. Look at it before you send it again.`,
     `${pay.what}: ${money(pay.amount, pay.currency)}, due ${dateText(pay.due!)}.`,
     ...(next ? ['', `Next in line: ${next.what}, ${money(next.amount, next.currency)}. It goes ${next.when}.`] : []),
-  ], `invoice-note-${pay.id}-${pay.bill!.tries}`, OPEN).catch(() => false);
+  ], `invoice-note-${pay.id}-${pay.bill!.tries}`, OPEN(lead.id)).catch(() => false);
   return { sent, said: sent ? `Invoice ${pay.bill!.no} has gone to ${pay.bill!.to.email}.` : `Invoice ${pay.bill!.no} has its number, but the email may not have gone. Open it to send it again.` };
 }
 
@@ -168,7 +168,7 @@ export const INVOICE_ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     }
     const billing = await saveBilling({ [which]: bank, ...(!bank && !(await getBilling())[which === 'ngn' ? 'usd' : 'ngn'] && { on: false }) });
     // Someone else changing where the money goes is the worst that could happen here, so he always hears of it.
-    await tellIsmail(await getSettings(), `Your ${which === 'ngn' ? 'naira' : 'dollar'} bank details were ${bank ? 'changed' : 'removed'}`, [`The ${which === 'ngn' ? 'naira' : 'dollar'} bank details on your invoices were ${bank ? `changed to **${bank.bank}**, account ending ${bank.number.slice(-4)}` : 'removed'}.`, '', 'If this wasn’t you, switch invoices off and change your admin password straight away.'], `bank-${which}-${Date.now()}`, OPEN).catch(() => false);
+    await tellIsmail(await getSettings(), `Your ${which === 'ngn' ? 'naira' : 'dollar'} bank details were ${bank ? 'changed' : 'removed'}`, [`The ${which === 'ngn' ? 'naira' : 'dollar'} bank details on your invoices were ${bank ? `changed to **${bank.bank}**, account ending ${bank.number.slice(-4)}` : 'removed'}.`, '', 'If this wasn’t you, switch invoices off and change your admin password straight away.'], `bank-${which}-${Date.now()}`, ['Open your invoices', '/admin-olaiya/invoices']).catch(() => false);
     return { billing: maskBilling(billing) };
   },
   /** He already used some numbers in another place, such as the Excel file. */
@@ -306,7 +306,7 @@ export async function stopCare(b: Body): Promise<{ view: InvoiceView }> {
     const settings = await getSettings(), d = done, stop = careNote(lead, d.pay)?.stop;
     const told = settings.sending === 'on' && await handOver(settings, { id, to: d.pay.bill!.to.email, who: d.pay.bill!.to.name, made: careEndMail(id, d.pay, { ...d, ...(stop?.back && { back: stop.back }) }), key: `care-stop-${d.sale}-${d.last}` }).catch(() => null);
     if (told) await changeLead(id, (card) => { const care = findCare(card, d.sale)?.sale.care; if (!care?.stop) return false; care.closing.told = lagosDay(Date.now()); log(card, 'email', `Told ${d.pay.bill!.to.email} in writing that their care ends on ${dateText(d.last)}`); });
-    await tellIsmail(settings, `They stopped Monthly Care: ${who(d.pay)}`, [`**${who(d.pay)}** pressed “Stop Monthly Care” on their invoice page. ${d.begun ? `Their last day is ${dateText(d.last)}` : 'It hadn’t begun yet'}, and no invoice goes after that.`, ...(d.cancelled.length ? [`Cancelled: ${d.cancelled.join(', ')}.`] : []), ...(stop?.back ? [`Send back ${stop.back}, then record it.`] : []), told ? `${d.pay.bill!.to.email} has it in writing.` : `The email to ${d.pay.bill!.to.email} didn’t go, so write to them yourself.`, '', 'The closing list is on their care page.'], `care-stop-note-${id}-${d.sale}-${d.last}`, ['Open Monthly Care', '/admin-olaiya/care']).catch(() => false);
+    await tellIsmail(settings, `They stopped Monthly Care: ${who(d.pay)}`, [`**${who(d.pay)}** pressed “Stop Monthly Care” on their invoice page. ${d.begun ? `Their last day is ${dateText(d.last)}` : 'It hadn’t begun yet'}, and no invoice goes after that.`, ...(d.cancelled.length ? [`Cancelled: ${d.cancelled.join(', ')}.`] : []), ...(stop?.back ? [`Send back ${stop.back}, then record it.`] : []), told ? `${d.pay.bill!.to.email} has it in writing.` : `The email to ${d.pay.bill!.to.email} didn’t go, so write to them yourself.`, '', 'The closing list is on their care page.'], `care-stop-note-${id}-${d.sale}-${d.last}`, ['Open their Monthly Care', `/admin-olaiya/care?open=${id}`]).catch(() => false);
   }
   return { view: await viewInvoice(id, key) };
 }

@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { dateText, nairaText } from '@/lib/leads/deal';
-import { samples } from '@/lib/leads/samples';
+import { SIDE_NAMES, type Pathway } from '@/content/pathways';
+import { samplesFor } from '@/lib/leads/samples';
 import { cn } from '@/lib/utils';
 import { dayTime, type Act, type Loaded } from './shared';
 
@@ -44,28 +45,22 @@ function SalesSettings({ data, act }: { data: Loaded; act: Act }) {
   );
 }
 
-/** The video beside the three win-back messages. The page shows nothing about a video until there is a link here. */
-function WinBackVideos({ data, act }: { data: Loaded; act: Act }) {
-  const pages = [['videoDental', 'For dental practices', '/win-back/dental'], ['videoGeneral', 'For every other business', '/win-back']] as const;
-  const [typed, setTyped] = useState({ videoDental: data.settings.videoDental ?? '', videoGeneral: data.settings.videoGeneral ?? '' });
+/** What is set for one side only: the video beside its three win-back messages. The page shows nothing about a video until there is a link here. */
+function SideSettings({ data, act, side }: { data: Loaded; act: Act; side: Pathway }) {
+  const key = side === 'dental' ? 'videoDental' as const : 'videoGeneral' as const, path = side === 'dental' ? '/win-back/dental' : '/win-back', saved = data.settings[key] ?? '', [typed, setTyped] = useState(saved);
   return (
     <Card className="lg:col-span-2"><CardContent className="pt-6">
-      <h2 className="mb-1 text-lg font-semibold">Your win-back videos</h2>
-      <p className="mb-4 max-w-3xl text-sm text-muted-foreground">People who don’t fit a Growth Call get three free messages to send. Film yourself going through them, put the video on YouTube (unlisted is fine), and paste its link here. It shows on the page at once. Until then, the page says nothing about a video. Use the same link twice if one video fits both.</p>
-      <div className="grid gap-6 lg:grid-cols-2">{pages.map(([key, name, path]) => {
-        const saved = data.settings[key] ?? '';
-        return (
-          <form key={key} onSubmit={(e) => { e.preventDefault(); void act('settings', { [key]: typed[key].trim() }); }}>
-            <label className="text-sm font-medium">{name}<Input inputMode="url" className="mt-1 font-normal" placeholder="Your YouTube link" value={typed[key]} onChange={(e) => setTyped({ ...typed, [key]: e.target.value })} /></label>
-            <div className="mt-2 flex flex-wrap items-center gap-3 text-sm"><Button size="sm" variant="outline" disabled={typed[key].trim() === saved}>{saved && !typed[key].trim() ? 'Take it off the page' : 'Save'}</Button><a href={path} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline">Open the page</a><span className="text-muted-foreground">{saved ? 'A video is on the page.' : 'No video yet.'}</span></div>
-          </form>
-        );
-      })}</div>
+      <h2 className="mb-1 text-lg font-semibold">Your win-back video for {side === 'dental' ? 'dentists' : 'every other business'}</h2>
+      <p className="mb-4 max-w-3xl text-sm text-muted-foreground">{side === 'dental' ? 'Practices that don’t' : 'Owners who don’t'} fit a Growth Call get three free messages to send. Film yourself going through them, put the video on YouTube (unlisted is fine), and paste its link here. It shows on the page at once. Until then, the page says nothing about a video.</p>
+      <form className="max-w-xl" onSubmit={(e) => { e.preventDefault(); void act('settings', { [key]: typed.trim() }); }}>
+        <label className="text-sm font-medium">The link<Input inputMode="url" className="mt-1 font-normal" placeholder="Your YouTube link" value={typed} onChange={(e) => setTyped(e.target.value)} /></label>
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-sm"><Button size="sm" variant="outline" disabled={typed.trim() === saved}>{saved && !typed.trim() ? 'Take it off the page' : 'Save'}</Button><a href={path} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline">Open the page</a><span className="text-muted-foreground">{saved ? 'A video is on the page.' : 'No video yet.'}</span></div>
+      </form>
     </CardContent></Card>
   );
 }
 
-export function LeadSettings({ data, act }: { data: Loaded; act: Act }) {
+export function LeadSettings({ data, act, side }: { data: Loaded; act: Act; side: Pathway }) {
   const { settings, ready } = data;
   const [alertTo, setAlertTo] = useState(settings.alertTo);
   const [sure, setSure] = useState(false);
@@ -73,6 +68,9 @@ export function LeadSettings({ data, act }: { data: Loaded; act: Act }) {
   const row = (ok: boolean, name: string, text: string) => <li className="flex gap-3">{ok ? <Check className="mt-0.5 h-5 w-5 shrink-0 text-primary" /> : <CircleDashed className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />}<span><span className="font-medium">{name}:</span> {text}</span></li>;
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      <h2 className="text-sm font-semibold text-muted-foreground lg:col-span-2">Only for {SIDE_NAMES[side].toLowerCase()}</h2>
+      <SideSettings data={data} act={act} side={side} />
+      <h2 className="mt-4 text-sm font-semibold text-muted-foreground lg:col-span-2">The same for both sides</h2>
       <Card><CardContent className="pt-6">
         <h2 className="mb-1 text-lg font-semibold">Sending</h2>
         <p className="mb-4 text-sm text-muted-foreground">One switch for every email the lead system sends. The result emails from your free tools have their own.</p>
@@ -92,7 +90,7 @@ export function LeadSettings({ data, act }: { data: Loaded; act: Act }) {
       <Card><CardContent className="space-y-6 pt-6">
         <div>
           <h2 className="mb-1 text-lg font-semibold">The seven questions</h2>
-          <p className="mb-3 text-sm text-muted-foreground">They show after a free result. Your lawyer has approved the Privacy Policy words that go with them, and those words are on the website.</p>
+          <p className="mb-3 text-sm text-muted-foreground">They show after a free result. The Privacy Policy on your website explains them.</p>
           <Button variant={settings.questions ? 'outline' : 'default'} onClick={() => void act('settings', { questions: !settings.questions })}>{settings.questions ? 'Turn the questions off' : 'Turn the questions on'}</Button>
           <span className="ml-3 text-sm">{settings.questions ? 'They are on.' : 'They are off.'}</span>
         </div>
@@ -116,25 +114,24 @@ export function LeadSettings({ data, act }: { data: Loaded; act: Act }) {
         </div>
       </CardContent></Card>
 
-      <WinBackVideos data={data} act={act} />
       <SalesSettings data={data} act={act} />
     </div>
   );
 }
 
-export function LeadEmails({ act, sending }: { act: Act; sending: string }) {
-  const groups = useMemo(() => { const map = new Map<string, ReturnType<typeof samples>>(); for (const s of samples()) map.set(s.group, [...(map.get(s.group) ?? []), s]); return [...map]; }, []);
+export function LeadEmails({ act, sending, side }: { act: Act; sending: string; side: Pathway }) {
+  const groups = useMemo(() => { const map = new Map<string, ReturnType<typeof samplesFor>>(); for (const s of samplesFor(side)) map.set(s.group, [...(map.get(s.group) ?? []), s]); return [...map]; }, [side]);
   const [told, setTold] = useState('');
   return (
     <div className="space-y-6">
-      <p className="max-w-2xl text-muted-foreground">Every email the website can send by itself. {sending === 'off' ? 'Turn on test mode in Settings to send any of them to yourself.' : 'You can send any of them to yourself.'}</p>
+      <p className="max-w-2xl text-muted-foreground">Every email the website can send by itself to {side === 'dental' ? 'a dental practice' : 'every other business'}, in the words they get. {sending === 'off' ? 'Turn on test mode in Settings to send any of them to yourself.' : 'You can send any of them to yourself.'}</p>
       {groups.map(([group, list]) => (
         <Card key={group}><CardContent className="pt-6"><h2 className="mb-3 text-lg font-semibold">{group}</h2>
           <div className="divide-y">{list.map((s) => (
             <details key={s.key} className="py-3"><summary className="cursor-pointer"><span className="font-medium">{s.name}</span> <span className="text-muted-foreground">{s.mail.subject}</span></summary>
               <div className="mt-3 max-w-2xl rounded-lg bg-muted/50 p-4 text-sm"><p className="mb-3">Hi Amina,</p>
                 {s.mail.body.split(/\n{2,}/).map((p, i) => <p key={i} className="mb-3">{p.split(/(\*\*.+?\*\*|\[[^\]]+\]\([^)]+\))/).map((x, j) => (x.startsWith('**') ? <strong key={j}>{x.slice(2, -2)}</strong> : /^\[.+\]\(/.test(x) ? <span key={j} className="font-medium text-primary underline">{x.slice(1, x.indexOf(']('))}</span> : x))}</p>)}<p>Ismail</p></div>
-              {sending !== 'off' && <Button size="sm" variant="outline" className="mt-3" onClick={async () => { const r = await act('sample', { key: s.key }); if (r) setTold(s.key); }}>{told === s.key ? 'Sent to you' : 'Send it to me'}</Button>}
+              {sending !== 'off' && <Button size="sm" variant="outline" className="mt-3" onClick={async () => { const r = await act('sample', { key: s.key, side }); if (r) setTold(s.key); }}>{told === s.key ? 'Sent to you' : 'Send it to me'}</Button>}
             </details>
           ))}</div></CardContent></Card>
       ))}

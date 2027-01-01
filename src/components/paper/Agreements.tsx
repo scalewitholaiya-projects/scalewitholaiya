@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import type { Choice } from '@/content/agreements';
+import type { Pathway } from '@/content/pathways';
 import { exampleView, templateParts, type Example } from '@/lib/leads/paper-samples';
 import { cn } from '@/lib/utils';
 import { PaperSheet, type Shown } from './PaperSheet';
@@ -50,16 +51,16 @@ const KINDS: [Example, string, string, string][] = [
   ['general', 'Every other business', 'A template, and you switch off what a client doesn’t need', 'It speaks about customers. Choose the parts on each client’s card, before you send it. You can add your own words there too.'],
   ['free', 'The free audit', 'A short one, for your first dental practices', 'Their audit is free, for an honest review and their results as numbers. They see every word before it’s published, and a patient is never shown.'],
 ];
-/** Every agreement in one place, to read before any client gets one. */
-export function Agreements() {
+/** The agreements for one side, to read before any client gets one. */
+export function Agreements({ side }: { side: Pathway }) {
   const [see, setSee] = useState<Example | null>(null), [cut, setCut] = useState<string[]>([]);
   return (
     <div className="grid gap-6">
-      <div className="grid gap-4 lg:grid-cols-3">{KINDS.map(([key, name, line, words]) => <Card key={key}><CardContent className="flex h-full flex-col pt-6">
+      <div className="grid gap-4 lg:grid-cols-2">{KINDS.filter(([k]) => (k === 'general') === (side === 'general')).map(([key, name, line, words]) => <Card key={key}><CardContent className="flex h-full flex-col pt-6">
         <p className="text-sm text-muted-foreground">{name}</p><h2 className="mt-1 text-lg font-semibold leading-snug">{line}</h2><p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{words}</p>
         <Button size="sm" variant="outline" className="mt-5 self-start" onClick={() => setSee(key)}><Eye className="mr-1.5 h-4 w-4" />Read it</Button></CardContent></Card>)}</div>
-      <Card><CardContent className="pt-6"><h2 className="text-lg font-semibold">Try the template</h2><p className="mb-5 mt-1 text-sm text-muted-foreground">Switch parts off and read it again. This is a made-up client, so nothing here changes a real one.</p><Parts parts={templateParts(cut)} onCut={setCut} />
-        <Button size="sm" className="mt-5" onClick={() => setSee('general')}><Eye className="mr-1.5 h-4 w-4" />Read it like this</Button></CardContent></Card>
+      {side === 'general' && <Card><CardContent className="pt-6"><h2 className="text-lg font-semibold">Try the template</h2><p className="mb-5 mt-1 text-sm text-muted-foreground">Switch parts off and read it again. This is a made-up client, so nothing here changes a real one.</p><Parts parts={templateParts(cut)} onCut={setCut} />
+        <Button size="sm" className="mt-5" onClick={() => setSee('general')}><Eye className="mr-1.5 h-4 w-4" />Read it like this</Button></CardContent></Card>}
       <Dialog open={Boolean(see)} onOpenChange={(o) => { if (!o) setSee(null); }}><DialogContent className="max-h-[94vh] max-w-[900px] overflow-y-auto border-0 bg-[#EFE9DB] p-0 sm:p-6 [&>button]:z-10 [&>button]:text-[#FAF8F3] sm:[&>button]:right-9 sm:[&>button]:top-9">
         <DialogTitle className="sr-only">The agreement</DialogTitle><DialogDescription className="sr-only">With a made-up client</DialogDescription>{see && <PaperSheet view={exampleView(see, see === 'general' ? cut : undefined) as Shown} />}</DialogContent></Dialog>
     </div>

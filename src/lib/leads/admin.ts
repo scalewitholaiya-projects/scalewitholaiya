@@ -19,7 +19,7 @@ import { lookAt, savePage } from './watch.ts';
 import { DEAL_ACTIONS, Refused, dealStep, wroteBack, wroteTo } from './deal.ts';
 import { checkPayments, officialRate, paymentsReady, testKey } from './pay.ts';
 import { callMissed, dailyRun, holdReminders, stopAll, takeBackAllReminders } from './run.ts';
-import { samples } from './samples.ts';
+import { samples, samplesFor } from './samples.ts';
 import { BUSINESS_ACTIONS, businessStep } from './business.ts';
 import { cardsOf, linkOf, prospectAnswered, prospectsOf, storyOf } from './prospects.ts';
 import { isPlace } from '../../content/business.ts';
@@ -256,6 +256,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     const fill = (lead: Lead) => {
       lead.business = { name: p.name, ...(p.trade && { sector: p.trade }), ...(site && { website: site }), ...lead.business };
       if (b.talk) lead.contact = 'talk';
+      if (!lead.pathway && p.path) { lead.pathway = p.path; log(lead, 'change', `From your ${p.path === 'dental' ? 'dental' : 'other'} prospects, so the pathway is ${PATHWAYS[p.path]}`); }
       if ((p.met?.how ?? p.reach) === 'intro' && p.by) lead.sentBy ??= { name: p.by, kind: 'friend' };
       if (text(b.said, 1000)) log(lead, 'reply', `They said: ${text(b.said, 1000)}`);
       log(lead, 'note', storyOf(p));
@@ -263,7 +264,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     };
     let lead: Lead;
     if (known) lead = need(await changeLead(known.id, fill));
-    else { lead = blankLead({ name, email, phone }, 'Found by you'); log(lead, 'change', 'You added this card'); fill(lead); await addLead(lead); }
+    else { lead = blankLead({ name, email, phone }, (p.met?.how ?? p.reach) === 'event' ? 'Event' : p.path && (p.met?.how ?? p.reach) === 'intro' ? 'Referral' : p.path === 'dental' ? 'Cold outreach' : p.path ? 'Warm outreach' : 'Found by you'); log(lead, 'change', 'You added this card'); fill(lead); await addLead(lead); }
     // The card is safe first. If this last part fails, pressing again finds the same card.
     const { stopKey: _, ...card } = lead;
     return { card, docs: { prospects: await changeBusiness('prospects', prospectAnswered(p.id)) } };
@@ -332,12 +333,12 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
 
   /** Sends one of the emails to Ismail, so he can read it in his own inbox. */
   async sample(b) {
-    const found = samples().find((s) => s.key === b.key);
+    const found = (isPathway(b.side) ? samplesFor(b.side) : samples()).find((s) => s.key === b.key);
     if (!found) throw new Refused('That email was not found.');
     const settings = await getSettings();
     if (settings.sending === 'off') throw new Refused('Turn on test mode first. While sending is off, nothing leaves the website.');
     const lead = { ...blankLead({ name: 'Amina (made up)', email: settings.alertTo }, 'Sample'), id: randomUUID() };
-    const id = await deliver({ ...settings, sending: 'test' }, { lead, mail: found.mail, key: `sample-${b.key}-${Date.now()}`, marketing: found.key.startsWith('series') || found.key === 'quiet' });
+    const id = await deliver({ ...settings, sending: 'test' }, { lead, mail: found.mail, key: `sample-${isPathway(b.side) ? `${b.side}-` : ''}${b.key}-${Date.now()}`, marketing: found.key.startsWith('series') || found.key === 'quiet' });
     if (!id) throw new Refused('The email service did not accept it.');
     return { to: settings.alertTo };
   },

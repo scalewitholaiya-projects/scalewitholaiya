@@ -10,7 +10,7 @@ import { caresOf, stateOf } from './care-plan.ts';
 import { add, mondayOf, nextMonth, weekdayOf } from './days.ts';
 import { Refused, counts, isDay, monthOf as salesIn, money, priceOf, saleName } from './deal.ts';
 import { incomeOf } from './income.ts';
-import type { Pathway } from '../../content/pathways.ts';
+import { BOTH, ON_SIDE, SIDE_NAMES, isPathway, type Pathway } from '../../content/pathways.ts';
 import { wordsFor } from './check.ts';
 import { pathOf } from './pathway.ts';
 import { isSale, sidesOf, type Side } from './sides.ts';
@@ -18,7 +18,7 @@ import { HEADLINES, check, type Headline } from '../../../tools/free-tools/src/l
 import { DAY, lagosDay } from './score.ts';
 import { TOOL_NAMES, type Lead, type Money, type OneSale, type Payment, type Tool } from './types.ts';
 import { CONTENT_ACTIONS, contentOf, toTakeDown, type Content } from './content-plan.ts';
-import { PROSPECT_ACTIONS, dueProspects, prospectsOf, type Prospects } from './prospects.ts';
+import { PROSPECT_ACTIONS, dueProspects, prospectSums, prospectsOf, unsortedProspects, type Prospects } from './prospects.ts';
 import { WAY_ACTIONS, reviewWeek, waysOf, type Ways } from './ways.ts';
 import { nameOf, planOfWork, projectsOf } from './work-plan.ts';
 
@@ -28,7 +28,7 @@ export { mondayOf, nextMonth };
 
 /** Time spent. "card" and "sale" say which client's work it was, and "work" says what else it was. */
 export interface Hour { id: string; on: string; min: number; card?: string; sale?: number; work?: WorkKey; what?: string }
-export interface Cost { id: string; what: string; amount: number; cur: Money; kind: CostKind; every: Every; from: string; /** The last day it still counts, for one that was stopped. */ until?: string; /** For an advert. */ place?: Place; /** The most an AI tool may cost in a month. */ limit?: number }
+export interface Cost { id: string; what: string; amount: number; cur: Money; kind: CostKind; every: Every; from: string; /** The last day it still counts, for one that was stopped. */ until?: string; /** For an advert. */ place?: Place; /** For an advert or an event: which side it was meant to win. */ side?: Pathway; /** The most an AI tool may cost in a month. */ limit?: number }
 export interface Job { /** The day the work was finished, for work without a project page. */ done?: string; /** His own guess for this job. */ hours?: number }
 export interface Records {
   hours: Hour[]; costs: Cost[]; jobs: Record<string, Job>;
@@ -90,7 +90,7 @@ export const BUSINESS_ACTIONS: Record<string, (b: Body, now: number) => Step> = 
     if (!isDay(b.from)) throw new Refused('Please choose the day.');
     if (every === 'once' && b.from > lagosDay(now)) throw new Refused('That day has not come yet. Add it once you’ve paid.');
     const limit = kind === 'ai' && b.limit ? number(b.limit, 1e9, 'Please check the limit.') : 0;
-    const c: Cost = { id: randomUUID(), what, amount: cur === 'NGN' ? Math.round(amount) : cents(amount), cur, kind, every, from: b.from, ...(kind === 'winning' && isPlace(b.place) && { place: b.place }), ...(limit > 0 && { limit }) };
+    const c: Cost = { id: randomUUID(), what, amount: cur === 'NGN' ? Math.round(amount) : cents(amount), cur, kind, every, from: b.from, ...(kind === 'winning' && isPlace(b.place) && { place: b.place }), ...(kind === 'winning' && isPathway(b.side) && { side: b.side }), ...(limit > 0 && { limit }) };
     return { doc: 'costs', change: (d) => { if (list(d).length >= 3000) throw new Refused('The list of costs is full.'); list(d).push(c); } };
   },
   /** A tool he cancelled. What it cost before that day stays. */
@@ -215,7 +215,7 @@ export function potsOf(earned: Sum, shares: Ways['shares']): { key: Pot; name: s
 export interface Sum { usd: number; ngn: number }
 /** Both currencies in dollars, for a stage or an aim only. Without a rate there is no such number. */
 export const about = (s: Sum, rate?: number): number | undefined => (!s.ngn ? s.usd : rate ? cents(s.usd + s.ngn / rate) : undefined);
-export interface Offer { service: string; name: string; jobs: number; hours: number; hour?: number }
+export interface Offer { service: string; name: string; path?: Pathway; jobs: number; hours: number; hour?: number }
 export interface PlaceLine { place?: Place; name: string; views?: number; taps?: number; leads: number; hot: number; calls: number; won: number; spent: Sum }
 export interface Need { text: string; go: string; label: string }
 export interface Numbers {
@@ -223,6 +223,7 @@ export interface Numbers {
   received: Sum & { count: number; back: Sum }; unearned: Sum; /** What he may use, in this month. */ earned: Sum; spent: Sum; kept: Sum; keptAbout?: number; gotAbout?: number;
   before: { month: string; received: Sum; kept: Sum }[];
   repeats: Sum & { clients: number; ending: number; paused: number };
+  /** The same six months, for each side by itself. */ sideMonths: Record<Pathway, { month: string; received: Sum }[]>;
   /** The two pathways, and whatever has none yet. */ sides: Side[];
   leads: { count: number; hot: number }; places: PlaceLine[]; known: number;
   calls: number; proposals: number; won: number; year: { calls: number; won: number };
@@ -238,15 +239,17 @@ const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? on
 const inMonth = (at: string | undefined, month: string) => Boolean(at) && lagosDay(at!).startsWith(month);
 const shortDay = (d: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
 
-export function placesIn(leads: Lead[], r: Records, inside: (day: string) => boolean, weeks: (monday: string) => boolean, spentIn: (c: Cost) => number): PlaceLine[] {
+/** All together, or one side by itself. A link counts for a side when its page belongs to one. Views come from content, which brings every other business, so the dental side has none. */
+export function placesIn(everyone: Lead[], r: Records, inside: (day: string) => boolean, weeks: (monday: string) => boolean, spentIn: (c: Cost) => number, side?: Pathway): PlaceLine[] {
+  const leads = side ? everyone.filter((l) => l.pathway === side) : everyone, mark = side ? `${side}_` : '';
   const make = (place?: Place): PlaceLine => {
     const from = leads.filter((l) => placeOf(l) === place && !l.imported), here = (at?: string) => Boolean(at) && inside(lagosDay(at!));
-    const total = (map: Records['views']) => { const list = Object.entries(map).filter(([w, v]) => weeks(w) && place && v[place] !== undefined); return list.length ? list.reduce((n, [, v]) => n + v[place!]!, 0) : undefined; };
+    const total = (map: Records['views'], start = '') => { const key = `${start}${place}` as Place, list = Object.entries(map).filter(([w, v]) => weeks(w) && place && v[key] !== undefined); return list.length ? list.reduce((n, [, v]) => n + v[key]!, 0) : undefined; };
     const fresh = from.filter((l) => here(l.createdAt));
     return {
-      ...(place && { place }), name: place ? PLACES[place] : 'Not known', views: total(r.views), taps: total(r.taps), leads: fresh.length, hot: fresh.filter((l) => l.hotAt || l.group === 'hot').length,
+      ...(place && { place }), name: place ? PLACES[place] : 'Not known', views: side === 'dental' ? undefined : total(r.views), taps: total(r.taps, mark), leads: fresh.length, hot: fresh.filter((l) => l.hotAt || l.group === 'hot').length,
       calls: from.reduce((n, l) => n + l.history.filter((h) => h.kind === 'call' && h.text === 'The Growth Call took place' && here(h.at)).length, 0), won: from.flatMap(salesOf).filter((s) => isSale(s) && here(s.wonAt)).length,
-      spent: both((cur) => cents(r.costs.filter((c) => place && c.place === place && c.cur === cur).reduce((n, c) => n + spentIn(c), 0))),
+      spent: both((cur) => cents(r.costs.filter((c) => place && c.place === place && c.cur === cur && (!side || c.side === side)).reduce((n, c) => n + spentIn(c), 0))),
     };
   };
   const lines = [...(Object.keys(PLACES) as Place[]).map(make), make()];
@@ -315,19 +318,23 @@ export function numbersOf(leads: Lead[], r: Records, o: { month?: string; now?: 
   const paidBy = (l: Lead, inside: (d: string) => boolean = () => true) => both((cur) => cents((l.deal?.payments ?? []).filter((p) => counts(p) && p.currency === cur && inside(lagosDay(p.paid!.at))).reduce((n, p) => n + p.paid!.amount, 0)));
   const clients = leads.filter((l) => l.deal?.payments.some(counts)), each = clients.map((l) => about(paidBy(l), rate)), first = (l: Lead) => (l.deal?.payments ?? []).filter(counts).map((p) => lagosDay(p.paid!.at)).sort()[0];
 
-  // The same work has its own name for each pathway, so each has its own line.
-  const sold = (j: OpenJob) => nameFor(j.sale.service, pathOf(j.lead, j.sale)) || j.sale.service!;
-  const offers = [...new Set(jobs.filter((j) => j.done && j.spent && j.sale.service !== 'audit-free').map(sold))].map((name): Offer => {
-    const done = jobs.filter((j) => sold(j) === name && j.done && j.spent), service = done[0].sale.service!, hours = cents(done.reduce((n, j) => n + j.spent, 0));
+  // The same work is sold on both sides, so each side has its own line.
+  const sold = (j: OpenJob) => `${pathOf(j.lead, j.sale) ?? ''}|${nameFor(j.sale.service, pathOf(j.lead, j.sale)) || j.sale.service!}`;
+  const offers = [...new Set(jobs.filter((j) => j.done && j.spent && j.sale.service !== 'audit-free').map(sold))].map((key): Offer => {
+    const [side, name] = key.split('|'), done = jobs.filter((j) => sold(j) === key && j.done && j.spent), service = done[0].sale.service!, hours = cents(done.reduce((n, j) => n + j.spent, 0));
     const sum = done.reduce((s, j) => plus(s, both((cur) => paidFor(j.lead, j.sale.sale).filter((p) => p.currency === cur).reduce((n, p) => n + p.paid!.amount, 0))), { usd: 0, ngn: 0 }), all = about(sum, rate);
-    return { service, name, jobs: done.length, hours, ...(all !== undefined && hours > 0 && { hour: cents(all / hours) }) };
+    return { service, name, ...(isPathway(side) && { path: side }), jobs: done.length, hours, ...(all !== undefined && hours > 0 && { hour: cents(all / hours) }) };
   }).sort((a, b) => (b.hour ?? 0) - (a.hour ?? 0));
 
   const ai = (c: Cost) => c.kind === 'ai';
+  const bySide = Object.fromEntries(BOTH.map((p) => [p, { USD: incomeOf(leads, 'USD', now, 18, p), NGN: incomeOf(leads, 'NGN', now, 18, p) }])) as Record<Pathway, Record<Money, ReturnType<typeof incomeOf>>>;
+  const everyOf = (path?: Pathway): Sum => both((cur) => income[cur].sides.find((s) => s.path === path)?.monthly ?? 0), lastDay = `${nextMonth(month, 1)}-01`;
+  const metBy = (path?: Pathway) => { if (path) return prospectSums(r.prospects, `${month}-01`, lastDay, path); const all = prospectSums(r.prospects, `${month}-01`, lastDay), known = BOTH.map((p) => prospectSums(r.prospects, `${month}-01`, lastDay, p)); return { met: all.met - known.reduce((n, x) => n + x.met, 0), answered: all.answered - known.reduce((n, x) => n + x.answered, 0) }; };
   const result: Numbers = {
     month, over: month < this_, received: { ...got, count: payments.length, back: sent(month) }, unearned: both((cur) => unearned(leads, r, cur, now)), earned: earnedIn(got, leads, r, month, now), spent: out, kept: keep, keptAbout: about(keep, rate), gotAbout: about(got, rate), before: months,
     repeats: { ...repeats, clients: income.USD.repeats.filter((x) => !x.until).length + income.NGN.repeats.filter((x) => !x.until).length, ending: income.USD.repeats.filter((x) => x.until).length + income.NGN.repeats.filter((x) => x.until).length, paused: income.USD.paused.length + income.NGN.paused.length },
-    sides: sidesOf(leads, (d) => d.startsWith(month)), leads: { count: fresh.length, hot: fresh.filter((l) => l.hotAt || l.group === 'hot').length }, places, known: fresh.filter((l) => placeOf(l)).length,
+    sideMonths: Object.fromEntries(BOTH.map((p) => [p, months.map(({ month: m }) => ({ month: m, received: both((cur) => { const x = bySide[p][cur].months.find((y) => y.month === m); return x ? cents(x.care + x.other - x.back) : 0; }) }))])) as Numbers['sideMonths'],
+    sides: sidesOf(leads, (d) => d.startsWith(month)).map((s) => ({ ...s, every: everyOf(s.path), ...metBy(s.path) })), leads: { count: fresh.length, hot: fresh.filter((l) => l.hotAt || l.group === 'hot').length }, places, known: fresh.filter((l) => placeOf(l)).length,
     calls: sales.held, proposals: sales.proposals, won: sales.won, year, room,
     hours: { client: mine.filter((h) => h.card).reduce((n, h) => n + h.min, 0), work: Object.fromEntries((Object.keys(WORK) as WorkKey[]).map((k) => [k, mine.filter((h) => h.work === k).reduce((n, h) => n + h.min, 0)])) as Record<WorkKey, number> },
     retention: { on: started.length - stopped.length, stopped: stopped.length, why: stopped.map((c) => c.care.stop!.why).filter((w): w is NonNullable<typeof w> => Boolean(w)) },
@@ -337,8 +344,9 @@ export function numbersOf(leads: Lead[], r: Records, o: { month?: string; now?: 
   };
 
   // ---------- what needs him this week. Always about today, whichever month is shown ----------
-  const base = '/admin-olaiya', need = (text: string, go: string, label: string) => { result.needs.push({ text, go: `${base}/${go}`, label }); }, late = income.USD.waiting.late + income.NGN.waiting.late;
-  if (late) need(`${count(late, 'invoice is', 'invoices are')} late: ${[income.USD.waiting.lateSum && money(income.USD.waiting.lateSum, 'USD'), income.NGN.waiting.lateSum && money(income.NGN.waiting.lateSum, 'NGN')].filter(Boolean).join(' and ')}. Send the reminder.`, 'invoices', 'Open invoices');
+  const base = '/admin-olaiya', need = (text: string, go: string, label: string) => { result.needs.push({ text, go: `${base}/${go}`, label }); };
+  const late = (x: Record<Money, ReturnType<typeof incomeOf>>) => ({ n: x.USD.waiting.late + x.NGN.waiting.late, sum: [x.USD.waiting.lateSum && money(x.USD.waiting.lateSum, 'USD'), x.NGN.waiting.lateSum && money(x.NGN.waiting.lateSum, 'NGN')].filter(Boolean).join(' and ') });
+  for (const p of [...BOTH, 'none'] as const) { const x = late(p === 'none' ? { USD: incomeOf(leads, 'USD', now, 1, p), NGN: incomeOf(leads, 'NGN', now, 1, p) } : bySide[p]); if (x.n) need(`${SIDE_NAMES[p]}: ${count(x.n, 'invoice is', 'invoices are')} late, ${x.sum}. Send the reminder.`, p === 'none' ? 'sort' : `invoices?side=${p}`, p === 'none' ? 'Sort them' : 'Open invoices'); }
   const age = r.copy && Math.floor((now - Date.parse(r.copy.at)) / DAY);
   if (age === undefined) need('There’s no full copy of your records yet. Make the first one today.', 'copy', 'Make a copy');
   else if (age >= AIMS.copyDays) need(`Your newest full copy is ${count(age, 'day')} old. Make a new one.`, 'copy', 'Make a copy');
@@ -352,10 +360,10 @@ export function numbersOf(leads: Lead[], r: Records, o: { month?: string; now?: 
   // Once he has done one review, a missed one shows from Friday until it's done or the next Friday comes.
   if (Object.keys(r.ways.reviews).length && !r.ways.reviews[reviewWeek(r.ways, now)]?.at && (day === 5 || day === 6 || day === 0 || reviewWeek(r.ways, now) === lastWeek)) need(day === 5 ? 'It’s Friday. Do your review, or the 20-minute one.' : 'Friday’s review isn’t done yet. The short one takes 20 minutes.', 'ways?tab=friday', 'Open the review');
   for (const f of toTakeDown(r.content.filmed)) need(f.by < today ? `Take ${f.name}’s interview down today. You promised it by ${shortDay(f.by)}.` : `${f.name} asked you to take their interview down. Do it by ${shortDay(f.by)}.`, 'content?tab=interviews', 'Open interviews');
-  const open = real.filter((l) => !l.pathway && l.stage !== 'stop' && lagosDay(l.createdAt) >= add(today, -30)).length;
-  if (open) need(`${count(open, 'new lead has', 'new leads have')} no pathway yet. Choose dental or every other business on each card.`, 'leads', 'Open leads');
-  const meet = dueProspects(r.prospects.list, now).length;
-  if (meet) need(`${count(meet, 'business is', 'businesses are')} due for a visit, an introduction or a look today.`, 'prospects', 'Open prospects');
+  const open = leads.filter((l) => !l.pathway && l.stage !== 'stop').length, found = unsortedProspects(r.prospects.list).length;
+  if (open || found) need(`${[open && count(open, 'person', 'people'), found && count(found, 'business', 'businesses')].filter(Boolean).join(' and ')} ${open + found === 1 ? 'isn’t' : 'aren’t'} on either side yet. Say dental, or every other business.`, 'sort', 'Sort them');
+  const meet = dueProspects(r.prospects.list, now);
+  for (const p of BOTH) { const n = meet.filter((x) => x.path === p).length; if (n) need(`${SIDE_NAMES[p]}: ${count(n, 'business is', 'businesses are')} due for a message, a visit or a look today.`, `prospects?side=${p}`, 'Open prospects'); }
   for (const d of r.ways.decisions) if (d.again && d.again <= today && !d.over) need(`You said you’d look at this again: ${d.chose}`, 'ways?tab=decisions', 'Open decisions');
   const done = [3, 2, 1].map((i) => nextMonth(this_, -i)).map((m) => about(kept(m), rate));
   if (done.every((x) => x !== undefined) && done[0]! > 0 && done[1]! < done[0]! && done[2]! < done[1]!) need('You kept less money two months in a row. Stop one tool first, then look at your prices.', 'hours?tab=costs', 'Open costs');

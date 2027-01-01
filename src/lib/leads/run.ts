@@ -1,14 +1,16 @@
 // Everything that happens to a lead card: a tool used, questions answered, a call booked, and the daily run.
+import { SIDE_NAMES } from '../../content/pathways.ts';
 import { dailyInvoices } from './billing.ts';
 import { dailyPapers } from './paperwork.ts';
 import { CONTACT_ASK, CONTACT_OPTIONS, TIPS_ASK, WHATSAPP_ASK, WORDING_VERSION, type Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { dayBefore, hourBefore, missed as missedMail, type CallWords } from '../../content/lead-emails.ts';
 import { PATHWAYS } from '../../content/pathways.ts';
 import { deliver, takeBack, tellIsmail, leaveNewsletter } from './email.ts';
-import { iso, log, morningList, move, refresh, summary, whenText } from './card.ts';
+import { iso, log, move, refresh, summary, whenText, type Section } from './card.ts';
+import { todayOf } from './today.ts';
 import { DAY, lagosDay, service, track } from './score.ts';
 import { recordsOf } from './business.ts';
-import { clearOld, dueProspects, prospectsOf, whatNext } from './prospects.ts';
+import { clearOld, prospectsOf } from './prospects.ts';
 import { fridayNote, isFriday, type Friday } from './friday.ts';
 import { checkPayments, officialRate, paymentsReady, unsettled } from './pay.ts';
 import { careNews } from './care-plan.ts';
@@ -148,7 +150,7 @@ async function tellReturned(lead: Lead, now: string, how: string): Promise<void>
   await tellIsmail(await getSettings(), `${lead.name} stopped your emails before, and now asks for help`, [
     `**${lead.name}** (${lead.email}) once stopped all emails. Someone has now ${how}.`, '',
     ...summary(lead).split('\n'), '', 'The website will not write to them. If you believe it is them, reply yourself and move the card out of Do not contact.',
-  ], `back-${lead.id}-${now}`);
+  ], `back-${lead.id}-${now}`, ['Open their card', `/admin-olaiya/leads?open=${lead.id}`]);
 }
 
 const pathLine = (lead: Lead) => `Pathway: ${lead.pathway ? PATHWAYS[lead.pathway] : 'not set yet. Choose it on the card, and your words for them follow'}`;
@@ -160,7 +162,7 @@ async function hotAlert(settings: Settings, lead: Lead): Promise<void> {
     `Email: ${lead.email || 'not given'}`,
     `WhatsApp: ${lead.phone ? `${lead.phone}${lead.may.whatsapp ? '' : ' (they did not agree to WhatsApp messages)'}` : 'not given'}`,
     '', 'A message you can copy is on the lead card.',
-  ], `hot-${lead.id}-${lead.hotAt}`);
+  ], `hot-${lead.id}-${lead.hotAt}`, ['Open their card', `/admin-olaiya/leads?open=${lead.id}`]);
 }
 
 // ---------- Growth Calls ----------
@@ -197,7 +199,7 @@ export async function callBooked(b: Booking): Promise<void> {
   await holdReminders(settings, lead.id);
   await tellIsmail(settings, `Growth Call booked: ${lead.name}`, [
     `**${lead.name}** booked a Growth Call for ${whenText(b.start)}.`, '', ...summary(lead).split('\n'), '', pathLine(lead), `Service to discuss: ${service(lead)}`,
-  ], `booked-${b.event.split('/').pop()}`);
+  ], `booked-${b.event.split('/').pop()}`, ['Open their card', `/admin-olaiya/leads?open=${lead.id}`]);
 }
 
 export async function callCancelled(email: string, event: string, moved: boolean): Promise<void> {
@@ -320,11 +322,11 @@ async function fridayPart(settings: Settings, now: number): Promise<Friday | und
   return fridayNote(leads, recordsOf(docs), now, rate?.value);
 }
 
-/** Clears the businesses that never answered, and gives the ones he planned to meet today. */
+/** Clears the businesses that never answered, and gives the ones that stay. */
 async function dailyProspects(now: number) {
   let { list } = prospectsOf((await businessDocs()).prospects);
   if (clearOld({ list: [...list] }, now)) list = prospectsOf(await changeBusiness('prospects', (d) => { clearOld(d, now); })).list;
-  return dueProspects(list, now).map((p) => ({ id: '', name: p.name, text: whatNext(p) }));
+  return list;
 }
 
 export async function dailyRun(now = Date.now()): Promise<Report> {
@@ -384,22 +386,29 @@ export async function dailyRun(now = Date.now()): Promise<Report> {
     list.push(lead);
   }
 
-  const papers = await dailyPapers(list, now).catch((error) => { console.error('Papers: the daily check failed', error instanceof Error ? error.message : 'error'); return { sent: 0, look: ['The papers check: it didn’t finish today. Open your papers to see what is waiting'] }; });
-  const bills = await dailyInvoices(list, now).catch((error) => { console.error('Invoices: the daily check failed', error instanceof Error ? error.message : 'error'); return { sent: 0, look: ['The invoice check: it didn’t finish today. Open your invoices to see what is waiting'] }; });
-  const morning = morningList(list, now);
-  if (bills.look.length) morning.push({ title: 'Invoices to look at', items: bills.look.map((l) => { const [name, ...rest] = l.split(': '); return { id: '', name, text: rest.join(': ') || 'look at your invoices' }; }) });
-  if (papers.look.length) morning.push({ title: 'Proposals and agreements to look at', items: papers.look.map((l) => { const [name, ...rest] = l.split(': '); return { id: '', name, text: rest.join(': ') }; }) });
+  // Each side has its own part of the email. What needs the whole list is done once, and the rest side by side.
+  const meet = await dailyProspects(now).catch((error) => { console.error('Prospects: the daily look failed', error instanceof Error ? error.message : 'error'); return []; });
+  const papers = { sent: 0 }, bills = { sent: 0 }, parts: { name: string; sections: Section[] }[] = [], split = (look: string[], other: string) => look.map((l) => { const [name, ...rest] = l.split(': '); return { id: '', name, text: rest.join(': ') || other }; });
+  const sides = todayOf(list, meet, now), on = (side: (typeof sides)[number]) => (l: Lead) => (l.pathway ?? 'none') === side.key, more = new Map<string, [string, Section['items']][]>();
+  for (const side of sides) {
+    const mine = list.filter(on(side));
+    const paper = await dailyPapers(mine, now).catch((error) => { console.error('Papers: the daily check failed', error instanceof Error ? error.message : 'error'); return { sent: 0, look: ['The papers check: it didn’t finish today. Open your papers to see what is waiting'] }; });
+    const bill = await dailyInvoices(mine, now).catch((error) => { console.error('Invoices: the daily check failed', error instanceof Error ? error.message : 'error'); return { sent: 0, look: ['The invoice check: it didn’t finish today. Open your invoices to see what is waiting'] }; });
+    papers.sent += paper.sent; bills.sent += bill.sent;
+    more.set(side.key, [['Invoices to look at', split(bill.look, 'look at your invoices')], ['Proposals and agreements to look at', split(paper.look, '')]]);
+  }
   if (settings.sales) {
-    const { leads: newest, fell } = await dailyPages(await Promise.all(list.map(async (l) => (l.deal?.signedAt || l.deal?.past.length ? await getLead(l.id) ?? l : l))), now), items = projectLooks(newest, now), care = careNews(newest, now), after = resultNews(newest, now);
+    const { leads: newest, fell } = await dailyPages(await Promise.all(list.map(async (l) => (l.deal?.signedAt || l.deal?.past.length ? await getLead(l.id) ?? l : l))), now);
     // Trouble with a client's page gets an email of its own, on the first morning only. After that it stays on the list below.
     if (fell.length) await tellIsmail(settings, fell.length === 1 ? `A client’s page has a problem: ${fell[0].name}` : `${fell.length} clients’ pages have a problem`, ['This morning’s check found this. It tried each page twice.', '', ...fell.map((f) => `**${f.name}:** ${f.why}. ${f.url}`), '', 'Open the page yourself first. If it’s broken, start the fix today and tell them you’re on it.'], `pages-${lagosDay(now)}`, ['Open Monthly Care', '/admin-olaiya/care']);
-    if (items.length) morning.push({ title: 'Projects to look at', items });
-    if (care.length) morning.push({ title: 'Monthly Care to look at', items: care });
-    if (after.length) morning.push({ title: 'After the work', items: after });
+    for (const side of sides) { const mine = newest.filter(on(side)); more.get(side.key)!.push(['Projects to look at', projectLooks(mine, now)], ['Monthly Care to look at', careNews(mine, now)], ['After the work', resultNews(mine, now)]); }
   }
-  const meet = await dailyProspects(now).catch((error) => { console.error('Prospects: the daily look failed', error instanceof Error ? error.message : 'error'); return []; });
-  if (meet.length) morning.push({ title: 'New businesses to meet', items: meet });
-  const rows = morning.flatMap((s) => [`**${s.title}**`, ...s.items.map((i) => `${i.name}: ${i.text}`), '']);
+  for (const side of sides) {
+    const sections = [...side.people, ...[...more.get(side.key)!, ['New businesses to contact', side.meet] as [string, Section['items']]].filter(([, items]) => items.length).map(([title, items]) => ({ title, items }))];
+    if (sections.length) parts.push({ name: side.name, sections });
+  }
+  const things = (p: (typeof parts)[number]) => p.sections.reduce((n, s) => n + s.items.length, 0), all = parts.reduce((n, p) => n + things(p), 0);
+  const rows = parts.length ? [`**For today: ${all}.** ${parts.map((p) => `${p.name}: ${things(p)}`).join('. ')}.`, '', ...parts.flatMap((p) => [`**${p.name.toUpperCase()}**`, ...(p.name === SIDE_NAMES.none ? ['Choose their side under To Sort in your admin.'] : []), '', ...p.sections.flatMap((s) => [`**${s.title}**`, ...s.items.map((i) => `${i.name}: ${i.text}`), ''])])] : [];
   // On Fridays the email always comes, with the week's numbers on top. If they can't be worked out, he still gets his list.
   const friday = isFriday(now) ? await fridayPart(settings, now).catch((error) => { console.error('Friday numbers: not made today', error instanceof Error ? error.message : 'error'); return undefined; }) : undefined;
   if (friday) await tellIsmail(settings, friday.subject, [...friday.lines, ...rows], `friday-${lagosDay(now)}`, ['Open your numbers', '/admin-olaiya']);

@@ -4,6 +4,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { collection, doc, getDocs, orderBy, query, writeBatch, type Timestamp } from 'firebase/firestore';
 import { format } from 'date-fns';
 import { Download, Loader2, Trash2 } from 'lucide-react';
+import { SideBar } from '@/components/side/SideBar';
+import { useSide } from '@/components/side/useSide';
+import { useAsk } from '@/components/leads/useAsk';
+import { SIDE_NAMES, type Pathway } from '@/content/pathways';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -20,8 +24,13 @@ const when = (lead: Lead) => (lead.createdAt ? format(lead.createdAt.toDate(), '
 /** Quoted, and kept from running as a formula when opened in Excel or Sheets. */
 const cell = (value: string) => `"${(/^[=+\-@\t\r]/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
 
+/** Some tools belong to one side by themselves. For the others, the person's lead card says it. */
+const TOOL_SIDE: Record<string, Pathway> = { 'lost-patient-check': 'dental', 'lost-customer-check': 'general' };
+
 const FreeToolLeadsPage = () => {
-  const [leads, setLeads] = useState<Lead[]>([]);
+  const { ask } = useAsk(), [side] = useSide(), [cards, setCards] = useState<Record<string, Pathway | undefined>>({});
+  useEffect(() => { ask('load').then((d) => setCards(Object.fromEntries(d.leads.map((l: { email?: string; pathway?: Pathway }) => [l.email?.toLowerCase() ?? '', l.pathway])))).catch(() => undefined); }, [ask]);
+  const [all, setLeads] = useState<Lead[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [selected, setSelected] = useState<string[]>([]);
   const [tab, setTab] = useState('all');
@@ -39,15 +48,16 @@ const FreeToolLeadsPage = () => {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
+  const sideOf = (l: Lead) => cards[l.email.toLowerCase()] ?? TOOL_SIDE[l.tool], leads = all.filter((l) => sideOf(l) === side), loose = all.filter((l) => !sideOf(l));
   const shown = tab === 'all' ? leads : leads.filter((l) => l.tool === tab);
   const chosen = selected.length ? shown.filter((l) => selected.includes(l.id)) : shown;
-  const tabs = [{ id: 'all', title: 'All tools', count: leads.length }, ...freeTools.map((t) => ({ id: t.id, title: t.title, count: leads.filter((l) => l.tool === t.id).length }))];
+  const tabs = [{ id: 'all', title: 'All tools', count: leads.length }, ...freeTools.filter((t) => !TOOL_SIDE[t.id] || TOOL_SIDE[t.id] === side || leads.some((l) => l.tool === t.id)).map((t) => ({ id: t.id, title: t.title, count: leads.filter((l) => l.tool === t.id).length }))];
   const people = new Set(leads.map((l) => l.email.toLowerCase())).size;
 
   const exportCsv = () => {
     const rows = [['Name', 'Email', 'Free tool', 'Wants tips', 'Date'], ...chosen.map((l) => [l.name, l.email, toolName(l.tool), l.tips ? 'Yes' : 'No', when(l)])];
     const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' }));
-    Object.assign(document.createElement('a'), { href: url, download: `${tab === 'all' ? 'free-tools' : tab}-contacts.csv` }).click();
+    Object.assign(document.createElement('a'), { href: url, download: `${side === 'dental' ? 'dental' : 'other-business'}-${tab === 'all' ? 'free-tools' : tab}-contacts.csv` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   };
 
@@ -66,10 +76,11 @@ const FreeToolLeadsPage = () => {
 
   return (
     <div>
+      <SideBar loose={new Set(loose.map((l) => l.email.toLowerCase())).size} onChange={() => { setSelected([]); setTab('all'); }} />
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">Free Tools</h1>
-          <p className="mt-1 text-muted-foreground">{state === 'ready' ? `${people} ${people === 1 ? 'person has' : 'people have'} used your free tools. Each line is one tool they opened. To see which tool brings calls and sales, open Links and Views.` : 'People who used your free tools.'}</p>
+          <p className="mt-1 text-muted-foreground">{state === 'ready' ? `${people} ${people === 1 ? 'person has' : 'people have'} used your free tools, from ${SIDE_NAMES[side].toLowerCase()}. Each line is one tool they opened. To see which tool brings calls and sales, open Links and Views.` : 'People who used your free tools.'}</p>
         </div>
         <div className="flex gap-2">
           {selected.length > 0 && (

@@ -28,7 +28,7 @@ function desk() {
   const id = (name: string) => (docs.prospects.list as Prospect[]).find((p) => p.name === name)!.id;
   return { docs, press, id, one: (name: string) => (docs.prospects.list as Prospect[]).find((p) => p.name === name)! };
 }
-const school = { name: 'Bright Steps School', trade: 'School', area: 'Yaba', page: 'https://www.brightsteps.example/', saw: 'Admissions are open' };
+const school = { path: 'general', name: 'Bright Steps School', trade: 'School', area: 'Yaba', page: 'https://www.brightsteps.example/', saw: 'Admissions are open' };
 
 describe('the Prospects page', () => {
   test('a business goes from To check to Chosen to Contacted, with a date each time', () => {
@@ -36,7 +36,7 @@ describe('the Prospects page', () => {
     assert.deepEqual([d.one(school.name).stage, d.one(school.name).checked, d.one(school.name).next], ['check', '2027-01-05', undefined]);
     assert.throws(() => d.press('prospectChoose', { id: d.id(school.name), reach: 'visit' }), /Choose the day/);
     assert.throws(() => d.press('prospectChoose', { id: d.id(school.name), reach: 'visit', next: '2027-01-04' }), /Choose the day/);
-    for (const reach of ['whatsapp', 'email', undefined]) assert.throws(() => d.press('prospectChoose', { id: d.id(school.name), reach, next: '2027-01-06' }), /Choose how/);
+    for (const reach of ['whatsapp', undefined]) assert.throws(() => d.press('prospectChoose', { id: d.id(school.name), reach, next: '2027-01-06' }), /Choose how/);
     d.press('prospectChoose', { id: d.id(school.name), reach: 'intro', by: 'Femi Ade', next: '2027-01-06' });
     assert.equal(whatNext(d.one(school.name)), 'Ask Femi Ade for the introduction'); assert.equal(dueProspects(d.docs.prospects.list, NOW).length, 0); assert.equal(dueProspects(d.docs.prospects.list, at('2027-01-06')).length, 1);
     d.press('prospectMet', { id: d.id(school.name), how: 'intro' }, at('2027-01-06'));
@@ -51,7 +51,7 @@ describe('the Prospects page', () => {
   });
   test('a mistake can be taken back, and the count with it', () => {
     const d = desk(); d.press('prospectAdd', school); d.press('prospectMet', { id: d.id(school.name), how: 'visit', on: '2027-01-04' });
-    assert.deepEqual(d.docs.prospects.days, { '2027-01-04': { met: 1 } }); d.press('prospectBack', { id: d.id(school.name) });
+    assert.deepEqual(d.docs.prospects.days, { '2027-01-04': { met: 1, general_met: 1 } }); d.press('prospectBack', { id: d.id(school.name) });
     assert.deepEqual(d.docs.prospects.days, {}); assert.deepEqual([d.one(school.name).stage, d.one(school.name).met], ['chosen', undefined]);
     d.press('prospectBack', { id: d.id(school.name) }); assert.deepEqual([d.one(school.name).stage, d.one(school.name).next], ['check', undefined]);
   });
@@ -77,19 +77,19 @@ describe('the Prospects page', () => {
   });
   test('someone who asked to stop keeps only a name, and can’t be contacted or added again', () => {
     const d = desk(); d.press('prospectAdd', school); d.press('prospectStop', { id: d.id(school.name) });
-    assert.deepEqual(Object.keys(d.one(school.name)).sort(), ['checked', 'id', 'name', 'page', 'stage', 'touched']);
+    assert.deepEqual(Object.keys(d.one(school.name)).sort(), ['checked', 'id', 'name', 'page', 'path', 'stage', 'touched']);
     for (const [a, b] of [['prospectChoose', { reach: 'visit', next: '2027-01-06' }], ['prospectMet', { how: 'visit' }]] as const) assert.throws(() => d.press(a, { id: d.id(school.name), ...b }), /asked you to stop/);
     assert.throws(() => d.press('prospectAdd', { name: 'BRIGHT STEPS SCHOOL' }), /asked you to stop/); assert.equal(clearOld(structuredClone(d.docs.prospects), NOW + 400 * DAY), 0, 'and is never cleared');
   });
   test('a business with no answer is cleared after 90 days, and the counts stay', () => {
     const d = desk(); d.press('prospectAdd', school); d.press('prospectMet', { id: d.id(school.name), how: 'visit' });
-    assert.equal(clearOld(structuredClone(d.docs.prospects), NOW + 90 * DAY), 0); const doc = structuredClone(d.docs.prospects); assert.equal(clearOld(doc, NOW + 91 * DAY), 1); assert.deepEqual([doc.list, doc.days], [[], { '2027-01-05': { met: 1 } }]);
+    assert.equal(clearOld(structuredClone(d.docs.prospects), NOW + 90 * DAY), 0); const doc = structuredClone(d.docs.prospects); assert.equal(clearOld(doc, NOW + 91 * DAY), 1); assert.deepEqual([doc.list, doc.days], [[], { '2027-01-05': { met: 1, general_met: 1 } }]);
   });
   test('it shows in what needs him and in the Friday numbers', () => {
     const d = desk(), quiet = fridayNote([], recordsOf({}), at('2027-01-08', 7)).lines.join('\n'); assert.doesNotMatch(quiet, /New businesses/);
     d.press('prospectAdd', school); d.press('prospectMet', { id: d.id(school.name), how: 'visit' }); const r = recordsOf(d.docs);
     assert.match(fridayNote([], r, at('2027-01-08', 7)).lines.join('\n'), /New businesses: you contacted 1, and 0 answered/); assert.deepEqual(prospectSums(r.prospects, '2027-01-05', '2027-01-06'), { met: 1, answered: 0 }); assert.deepEqual(prospectSums(r.prospects, '2027-01-01', '2027-01-05'), { met: 0, answered: 0 });
-    assert.ok(!numbersOf([], r, { now: at('2027-01-08') }).needs.some((n) => n.go.endsWith('prospects'))); assert.ok(numbersOf([], r, { now: at('2027-01-12') }).needs.some((n) => n.go.endsWith('prospects') && /1 business is due/.test(n.text)));
+    assert.ok(!numbersOf([], r, { now: at('2027-01-08') }).needs.some((n) => n.go.includes('prospects'))); assert.ok(numbersOf([], r, { now: at('2027-01-12') }).needs.some((n) => n.go.includes('prospects') && /Every other business: 1 business is due/.test(n.text)));
   });
 });
 
@@ -102,7 +102,7 @@ describe('when someone answers', () => {
     const got = await act('prospectLead', { id, name: 'Ada Obi', phone: '0801 234 5678', said: 'Replies are slow', next }) as any;
     assert.equal(got.card.stopKey, undefined); assert.deepEqual(got.docs.prospects.list, []);
     const lead = (await getLead(got.card.id))!;
-    assert.deepEqual([lead.name, lead.phone, lead.business.name, lead.business.sector, lead.next?.what, lead.next?.own, placeOf(lead), lead.sentBy?.name, lead.contact], ['Ada Obi', '+2348012345678', school.name, 'School', 'Call them', true, 'found', 'Femi Ade', undefined]);
+    assert.deepEqual([lead.name, lead.phone, lead.business.name, lead.business.sector, lead.next?.what, lead.next?.own, placeOf(lead), lead.sentBy?.name, lead.contact], ['Ada Obi', '+2348012345678', school.name, 'School', 'Call them', true, 'friend', 'Femi Ade', undefined]);
     assert.deepEqual(lead.may, {}, 'nothing here is a yes to messages'); assert.ok(lead.history.some((h) => h.text.includes('Replies are slow'))); assert.ok(lead.history.some((h) => h.text.includes('From Prospects'))); assert.equal(world.sent.length, 0, 'nothing is sent');
     await assert.rejects(act('prospectAdd', { name: 'bright steps school' }), /under Leads already/); await assert.rejects(act('prospectLead', { id, name: 'Ada', phone: '08012345678', next }), /isn’t on the list/);
   });
@@ -125,7 +125,7 @@ describe('when someone answers', () => {
     await saveSettings({ sales: true, sending: 'on', alertTo: 'ismail@example.com' });
     const id = await add(); await act('prospectChoose', { id, reach: 'visit', next: '2999-01-01' }); const doc = (await act('numbers', {}) as any).docs.prospects.list[0]; assert.equal(doc.stage, 'chosen');
     const day = Date.now() + 100 * DAY; await act('prospectBack', { id }); await dailyRun(day); assert.equal((await act('numbers', {}) as any).docs.prospects.list.length, 0);
-    const two = await add(); await act('prospectMet', { id: two, how: 'visit' }); world.sent.length = 0; await dailyRun(Date.now() + 8 * DAY); assert.match(world.sent.map((m) => m.text).join('\n'), /New businesses to meet\nBright Steps School: See if they’ve answered/);
+    const two = await add(); await act('prospectMet', { id: two, how: 'visit' }); world.sent.length = 0; await dailyRun(Date.now() + 8 * DAY); assert.match(world.sent.map((m) => m.text).join('\n'), /EVERY OTHER BUSINESS\n\nNew businesses to contact\nBright Steps School: See if they’ve answered/);
   });
 });
 
@@ -138,12 +138,12 @@ describe('the lead card for someone he contacted first', () => {
     assert.ok(!needsDate(lead({ tools: { offer: { startedAt: '2027-01-01' } } }))); assert.ok(!needsDate(lead({ stage: 'nurturing' }))); assert.ok(!needsDate(lead({ imported: true }))); assert.ok(!needsDate(lead({ may: { tips: { at: '', wording: '' } } }))); assert.ok(needsDate(lead({ may: { tips: { at: '', wording: '', stoppedAt: '1' } } })));
   });
   test('its messages never thank them for something they haven’t said, promise nothing and name no price', () => {
-    const all = [...openers({ first: 'Ada', track: 'followup' }).flatMap((m) => [m.email, m.whatsapp, m.subject]), ...Object.values(SAY), ASK_INTRO, ...FITS].join('\n');
+    const all = [...openers({ first: 'Ada', track: 'followup' }).flatMap((m) => [m.email, m.whatsapp, m.subject]), ...Object.values(SAY).flatMap((s) => Object.values(s)), ASK_INTRO, ...Object.values(FITS).flat()].join('\n');
     assert.doesNotMatch(all, /You said|about your business\. |—|–|undefined|guarantee/); assert.doesNotMatch(openers({ first: '', track: 'followup' }).map((m) => m.email + m.whatsapp).join(''), /\$|undefined/);
     assert.match(openers({ first: '', track: 'time' })[0].whatsapp, /^Hello \[name\]/);
   });
   test('every “Came from” choice he can link to a place does, and nobody gets a link for being found', () => {
-    for (const c of CAME_FROM) assert.equal(Boolean(BY_HAND[c.toLowerCase()]), c !== 'Other', c); for (const p of Object.values(BY_HAND)) assert.ok(p in PLACES); assert.ok(!LINKED.includes('found'));
+    for (const c of Object.values(CAME_FROM).flat()) assert.equal(Boolean(BY_HAND[c.toLowerCase()]), c !== 'Other', c); for (const p of Object.values(BY_HAND)) assert.ok(p in PLACES); assert.ok(!LINKED.includes('found'));
   });
   test('the service to discuss follows the tool’s own path, with the audit before a build', () => {
     const tool = (t: Tool, answers = {}) => service(lead({ tools: { [t]: { startedAt: '2027-01-01' } }, answers }));

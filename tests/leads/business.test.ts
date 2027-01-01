@@ -153,7 +153,7 @@ describe('the numbers page', () => {
   });
   test('says what needs him, with a way to do it', () => {
     const { leads, docs } = made(), needs = (d: Docs) => numbersOf(leads, recordsOf(d), { now: NOW, rate: 1400 }).needs.map((n) => n.text).join('\n');
-    assert.match(needs(docs), /1 invoice is late: \$499/); assert.match(needs(docs), /full copy is 9 days old/); assert.match(needs(docs), /Video editing app renews/); assert.doesNotMatch(needs(docs), /No hours are recorded/);
+    assert.match(needs(docs), /Dental practices: 1 invoice is late, \$499/); assert.match(needs(docs), /full copy is 9 days old/); assert.match(needs(docs), /Video editing app renews/); assert.doesNotMatch(needs(docs), /No hours are recorded/);
     assert.match(needs({}), /no full copy/); assert.match(needs({ ...docs, [`hours-${today.slice(0, 7)}`]: {}, [`hours-${nextMonth(today.slice(0, 7), -1)}`]: {} }), /No hours are recorded/);
     docs.copy = { at: new Date(NOW).toISOString(), records: 1 }; assert.doesNotMatch(needs(docs), /full copy/);
     docs.costs.list.push({ id: 'a', what: 'Website assistant', amount: 2, cur: 'USD', kind: 'ai', every: 'once', from: today }); assert.match(needs(docs), /Website assistant has cost \$8.40 this month, and its limit is \$10/);
@@ -204,6 +204,6 @@ describe('links for each place', () => {
   });
   test('views are typed for a week that has begun', async () => {
     const week = mondayOf(today); await act('weekViews', { week, views: { tiktok: '12,400', youtube: 0, print: 5 } }); assert.deepEqual(recordsOf(await docsNow()).views, { [week]: { tiktok: 12400, youtube: 0 } });
-    await assert.rejects(act('weekViews', { week: inDays(1), views: {} }), /choose a week/); await assert.rejects(act('weekViews', { week, views: { tiktok: 'many' } }), /number for TikTok/); assert.equal(LINKED.length, 9);
+    await assert.rejects(act('weekViews', { week: inDays(1), views: {} }), /choose a week/); await assert.rejects(act('weekViews', { week, views: { tiktok: 'many' } }), /number for TikTok/); assert.equal(LINKED.length, 11);
   });
 });

@@ -5,6 +5,7 @@ import { AlertTriangle, Check, Eye, Trash2 } from 'lucide-react';
 import { Pick, day, field, type Act } from '@/components/leads/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { SHORT_NAMES } from '@/content/pathways';
 import { PIECES, SECOND, type Piece } from '@/content/ways';
 import { paperWords, secondCheck } from '@/lib/leads/second-check';
 import { nameOf } from '@/lib/leads/work-plan';
@@ -29,8 +30,8 @@ export function Second({ b, act, first }: { b: Business; act: Act; first?: Piece
         <Panel title="1. Put it here">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Pick label="What it is" value={f.piece} onChange={(v) => set({ piece: v as Piece })} options={Object.entries(PIECES)} />
-            <Pick label="Who it’s for" value={f.card} onChange={(v) => { set({ card: v }); }} options={[['', 'Nobody on the list'], ...people.map((l): [string, string] => [l.id, l.business.name && l.business.name !== l.name ? `${l.name}, ${l.business.name}` : l.name])]} />
-            {papers.length > 0 && <label className="text-sm font-medium sm:col-span-2">Or check a client’s paper before you send it<select className={cn(field, 'mt-1 font-normal')} value="" onChange={(e) => { const l = papers.find((x) => x.id === e.target.value), p = l && paperWords(l); if (l && p) { setF({ text: p.text, piece: 'paper', card: l.id, what: p.name, yes: [] }); setMissing(p.missing); } }}><option value="">Choose a client</option>{papers.map((l) => <option key={l.id} value={l.id}>{nameOf(l)}</option>)}</select></label>}
+            <Pick label="Who it’s for" value={f.card} onChange={(v) => { set({ card: v }); }} options={[['', 'Nobody on the list'], ...people.map((l): [string, string] => [l.id, l.business.name && l.business.name !== l.name ? `${l.name}, ${l.business.name} (${SHORT_NAMES[l.pathway ?? 'none'].toLowerCase()})` : `${l.name} (${SHORT_NAMES[l.pathway ?? 'none'].toLowerCase()})`])]} />
+            {papers.length > 0 && <label className="text-sm font-medium sm:col-span-2">Or check a client’s paper before you send it<select className={cn(field, 'mt-1 font-normal')} value="" onChange={(e) => { const l = papers.find((x) => x.id === e.target.value), p = l && paperWords(l); if (l && p) { setF({ text: p.text, piece: 'paper', card: l.id, what: p.name, yes: [] }); setMissing(p.missing); } }}><option value="">Choose a client</option>{papers.map((l) => <option key={l.id} value={l.id}>{nameOf(l)} ({SHORT_NAMES[l.deal!.path ?? l.pathway ?? 'none'].toLowerCase()})</option>)}</select></label>}
             <label className="text-sm font-medium sm:col-span-2">All its words<textarea className={cn(field, 'mt-1 h-auto min-h-[16rem] py-2.5 font-normal leading-relaxed')} value={f.text} maxLength={200000} placeholder="Copy everything, and paste it here." onChange={(e) => { set({ text: e.target.value }); setMissing([]); }} /></label>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Pictures can’t be checked here. Look at those yourself.</p>

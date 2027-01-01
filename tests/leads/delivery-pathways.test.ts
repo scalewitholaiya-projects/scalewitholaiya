@@ -101,7 +101,7 @@ describe('the numbers, side by side', () => {
     assert.deepEqual([general.leads, general.calls, general.audits, general.won], [2, 1, 1, 2]); assert.deepEqual([none.leads, none.won, none.received.usd], [1, 0, 0]);
     const add = (f: (x: typeof dental) => number) => s.sides.reduce((n, x) => n + f(x), 0);
     assert.deepEqual([add((x) => x.leads), add((x) => x.calls), add((x) => x.won), add((x) => x.received.usd)], [s.leads.count, s.calls, s.won, s.received.usd], 'the parts add up to the whole');
-    assert.ok(s.needs.some((x) => /1 new lead has no pathway yet/.test(x.text)));
+    assert.ok(s.needs.some((x) => /1 person isn’t on either side yet/.test(x.text) && x.go.endsWith('/sort')));
     const i = incomeOf(all, 'USD'); assert.equal(i.sides.reduce((n, x) => n + x.sum, 0), i.months.reduce((n, m) => n + m.care + m.other - m.back, 0)); assert.equal(i.sides[0].sum, 499);
   });
   test('money from an older sale stays with that sale’s pathway, even on a card that changed', () => {
@@ -113,7 +113,7 @@ describe('the numbers, side by side', () => {
     await client('dental', 'audit');
     const note = fridayNote(await allLeads(), recordsOf({}), Date.now() + DAY).lines;
     for (const name of ['Dental practices: 1 lead, 0 calls, 1 paid audit, 1 sale, $499', 'Every other business: 0 leads, 0 calls, 0 paid audits, 0 sales, $0']) assert.ok(note.includes(name), name);
-    assert.ok(!note.some((x) => x.startsWith('Not set yet')));
+    assert.ok(!note.some((x) => x.startsWith('Not sorted yet')));
     assert.equal(sideLines(lastSeven([], Date.now()).sides).length, 2);
   });
 });

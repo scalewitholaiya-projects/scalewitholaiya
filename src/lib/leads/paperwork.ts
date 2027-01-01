@@ -17,7 +17,7 @@ import { DAY, lagosDay } from './score.ts';
 import { allLeads, changeLead, getLead, getPaper, getSettings, numberLead } from './store.ts';
 import type { Lead, Paper, PaperRef, Settings, Signature } from './types.ts';
 
-const OPEN: [string, string] = ['Open your papers', '/admin-olaiya/papers'];
+const OPEN = (id: string): [string, string] => ['Open their papers', `/admin-olaiya/papers?open=${id}`];
 type Body = Record<string, any>;
 const text = (v: unknown, most = 200) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, most) : '');
 const need = <T>(v: T | null | undefined, words = 'That card no longer exists.'): T => { if (!v) throw new Refused(words); return v; };
@@ -54,7 +54,7 @@ async function mail(settings: Settings, lead: Lead, ref: PaperRef, what: 'paper'
     const made = what === 'paper' ? paperMail(paper, ref, totalOf(lead, sale), service, again) : what === 'print' ? printMail(paper, ref, await paperPdf(paper, true)) : copiesMail(paper, ref, await paperPdf(paper), scans.map((s, i) => ({ filename: `Signed by hand ${ref.no}${scans.length > 1 ? `, ${i + 1}` : ''}.${s.file.type === 'application/pdf' ? 'pdf' : s.file.type === 'image/png' ? 'png' : 'jpg'}`, content: s.data.toString('base64') })));
     sent = Boolean(await handOver(settings, { id: lead.id, to: paper.to.email, who: paper.to.name, made, key: `${what}-${ref.id}-${what === 'copies' ? ref.signed!.copies!.tried : what === 'print' ? ref.pen!.tried : ref.tries}` }));
     // Ismail gets the signed copy too, so there are always two, each in its own mailbox.
-    if (what === 'copies') await tellIsmail(settings, `Signed: agreement ${ref.no}, ${paper.to.legal}`, [`**${paper.theirs!.name}** signed agreement ${ref.no} for ${paper.to.legal}${ref.signed!.pen ? ' on paper' : ''}. The signed copy is attached, so please keep this email.`, sent ? `Their copy went to ${paper.to.email}.` : `Their copy may not have gone to ${paper.to.email}. Open the card to send it again.`, ...(paper.theirs!.ticks?.care ? ['', 'They ticked Monthly Care. After handover, start another sale for it.'] : [])], `signed-${ref.id}-${ref.signed!.copies!.tried}`, OPEN, made.attachments).catch(() => false);
+    if (what === 'copies') await tellIsmail(settings, `Signed: agreement ${ref.no}, ${paper.to.legal}`, [`**${paper.theirs!.name}** signed agreement ${ref.no} for ${paper.to.legal}${ref.signed!.pen ? ' on paper' : ''}. The signed copy is attached, so please keep this email.`, sent ? `Their copy went to ${paper.to.email}.` : `Their copy may not have gone to ${paper.to.email}. Open the card to send it again.`, ...(paper.theirs!.ticks?.care ? ['', 'They ticked Monthly Care. After handover, start another sale for it.'] : [])], `signed-${ref.id}-${ref.signed!.copies!.tried}`, OPEN(lead.id), made.attachments).catch(() => false);
   } catch (error) { console.error('Papers: an email could not be made', error instanceof Error ? error.message : 'error'); }
   const name = what === 'copies' ? `The signed copy of ${ref.no}` : what === 'print' ? `The paper copy of ${ref.no}` : `${ref.kind === 'agreement' ? 'Agreement' : ref.kind === 'proposal' ? 'Proposal' : 'Quotation'} ${ref.no}`;
   await changeLead(lead.id, (card) => {
@@ -235,7 +235,7 @@ export async function clientPaper(b: Body, from: From): Promise<{ view?: PaperVi
     }, [ref.id]));
     await mailPapers(id, settings);
     const bills = ref.kind === 'quotation' ? await sendDue(id) : [];
-    await tellIsmail(settings, `They said yes: ${ref.no}, ${got.paper.to.legal}`, [`**${name}** said yes to ${ref.kind} ${ref.no}, for ${got.paper.to.legal}.`, ref.kind === 'proposal' ? `The agreement you signed is on its way to ${got.paper.to.email}. You’ll hear when they’ve signed it.` : bills.join(' ') || 'No invoice went, because invoices are off or waiting for something. Open the card to look.'], `yes-${ref.id}`, OPEN).catch(() => false);
+    await tellIsmail(settings, `They said yes: ${ref.no}, ${got.paper.to.legal}`, [`**${name}** said yes to ${ref.kind} ${ref.no}, for ${got.paper.to.legal}.`, ref.kind === 'proposal' ? `The agreement you signed is on its way to ${got.paper.to.email}. You’ll hear when they’ve signed it.` : bills.join(' ') || 'No invoice went, because invoices are off or waiting for something. Open the card to look.'], `yes-${ref.id}`, OPEN(id)).catch(() => false);
     return again();
   }
 
@@ -245,7 +245,7 @@ export async function clientPaper(b: Body, from: From): Promise<{ view?: PaperVi
     await changeLead(id, (card) => { const no = wantPaper(card, findRef(card, (x) => x.id === ref.id)!.ref, 'them'); chose = no !== false; return no; });
     if (chose) {
       await mailPapers(id, settings);
-      await tellIsmail(settings, `They chose paper: ${ref.no}, ${got.paper.to.legal}`, [`**${got.paper.to.name}** would rather sign ${ref.kind} ${ref.no} on paper. The copy to print has gone to ${got.paper.to.email}.`, '', 'When it comes back signed, open their card, check it and record it. Everything then follows by itself, the same as online.'], `pen-${ref.id}`, OPEN).catch(() => false);
+      await tellIsmail(settings, `They chose paper: ${ref.no}, ${got.paper.to.legal}`, [`**${got.paper.to.name}** would rather sign ${ref.kind} ${ref.no} on paper. The copy to print has gone to ${got.paper.to.email}.`, '', 'When it comes back signed, open their card, check it and record it. Everything then follows by itself, the same as online.'], `pen-${ref.id}`, OPEN(id)).catch(() => false);
     }
     return again();
   }
@@ -253,7 +253,7 @@ export async function clientPaper(b: Body, from: From): Promise<{ view?: PaperVi
   if (b.do === 'piece') { await scanPiece(got.paper, b); return {}; }
   if (b.do === 'scanned') {
     await scanDone(id, ref.id, b.set, 'them');
-    await tellIsmail(settings, `Signed on paper, for you to check: ${ref.no}, ${got.paper.to.legal}`, [`**${got.paper.to.name}** sent back a signed copy of ${ref.kind} ${ref.no}.`, '', 'Open their card, look at every page and record it. Nothing counts as signed, and no invoice goes, until you do.'], `scan-${ref.id}-${b.set}`, OPEN).catch(() => false);
+    await tellIsmail(settings, `Signed on paper, for you to check: ${ref.no}, ${got.paper.to.legal}`, [`**${got.paper.to.name}** sent back a signed copy of ${ref.kind} ${ref.no}.`, '', 'Open their card, look at every page and record it. Nothing counts as signed, and no invoice goes, until you do.'], `scan-${ref.id}-${b.set}`, OPEN(id)).catch(() => false);
     return again();
   }
 
@@ -292,8 +292,8 @@ export async function clientPaper(b: Body, from: From): Promise<{ view?: PaperVi
     await mailPapers(id, settings);
     const bills = await sendDue(id);
     // The client expects an invoice now, so he hears straight away when none went.
-    if (got.paper.free) await tellIsmail(settings, `A free audit is yours to start: ${got.paper.to.legal}`, [`**${got.paper.to.name}** signed agreement ${ref.no}. No invoice follows, because this audit is free.`, '', 'Write to them today, and choose the time of your first working call.'], `free-${ref.id}`, OPEN).catch(() => false);
-    else if (!bills.some((s) => s.startsWith('Invoice'))) await tellIsmail(settings, `Signed, but no invoice went: ${ref.no}, ${got.paper.to.legal}`, [`**${got.paper.to.name}** signed agreement ${ref.no}, and their first invoice hasn’t gone. ${bills.join(' ') || 'Invoices are switched off, or this one is held back.'}`, '', 'Open their card to send it.'], `no-invoice-${ref.id}`, ['Open your invoices', '/admin-olaiya/invoices']).catch(() => false);
+    if (got.paper.free) await tellIsmail(settings, `A free audit is yours to start: ${got.paper.to.legal}`, [`**${got.paper.to.name}** signed agreement ${ref.no}. No invoice follows, because this audit is free.`, '', 'Write to them today, and choose the time of your first working call.'], `free-${ref.id}`, OPEN(id)).catch(() => false);
+    else if (!bills.some((s) => s.startsWith('Invoice'))) await tellIsmail(settings, `Signed, but no invoice went: ${ref.no}, ${got.paper.to.legal}`, [`**${got.paper.to.name}** signed agreement ${ref.no}, and their first invoice hasn’t gone. ${bills.join(' ') || 'Invoices are switched off, or this one is held back.'}`, '', 'Open their card to send it.'], `no-invoice-${ref.id}`, ['Open their invoices', `/admin-olaiya/invoices?open=${id}`]).catch(() => false);
     return again();
   }
   throw new Refused('That is not something this page can do.');
