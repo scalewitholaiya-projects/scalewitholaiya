@@ -18,7 +18,7 @@ export const BY_HAND: Record<string, Place> = { 'found by you': 'found', newslet
 /** Where a link can open. A tool on hold isn't here, and an old link to one opens the free tools page. */
 export const PAGES: [path: string, name: string][] = [
   ['', 'The front page'], ['book', 'Book a Growth Call'], ['start', 'Two doors: dental practice, or every other business'], ['lost-patient-check', 'Lost Patient Check'], ['lost-customer-check', 'Lost Customer Check'], ['win-back', 'Three win-back messages'], ['win-back/dental', 'Three win-back messages, for dental practices'], ['shop', 'All the free tools'], ['calculator', 'Follow-Up Calculator'], ['website-check', 'Website Check'], ['prompts', 'Ready-Made Prompts'],
-  ['assessment', 'Business Check, for owners who bought the audit'], ['pricing', 'Services'], ['websites', 'Websites'], ['build-my-brand', 'Build My Brand'],
+  ['assessment', 'Business Check, for owners who bought the audit'], ['pricing', 'Services'], ['lost-customer-audit', 'The Lost Customer Audit'], ['websites', 'Websites'], ['build-my-brand', 'Build My Brand'],
 ];
 
 /** What an hour can go to when it isn't for a client. "week": the hours the plan gives it. */
