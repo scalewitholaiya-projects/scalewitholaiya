@@ -165,6 +165,8 @@ describe('the draft offer only Ismail sees', () => {
 describe('the brands on show', () => {
   test('every picture is there, and every name is used once', async () => {
     assert.equal(new Set(BRANDS_BUILT.map((b) => b.id)).size, BRANDS_BUILT.length);
+    assert.deepEqual([BRANDS_BUILT[0].id, BRANDS_BUILT[1].id, BRANDS_BUILT.at(-1)!.id], ['rok', 'olaiya', 'mystique']);
+    assert.deepEqual(BRANDS_BUILT.filter((b) => b.before).map((b) => b.id), ['olaiya']);
     for (const b of BRANDS_BUILT) for (const src of [b.logo.src, ...b.shots.map((x) => x.src), ...(b.before ? [b.before.src] : [])]) assert.ok((await readFile(new URL(`../../public${src}`, import.meta.url))).length > 1000, src);
   });
 });
