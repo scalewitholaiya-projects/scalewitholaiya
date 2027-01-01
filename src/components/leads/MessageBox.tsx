@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import type { Message } from '@/content/lead-messages';
+import { greeted, type Message } from '@/content/lead-messages';
 import type { Permission } from '@/lib/leads/types';
 import { cn } from '@/lib/utils';
 import { CopyButton, type Act, type Card } from './shared';
@@ -12,7 +12,8 @@ import { CopyButton, type Act, type Card } from './shared';
 const active = (p?: Permission) => Boolean(p && !p.stoppedAt);
 
 /** One message he can change, open in his own email or WhatsApp, and record. Nothing is sent from here. */
-export function MessageBox({ lead, message, act, first, followUp }: { lead: Card; message: Message; act: Act; first?: boolean; followUp?: boolean }) {
+export function MessageBox({ lead, message: plain, act, first, followUp }: { lead: Card; message: Message; act: Act; first?: boolean; followUp?: boolean }) {
+  const message: Message = { ...plain, email: greeted(plain.email, lead.greet), whatsapp: greeted(plain.whatsapp, lead.greet) };
   const byWhatsApp = Boolean(lead.phone) && active(lead.may.whatsapp);
   const [by, setBy] = useState<'email' | 'whatsapp'>(lead.email ? 'email' : 'whatsapp');
   // The words follow the card until he changes them. After that they are his.

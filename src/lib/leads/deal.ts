@@ -1,11 +1,13 @@
 // Everything that happens to a sale, from the Growth Call to the first payment. No secrets and no internet here,
 // so the practice page runs exactly the same steps as the real one.
 import { STAGES_OF, type Build } from '../../content/papers.ts';
-import { EIGHT, LOST, SERVICES, auditCredit, boughtAs, canThree, checkedFirst, isBuild, isPackage, partsOf, saleMessages, type SaleWords } from '../../content/sales.ts';
-import { OLD_NAMES, PACKAGE_NAMES, mid } from '../../content/names.ts';
+import { EIGHT, LOST, SERVICES, auditCredit, boughtAs, canThree, checkedFirst, isBuild, isPackage, nameFor, partsOf, saleMessages, type SaleWords } from '../../content/sales.ts';
+import { GENERAL_NAMES, OLD_NAMES, PACKAGE_NAMES, mid } from '../../content/names.ts';
+import type { Pathway } from '../../content/pathways.ts';
 import { OLD_AUDIT_NAME } from '../../content/pricing.ts';
 import { SITE_PRICES, isSite, siteOff, sitePrice, type Bought } from '../../content/websites.ts';
 import { iso, log, move, refresh } from './card.ts';
+import { followPath, wentOut } from './pathway.ts';
 import { lagosDay, workingDay } from './score.ts';
 import { notPassed } from './work-plan.ts';
 import { DEALS, SALES, type BillLine, type Deal, type Lead, type Money, type OneSale, type Payment, type Sheet } from './types.ts';
@@ -14,7 +16,7 @@ export class Refused extends Error {}
 type Body = Record<string, any>;
 const text = (v: unknown, most = 200) => (typeof v === 'string' ? v.trim().slice(0, most) : '');
 
-export const dealOf = (lead: Lead): Deal => (lead.deal ??= { sheet: {}, sale: 1, past: [], followUps: 0, doubts: [], payments: [] });
+export const dealOf = (lead: Lead): Deal => { lead.deal ??= { sheet: {}, sale: 1, past: [], followUps: 0, doubts: [], payments: [] }; followPath(lead); return lead.deal; };
 
 // ---------- sums and words ----------
 
@@ -49,21 +51,22 @@ export function priceOf(deal: Pick<Deal, 'price' | 'currency' | 'naira'>): numbe
 }
 const currencyOf = (deal: Pick<Deal, 'currency'>): Money => deal.currency ?? 'USD';
 /** An audit that a client got a quotation for, or said yes to, before it became The Lost Patient Audit. */
-type Sold = Pick<OneSale, 'service' | 'sentAt' | 'agreedAt' | 'signedAt' | 'guarantee' | 'papers' | 'called'>;
-/** Its papers have gone out, or they said yes. Papers that were all taken back don't count, because new ones follow. */
-export const wentOut = (d?: Sold) => Boolean(d && (d.sentAt || d.agreedAt || d.signedAt)) && !(d!.papers?.length && d!.papers.every((p) => p.stopped));
+type Sold = Pick<OneSale, 'service' | 'sentAt' | 'agreedAt' | 'signedAt' | 'guarantee' | 'papers' | 'called' | 'path'>;
+export { wentOut };
 const oldAudit = (d?: Sold) => d?.service === 'audit' && !d.guarantee && wentOut(d);
 /** The name on papers that have gone out: kept with the sale, or the old one for a sale from before the names changed. */
 const goneName = (d?: Sold) => (wentOut(d) ? d!.called ?? OLD_NAMES[d!.service ?? ''] : undefined);
 /** What this sale is called, for the client too. A small job has the name he gave it, and a sale whose papers have gone out keeps the name on them. */
-export const saleName = (d?: Sold & Pick<OneSale, 'plan'>) => (oldAudit(d) && OLD_AUDIT_NAME) || (SERVICES[d?.service ?? '']?.open && d?.plan?.job) || goneName(d) || SERVICES[d?.service ?? '']?.name || '';
+export const saleName = (d?: Sold & Pick<OneSale, 'plan'>) => (oldAudit(d) && OLD_AUDIT_NAME) || (SERVICES[d?.service ?? '']?.open && d?.plan?.job) || goneName(d) || nameFor(d?.service, d?.path) || '';
 /** Keeps today's name with a sale, the moment its papers go out or someone says yes to it. */
-const keepName = (deal: Deal) => { const s = SERVICES[deal.service ?? '']; if (s && !s.open) deal.called = s.name; };
+const keepName = (deal: Deal) => { const s = SERVICES[deal.service ?? '']; if (s && !s.open) deal.called = nameFor(deal.service, deal.path); };
 export const priceText = (deal: Pick<Deal, 'price' | 'currency' | 'naira'>) => { const p = priceOf(deal); return p === undefined ? undefined : money(p, currencyOf(deal)); };
 
 // ---------- the client price of a website ----------
 
 export const BOUGHT: Record<Bought, string> = { workshop: 'a workshop', starter: mid(PACKAGE_NAMES.starter.name), accelerator: mid(PACKAGE_NAMES.accelerator.name), transformation: mid(PACKAGE_NAMES.transformation.name) };
+/** The same, in the names of the client's pathway. */
+export const boughtWords = (had: Bought, path?: Pathway) => (path === 'general' && had !== 'workshop' ? mid(GENERAL_NAMES[had].name) : BOUGHT[had]);
 const RANK: Bought[] = ['workshop', 'starter', 'accelerator', 'transformation'];
 /** The biggest thing they bought on this card, once money for it arrived. */
 export const boughtHere = (deal: Pick<Deal, 'past' | 'payments'>): Bought | undefined =>
@@ -82,9 +85,9 @@ function clientPrice(deal: Deal): void {
 /** The lowest price without taking something out. */
 export const floorOf = (deal: Pick<Deal, 'service' | 'offer'>) => cents((SERVICES[deal.service ?? '']?.price ?? 0) - (deal.offer?.saved ?? 0)) / 100;
 /** What brings the discount, under the name on their own papers. */
-const boughtName = (deal: Partial<Pick<Deal, 'past'>>, had: Bought) => { const s = had === 'workshop' ? undefined : deal.past?.find((x) => !x.lost && boughtAs(x.service) === had); return s ? mid(saleName(s)) : BOUGHT[had]; };
+const boughtName = (deal: Partial<Pick<Deal, 'past' | 'path'>>, had: Bought) => { const s = had === 'workshop' ? undefined : deal.past?.find((x) => !x.lost && boughtAs(x.service) === had); return s ? mid(saleName(s)) : boughtWords(had, deal.path); };
 /** The price before the discount, and what comes off, in the client's currency. The two always add up. */
-export function offOf(deal: Pick<Deal, 'price' | 'currency' | 'naira' | 'offer'> & Partial<Pick<Deal, 'past'>>): { list: number; saved: number; why: string } | undefined {
+export function offOf(deal: Pick<Deal, 'price' | 'currency' | 'naira' | 'offer'> & Partial<Pick<Deal, 'past' | 'path'>>): { list: number; saved: number; why: string } | undefined {
   const price = priceOf(deal), o = deal.offer;
   if (!o || price === undefined || deal.price === undefined) return undefined;
   const usd = cents(deal.price + o.saved) / 100, list = deal.currency === 'NGN' ? toNaira(usd, deal.naira!.rate) : usd;
@@ -184,6 +187,7 @@ const endOf = (d: string) => `${d}T17:00:00.000Z`;
 
 /** Before a price goes to anyone, it must be in their own currency. */
 const needPrice = (deal: Deal) => {
+  if (!deal.path && !wentOut(deal)) throw new Refused('Say on the card first whether this is a dental practice or another business. It decides the names and the papers they get.');
   if (!deal.currency) throw new Refused('Choose where the client is first, because it decides the currency.');
   if (priceOf(deal) === undefined) throw new Refused('Press “Work out the naira price” first. A client in Nigeria gets one fixed price in naira.');
 };
@@ -243,7 +247,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
       const service = SERVICES[deal.service ?? ''];
       // The rule from the plan: never lower the price without taking something out.
       const low = floorOf(deal);
-      if (service && price !== undefined && price < low && !text(b.why)) throw new Refused(`${service.name} is ${service.from ? 'from ' : ''}${dollars(low)}${deal.offer ? ' for this client' : ''}. For a lower price, write what you took out.`);
+      if (service && price !== undefined && price < low && !text(b.why)) throw new Refused(`${nameFor(deal.service, deal.path)} is ${service.from ? 'from ' : ''}${dollars(low)}${deal.offer ? ' for this client' : ''}. For a lower price, write what you took out.`);
       if (service && price !== undefined && price < low) deal.leftOut = text(b.why, 500); else delete deal.leftOut;
       deal.price = price === undefined ? undefined : cents(price) / 100;
     }
@@ -278,7 +282,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
   newSale(lead, deal, _b, now) {
     if (!['won', 'lost', 'notfit'].includes(lead.stage)) throw new Refused('Finish this sale first: Won, Lost or Not a fit.');
     const old: OneSale & { sale: number } = { sale: deal.sale };
-    for (const key of ['service', 'price', 'offer', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost', 'startOn', 'paperAt', 'reached', 'edits', 'plan', 'papers', 'work', 'care', 'three', 'guarantee', 'called'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
+    for (const key of ['service', 'price', 'offer', 'currency', 'naira', 'auditOff', 'sentAt', 'agreedAt', 'signedAt', 'wonAt', 'handedOver', 'lost', 'startOn', 'paperAt', 'reached', 'edits', 'plan', 'papers', 'work', 'care', 'three', 'guarantee', 'called', 'path'] as const) if (deal[key] !== undefined) { Object.assign(old, { [key]: deal[key] }); if (key !== 'currency') delete deal[key]; }
     for (const key of ['promised', 'holdsUntil', 'leftOut', 'promises', 'later', 'notFit'] as const) delete deal[key];
     // An offer from the sale that ended can't be answered any more.
     for (const p of old.papers ?? []) if (!p.yes && !p.signed) p.stopped ??= iso(now);

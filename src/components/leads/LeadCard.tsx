@@ -8,7 +8,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
-import { DOUBTS, RESEARCH_NOTE, RESEARCH_PROMPT, checkFollowUps, followUps, openers, personal } from '@/content/lead-messages';
+import { checkFollowUps, doubtsFor, followUps, openers, personal, researchNote, researchPrompt } from '@/content/lead-messages';
+import { PATHWAYS } from '@/content/pathways';
 import { brandFollowUps } from '@/content/brand-messages';
 import { missing } from '@/content/brand-brief';
 import { PLACES } from '@/content/business';
@@ -24,7 +25,7 @@ import { BrandAnswers } from './BrandBriefs';
 import { SentByForm } from '@/components/results/SentByForm';
 import { MessageBox } from './MessageBox';
 import { SalesPanel } from './SalesPanel';
-import { CopyButton, GroupTag, Part, Pick, day, dayTime, field, type Act, type Card } from './shared';
+import { ChoosePath, CopyButton, GroupTag, Part, PathTag, Pick, day, dayTime, field, type Act, type Card } from './shared';
 
 const SHORT: Record<string, string> = { what: 'What the business does', team: 'Team', problem: 'Wants help with', often: 'How often it hurts', timing: 'When', decides: 'Who decides', help: 'Help wanted' };
 const CHECKS = { problem: 'The problem keeps coming back', number: 'There’s a number to measure it by', decider: 'We can reach the person who decides', realistic: 'The change is realistic for them' } as const;
@@ -35,7 +36,7 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, pape
   const id = card.id;
   const { points, lines, group, byHand } = score(lead);
   const change = (c: Record<string, unknown>) => act('update', { id, change: c });
-  const known = { first: card.name.split(/\s+/)[0], track: track(lead), often: card.answers.often, business: card.business.name };
+  const known = { first: card.name.split(/\s+/)[0], track: track(lead), often: card.answers.often, business: card.business.name, ...(card.pathway && { path: card.pathway }) };
   const brand = card.brands?.at(-1);
   /** Their newest Lost Patient Check, unless they answered the seven questions after it. */
   const checked = checkOf(lead);
@@ -61,12 +62,14 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, pape
     <Sheet open onOpenChange={(open) => { if (!open) onClose(); }}>
       <SheetContent className="w-full overflow-y-auto outline-none sm:max-w-2xl" onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}>
         <SheetHeader className="pr-8 text-left">
-          <SheetTitle className="flex flex-wrap items-center gap-3 text-2xl">{card.name}<GroupTag group={group} points={points} /></SheetTitle>
+          <SheetTitle className="flex flex-wrap items-center gap-3 text-2xl">{card.name}<GroupTag group={group} points={points} />{card.pathway && <PathTag path={card.pathway} />}</SheetTitle>
           <SheetDescription>{[card.business.name, STAGES[card.stage], card.email, card.phone].filter(Boolean).join(' · ')}</SheetDescription>
         </SheetHeader>
 
         <div className="mt-6">
           {card.stage === 'stop' && <p className="mb-5 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-sm">They asked you to stop. Don’t write to them unless they contact you first.</p>}
+
+          {!card.pathway && card.stage !== 'stop' && <ChoosePath card={card} act={act} />}
 
           <Part title="Next step">
             {card.next ? (
@@ -91,7 +94,7 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, pape
                   <Button size="sm" onClick={() => void act('held', { id })}>It took place</Button>
                   <Button size="sm" variant="outline" onClick={() => void act('missed', { id })}>They missed it</Button>
                 </>}
-                <CopyButton text={RESEARCH_NOTE} label="Copy research note" /><CopyButton text={RESEARCH_PROMPT} label="Copy research prompt" />
+                <CopyButton text={researchNote(card.pathway)} label="Copy research note" /><CopyButton text={researchPrompt(card.pathway)} label="Copy research prompt" />
               </div>
             </Part>
           )}
@@ -119,7 +122,7 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, pape
                   <div className="mt-4 space-y-3">{[...(told ? plan : []), ...personal(known)].map((m) => <MessageBox key={m.name} lead={card} message={m} act={act} />)}</div>
                 </details>
                 {!selling && <details className="rounded-lg border p-4"><summary className="cursor-pointer text-sm font-semibold">When they have a doubt</summary>
-                  <div className="mt-4 space-y-4">{DOUBTS.map((d) => <div key={d.doubt}><p className="font-medium">“{d.doubt}”</p><p className="my-2 whitespace-pre-line text-sm text-muted-foreground">{d.answer}</p><CopyButton text={d.answer} /></div>)}</div>
+                  <div className="mt-4 space-y-4">{doubtsFor(card.pathway).map((d) => <div key={d.doubt}><p className="font-medium">“{d.doubt}”</p><p className="my-2 whitespace-pre-line text-sm text-muted-foreground">{d.answer}</p><CopyButton text={d.answer} /></div>)}</div>
                 </details>}
               </div>
             </Part>
@@ -196,7 +199,12 @@ export function LeadCard({ card, others, act, sales = false, payOn = false, pape
           <Part title="Details">
             <div className="grid gap-3 sm:grid-cols-2">{input('name', 'Name')}{input('phone', 'WhatsApp number')}{input('business', 'Business name')}{input('sector', 'Sector')}{input('website', 'Website')}{input('role', 'Role')}{input('language', 'Preferred language')}</div>
             <Button size="sm" variant="outline" className="mt-3" onClick={() => void change({ name: details.name, phone: details.phone, role: details.role, language: details.language, business: { name: details.business, sector: details.sector, website: details.website } })}>Save details</Button>
-            <Pick label="Where they found you" className="mt-4 max-w-xs" value={placeOf(lead) ?? ''} onChange={(place) => void change({ place })} options={[['', 'Not known'], ...Object.entries(PLACES)]} />
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <Pick label="Pathway" value={card.pathway ?? ''} onChange={(pathway) => void change({ pathway })} options={[['', 'Not set yet'], ...Object.entries(PATHWAYS)]} />
+              <Pick label="Your messages to them open with" value={card.greet ?? ''} onChange={(greet) => void change({ greet })} options={[['', 'Assalamu alaikum'], ['hello', 'Hello']]} />
+              <Pick label="Where they found you" value={placeOf(lead) ?? ''} onChange={(place) => void change({ place })} options={[['', 'Not known'], ...Object.entries(PLACES)]} />
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">Papers that have gone out keep the pathway they went out with.</p>
             <p className="mt-3 text-sm text-muted-foreground">First came from {card.source.first}. Latest: {card.source.latest}.</p>
           </Part>
 

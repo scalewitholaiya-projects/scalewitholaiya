@@ -2,8 +2,8 @@
 // To change a point, change it here. Wait for about 20 scored calls first, because fewer can mislead.
 import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { KIT_PRICES } from '../../content/brand-kits.ts';
-import { PACKAGE_NAMES, SESSION_NAME, WORKSHOP_NAME } from '../../content/names.ts';
-import { PROPOSAL_DAYS, SERVICES, auditCredit, isBuild } from '../../content/sales.ts';
+import type { Pathway } from '../../content/pathways.ts';
+import { PROPOSAL_DAYS, SERVICES, auditCredit, isBuild, nameFor } from '../../content/sales.ts';
 import { checkOf, checkPoints } from './check.ts';
 import { workNext } from './work-plan.ts';
 import { DEALS, type Group, type Lead, type NextStep, type Tool } from './types.ts';
@@ -70,29 +70,33 @@ export function score(lead: Lead, now = Date.now()): Scored {
   return { points, lines, group, byHand: Boolean(lead.manual) };
 }
 
-/** Where the conversation could start. Ismail still diagnoses before he recommends. */
-const AUDIT = `${SERVICES.audit.name}, $${auditCredit}`, usd = (n: number) => `$${n.toLocaleString('en-US')}`;
-const WORKSHOP = `${WORKSHOP_NAME}, from ${usd(SERVICES['workshop-online'].price)}`, SESSION = `${SESSION_NAME}, ${usd(SERVICES['session-online'].price)} online`, PAGE = `${SERVICES['site-page'].name}, ${usd(SERVICES['site-page'].price)}`;
-const PACKAGE = (k: keyof typeof PACKAGE_NAMES) => `${PACKAGE_NAMES[k].name}, from ${usd(SERVICES[k].price)}`;
+/** Where the conversation could start, in the names of their pathway. Ismail still diagnoses before he recommends. */
+const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
+const offersFor = (path?: Pathway) => {
+  const name = (k: string) => nameFor(k, path)!, short = (k: string) => name(k).replace(/, online$/, ''), from = (k: string) => `from ${usd(SERVICES[k].price)}`;
+  return {
+    audit: `${name('audit')}, $${auditCredit}`, workshop: `${short('workshop-online')}, ${from('workshop-online')}`, session: `${short('session-online')}, ${usd(SERVICES['session-online'].price)} online`,
+    page: `${name('site-page')}, ${usd(SERVICES['site-page'].price)}`, site: `${name('site-full')}, ${usd(SERVICES['site-full'].price)}`, build: (k: 'starter' | 'accelerator' | 'transformation') => `${name(k)}, ${from(k)}`,
+  };
+};
+type Offers = ReturnType<typeof offersFor>;
 /** Where each free tool leads, for someone who skipped the questions. From the Module 3 plan. */
-const AFTER: Record<Tool, (alone: boolean) => string> = {
-  'lost-patient-check': () => AUDIT,
-  offer: () => `${SESSION}, or ${PAGE}`, diagnostic: () => AUDIT, assessment: () => AUDIT, calculator: () => `${AUDIT}, then ${PACKAGE('starter')}`,
-  'website-check': () => `${PAGE}, or ${SERVICES['site-full'].name}, ${usd(SERVICES['site-full'].price)}`, prompts: (alone) => (alone ? SESSION : WORKSHOP), checklist: (alone) => (alone ? SESSION : WORKSHOP),
+const AFTER: Record<Tool, (o: Offers, alone: boolean) => string> = {
+  'lost-patient-check': (o) => o.audit,
+  offer: (o) => `${o.session}, or ${o.page}`, diagnostic: (o) => o.audit, assessment: (o) => o.audit, calculator: (o) => `${o.audit}, then ${o.build('starter')}`,
+  'website-check': (o) => `${o.page}, or ${o.site}`, prompts: (o, alone) => (alone ? o.session : o.workshop), checklist: (o, alone) => (alone ? o.session : o.workshop),
 };
 const newestTool = (lead: Lead) => (Object.entries(lead.tools) as [Tool, { startedAt: string }][]).sort((a, b) => b[1].startedAt.localeCompare(a[1].startedAt))[0]?.[0];
 /** The audit comes before a build, because it shows which one they need and its price comes off. */
 export function service(lead: Lead): string {
-  const { help, team, problem } = lead.answers, tool = newestTool(lead);
+  const { help, team, problem } = lead.answers, tool = newestTool(lead), o = offersFor(lead.pathway);
   if (lead.brands?.length) return `Brand kit, $${KIT_PRICES.small} or $${KIT_PRICES.full}`;
   const c = checkOf(lead);
-  if (c) return c.r.next === 'call' ? `${AUDIT}, then ${PACKAGE('starter')}` : c.r.next === 'keep' ? `Nothing to sell yet: their check found less than $${auditCredit}` : SESSION;
+  if (c) return c.r.next === 'call' ? `${o.audit}, then ${o.build('starter')}` : c.r.next === 'keep' ? `Nothing to sell yet: their check found less than $${auditCredit}` : o.session;
   if (help === 'self') return 'Free tools and the newsletter';
-  if (help === 'teach') return !team || team === '1' ? SESSION : WORKSHOP;
-  if (help === 'build') {
-    return `${AUDIT}, then ${PACKAGE(team === '50+' ? 'transformation' : problem === 'enquiries' || problem === 'closing' ? 'accelerator' : 'starter')}`;
-  }
-  return help === 'unsure' ? AUDIT : tool ? AFTER[tool](team === '1') : 'Not known yet';
+  if (help === 'teach') return !team || team === '1' ? o.session : o.workshop;
+  if (help === 'build') return `${o.audit}, then ${o.build(team === '50+' ? 'transformation' : problem === 'enquiries' || problem === 'closing' ? 'accelerator' : 'starter')}`;
+  return help === 'unsure' ? o.audit : tool ? AFTER[tool](o, team === '1') : 'Not known yet';
 }
 
 /** Lagos is one hour ahead of UTC all year. */

@@ -29,7 +29,7 @@ const toClients = () => world.sent.filter((m) => !m.to.includes('info@scalewitho
 const notes = () => world.sent.filter((m) => m.to.includes('info@scalewitholaiya.com'));
 
 async function client(name = 'Amina', service = 'starter', currency = 'NGN', more: object = {}) {
-  const lead = await act('add', { name, email: `${name.toLowerCase()}@example.com`, source: 'Event', contact: 'talk' }) as Lead;
+  const lead = await act('add', { pathway: 'dental', name, email: `${name.toLowerCase()}@example.com`, source: 'Event', contact: 'talk' }) as Lead;
   const id = lead.id;
   await changeLead(id, (l) => { l.stage = 'held'; });
   const press = async (action: string, body: object = {}) => { const got = await act(action, { id, ...body }) as Lead & { lead?: Lead; said?: string }; return { lead: got.lead ?? got, said: got.said }; };

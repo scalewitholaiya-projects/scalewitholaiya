@@ -40,12 +40,12 @@ beforeEach(async () => {
   world.sent.length = 0;
 });
 async function person(name = 'Amina Bello', source = 'Event') {
-  const { id } = await act('add', { name, email: `${name.split(' ')[0].toLowerCase()}@example.com`, source, contact: 'talk' }) as Lead;
+  const { id } = await act('add', { pathway: 'dental', name, email: `${name.split(' ')[0].toLowerCase()}@example.com`, source, contact: 'talk' }) as Lead;
   await changeLead(id, (l) => { l.stage = 'held'; l.business.name = 'Bright Rooms Cleaning'; });
   const press = async (action: string, body: object = {}) => { const got = await act(action, { id, ...body }) as Lead & { lead?: Lead; said?: string }; return got.lead ?? got; };
   return { id, name, press, now: async () => (await getLead(id))! };
 }
-const blank = (name: string, business: string, days: number) => { const t = new Date(Date.now() - days * DAY).toISOString(); return { id: name.toLowerCase().replace(/\W+/g, '-'), name, email: 'x@example.com', business: { name: business }, answers: {}, tools: {}, source: { first: 'Referral', latest: 'Referral' }, may: {}, stage: 'ready', stageAt: t, readiness: {}, checks: {}, sent: {}, followUps: 0, lastActivityAt: t, createdAt: t, updatedAt: t, stopKey: '', history: [] } as unknown as Lead; };
+const blank = (name: string, business: string, days: number) => { const t = new Date(Date.now() - days * DAY).toISOString(); return { id: name.toLowerCase().replace(/\W+/g, '-'), name, email: 'x@example.com', business: { name: business }, pathway: 'dental', answers: {}, tools: {}, source: { first: 'Referral', latest: 'Referral' }, may: {}, stage: 'ready', stageAt: t, readiness: {}, checks: {}, sent: {}, followUps: 0, lastActivityAt: t, createdAt: t, updatedAt: t, stopKey: '', history: [] } as unknown as Lead; };
 
 describe('a small job', () => {
   const plan = { job: 'Instagram as a second way to enquire', work: 'Messages reach the same lead list.', ready: inDays(16), done: 'A test message is on your list.', not: 'Adverts.', hours: '8' };

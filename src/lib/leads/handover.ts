@@ -1,3 +1,5 @@
+import { callGuide } from '../../content/growth-call.ts';
+import { PATHWAYS } from '../../content/pathways.ts';
 import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { summary, whenText } from './card.ts';
 import { score, service } from './score.ts';
@@ -8,10 +10,12 @@ export function handoverNote(lead: Lead, now = Date.now()): string {
   const { points, group } = score(lead, now);
   const c = lead.checks;
   const yes = (v: boolean) => (v ? 'Yes' : 'Not yet');
+  const g = callGuide(lead.pathway).sheet;
   const notes = lead.history.filter((h) => h.kind === 'note' || h.kind === 'reply').slice(-4).map((h) => `- ${h.text}`);
   return `HANDOVER TO SALES: ${lead.name}${lead.business.name ? `, ${lead.business.name}` : ''}
 
 In one line: ${service(lead).split(',')[0]}. ${lead.answers.problem ? `Needs help with ${labelOf('problem', lead.answers.problem).toLowerCase()}.` : '[main problem]'} ${{ me: 'Decides alone.', together: 'Someone else must agree.', other: 'Someone else decides.' }[lead.answers.decides ?? ''] ?? '[who decides]'}
+Pathway: ${lead.pathway ? PATHWAYS[lead.pathway] : 'NOT SET. Choose it on the card before any paper goes'}
 
 Contact
 Email: ${lead.email || 'not given'}
@@ -24,9 +28,9 @@ Free tools used: ${Object.keys(lead.tools).map((t) => TOOL_NAMES[t as Tool]).joi
 Score: ${points} of 100, ${GROUPS[group].toLowerCase()}
 
 Learned on the call
-Enquiries in a month: [number]
+${g.enquiries}: [number]
 What happens after someone enquires: [in their words]
-What an average customer is worth: [their number]
+${g.worth}: [their number]
 Who would look after a new system: [name and role]
 
 The four checks

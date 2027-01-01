@@ -25,7 +25,7 @@ beforeEach(() => { world.clear(); world.state.rate = { rate: 1400, date: today }
 /** Amina from the plan, with her call just held. */
 async function amina(more: Partial<Lead> = {}) {
   await saveSettings({ sales: true });
-  const lead = await act('add', { name: 'Amina', email: 'amina@example.com', source: 'Event', contact: 'talk', answers: { team: '11-50', problem: 'followup', often: 'weekly', timing: '30days', decides: 'together', help: 'build' } }) as Lead;
+  const lead = await act('add', { pathway: 'dental', name: 'Amina', email: 'amina@example.com', source: 'Event', contact: 'talk', answers: { team: '11-50', problem: 'followup', often: 'weekly', timing: '30days', decides: 'together', help: 'build' } }) as Lead;
   await changeLead(lead.id, (l) => { l.stage = 'held'; Object.assign(l, more); });
   const id = lead.id;
   const now = async () => (await getLead(id))!;
@@ -358,7 +358,7 @@ describe('the payment page', () => {
     finish(ref); assert.equal((await pay.viewPayment(a.id, a.p.key)).state, 'paid');
   });
   test('two cards join without losing a payment link', async () => {
-    const a = await agreedDeal(); const b = await act('add', { name: 'Amina B', phone: '08012345678' }) as Lead;
+    const a = await agreedDeal(); const b = await act('add', { pathway: 'dental', name: 'Amina B', phone: '08012345678' }) as Lead;
     await assert.rejects(act('join', { id: b.id, other: a.id }), /has payments on it/);
     await act('join', { id: a.id, other: b.id }); assert.equal((await a.now()).deal!.payments.length, 1);
   });

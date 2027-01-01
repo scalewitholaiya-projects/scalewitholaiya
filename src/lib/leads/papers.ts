@@ -58,7 +58,7 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
   const price = priceOf(d), cur: Money = d.currency ?? 'USD', naira = cur === 'NGN', m = (n: number) => exact(n, cur);
   const missing: string[] = [];
   const want = (ok: unknown, what: string) => { if (!ok) missing.push(what); };
-  want(service, 'the service'); want(d.currency, 'where the client is'); want(price, naira && d.price ? 'the naira price' : 'the price');
+  want(d.path, 'which pathway they’re on: a dental practice, or another business'); want(service, 'the service'); want(d.currency, 'where the client is'); want(price, naira && d.price ? 'the naira price' : 'the price');
   want(!naira || !d.naira || d.naira.on >= plus(today, -7), 'a fresh naira price, because the one here is more than a week old');
   want(c.signer, 'the name of the person who signs'); want(EMAIL.test(c.email), 'a correct email address');
   const client = { ...c, legal: c.legal || c.signer }, to = { legal: client.legal, name: c.signer, role: c.role, email: c.email };
@@ -84,7 +84,7 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
     const extra = SMALL[service]?.travel && p.extraFor && p.extraCost ? { what: p.extraFor, amount: m(p.extraCost) } : undefined;
     const n = no('quotation');
     const f: QuoteFacts = {
-      no: n, date, service, serviceName: saleName({ service, plan: p }), naira, client, price: m(price ?? 0), ...(travel && { travel }), ...(extra && { extra }), total: m(smallTotal(d, price ?? 0, p)), holds, ...(p.buy && { tools: p.buy.replace(/\.$/, '') }), hosting: p.hosting ? m(p.hosting) : '…', ...(bringsBranding(service, d.price, p.job) && { brand: true }),
+      no: n, date, service, serviceName: saleName({ service, plan: p, path: d.path }), naira, client, price: m(price ?? 0), ...(travel && { travel }), ...(extra && { extra }), total: m(smallTotal(d, price ?? 0, p)), holds, ...(p.buy && { tools: p.buy.replace(/\.$/, '') }), hosting: p.hosting ? m(p.hosting) : '…', ...(bringsBranding(service, d.price, p.job) && { brand: true }),
       ...(SMALL[service]?.job && { done: (p.done ?? '…').replace(/\.$/, ''), ...(under?.signedAt && { after: dateText(lagosDay(under.signedAt)) }) }),
       work: p.work ?? '', ...(offer && { offer }), ...((SMALL[service]?.own || SMALL[service]?.kit) && d.leftOut && { out: d.leftOut.replace(/\.$/, '') }), ...(checkedFirst(service) && price !== undefined && { parts: split(d).map((x, i): [string, string, string] => [['First half', 'Second half'][i], ['Before the work starts', `When you’ve checked your ${checkedFirst(service)}, before we hand it over`][i], m(x.amount)]) }),
       ready: isDay(p.ready) ? dateText(p.ready) : p.ready ?? '', not: (p.not ?? '').replace(/\.$/, ''), ...(p.siteBy && isDay(p.siteBy) && { siteBy: dateText(p.siteBy) }),
@@ -109,7 +109,7 @@ export function draw(lead: Lead, no: (kind: PaperKind) => string = (k) => paperN
   const care = CARE[p.care ?? ''], carePrice = p.carePrice && (naira ? (d.naira ? toNaira(p.carePrice, d.naira.rate) : 0) : p.carePrice);
   const first = no('proposal');
   const f: Facts = {
-    no: first, date, service, serviceName: SERVICES[service].name, naira, client, total: m(price ?? 0), ...(off && { off: m(off), left: m(Math.round(((price ?? 0) - off) * 100) / 100) }), ...(d.leftOut && { out: d.leftOut.replace(/\.$/, '') }), ...(offer && { offer }),
+    no: first, date, service, serviceName: saleName({ service, path: d.path }), naira, client, total: m(price ?? 0), ...(off && { off: m(off), left: m(Math.round(((price ?? 0) - off) * 100) / 100) }), ...(d.leftOut && { out: d.leftOut.replace(/\.$/, '') }), ...(offer && { offer }),
     ...(three && { three }), ...(bringsBranding(service, d.price) && { brand: true }), parts: split(d).map((x, i) => [`${names[i]}${i === 0 && off ? ', less the audit' : ''}`, when[i], m(x.amount)]), stages: stageValues(d).map(m),
     priced: d.naira ? dateText(d.naira.on) : date, holds, start: d.startOn ? dateText(d.startOn) : '…', handover: p.handover ? dateText(p.handover) : '…', told: p.told ?? '…', ...(p.fit && { fit: p.fit }),
     numbers: v ? [['Enquiries in a month', `About ${num(s.enquiries!)}`], ['People who never hear from you a second time', `About ${num(s.missed!)}`], ['How many buy when you do follow up', cap(share(v.rate))], ['What an average customer is worth', m(s.worth!)],
@@ -198,7 +198,7 @@ export function sendPapers(lead: Lead, b: Body, how: Pick<Signature, 'how' | 'em
   d.billTo = { name: c.signer, ...(c.legal && c.legal !== c.signer && { business: c.legal }), ...(c.address && { address: c.address }), email: c.email, ...d.billTo };
   const p = planOf(lead);
   const more = check.kind === 'quotation' && SMALL[d.service!]?.travel ? ([[p.travelFor, p.travelCost], [p.extraFor, p.extraCost]] as const).flatMap(([what, each]) => (what && each ? [{ what, each, many: 1 }] : [])) : [];
-  if (more.length) d.edits = { ...d.edits, 0: { ...d.edits?.[0], lines: [{ what: SERVICES[d.service!].name, each: priceOf(d)!, many: 1 }, ...more] } };
+  if (more.length) d.edits = { ...d.edits, 0: { ...d.edits?.[0], lines: [{ what: saleName(d), each: priceOf(d)!, many: 1 }, ...more] } };
   if (check.kind === 'proposal') log(lead, 'change', `You signed agreement ${made[1].no}. It goes to ${made[1].to.name} when they say yes`, iso(now));
   return papers;
 }

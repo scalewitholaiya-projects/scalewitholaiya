@@ -11,6 +11,14 @@ Lead cards, the score, follow-up emails and call reminders. Ismail works from `/
 - **Changing a question's meaning?** Give the answer a new value, and raise `WORDING_VERSION` when any permission wording changes.
 - **Not built.** Replies are recorded by hand, because the site can't see the inbox. Nothing deletes old cards by itself: the Privacy Policy says 24 months, so the first ones are due at the end of 2028.
 
+## The two pathways
+Every lead is on one of two pathways: a dental practice, or every other business (`src/content/pathways.ts`). `lead.pathway` holds it. A card without one says "Pathway not set" and asks; the code never guesses it from someone's words.
+
+- The names of every service on both pathways are in `src/content/names.ts` and `src/content/sales.ts` (`nameFor`). The prices are the same.
+- A sale follows the card until its first price goes out (`src/lib/leads/pathway.ts`). From then on it keeps the pathway it went out with, in `deal.path`. Nothing goes out while the pathway is not set.
+- The questions for the call and the bar for a good fit are in `src/content/growth-call.ts`, the messages in `src/content/lead-messages.ts` and `src/content/lead-emails.ts`.
+- Ismail's own messages open with "Assalamu alaikum". The card has a choice for "Hello" instead.
+
 ## Sales (Module 5)
 
 The call sheet, stages 7 to 11, the eight doubts, the sales messages, payments and the monthly count. All on the same lead card.

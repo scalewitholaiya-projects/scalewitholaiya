@@ -236,6 +236,8 @@ export interface OneSale {
   /** What Ismail changed on an invoice before it went, by part. "hold": it waits until he says so. */
   edits?: Record<string, BillEdit>;
   plan?: PaperPlan; papers?: PaperRef[]; work?: Work; care?: Care;
+  /** The pathway of this sale: the card's, until its papers go out, and then the one they went out with. */
+  path?: Pathway;
   /** The same price in three parts instead of two halves. Only for the first package with its assistant, and nothing is added for it. */
   three?: boolean;
   /** An audit that went out with its new name and the money-back guarantee. One without this went out before Dec 31, 2026, and keeps its old name and terms. */
@@ -274,6 +276,8 @@ export interface Lead {
   pointsNotice?: { at: string; version: string };
   /** Which of the two roads they are on: a dental practice, or any other business. */
   pathway?: Pathway;
+  /** How his own messages to them open. Without it they open with “Assalamu alaikum”. */
+  greet?: 'hello';
   check?: LostCheck;
   /** Brands they asked us to build. */
   brands?: Brand[];

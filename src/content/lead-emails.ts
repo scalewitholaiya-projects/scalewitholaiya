@@ -118,7 +118,7 @@ export const DAY_3: Record<Track, Mail> = {
 
 A cleaning company says, “We offer quality cleaning at affordable prices.” So does nearly every other cleaning company.
 
-Now the same company says, “We clean small offices in Lekki after closing time, so your team walks into a fresh office every morning. Tell me your office size and I’ll send you a price.”
+Now the same company says, “We clean small offices near the harbour after closing time, so your team walks into a fresh office every morning. Tell me your office size and I’ll send you a price.”
 
 Nothing about the work changed. The second one says who it’s for, what they get and what to do next.
 
@@ -208,6 +208,9 @@ If you’d like to know what to do after that, we can sit down together once, on
 If you don’t need it, keep the messages and keep counting. They’re yours.` },
 };
 
+/** The same email for an owner who doesn't run a dental practice: without the line about the Lost Patient Check. */
+export const forGeneral = (mail: Mail): Mail => ({ ...mail, body: mail.body.split(/\n\n/).map((p) => p.replace(/ ?If you run a dental practice\b[^\n]*$/, '')).filter(Boolean).join('\n\n') });
+
 /** Day 5: the mistake that stops most fixes. */
 export const DAY_5: Record<Track, Mail> = {
   enquiries: { subject: 'Before you post more, check this', body: `When enquiries are slow, it’s natural to post more. It feels like work, and it is.
@@ -269,7 +272,7 @@ export const DAY_10: Record<Track, Mail> = {
 
 **It starts as:** “We help businesses grow with quality marketing solutions.”
 
-**1. Say who it’s for.** “We help restaurants in Abuja”
+**1. Say who it’s for.** “We help family restaurants”
 
 **2. Say what they get.** “fill quiet weekday evenings”
 

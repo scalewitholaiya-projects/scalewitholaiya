@@ -10,10 +10,12 @@ import { ProjectsDesk } from '@/components/project/ProjectsDesk';
 import { LeadDesk } from './LeadDesk';
 import type { Act } from './shared';
 import { PRACTICE } from '@/components/brand-brief/BriefForm';
+import { isPathway } from '@/content/pathways';
 import { putBrand } from '@/lib/brand/card';
 import { DEAL_ACTIONS, dealStep, wroteBack, wroteTo } from '@/lib/leads/deal';
+import { refresh } from '@/lib/leads/card';
 import { maskBilling } from '@/lib/leads/invoice';
-import { PRACTICE_RATE, practiceLeads } from '@/lib/leads/practice';
+import { PRACTICE_RATE, madeUpPath, practiceLeads } from '@/lib/leads/practice';
 import { PRACTICE_BILLING, PRACTICE_STEPS, practiceClients, practiceDue, practiceSee, takeFrom, type Counters } from '@/lib/leads/practice-invoices';
 import { PRACTICE_PAPER_STEPS, practicePaperClients, practiceClientsAnswer, practicePaperSee, practiceScan } from '@/lib/leads/practice-papers';
 import { byHand } from '@/lib/leads/papers';
@@ -40,7 +42,7 @@ function mine(): Omit<Lead, 'stopKey'>[] {
 /** A made-up card with nothing on it but a name. */
 const blank = (name: string, business: string, days: number) => {
   const at = new Date(Date.now() - days * 86_400_000).toISOString();
-  return { id: name.toLowerCase().replace(/\W+/g, '-'), name, email: `${name.split(' ')[0].toLowerCase()}@example.com`, business: { name: business }, answers: {}, tools: {}, source: { first: 'Referral', latest: 'Referral' }, may: {}, stage: 'ready', stageAt: at, readiness: {}, checks: { problem: true, number: true, decider: true, realistic: true }, sent: {}, followUps: 0, lastActivityAt: at, createdAt: at, updatedAt: at, history: [] } as unknown as Lead;
+  return { id: name.toLowerCase().replace(/\W+/g, '-'), name, email: `${name.split(' ')[0].toLowerCase()}@example.com`, business: { name: business }, pathway: madeUpPath(business), answers: {}, tools: {}, source: { first: 'Referral', latest: 'Referral' }, may: {}, stage: 'ready', stageAt: at, readiness: {}, checks: { problem: true, number: true, decider: true, realistic: true }, sent: {}, followUps: 0, lastActivityAt: at, createdAt: at, updatedAt: at, history: [] } as unknown as Lead;
 };
 
 /** The made-up cards live in this browser tab only. The sales steps really work on them, and a reload starts again. */
@@ -69,6 +71,12 @@ function practiceAsk(sales: boolean, bills = false, everyone = true, only?: type
       const said = [...open.filter((p) => p.bill && (p.status as string) === 'cancelled').map((p) => `${p.bill!.to.email} would now be told that invoice ${p.bill!.no} is cancelled.`), ...(bills && ['careRestart', 'careStay'].includes(action) ? practiceDue(lead, billing, take) : [])];
       leads = leads.map((l) => (l.id === lead.id ? lead : l));
       return said.length ? { lead, said: `${said.join(' ')} Nothing really left this page.` } : lead;
+    }
+    if (found && action === 'update' && ['pathway', 'greet'].some((k) => k in ((body.change as object) ?? {}))) {
+      const lead = structuredClone(found) as Lead, c = body.change as { pathway?: string; greet?: string };
+      if ('pathway' in c) { if (isPathway(c.pathway)) lead.pathway = c.pathway; else delete lead.pathway; }
+      if ('greet' in c) { if (c.greet === 'hello') lead.greet = 'hello'; else delete lead.greet; }
+      refresh(lead); leads = leads.map((l) => (l.id === lead.id ? lead : l)); return lead;
     }
     const press = bills ? PRACTICE_STEPS[action] ?? PRACTICE_PAPER_STEPS[action] : undefined;
     if (!sales || !found || !(press || Object.hasOwn(steps, action))) throw new Error('This is a practice page, so nothing is saved or sent.');

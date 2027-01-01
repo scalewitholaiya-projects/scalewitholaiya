@@ -27,7 +27,7 @@ after(() => { world.close(); });
 const today = lagosDay(Date.now()), inDays = (n: number) => lagosDay(Date.now() + n * DAY);
 beforeEach(async () => { world.clear(); world.state.hidden = 0; world.state.clash = 0; world.state.rate = { rate: 1400, date: today }; await saveSettings({ sales: true }); });
 const docsNow = async () => (await act('numbers', {}) as { docs: Docs }).docs;
-const blank = (name: string, business: string, days: number) => { const t = new Date(Date.now() - days * DAY).toISOString(); return { id: name.toLowerCase().replace(/\W+/g, '-'), name, email: 'x@example.com', business: { name: business }, answers: {}, tools: {}, source: { first: 'Referral', latest: 'Referral' }, may: {}, stage: 'ready', stageAt: t, readiness: {}, checks: {}, sent: {}, followUps: 0, lastActivityAt: t, createdAt: t, updatedAt: t, stopKey: '', history: [] } as unknown as Lead; };
+const blank = (name: string, business: string, days: number) => { const t = new Date(Date.now() - days * DAY).toISOString(); return { id: name.toLowerCase().replace(/\W+/g, '-'), name, email: 'x@example.com', business: { name: business }, pathway: 'dental', answers: {}, tools: {}, source: { first: 'Referral', latest: 'Referral' }, may: {}, stage: 'ready', stageAt: t, readiness: {}, checks: {}, sent: {}, followUps: 0, lastActivityAt: t, createdAt: t, updatedAt: t, stopKey: '', history: [] } as unknown as Lead; };
 
 // ---------- the full copy ----------
 
@@ -162,7 +162,7 @@ describe('the numbers page', () => {
     const n = numbersOf([], recordsOf({}), { now: NOW }); assert.deepEqual([n.received.usd, n.kept.ngn, n.leads.count, n.calls, n.won, n.lifetime.clients, n.places.length, n.offers.length], [0, 0, 0, 0, 0, 0, 0, 0]); assert.equal(n.needs.length, 1);
   });
   test('the page gets no stop key, and only one official rate', async () => {
-    await act('add', { name: 'Amina', email: 'amina@example.com', source: 'TikTok' }); const got = await act('numbers', {}) as any; assert.equal(got.leads[0].stopKey, undefined); assert.equal(got.rate.value, 1400);
+    await act('add', { pathway: 'dental', name: 'Amina', email: 'amina@example.com', source: 'TikTok' }); const got = await act('numbers', {}) as any; assert.equal(got.leads[0].stopKey, undefined); assert.equal(got.rate.value, 1400);
     world.state.rate = null; await saveSettings({ rate: { value: 1300, date: inDays(-30) } }); assert.equal((await act('numbers', {}) as any).rate, undefined);
   });
 });
@@ -198,7 +198,7 @@ describe('links for each place', () => {
     assert.ok(news?.kind === 'booked'); await callBooked(news.booking); assert.equal((await findByEmail('dee@example.com'))!.source.place, 'youtube');
   });
   test('he can set the place himself, and joining two cards keeps the earlier one', async () => {
-    const a = await act('add', { name: 'Eve', email: 'eve@example.com', source: 'Instagram' }) as Lead; assert.equal(placeOf(a), 'instagram'); await act('update', { id: a.id, change: { place: 'friend' } }); assert.equal(placeOf((await getLead(a.id))!), 'friend'); await act('update', { id: a.id, change: { place: 'nowhere' } }); assert.equal((await getLead(a.id))!.source.place, undefined);
+    const a = await act('add', { pathway: 'dental', name: 'Eve', email: 'eve@example.com', source: 'Instagram' }) as Lead; assert.equal(placeOf(a), 'instagram'); await act('update', { id: a.id, change: { place: 'friend' } }); assert.equal(placeOf((await getLead(a.id))!), 'friend'); await act('update', { id: a.id, change: { place: 'nowhere' } }); assert.equal((await getLead(a.id))!.source.place, undefined);
     await toolStarted({ name: 'Eve', email: 'eve2@example.com', tool: 'offer', tips: false, place: 'print' }); const b = (await findByEmail('eve2@example.com'))!; await changeLead(b.id, (l) => { l.createdAt = inDays(-9) + 'T00:00:00.000Z'; }); await act('update', { id: a.id, change: { place: 'tiktok' } });
     assert.equal((await act('join', { id: a.id, other: b.id }) as Lead).source.place, 'print');
   });

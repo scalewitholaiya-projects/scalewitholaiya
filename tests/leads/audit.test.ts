@@ -29,7 +29,7 @@ beforeEach(async () => {
 });
 let people = 0;
 async function practice(currency = 'USD') {
-  const { id } = await act('add', { name: 'Sara Haddad', email: `sara${++people}@example.com`, source: 'Event', contact: 'talk' }) as Lead;
+  const { id } = await act('add', { pathway: 'dental', name: 'Sara Haddad', email: `sara${++people}@example.com`, source: 'Event', contact: 'talk' }) as Lead;
   await changeLead(id, (l) => { l.stage = 'held'; l.business.name = 'Bright Smiles (made up)'; });
   const press = (action: string, body: object = {}) => act(action, { id, ...body });
   await press('deal', { service: 'audit', currency }); if (currency === 'NGN') await press('naira');
