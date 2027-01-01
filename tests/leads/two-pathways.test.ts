@@ -12,7 +12,7 @@ import { BARS } from '../../src/content/growth-call.ts';
 import { GENERAL_NAMES } from '../../src/content/names.ts';
 import { SERVICES } from '../../src/content/sales.ts';
 import { generalAudit, auditGuaranteeGeneral } from '../../src/content/general-audit.ts';
-import { GENERAL_PAGES, isGeneralPage } from '../../src/content/general-pages.ts';
+import { DENTAL_PAGES, DENTAL_POSTS, isGeneralPage, lookOf } from '../../src/content/general-pages.ts';
 import { pricingFaqs } from '../../src/content/pricing.ts';
 import { WIN_BACK, videoId } from '../../src/content/win-back.ts';
 import { act } from '../../src/lib/leads/admin.ts';
@@ -27,6 +27,7 @@ import { dueEmail } from '../../src/lib/leads/sequences.ts';
 import { allLeads, businessDocs, changeLead, findByEmail, saveSettings } from '../../src/lib/leads/store.ts';
 import type { Lead } from '../../src/lib/leads/types.ts';
 import { buildEmail } from '../../src/lib/results-email.ts';
+import { dentalArticles } from '../../src/content/dental-articles.ts';
 import { fakes } from './fakes.ts';
 
 let world: Awaited<ReturnType<typeof fakes>>;
@@ -148,7 +149,9 @@ describe('the way in', () => {
     const { url } = leadsTo('tiktok', ['start'], 'https://www.scalewitholaiya.com'); assert.equal(url, 'https://www.scalewitholaiya.com/start?from=tiktok'); assert.equal(carry('/lost-customer-check', url, 'tiktok'), 'https://www.scalewitholaiya.com/lost-customer-check?from=tiktok'); assert.equal(leadsTo('instagram', ['win-back', 'dental'], 'https://x.example').url, 'https://x.example/win-back/dental?from=instagram');
   });
   test('the pages only other businesses reach have their own menu, footer and audit page, in their own words', () => {
-    assert.deepEqual(GENERAL_PAGES, ['/win-back', '/lost-customer-audit']); assert.ok(!isGeneralPage('/win-back/dental') && !isGeneralPage('/') && !isGeneralPage(null));
+    for (const p of ['/start', '/win-back', '/lost-customer-audit', '/shop', '/diary', '/diary/ai-on-the-streets', '/keynote', '/events', '/build-my-brand', '/privacy-policy', '/blog/how-ai-is-helping-businesses-in-the-21st-century']) assert.ok(isGeneralPage(p), p);
+    for (const p of ['/', '/about', '/pricing', '/websites', '/win-back/dental', '/shop/dental', '/papers/x/y', '/admin-olaiya/leads', `/blog/${DENTAL_POSTS[0]}`, null]) assert.equal(lookOf(p), 'dental', String(p));
+    assert.deepEqual(DENTAL_POSTS, dentalArticles.map((a) => a.slug)); assert.ok(DENTAL_PAGES.every((p) => !isGeneralPage(p)));
     for (const f of ['src/components/Header.tsx', 'src/components/Footer.tsx']) assert.match(read(f), /isGeneralPage\(/);
     const all = JSON.stringify(generalAudit) + read('src/app/lost-customer-audit/page.tsx'); assert.doesNotMatch(all, /[—–]|patient|practice|dental|dentist|naira|Nigeria/i);
   });
@@ -158,5 +161,10 @@ describe('the way in', () => {
     assert.equal(href(dental, { ...patient, asked: 40, booked: 10, worth: 9000 }), '/pricing#audit-guarantee');
     const answer = pricingFaqs.find((q) => q.id === 'audit-guarantee')!.answer, mine = generalAudit.guarantee.join(' '); assert.ok(answer.startsWith(auditGuaranteeGeneral));
     for (const part of ['normal month', 'went quiet and never heard from you again', `less than $${AUDIT} a month`, `the full $${AUDIT} within 7 days of your report`, 'you keep the report', 'about what we find']) { assert.ok(answer.includes(part), part); assert.ok(mine.includes(part), part); }
+  });
+  test('the normal look has nothing of a dentist in it', () => {
+    const css = read('src/app/globals.css'), mine = css.slice(css.indexOf('The normal Scale with Olaiya look'), css.indexOf('/* Reviews as a stack of cards */')); assert.match(mine, /\.desk-3d-rings/); assert.match(mine, /\.tools-3d-floor/);
+    for (const f of ['src/app/start/page.tsx', 'src/app/not-found.tsx', 'src/app/keynote/page.tsx', 'src/app/events/page.tsx', 'src/app/build-my-brand/page.tsx', 'src/app/lost-customer-audit/page.tsx']) assert.doesNotMatch(read(f), /components\/dental|Smile|Tooth|Arch\b/, f);
+    assert.match(read('src/components/Cursor.tsx'), /look === 'dental' && <span/); assert.match(read('src/components/Header.tsx'), /general \? '\/start' : '\/'/);
   });
 });

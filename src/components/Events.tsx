@@ -132,7 +132,7 @@ const Events = ({ onEventsPage = false }: { onEventsPage?: boolean }) => {
                                 <div className="mt-auto flex flex-col gap-3 pt-6">
                                     {upcoming.length > 0
                                         ? <Button asChild><Link href={onEventsPage ? '#details' : '/events'}>See event details</Link></Button>
-                                        : <Button asChild><Link href="/#contact">Tell me about the next one</Link></Button>}
+                                        : <Button asChild><Link href={onEventsPage ? "#newsletter" : "/#contact"}>Tell me about the next one</Link></Button>}
                                     <Button asChild variant="outline"><Link href="/keynote">Invite me to speak on AI</Link></Button>
                                 </div>
                             </div>

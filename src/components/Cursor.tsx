@@ -4,8 +4,9 @@
 import { useState, useEffect } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import type { Look } from '@/content/general-pages';
 
-const Cursor = () => {
+const Cursor = ({ look }: { look: Look }) => {
   const [isHovered, setIsHovered] = useState(false);
   
   const outerSize = 30; // Keep size consistent
@@ -84,15 +85,15 @@ const Cursor = () => {
         }}
         className="fixed z-[9999] pointer-events-none"
       >
-        {/* A dentist's mirror: over a link or button it turns to glass and its handle slides out. */}
+        {/* On the dental pages it's a dentist's mirror: over a link or button it turns to glass and its handle slides out. Everywhere else it's a plain ring. */}
         <motion.div
           animate={{ width: outerSize, height: outerSize }}
           className={cn(
             "relative rounded-full border-2 border-primary transition-[background-color,box-shadow] duration-300",
-            isHovered && "bg-white/10 shadow-[inset_0_2px_5px_rgba(255,255,255,0.55)]"
+            look === 'dental' && isHovered && "bg-white/10 shadow-[inset_0_2px_5px_rgba(255,255,255,0.55)]"
           )}
         >
-          <span className={cn("absolute left-1/2 top-1/2 h-[3px] w-6 origin-left rounded-full bg-primary transition-[transform,opacity] duration-300", isHovered ? "opacity-100" : "opacity-0")} style={{ transform: `rotate(45deg) translateX(${outerSize / 2 - 1}px) scaleX(${isHovered ? 1 : 0})` }} />
+          {look === 'dental' && <span className={cn("absolute left-1/2 top-1/2 h-[3px] w-6 origin-left rounded-full bg-primary transition-[transform,opacity] duration-300", isHovered ? "opacity-100" : "opacity-0")} style={{ transform: `rotate(45deg) translateX(${outerSize / 2 - 1}px) scaleX(${isHovered ? 1 : 0})` }} />}
         </motion.div>
       </motion.div>
       {/* Inner ball */}

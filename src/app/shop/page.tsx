@@ -35,7 +35,7 @@ const ShopPage = async () => {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow">
-        <section className="top-band overflow-hidden">
+        <section className="dark top-band overflow-hidden">
           <div className="container mx-auto grid items-center gap-10 px-6 pb-14 pt-28 md:pb-20 lg:min-h-[44rem] lg:grid-cols-2 lg:gap-8">
             <div className="min-w-0">
               <p className="text-sm/6 text-quiet">Practical AI. Principled growth.</p>

@@ -1,12 +1,15 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
+import { isGeneralPage } from '@/content/general-pages';
+import { PointField } from './PointField';
 import { cn } from '@/lib/utils';
 
 const GAP = 84;
 
 /** Quiet rows of wire and brackets on the curve of a smile. They flex, lean towards the mouse, and carry small lights along. Decoration only. */
-const NetField = ({ className }: { className?: string }) => {
+const WireField = ({ className }: { className?: string }) => {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -100,5 +103,8 @@ const NetField = ({ className }: { className?: string }) => {
 
   return <canvas ref={ref} aria-hidden="true" className={cn('net-field pointer-events-none absolute inset-0 h-full w-full text-[#0E7C66] dark:text-[#7FD8BE]', className)} />;
 };
+
+/** The moving background: a network of points, or the wires of a brace on the dental pages. */
+const NetField = ({ className }: { className?: string }) => (isGeneralPage(usePathname()) ? <PointField className={className} /> : <WireField className={className} />);
 
 export default NetField;
