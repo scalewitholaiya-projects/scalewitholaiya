@@ -1,5 +1,6 @@
 // Everything that happens to a lead card: a tool used, questions answered, a call booked, and the daily run.
-import { SIDE_NAMES } from '../../content/pathways.ts';
+import { takeSide } from './pathway.ts';
+import { SIDE_NAMES, type Pathway } from '../../content/pathways.ts';
 import { dailyInvoices } from './billing.ts';
 import { dailyPapers } from './paperwork.ts';
 import { CONTACT_ASK, CONTACT_OPTIONS, TIPS_ASK, WHATSAPP_ASK, WORDING_VERSION, type Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
@@ -31,11 +32,12 @@ const stopped = (lead: Lead) => lead.stage === 'stop';
 
 // ---------- the free tools ----------
 
-export async function toolStarted(o: { name: string; email: string; tool: Tool; tips: boolean; place?: Place }): Promise<void> {
+export async function toolStarted(o: { name: string; email: string; tool: Tool; tips: boolean; place?: Place; /** The side their version of the tool was written for. */ pathway?: Pathway }): Promise<void> {
   const now = iso();
   await upsertLead(o, TOOL_NAMES[o.tool], (lead, isNew) => {
     const known = lead.tools[o.tool];
-    if (known && !o.tips) return false;
+    const loose = !lead.pathway; takeSide(lead, o.pathway, o.tool);
+    if (known && !o.tips && !(loose && lead.pathway)) return false;
     if (!known) { lead.tools[o.tool] = { startedAt: now }; log(lead, 'tool', `Started ${TOOL_NAMES[o.tool]}`, now); }
     if (!isNew) lead.source.latest = TOOL_NAMES[o.tool]; else if (o.place) lead.source.place = o.place;
     delete lead.imported;
@@ -77,7 +79,7 @@ export async function toolFinished(email: string, tool: Tool, seen?: Found, wait
 
 // ---------- the seven questions ----------
 
-export interface Given { name: string; email: string; from: string; answers: Answers; contact: 'talk' | 'email'; /** The version of the notice about points that was above the questions. */ notice?: string; phone?: string; whatsapp: boolean; /** The place in the link they came through, in the same visit. */ place?: Place }
+export interface Given { name: string; email: string; from: string; answers: Answers; contact: 'talk' | 'email'; /** The version of the notice about points that was above the questions. */ notice?: string; phone?: string; whatsapp: boolean; /** The side their version of the tool was written for. */ pathway?: Pathway; /** The place in the link they came through, in the same visit. */ place?: Place }
 
 export async function answered(given: Given): Promise<void> {
   const now = iso();
@@ -89,6 +91,7 @@ export async function answered(given: Given): Promise<void> {
     back = stopped(card);
     // New answers replace old ones. A question they skipped this time keeps its earlier answer.
     card.answers = { ...card.answers, ...given.answers };
+    takeSide(card, given.pathway);
     card.answeredAt = now;
     card.contact = given.contact;
     if (given.notice) card.pointsNotice = { at: now, version: given.notice }; else delete card.pointsNotice;

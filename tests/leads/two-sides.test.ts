@@ -12,7 +12,8 @@ import { madeUpPath } from '../../src/lib/leads/practice.ts';
 import { practiceBusiness } from '../../src/lib/leads/practice-business.ts';
 import { PRACTICE_BILLING, takeFrom } from '../../src/lib/leads/practice-invoices.ts';
 import { prospectSums, unsortedProspects } from '../../src/lib/leads/prospects.ts';
-import { dailyRun } from '../../src/lib/leads/run.ts';
+import { readForm } from '../../src/lib/leads/forms.ts';
+import { answered, dailyRun, toolStarted } from '../../src/lib/leads/run.ts';
 import { samples, samplesFor } from '../../src/lib/leads/samples.ts';
 import { DAY, lagosDay } from '../../src/lib/leads/score.ts';
 import { together } from '../../src/lib/leads/sides.ts';
@@ -56,6 +57,13 @@ describe('who is on which side', () => {
     const a = await act('add', { pathway: 'dental', name: 'Ada', phone: '08012345678', source: 'Cold outreach' }) as Lead, b = await act('add', { pathway: 'general', name: 'Ben', phone: '08012345679', source: 'Warm outreach' }) as Lead;
     assert.deepEqual([a.pathway, b.pathway], ['dental', 'general']); await changeLead(b.id, (l) => { delete l.pathway; });
     assert.deepEqual(unsorted(await allLeads()).map((l) => l.id), [b.id]); await act('update', { id: b.id, change: { pathway: 'dental' } }); assert.equal(unsorted(await allLeads()).length, 0);
+  });
+  test('a tool written for one side puts them there, and never moves someone who has a side', async () => {
+    const who = { name: 'Ada', email: 'ada@example.com', tips: false }, side = async () => (await allLeads())[0].pathway;
+    await toolStarted({ ...who, tool: 'website-check' }); assert.equal(await side(), undefined, 'an older page says nothing, so nobody guesses');
+    await toolStarted({ ...who, tool: 'website-check', pathway: 'dental' }); assert.equal(await side(), 'dental'); await toolStarted({ ...who, tool: 'prompts', pathway: 'general' }); assert.equal(await side(), 'dental');
+    const form = (pathway: unknown) => readForm({ kind: 'answers', name: 'Ben', email: 'ben@example.com', contact: 'email', answers: {}, pathway }); assert.deepEqual([form('general'), form('both')].map((f) => f?.kind === 'answers' && f.given.pathway), ['general', undefined]);
+    const f = form('general'); if (f?.kind === 'answers') await answered(f.given); assert.equal((await allLeads()).find((l) => l.email === 'ben@example.com')!.pathway, 'general');
   });
   test('prospects are counted for their own side, can be moved, and an older one is never guessed', () => {
     const docs: Docs = {}, press = (action: string, body: object) => { const { doc, change } = businessStep(action, body, Date.now()); docs[doc] ??= {}; change(docs[doc]); };
