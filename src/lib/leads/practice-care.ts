@@ -53,7 +53,7 @@ export function practiceCare(make: (name: string, business: string, days: number
   const signs = (lead: Lead, set: Record<string, string>) => { for (const [key, is] of Object.entries(set)) step(lead, 'careSign', { key, is }); };
 
   // Four months in, and last month's report is due.
-  const grace = cared(make('Grace Mensah', 'Mensah Interiors', 200), 'accelerator', 'USD', 'growth', 900, 4, 3, { address: '8 Ring Road, Accra, Ghana', keeper: 'Kojo, who runs your office', missed: 21 });
+  const grace = cared(make('Grace Mensah', 'Mensah Dental Care', 200), 'accelerator', 'USD', 'growth', 900, 4, 3, { address: '8 Ring Road, Accra, Ghana', keeper: 'Kojo, who runs your office', missed: 21 });
   for (const ago of [73, 66, 59, 52, 45, 38, 30, 23, 16]) note(grace, ago, 'check', '');
   note(grace, 9, 'check', 'The booking page showed Monday as free, and it was a holiday', { ok: false }); note(grace, 9, 'fix', 'Holidays didn’t reach the booking page', { began: on(-9), fixed: on(-8) }); note(grace, 2, 'check', '');
   note(grace, 25, 'answers', 'The new prices for fitting', { n: 6 }); note(grace, 20, 'improve', 'The assistant now asks for the room size before the budget'); note(grace, 14, 'tidy', 'Counted your enquiries. Two had no reply, so I told Kojo'); note(grace, 12, 'help', 'Showed Kojo how to export the list', { n: 25 }); note(grace, 11, 'improve', 'The second message goes a day earlier'); note(grace, 5, 'call', 'We went through last month and agreed the next change');
@@ -78,7 +78,7 @@ export function practiceCare(make: (name: string, business: string, days: number
   step(amina, 'careMonth', { k: 1, set: { came: 44, waiting: 6 } }); step(amina, 'careMonth', { k: 1, sent: on(-3) }, 3); signs(amina, { use: 'amber', talk: 'amber' });
 
   // They asked to stop at the end of this month.
-  const kunle = cared(make('Kunle Ajayi', 'Ajayi Fitness', 130), 'starter', 'NGN', 'light', 100, 3, 19, { address: '3 Allen Avenue, Ikeja, Lagos, Nigeria', keeper: 'Tolu, at your front desk', missed: 15 });
+  const kunle = cared(make('Kunle Ajayi', 'Ajayi Dental', 130), 'starter', 'NGN', 'light', 100, 3, 19, { address: '3 Allen Avenue, Ikeja, Lagos, Nigeria', keeper: 'Tolu, at your front desk', missed: 15 });
   note(kunle, 15, 'check', ''); step(kunle, 'careMonth', { k: 1, set: { came: 52, waiting: 0 } }); step(kunle, 'careMonth', { k: 1, sent: on(-17) }, 17);
   step(kunle, 'careStop', { last: lagosDay(at(careFrom(kunle.deal!, 3)!) - DAY), why: 'self', words: 'Tolu can run it now.', asked: on(-2) }, 2);
 

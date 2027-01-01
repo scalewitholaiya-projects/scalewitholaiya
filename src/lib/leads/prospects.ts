@@ -112,7 +112,7 @@ export const PROSPECT_ACTIONS: Record<string, (b: Body, now: number) => { doc: s
   /** He decided it fits, how he'll meet them, and when. */
   prospectChoose(b, now) {
     const today = lagosDay(now), next = future(b.next, today), by = text(b.by, 80);
-    if (!isReach(b.reach)) throw new Refused('Choose how you’ll meet them.');
+    if (!isReach(b.reach)) throw new Refused('Choose how you’ll reach them.');
     if (PRIVATE.test(by)) throw new Refused('Write only a name here, without a number or an address.');
     return { doc: 'prospects', change: (d) => { const p = find(d, b.id); if (p.stage === 'stop') throw new Refused('They asked you to stop. Don’t contact them again.'); if (p.stage === 'contacted') throw new Refused('You’ve contacted them already.'); set(p, { stage: 'chosen', reach: b.reach, by, next, touched: today }); } };
   },
@@ -164,7 +164,7 @@ export function clearOld(d: Doc, now = Date.now()): number {
 }
 export const whatNext = (p: Prospect): string => (p.stage === 'chosen'
   ? { intro: `Ask ${p.by || 'your contact'} for the introduction`, visit: 'Visit them', event: `Look for them at ${p.by || 'the event'}`, email: 'Email the practice', message: 'Send them your first message', group: `Talk with them in ${p.by || 'the group'}`, known: 'Message them' }[p.reach ?? 'visit']
-  : p.stage === 'contacted' ? (p.again ? 'No answer after a reminder. Delete it, or leave it to clear' : 'See if they’ve answered. You can remind them once') : p.stage === 'stop' ? 'Don’t contact them' : 'Decide if it fits, and how you’ll meet them');
+  : p.stage === 'contacted' ? (p.again ? 'No answer after a reminder. Delete it, or leave it to clear' : 'See if they’ve answered. You can remind them once') : p.stage === 'stop' ? 'Don’t contact them' : 'Decide if it fits, and how you’ll reach them');
 export const dueProspects = (list: Prospect[], now = Date.now()) => { const today = lagosDay(now); return list.filter((p) => (p.stage === 'chosen' || p.stage === 'contacted') && p.next && p.next <= today).sort((a, b) => a.next!.localeCompare(b.next!)); };
 /** How many he contacted and how many answered, from one day up to another. The last day isn't counted. With a side, only that side. */
 export const prospectSums = (p: Prospects, from: string, to: string, side?: Pathway) => { const k = side ? `${side}_` as const : ''; return Object.entries(p.days).filter(([d]) => d >= from && d < to).reduce((n, [, x]) => ({ met: n.met + (x[`${k}met`] ?? 0), answered: n.answered + (x[`${k}answered`] ?? 0) }), { met: 0, answered: 0 }); };

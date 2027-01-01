@@ -8,6 +8,7 @@ import { useSide } from '@/components/side/useSide';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PLACES, SIDE_PLACES, WATCHED, pagesFor, type Place } from '@/content/business';
+import { isOnHold } from '@/content/tool-state';
 import { wordsFor } from '@/lib/leads/check';
 import { SIDE_NAMES, type Pathway } from '@/content/pathways';
 import { unsorted } from '@/lib/leads/pathway';
@@ -31,7 +32,7 @@ export function Links({ b, act }: { b: Business; act: Act }) {
   const today = lagosDay(Date.now()), [picked, setPage] = useState<string>(), [span, setSpan] = useState('4'), pages = pagesFor(side), page = pages.some(([p]) => p === picked) ? picked! : start;
   const from = back(mondayOf(today), (Number(span) - 1) * 7), places = useMemo(() => placesIn(b.leads, b.records, (d) => d >= from, (w) => w >= from, (c) => { const months = new Set(Array.from({ length: Number(span) + 1 }, (_, i) => back(today, i * 7).slice(0, 7))); return [...months].reduce((n, m) => { const on = costOn(c, m); return on && on >= from && on <= today ? n + c.amount : n; }, 0); }, side), [b, from, span, today, side]);
   const test = useMemo(() => headlinesIn(b.leads, b.records, (d) => d >= from, (w) => w >= from, side), [b, from, side]);
-  const tools = useMemo(() => toolsIn(b.leads.filter((l) => l.pathway === side), (d) => d >= from), [b, from, side]);
+  const tools = useMemo(() => toolsIn(b.leads.filter((l) => l.pathway === side), (d) => d >= from).filter((t) => t.opened || (!isOnHold(t.tool) && t.tool !== (side === 'dental' ? 'lost-customer-check' : 'lost-patient-check'))), [b, from, side]);
   const rows = (list: Place[]) => <ul className="mt-3 divide-y border-y">{list.map((p) => <li key={p} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3"><span className="min-w-0"><span className="block font-medium">{PLACES[p]}</span><span className="block break-all text-sm text-muted-foreground">{linkFor(p, page).replace('https://www.', '')}</span></span><CopyButton text={linkFor(p, page)} /></li>)}</ul>;
   return (
     <div>

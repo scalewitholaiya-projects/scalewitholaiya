@@ -48,7 +48,7 @@ export function practiceProjects(make: (name: string, business: string, days: nu
   work(amina).tests.forEach((t, i) => { if (i < 7 || i === 8) test(amina, t, { result: 'pass', on: back(today, 1) }); });
   test(amina, work(amina).tests[7], { result: 'fail', on: back(today, 1), note: 'A reply by email didn’t stop the next message. Now it does' });
 
-  const grace = signed(make('Grace Mensah', 'Mensah Interiors', 30), 'accelerator', 'USD', 9, { keeper: 'Kojo, who runs your office', tools: 'WhatsApp Business' }, '8 Ring Road, Accra, Ghana', { enquiries: 60, bought: 8, missed: 21, worth: 900, software: 55 });
+  const grace = signed(make('Grace Mensah', 'Mensah Dental Care', 30), 'accelerator', 'USD', 9, { keeper: 'Kojo, who runs your office', tools: 'WhatsApp Business' }, '8 Ring Road, Accra, Ghana', { enquiries: 60, bought: 8, missed: 21, worth: 900, software: 55 });
   step(grace, 'workStart', {}, 8); access(grace, 2, on(-7)); finish(grace, ['one'], false);
   const kitchens = ['A new kitchen is from $4,800. We measure first, then give you a fixed price.', 'Design, units, fitting and taking the old kitchen away.', 'Moving pipes or sockets. We tell you before you decide.'];
   answer(grace, kitchens, 3, ['How much is a new kitchen?', '']); work(grace).answers.slice(3, 9).forEach((a) => step(grace, 'workRow', { list: 'answers', row: a.id, set: { answer: 'We’ll confirm this one with you by phone.' } }));

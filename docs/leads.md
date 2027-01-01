@@ -12,7 +12,14 @@ Lead cards, the score, follow-up emails and call reminders. Ismail works from `/
 - **Not built.** Replies are recorded by hand, because the site can't see the inbox. Nothing deletes old cards by itself: the Privacy Policy says 24 months, so the first ones are due at the end of 2028.
 
 ## The two pathways
-Every lead is on one of two pathways: a dental practice, or every other business (`src/content/pathways.ts`). `lead.pathway` holds it. A card without one says "Pathway not set" and asks; the code never guesses it from someone's words.
+Every lead is on one of two pathways: a dental practice, or every other business (`src/content/pathways.ts`). `lead.pathway` holds it. A card without one asks; the code never guesses it from someone's words.
+
+The whole admin is split the same way. One switch, Dental practices or Every other business, stands in the menu and on top of every page that belongs to one side: Prospects, Leads, Proposals, Invoices, Projects, Monthly Care, After the Work, Income, Links and Views, and Free Tools. The browser remembers it (`src/components/side/useSide.ts`), and `?side=dental` or `?side=general` in an address sets it. `?open=<card>` opens one client and goes to their side. Numbers, Hours and Costs, Second Check, How We Work, Full Copy and Content are for the whole business.
+
+- People and prospects with no side wait under To Sort (`SortDesk.tsx`). Every page that leaves them out says how many there are.
+- Where each side's people come from is `SIDE_PLACES` in `src/content/business.ts`: paid adverts and cold outreach for dentists, warm outreach and content for everyone else. First messages for each are in `src/content/prospects.ts`.
+- Who to contact today is worked out once, in `src/lib/leads/today.ts`, for the Numbers page and the morning email.
+- Invoice and paper numbers run in one line across both sides.
 
 - The names of every service on both pathways are in `src/content/names.ts` and `src/content/sales.ts` (`nameFor`). The prices are the same.
 - A sale follows the card until its first price goes out (`src/lib/leads/pathway.ts`). From then on it keeps the pathway it went out with, in `deal.path`. Nothing goes out while the pathway is not set.
@@ -22,7 +29,7 @@ Every lead is on one of two pathways: a dental practice, or every other business
 - The questions for the call and the bar for a good fit are in `src/content/growth-call.ts`, the messages in `src/content/lead-messages.ts` and `src/content/lead-emails.ts`.
 - A project, its tests and its questions follow the sale's pathway (`work.path`), and so do the Monthly Care check and the messages under After the Work. What a client told us is never changed.
 - The review of a free audit always says that the audit was free, on the website, in the client's yes and in a story (`WAS_FREE`).
-- The numbers page, the Income page and the Friday email count the two apart (`src/lib/leads/sides.ts`). Money follows the sale it was paid for. Whatever has no pathway gets its own line, so the lines add up to the whole. A free audit is never a sale.
+- The numbers page, the Income page and the Friday email count the two apart (`src/lib/leads/sides.ts`). Money follows the sale it was paid for. Whatever has no pathway gets its own line, so the lines add up to the whole, and a last line shows them together. A free audit is never a sale.
 - Ismail's own messages open with "Assalamu alaikum". The card has a choice for "Hello" instead.
 
 ## Sales (Module 5)

@@ -51,7 +51,7 @@ function Group({ title, rows, move }: { title: string; rows: One[]; move: (ids: 
   const go = async (ids: string[], path: Pathway) => { setBusy(true); await move(ids, path); setBusy(false); setPicked([]); };
   const buttons = (ids: string[], who: string) => <div className="flex flex-wrap gap-2">{BOTH.map((p) => <Button key={p} size="sm" variant="outline" disabled={busy || !ids.length} aria-label={`${who}: ${SIDE_NAMES[p]}`} onClick={() => void go(ids, p)}><span aria-hidden className={cn('mr-2 h-2.5 w-2.5 rounded-full', SIDE_LOOK[p].dot)} />{p === 'dental' ? 'Dental' : 'Every other business'}</Button>)}</div>;
   return (
-    <Panel title={`${title} (${rows.length})`} note="Choose a side on each line, or tick several and move them together.">
+    <Panel title={`${title} (${rows.length})`} note={rows.length > 1 ? 'Choose a side on each line, or tick several and move them together.' : 'Choose a side.'}>
       {rows.length > 1 && <div className="flex flex-wrap items-center justify-between gap-3 border-t py-4"><label className="flex items-center gap-3 text-sm font-medium"><Checkbox checked={here.length === rows.length} onCheckedChange={() => setPicked(here.length === rows.length ? [] : rows.map((r) => r.id))} />{here.length ? `${here.length} ticked` : 'Tick all of them'}</label>{here.length > 0 && buttons(here, `${here.length} ticked`)}</div>}
       <ul className="divide-y border-t">{rows.map((r) => (
         <li key={r.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 py-4">
