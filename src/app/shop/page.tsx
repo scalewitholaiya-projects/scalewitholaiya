@@ -67,10 +67,10 @@ const ShopPage = async () => {
             </article>
 
             <header className="mx-auto mb-12 mt-20 max-w-3xl text-center md:mt-28">
-              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Two more free tools you can use now</h2>
-              <p className="mt-4 text-lg text-muted-foreground">Try the small samples, then open the full tool. These two ask for your name and email first.</p>
+              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Three more free tools you can use now</h2>
+              <p className="mt-4 text-lg text-muted-foreground">Try the small samples, then open the full tool. The Website Check and the Ready-Made Prompts ask for your name and email first.</p>
             </header>
-            <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+            <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2 lg:grid-cols-3">
               {otherTools.map((tool, i) => (
                 <article key={tool.id} className={`glow flex flex-col overflow-hidden rounded-2xl border border-border bg-card`}>
                   <ToolPreview tool={tool.id} />

@@ -546,6 +546,10 @@ section.card .field input, section.card .field select { width: 100%; }
 .wire .on .tie { stroke: var(--emerald); }
 .wire .metal { fill: #eef2f3; }
 .wire .on .metal { fill: #c9d3d8; }
+/* The check for every other business: dots on the wire, and a chat bubble for each person */
+.wire .dot { fill: #eef2f3; stroke: #b9cbc5; stroke-width: 2.6; }
+.wire .on .dot { fill: var(--emerald); stroke: var(--emerald); }
+.tooth path.bubble-tick { fill: none; stroke: var(--emerald); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .steps-nav { justify-content: space-between; }
 .typed select { max-width: 11rem; }
 .typed input { min-height: 3.1rem; font-size: 1.2rem; font-weight: 600; max-width: 10rem; }
@@ -614,6 +618,8 @@ section.card .field input, section.card .field select { width: 100%; }
 .rules { font-size: .96rem; margin-top: 1.2rem; }
 .next-box { background: #fff; border: 1px solid var(--track); border-radius: 22px; box-shadow: 0 24px 50px -34px rgb(15 27 45 / .4); padding: 1.5rem 1.25rem; margin: 2rem 0; }
 .next-box > :last-child { margin-bottom: 0; }
+.tonight { background: #e9f4f0; border-radius: 16px; padding: 1.2rem 1.2rem .4rem; margin: 1.2rem 0 1.5rem; }
+.tonight h3 { margin-top: 0; }
 .after-call { border-top: 1px solid var(--sand); padding-top: 1.1rem; }
 .after-call p { margin: 0; }
 @media (min-width: 48rem) { .check-form { padding: 2rem 2.2rem; } .next-box { padding: 2.1rem 2.3rem; } .chat { max-width: 23rem; } }

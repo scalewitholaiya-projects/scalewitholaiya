@@ -89,8 +89,9 @@ describe('the words', () => {
       assert.doesNotMatch(general, DENTIST, track); assert.doesNotMatch(dental, SHOP, track); assert.match(dental, /practice/);
       assert.doesNotMatch(forGeneral(DAY_3[track]).body, DENTIST);
     }
-    assert.doesNotMatch(forGeneral(DAY_7).body, DENTIST); assert.match(forGeneral(DAY_7).body, /tell you\.$/);
+    assert.doesNotMatch(forGeneral(DAY_7).body, DENTIST); assert.match(forGeneral(DAY_7).body, /may have cost you\.$/);
     assert.doesNotMatch(JSON.stringify([doubtsFor('general'), eightFor('general')]), /patient|dentist/i);
+    assert.match(JSON.stringify([doubtsFor('general'), openers({ first: 'Ben', track: 'followup', path: 'general' })]), /lost-customer-check.*Lost Customer Check/); assert.match(JSON.stringify(doubtsFor('dental')), /lost-patient-check/);
     assert.match(JSON.stringify(eightFor('general')), /the Lost Customer Audit/); assert.match(JSON.stringify(eightFor('dental')), /the Lost Patient Audit/);
     assert.match(researchNote('dental'), /Which treatments they offer/); assert.match(researchPrompt('dental'), /patient’s name/); assert.doesNotMatch(researchNote('general'), DENTIST);
   });

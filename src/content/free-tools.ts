@@ -1,4 +1,4 @@
-import { Calculator, ClipboardCheck, Clock, Globe, MessageSquareText, PenLine, Route, UserSearch, type LucideIcon } from 'lucide-react';
+import { Calculator, ClipboardCheck, Clock, Globe, MessageSquareText, MessagesSquare, PenLine, Route, UserSearch, type LucideIcon } from 'lucide-react';
 import { MAIN, PUBLIC, type ToolId } from './tool-state.ts';
 
 export type { ToolId };
@@ -7,6 +7,7 @@ export type FreeTool = { id: ToolId; icon: LucideIcon; title: string; text: stri
 /** Every tool we have, for the records in the admin. Which ones a visitor sees is in tool-state.ts. "before" and "after" are for the moving display. */
 export const freeTools: FreeTool[] = [
   { id: 'lost-patient-check', icon: UserSearch, title: 'The 2-Minute Lost Patient Check', text: 'They asked about braces, aligners or implants, then you never heard from them again. Seven quick questions show you what that cost last month.', button: 'See What Last Month Cost', before: 'Patients ask, then disappear', after: 'What it cost, and what to send today' },
+  { id: 'lost-customer-check', icon: MessagesSquare, title: 'The 2-Minute Lost Customer Check', text: 'Not a dentist? This one’s yours. They asked your price, then went quiet. Seven quick questions show you what that cost last month.', button: 'See What Last Month Cost', before: 'People ask the price, then go quiet', after: 'What it cost, and what to send today' },
   { id: 'offer', icon: PenLine, title: 'Offer Builder', text: 'Turn what you sell into a clear offer, with words you can send to customers today.', button: 'Build Your Offer Free', before: 'An offer that sounds like everyone else’s', after: 'An offer people understand' },
   { id: 'website-check', icon: Globe, title: 'Website Check', text: 'Type your web address and see what a new customer would notice, and what to fix first.', button: 'Check My Website Free', before: 'Visitors look, then leave', after: 'The first three things to fix' },
   { id: 'assessment', icon: ClipboardCheck, title: 'Business Check', text: 'Answer 24 simple questions to see where you may be losing customers, and what to fix first.', button: 'Check My Business Free', before: 'Losing customers and not sure where', after: 'The first thing to fix' },

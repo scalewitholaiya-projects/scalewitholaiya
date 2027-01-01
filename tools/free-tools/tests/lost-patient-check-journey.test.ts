@@ -36,7 +36,7 @@ describe('lost patient check journey', { skip, concurrency: 3 }, () => {
   });
   test('a smaller practice is offered the plan, and one that loses nothing is told to keep its money', async () => {
     const { page, context } = await site.visitor({}, true); await answer(page, site.base, { asked: '9', booked: '3', worth: '900', second: '2' }); await button(page, 'Show me the mistake behind it').click(); await button(page, FORM.skip).click();
-    const text = await main(page); assert.match(text, /The One-Sitting Practice Plan/); assert.doesNotMatch(text, /Lost Patient Audit/); assert.match(await page.getByRole('link', { name: 'Ask for my plan' }).getAttribute('href'), /^https:\/\/wa\.me\/2348100985574/);
+    const text = await main(page); assert.match(text, /The One-Sitting Practice Plan/); assert.doesNotMatch(text, /Lost Patient Audit/); assert.equal(await page.getByRole('link', { name: 'Open the three messages' }).getAttribute('href'), '/win-back/dental'); assert.match(await page.getByRole('link', { name: 'Ask for my plan' }).getAttribute('href'), /^https:\/\/wa\.me\/2348100985574/);
     await answer(page, site.base, { asked: '30', booked: '12', speed: 'minutes', second: '18' }); assert.match(await h1(page), /Nobody was forgotten/); await button(page, 'Show me how to keep it that way').click(); await button(page, FORM.skip).click(); assert.match(await main(page), /we won’t offer it to you today/); await context.close();
   });
   test('nobody asked, nobody booked, and nobody keeps a list', async () => {

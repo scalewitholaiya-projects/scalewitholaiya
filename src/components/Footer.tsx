@@ -10,6 +10,7 @@ import { BrandLogo, BrandMark } from "./brand/BrandMark";
 import { AUDIT_NAME } from "@/content/pricing";
 import { PACKAGE_NAMES, WORKSHOP_NAME } from "@/content/names";
 import { channels } from "@/content/series";
+import { OTHER } from "@/content/tool-state";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
 import { joinNewsletter } from "@/lib/join-newsletter";
@@ -75,6 +76,7 @@ const Footer = () => {
               </div>
               <p className="mb-2 max-w-md font-display text-xl font-semibold text-foreground">Practical AI. <span className="font-medium italic text-primary">Principled growth.</span></p>
               <p className="text-quiet max-w-md mb-6 text-sm">AI systems for private dental practices in Dubai, the UAE and Saudi Arabia, so every braces, aligner and implant enquiry gets a quick answer and a follow-up.</p>
+              <p className="-mt-3 mb-6 text-sm text-quiet">Not a dentist? <a href={`/${OTHER}`} className="inline-block py-1 font-semibold text-foreground underline decoration-[#C9A227] decoration-2 underline-offset-4 hover:text-primary">Start here</a></p>
                <div className="flex flex-wrap gap-4">
                     {socials.map(({ name, href, icon: Icon }) => (
                         <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="text-quiet hover:text-primary transition">

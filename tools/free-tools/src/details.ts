@@ -4,7 +4,7 @@ import { announce, h } from './dom.ts';
 import { emailCheck, emailIsOn } from './email-on.ts';
 import { band, body, heading } from './ui.ts';
 
-export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check' | 'lost-patient-check';
+export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check' | 'lost-patient-check' | 'lost-customer-check';
 /** mail: they were told their result would be emailed. */
 interface Details { name: string; email: string; tips: boolean; sent: Tool[]; mail?: boolean; /** They ticked the tips box after an earlier tool was already saved. */ asked?: boolean }
 

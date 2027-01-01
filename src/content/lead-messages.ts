@@ -1,8 +1,8 @@
 // Messages Ismail sends himself, by email or WhatsApp. The lead card fills in what it knows, and he can
 // change anything before he sends. [Square brackets] are for him to fill in.
 import { LINKS, PROBLEM } from './lead-emails.ts';
-import type { Track } from '../lib/leads/score.ts';
 import type { Pathway } from './pathways.ts';
+import type { Track } from '../lib/leads/score.ts';
 
 export interface Known { first: string; track: Track; often?: string; business?: string; /** Dental words for a practice. Without one, the words fit any business. */ path?: Pathway }
 export interface Message { name: string; subject: string; email: string; whatsapp: string }
@@ -61,26 +61,27 @@ export function followUps(k: Known): Message[] {
   ];
 }
 
-/** For an owner who did the Lost Patient Check and fits a Growth Call. "came": what the check came to, as they saw it. "asked": how many wrote to them last month. */
-export function checkFollowUps(k: { first: string; came?: string; lost: number; mistake: 'late' | 'one' | 'list' | 'none' }): Message[] {
+/** For an owner who did one of the two checks and fits a Growth Call. "came": what the check came to, as they saw it. "asked": how many wrote to them last month. */
+export function checkFollowUps(k: { first: string; came?: string; lost: number; mistake: 'late' | 'one' | 'list' | 'none'; pathway?: Pathway }): Message[] {
+  const other = k.pathway === 'general', name_ = other ? 'Lost Customer Check' : 'Lost Patient Check', one = other ? 'customer' : 'patient', again = LINKS[other ? 'lost-customer-check' : 'lost-patient-check'], you = other ? 'you' : 'your team';
   const hi = k.first ? `Hi ${k.first},` : 'Hi,', hello = `Hello ${k.first || '[name]'}`;
-  const saw = k.came ? `Your check came to ${k.came} last month.` : 'I’ve read the answers in your Lost Patient Check.';
+  const saw = k.came ? `Your check came to ${k.came} last month.` : `I’ve read the answers in your ${name_}.`;
   const why = { late: 'What stood out to me is how long people wait for a first reply.', one: `What stood out to me is the ${k.lost === 1 ? 'one person' : `${k.lost} people`} who never heard from you a second time.`, list: 'What stood out to me is that nobody can say who is still waiting.', none: 'Your replies are in good shape, so I’d look at what comes after them.' }[k.mistake];
-  const tip = { late: 'choose one person who answers messages until 9 PM this week, and count how many people wrote after you closed', one: 'open your five newest quiet chats and send message 2 from your list', list: 'write down every open chat with the day you’ll write next, and give the page to one person', none: 'write down on one page how your team answers, so it still happens when someone is on leave' }[k.mistake];
+  const tip = { late: 'choose one person who answers messages until 9 PM this week, and count how many people wrote after you closed', one: 'open your five newest quiet chats and send message 2 from your list', list: 'write down every open chat with the day you’ll write next, and give the page to one person', none: 'write down on one page how you answer, so it still happens on a day off' }[k.mistake];
   const mail = (name: string, subject: string, body: string, whatsapp: string): Message => ({ name, subject, email: `${hi}\n\n${body}\n\nIsmail`, whatsapp });
   return [
-    mail('Same day', 'Your Lost Patient Check', `Thank you for doing the check. ${saw} ${why}\n\nI’d like to look at it with you on a free 20-minute call, so you know the first thing to fix. You can pick a time here: ${LINKS.book}\n\nWe only need counts. Please don’t send me any patient’s name or details.`,
-      `${hello}, this is Ismail from Scale with Olaiya. Thank you for doing the Lost Patient Check. ${saw} ${why} Shall we look at it together on a free 20-minute call? I can send you the link to pick a time.`),
+    mail('Same day', `Your ${name_}`, `Thank you for doing the check. ${saw} ${why}\n\nI’d like to look at it with you on a free 20-minute call, so you know the first thing to fix. You can pick a time here: ${LINKS.book}\n\nWe only need counts. Please don’t send me any ${one}’s name or details.`,
+      `${hello}, this is Ismail from Scale with Olaiya. Thank you for doing the ${name_}. ${saw} ${why} Shall we look at it together on a free 20-minute call? I can send you the link to pick a time.`),
     mail('Day 1', 'Did you send the first one?', `Did you get a chance to send one of the five messages?\n\nIf someone answered, I’d love to know what they said, without their name. And if you want to look at the rest together, here’s the link again: ${LINKS.book}`,
       `${hello}, did you get a chance to send one of the five messages? If someone answered, I’d love to know what they said, without their name. Here’s the link to pick a time when you’re ready: ${LINKS.book}`),
-    mail('Day 3', 'One thing to try this week', `Here’s one thing your team can do without me: ${tip}.\n\nIf you try it, tell me what changed. If you’d like to go further, my calendar is here: ${LINKS.book}`,
-      `${hello}, here’s one thing your team can do without me: ${tip}. If you try it, tell me what changed.`),
+    mail('Day 3', 'One thing to try this week', `Here’s one thing ${you} can do without me: ${tip}.\n\nIf you try it, tell me what changed. If you’d like to go further, my calendar is here: ${LINKS.book}`,
+      `${hello}, here’s one thing ${you} can do without me: ${tip}. If you try it, tell me what changed.`),
     mail('Day 7', 'Is this still worth fixing?', 'It’s been a week. Are people still going quiet, or is it getting better?\n\nA short answer helps me either way. If it’s better, I’ll stop here and be glad for you.',
       `${hello}, it’s been a week. Are people still going quiet, or is it getting better? If it’s better, I’ll stop here and be glad for you.`),
     mail('Day 14', 'Is it the timing?', 'When you did the check, this mattered to you. If something has changed, like the timing or the budget, tell me and I’ll come back when it suits you.\n\nIf you’re unsure about something, ask me. I’ll give you a straight answer.',
       `${hello}, if something has changed since you did the check, like the timing or the budget, tell me and I’ll come back when it suits you.`),
-    mail('Day 30', 'My last message about this', `This is my last message about your check. A new month has gone by, so you can do it again and see whether your number moved: ${LINKS['lost-patient-check']}\n\nMy calendar stays open if you need it later: ${LINKS.book}`,
-      `${hello}, this is my last message about your check. A new month has gone by, so you can do it again and see whether your number moved: ${LINKS['lost-patient-check']}`),
+    mail('Day 30', 'My last message about this', `This is my last message about your check. A new month has gone by, so you can do it again and see whether your number moved: ${again}\n\nMy calendar stays open if you need it later: ${LINKS.book}`,
+      `${hello}, this is my last message about your check. A new month has gone by, so you can do it again and see whether your number moved: ${again}`),
   ];
 }
 
@@ -89,8 +90,8 @@ export const openers = (k: Known): Message[] => {
   const hi = k.first ? `Hi ${k.first},` : 'Hi,', hello = `Hello ${k.first || '[name]'}`, dental = k.path === 'dental';
   const help = dental ? 'I help dental practices answer every enquiry about braces, aligners and implants, and follow up until the person books or says no.' : 'I help business owners reply faster and follow up with customers.';
   const ask = dental ? 'What happens in your practice when someone asks about braces at nine at night?' : 'What happens in your business when someone new asks about a price?';
-  // A general owner gets the calculator, because the Lost Patient Check is only for practices.
-  const tool = k.path === 'general' ? 'Follow-Up Calculator' : '2-Minute Lost Patient Check', shows = k.path === 'general' ? 'what better follow-up could be worth to you' : 'what last month may have cost you';
+  // Each pathway has its own check. Someone who isn't on one yet gets the one that fits any business.
+  const tool = dental ? '2-Minute Lost Patient Check' : '2-Minute Lost Customer Check', shows = 'what last month may have cost you';
   return [
     { name: 'Your first question', subject: dental ? 'A question about your practice' : 'A question about your business',
       email: `${hi}\n\nIt was good to talk with you [when or where].\n\n${help} ${ask}\n\nIsmail`,
@@ -123,7 +124,7 @@ export const personal = (k: Known): Message[] => {
 };
 
 /** The same answers, for an owner who doesn't run a dental practice. */
-export const doubtsFor = (path?: Pathway) => (path !== 'general' ? DOUBTS : DOUBTS.map((d) => ({ ...d, answer: d.answer.replace(LINKS['lost-patient-check'], LINKS.calculator) })));
+export const doubtsFor = (path?: Pathway) => (path === 'dental' ? DOUBTS : DOUBTS.map((d) => ({ ...d, answer: d.answer.replace(LINKS['lost-patient-check'], LINKS['lost-customer-check']) })));
 /** Short, honest answers to the five doubts people have most. Module 5 turns these into full scripts. */
 export const DOUBTS: { doubt: string; answer: string }[] = [
   { doubt: 'It’s expensive', answer: `I understand. Is it more than you planned to spend, or are you not sure it’s worth it?\n\nIf it’s the budget, we can start smaller, with one part of the problem. If you’re not sure it’s worth it, put your own numbers in here and see what comes out: ${LINKS['lost-patient-check']}\n\nIf the numbers don’t work for you, I’ll tell you not to buy it.` },

@@ -82,7 +82,7 @@ const offersFor = (path?: Pathway) => {
 type Offers = ReturnType<typeof offersFor>;
 /** Where each free tool leads, for someone who skipped the questions. From the Module 3 plan. */
 const AFTER: Record<Tool, (o: Offers, alone: boolean) => string> = {
-  'lost-patient-check': (o) => o.audit,
+  'lost-patient-check': (o) => o.audit, 'lost-customer-check': (o) => o.audit,
   offer: (o) => `${o.session}, or ${o.page}`, diagnostic: (o) => o.audit, assessment: (o) => o.audit, calculator: (o) => `${o.audit}, then ${o.build('starter')}`,
   'website-check': (o) => `${o.page}, or ${o.site}`, prompts: (o, alone) => (alone ? o.session : o.workshop), checklist: (o, alone) => (alone ? o.session : o.workshop),
 };
