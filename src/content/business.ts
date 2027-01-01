@@ -27,9 +27,12 @@ export const BY_HAND: Record<string, Place> = { 'paid advert': 'advert', 'cold o
 /** Where a link can open, and which side the page speaks to. Without a side it fits both. A tool on hold isn't here, and an old link to one opens the free tools page. */
 export const PAGES: [path: string, name: string, side?: Pathway][] = [
   ['lost-patient-check', 'Lost Patient Check', 'dental'], ['lost-customer-check', 'Lost Customer Check', 'general'], ['book', 'Book a Growth Call'],
-  ['win-back/dental', 'Three win-back messages', 'dental'], ['win-back', 'Three win-back messages', 'general'], ['', 'The front page', 'dental'], ['pricing', 'Services', 'dental'], ['lost-customer-audit', 'The Lost Customer Audit', 'general'],
-  ['start', 'Two doors: dental practice, or every other business'], ['shop', 'All the free tools'], ['calculator', 'Follow-Up Calculator', 'general'], ['website-check', 'Website Check'], ['prompts', 'Ready-Made Prompts'],
-  ['assessment', 'Business Check, for owners who bought the audit'], ['websites', 'Websites'], ['build-my-brand', 'Build My Brand'],
+  ['win-back/dental', 'Three win-back messages', 'dental'], ['win-back', 'Three win-back messages', 'general'], ['', 'The front page', 'dental'],
+  ['pricing', 'Services', 'dental'], ['services', 'Services', 'general'], ['lost-customer-audit', 'The Lost Customer Audit', 'general'],
+  ['start', 'Two doors: dental practice, or every other business'], ['shop/dental', 'All the free tools', 'dental'], ['shop', 'All the free tools', 'general'],
+  ['website-check/dental', 'Website Check', 'dental'], ['website-check', 'Website Check', 'general'], ['prompts/dental', 'Ready-Made Prompts', 'dental'], ['prompts', 'Ready-Made Prompts', 'general'],
+  ['assessment/dental', 'Business Check, for owners who bought the audit', 'dental'], ['assessment', 'Business Check, for owners who bought the audit', 'general'],
+  ['websites', 'Websites', 'dental'], ['services/websites', 'Websites', 'general'], ['build-my-brand', 'Build My Brand'],
 ];
 export const pagesFor = (side: Pathway): [path: string, name: string][] => PAGES.filter(([, , s]) => !s || s === side).map(([path, name]) => [path, name]);
 

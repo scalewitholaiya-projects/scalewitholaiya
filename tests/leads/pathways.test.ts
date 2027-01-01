@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { fakes } from './fakes.ts';
-import { DENTAL, DAY_3, DAY_7, forGeneral } from '../../src/content/lead-emails.ts';
+import { DENTAL, DAY_3, DAY_7, forGeneral, forSide } from '../../src/content/lead-emails.ts';
 import { doubtsFor, followUps, greeted, openers, researchNote, researchPrompt } from '../../src/content/lead-messages.ts';
 import { GENERAL_NAMES, PACKAGE_NAMES } from '../../src/content/names.ts';
 import { SERVICES, eightFor, nameFor } from '../../src/content/sales.ts';
@@ -99,8 +99,8 @@ describe('the words', () => {
     const now = Date.parse('2027-02-01T08:00:00Z'), tips = new Date(now - 30 * DAY).toISOString();
     const due = (path: 'dental' | 'general' | undefined, sent: number[]) => dueEmail({ ...blankLead({ name: 'X', email: 'x@example.com' }, 'x', tips), pathway: path, may: { tips: { at: new Date(now - 15 * DAY).toISOString(), wording: 'x' } }, sent: Object.fromEntries(sent.map((d) => [`series-${d}`, tips])) } as Lead, now)?.mail;
     assert.deepEqual(due('dental', []), DENTAL[3]); assert.deepEqual(due('dental', [3, 5, 7]), DENTAL[10]);
-    assert.deepEqual(due('dental', [3, 5]), DAY_7); assert.doesNotMatch(due('dental', [3, 5, 7, 10])!.body, /You know your number/);
-    assert.deepEqual(due('general', []), forGeneral(DAY_3.followup)); assert.deepEqual(due(undefined, []), DAY_3.followup);
+    assert.deepEqual(due('dental', [3, 5]), forSide(DAY_7, 'dental')); assert.doesNotMatch(due('dental', [3, 5, 7, 10])!.body, /You know your number/);
+    assert.deepEqual(due('general', []), forSide(DAY_3.followup, 'general')); assert.deepEqual(due(undefined, []), DAY_3.followup);
   });
   test('his own messages open with the Tasleem, unless the card says Hello', () => {
     assert.equal(greeted('Hi Sara,\n\nThank you'), 'Assalamu alaikum Sara,\n\nThank you'); assert.equal(greeted('Hello. Here’s the price.'), 'Assalamu alaikum. Here’s the price.');

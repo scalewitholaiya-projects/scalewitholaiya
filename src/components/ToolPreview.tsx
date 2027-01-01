@@ -3,15 +3,16 @@
 import type { ReactNode } from 'react';
 import { ArrowDown, Check } from 'lucide-react';
 import type { ToolId } from '@/content/free-tools';
+import type { Pathway } from '@/content/pathways';
 import { useAutoStep } from '@/hooks/use-auto-step';
 import { cn } from '@/lib/utils';
 
-// Small working samples of each free tool. Every practice and number in them is made up.
+// Small working samples of each free tool, for dental practices and for every other business. Every business and number in them is made up.
 
 /** "large": in the big card at the top of the free tools page. */
-type Auto = { index: number; pick: (i: number) => void; large?: boolean };
+type Auto = { index: number; pick: (i: number) => void; large?: boolean; side?: Pathway };
 
-const Choices = ({ label, items, index, pick }: Omit<Auto, 'large'> & { label: string; items: string[] }) => (
+const Choices = ({ label, items, index, pick }: Omit<Auto, 'large' | 'side'> & { label: string; items: string[] }) => (
   <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
     {items.map((item, i) => (
       <button key={item} type="button" aria-pressed={index === i} onClick={() => pick(i)} className={cn('rounded-full px-3 py-1.5 text-xs font-medium transition-colors', index === i ? 'bg-[#C9A227] text-[#0F1B2D]' : 'bg-foreground/10 text-foreground hover:bg-foreground/20')}>{item}</button>
@@ -144,12 +145,20 @@ const ChecklistPreview = ({ index, pick, large }: Auto) => {
   );
 };
 
-const prompts: { label: string; words: [text: string, yours?: boolean][] }[] = [
+type Sample = { label: string; words: [text: string, yours?: boolean][] };
+const generalPrompts: Sample[] = [
+  { label: 'Give a price', words: [['Hi '], ['Amina', true], [', thanks for asking about '], ['the birthday cake', true], ['. It’s '], ['45', true], [' and includes '], ['a name and candles', true], ['. Would '], ['Tuesday', true], [' suit you?']] },
+  { label: 'Follow up', words: [['Hi '], ['Daniel', true], [', you asked about '], ['the garden', true], [' last week. Do you have any questions before you decide?']] },
+  { label: 'Say thank you', words: [['Hi '], ['Layla', true], [', thank you for '], ['your first order', true], ['. Is there anything we could do better next time?']] },
+];
+const dentalPrompts: Sample[] = [
   { label: 'Give a price', words: [['Hi '], ['Amina', true], [', thanks for asking about '], ['clear aligners', true], ['. The first visit is '], ['200', true], [' and includes '], ['a scan', true], ['. Would '], ['Tuesday', true], [' suit you?']] },
   { label: 'Follow up', words: [['Hi '], ['Daniel', true], [', you asked about '], ['an implant', true], [' last week. Do you have any questions before you decide?']] },
   { label: 'Say thank you', words: [['Hi '], ['Layla', true], [', thank you for coming in for '], ['your first visit', true], ['. Is there anything we could do better next time?']] },
 ];
-const PromptsPreview = ({ index, pick, large }: Auto) => (
+const PromptsPreview = ({ index, pick, large, side }: Auto) => {
+  const prompts = side === 'dental' ? dentalPrompts : generalPrompts;
+  return (
   <Panel large={large}>
     <p className="mb-3 text-sm font-medium">What do you need to write?</p>
     <Choices label="Pick a message" items={prompts.map((p) => p.label)} index={index} pick={pick} />
@@ -158,7 +167,8 @@ const PromptsPreview = ({ index, pick, large }: Auto) => (
     </div>
     <p className="mt-2 text-xs text-quiet"><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-[#C9A227]" />You add the gold parts.</p>
   </Panel>
-);
+  );
+};
 
 const plan = [
   { label: 'Day 1', title: 'Do one thing', text: 'List everyone who asked for a price this month.' },
@@ -182,12 +192,19 @@ const PlanPreview = ({ index, pick, large }: Auto) => (
   </Panel>
 );
 
-const pages = [
+const generalPages = [
+  { label: 'Cake shop', text: 'We read: “Welcome to our website”', found: 6, fix: 'Say what you do in your main heading' },
+  { label: 'Builder', text: 'We couldn’t find a WhatsApp link', found: 7, fix: 'Add a WhatsApp button' },
+  { label: 'Tutor', text: 'We couldn’t find what past customers say', found: 8, fix: 'Show what real customers say' },
+];
+const dentalPages = [
   { label: 'Orthodontist', text: 'We read: “Welcome to our website”', found: 6, fix: 'Say what you do in your main heading' },
   { label: 'Dentist', text: 'We couldn’t find a WhatsApp link', found: 7, fix: 'Add a WhatsApp button' },
   { label: 'Implant clinic', text: 'We couldn’t find your opening hours', found: 8, fix: 'Add when you’re open' },
 ];
-const WebsitePreview = ({ index, pick, large }: Auto) => (
+const WebsitePreview = ({ index, pick, large, side }: Auto) => {
+  const pages = side === 'dental' ? dentalPages : generalPages;
+  return (
   <Panel large={large}>
     <p className="mb-3 text-sm font-medium">Whose website shall we look at?</p>
     <Choices label="Pick a website" items={pages.map((p) => p.label)} index={index} pick={pick} />
@@ -198,13 +215,14 @@ const WebsitePreview = ({ index, pick, large }: Auto) => (
       <p className="tp-3 font-display text-lg font-semibold leading-tight">{pages[index].fix}</p>
     </div>
   </Panel>
-);
+  );
+};
 
 const previews: Record<ToolId, { View: (props: Auto) => ReactNode; count: number; ms: number }> = {
   'lost-patient-check': { View: LostPatientPreview, count: lostSteps.length, ms: 2600 },
   'lost-customer-check': { View: LostCustomerPreview, count: lostSteps.length, ms: 2900 },
   offer: { View: OfferPreview, count: offers.length, ms: 6000 },
-  'website-check': { View: WebsitePreview, count: pages.length, ms: 4600 },
+  'website-check': { View: WebsitePreview, count: generalPages.length, ms: 4600 },
   assessment: { View: CheckPreview, count: 3, ms: 3400 },
   calculator: { View: CalculatorPreview, count: 8, ms: 1300 },
   checklist: { View: ChecklistPreview, count: 3, ms: 3800 },
@@ -212,10 +230,10 @@ const previews: Record<ToolId, { View: (props: Auto) => ReactNode; count: number
   diagnostic: { View: PlanPreview, count: 3, ms: 3600 },
 };
 
-const ToolPreview = ({ tool, large }: { tool: ToolId; large?: boolean }) => {
+const ToolPreview = ({ tool, large, side }: { tool: ToolId; large?: boolean; side?: Pathway }) => {
   const { View, count, ms } = previews[tool];
   const { ref, step, choose } = useAutoStep<HTMLDivElement>(ms);
-  return <div ref={ref} className="h-full"><View index={step % count} pick={choose} large={large} /></div>;
+  return <div ref={ref} className="h-full"><View index={step % count} pick={choose} large={large} side={side} /></div>;
 };
 
 export default ToolPreview;

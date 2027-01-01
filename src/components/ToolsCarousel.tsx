@@ -1,16 +1,16 @@
 'use client';
 
 import { ArrowDown } from 'lucide-react';
-import { toolsFrom, type ToolId } from '@/content/free-tools';
+import { toolsFor, type ToolId } from '@/content/free-tools';
+import type { Pathway } from '@/content/pathways';
 import { useAutoStep } from '@/hooks/use-auto-step';
 import { cn } from '@/lib/utils';
 
-/** Every tool twice, so the ring still looks full from the front. */
-const COUNT = toolsFrom().length * 2;
-
 /** The free tools on a turning 3D ring. The one in front shows the problem, then what the tool gives you. */
-const ToolsCarousel = ({ first }: { first?: ToolId }) => {
-  const tools = toolsFrom(first), ring = [...tools, ...tools];
+const ToolsCarousel = ({ side, order }: { side: Pathway; order: ToolId[] }) => {
+  const tools = [...toolsFor(side)].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  // Every tool twice, so the ring still looks full from the front.
+  const ring = [...tools, ...tools], COUNT = ring.length;
   const { ref, step, choose } = useAutoStep<HTMLDivElement>(3800);
   const active = ((step % COUNT) + COUNT) % COUNT;
 

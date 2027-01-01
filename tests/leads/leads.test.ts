@@ -253,8 +253,8 @@ describe('Grace: not known yet, and treated well', () => {
 
   test('an unfinished tool gets one reminder', async () => {
     await saveSettings({ sending: 'on' });
-    await run.toolStarted({ name: 'Grace', email: 'grace@example.com', tool: 'calculator', tips: false });
-    assert.deepEqual(await days('Grace', 30), ['1: Your Follow-Up Calculator is still open to you']);
+    await run.toolStarted({ name: 'Grace', email: 'grace@example.com', tool: 'website-check', tips: false });
+    assert.deepEqual(await days('Grace', 30), ['1: Your Website Check is still open to you']);
   });
   test('a tool on hold gets no reminder, because it can’t be opened', async () => {
     await saveSettings({ sending: 'on' });

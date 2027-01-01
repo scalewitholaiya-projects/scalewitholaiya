@@ -2,6 +2,7 @@
 import { visitor, type Tool } from './details.ts';
 import { announce, h } from './dom.ts';
 import { emailIsOn } from './email-on.ts';
+import { PATHWAY } from './side.ts';
 
 const LIMIT = 3;
 const KEY = 'swo-mailed';
@@ -28,7 +29,7 @@ async function send(tool: Tool, text: string): Promise<void> {
   try {
     const response = await fetch('/api/tool-result', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tool, name: who.name, email: who.email, result: text, copy: count(tool) + 1 }),
+      body: JSON.stringify({ tool, pathway: PATHWAY, name: who.name, email: who.email, result: text, copy: count(tool) + 1 }),
     });
     ok = response.ok && (await response.json()).sent === true;
   } catch { /* offline */ }

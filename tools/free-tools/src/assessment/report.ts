@@ -5,6 +5,7 @@ import type { Answer, Area } from './data.v1.ts';
 import { formatPercent, wording } from './scoring.ts';
 import type { Result } from './scoring.ts';
 import { dates, formatCompleted, parseDate } from '../dates.ts';
+import { say } from '../side.ts';
 
 export { formatCompleted, localTimestamp, parseDate } from '../dates.ts';
 
@@ -18,7 +19,7 @@ export interface ReportView {
   strongest: string | null;
   actions: { id: string; area: Area | null; title: string; text: string; owner: string; measure: string; day7: string }[];
   toVerify: string[];
-  calculator: string | null;
+  check: string | null;
   checklist: string | null;
   prompts: string | null;
   experiment: { heading: string; text: string; note: string } | null;
@@ -35,14 +36,14 @@ const topics = (ids: string[], max = Infinity) =>
 
 function headline(r: Result): [string, string] {
   if (r.allInapplicable) {
-    return ['Let’s check what applies to you', 'You said none of the questions fit your business, so there is nothing to score yet. List the jobs you do, then try the questions again.'];
+    return ['Let’s check what applies to you', say('You said none of the questions fit your business, so there is nothing to score yet. List the jobs you do, then try the questions again.')];
   }
   const first = r.actions[0];
   if (r.derived.overall === null) {
     const ids = r.derived.unresolved;
     const reason = ids.length
       ? `You weren’t sure about: ${topics(ids, 3)}. That is worth knowing.`
-      : 'Too few parts of the check fit your business to give one fair score. You can still see each part below.';
+      : say('Too few parts of the check fit your business to give one fair score. You can still see each part below.');
     return ['We need a few more answers', `${reason} Start here: ${first.text}`];
   }
   if (r.safety.hold) {
@@ -79,8 +80,8 @@ export function buildReport(r: Result, planStart = ''): ReportView {
     headline: head,
     lead,
     scope: [
-      'It covers the last 30 days, or your last ten customers.',
-      `${d.areas.filter((a) => a.status !== 'outside').length} of 6 parts of the business apply. ${d.validAreas} of 6 have a score.`,
+      say('It covers the last 30 days, or your last ten customers.'),
+      `${d.areas.filter((a) => a.status !== 'outside').length} of 6 parts of the ${say('business')} apply. ${d.validAreas} of 6 have a score.`,
       ...(r.exclusions.length ? [`Left out because you said they don’t apply: ${topics(r.exclusions)}.`] : []),
       COPY.selfReport,
     ],
@@ -111,7 +112,7 @@ export function buildReport(r: Result, planStart = ''): ReportView {
       : `${AREA_INFO[strongest.area].label}, at ${formatPercent(strongest.percent!)}.${d.strengths.length ? ` Keep doing these: ${topics(d.strengths, 6)}.` : ''}`,
     actions: r.actions.map(({ id, area, topic, text, owner, measure, day7 }) => ({ id, area, title: topic, text, owner, measure, day7 })),
     toVerify: r.allInapplicable ? [] : d.unresolved.map(topicOf),
-    calculator: commercial ? TOOLS.calculator : null,
+    check: commercial ? TOOLS.check : null,
     checklist: r.actions.some((a) => a.area === 'Operations' || a.id === 'D3') ? TOOLS.checklist : null,
     prompts: r.experiment ? TOOLS.prompts : null,
     experiment: !r.experiment ? null : {
@@ -127,7 +128,7 @@ export function buildReport(r: Result, planStart = ''): ReportView {
     ],
     planNotes: r.allInapplicable ? [] : [
       'Stop straight away if a message goes to the wrong person, makes a wrong promise, or reaches someone who didn’t agree to it.',
-      'Only a few customers this month? Keep counting for longer, and use plain numbers like “3 out of 7”.',
+      say('Only a few customers this month? Keep counting for longer, and use plain numbers like “3 out of 7”.'),
     ],
     derivation: [
       'Each answer earns points: “No” is 0, “Sometimes” is 1, “Most of the time” is 2 and “Every time” is 3.',
@@ -180,7 +181,7 @@ export function reportText(r: Result, planStart = ''): string {
   section(v.headline, [v.lead]);
   section('What this result covers', v.scope);
   section('Overall score', [v.score.value, v.score.band, ...v.score.lines]);
-  section('The six parts of your business', v.areas.map((a) => `${a.label}: ${a.value} (${a.detail})`));
+  section(say('The six parts of your business'), v.areas.map((a) => `${a.label}: ${a.value} (${a.detail})`));
   if (v.safety) section(v.safety.heading, [v.safety.intro, ...v.safety.items.map((i) => `- ${i.topic}: ${i.text}`)]);
   if (v.strongest) section('What you already do best', [v.strongest]);
   section('What to fix first', v.actions.flatMap((a, i) => [

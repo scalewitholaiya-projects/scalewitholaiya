@@ -1,5 +1,6 @@
 // The business check's questions and report pieces. The check and the combined plan both use them.
 import { icon } from '../art.ts';
+import { DENTAL, say } from '../side.ts';
 import { h } from '../dom.ts';
 import { band, body, heading, radioGroup, showMissing, button } from '../ui.ts';
 import { level, scene } from './art.ts';
@@ -55,7 +56,7 @@ export function checkScreens(host: CheckHost) {
           scene(area))),
       body(
         h('p', { class: 'note' }, h('strong', {}, host.window), ` ${COPY.hints}`),
-        (state.profile.sells === 'products' || state.profile.sells === 'both') && h('p', { class: 'note' }, COPY.productHint),
+        !DENTAL && (state.profile.sells === 'products' || state.profile.sells === 'both') && h('p', { class: 'note' }, COPY.productHint),
         h('form', { novalidate: true, onsubmit: submit },
           questions.map((q) => {
             const words = wording(q, state.profile);
@@ -78,7 +79,7 @@ export function checkScreens(host: CheckHost) {
       h('button', { type: 'button', class: 'link', 'aria-label': `Change ${label}`, onclick: () => { state.editing = true; go(path); } }, 'Change');
     return [
         h('section', { class: 'card' },
-          h('div', { class: 'card-head' }, h('h2', {}, 'Your business'), edit('/profile', 'Your business')),
+          h('div', { class: 'card-head' }, h('h2', {}, say('Your business')), edit('/profile', say('Your business'))),
           h('dl', { class: 'told' }, PROFILE_QUESTIONS.map((p) => h('div', {},
             h('dt', {}, p.question), h('dd', {}, profileLabel(p.key, state.profile[p.key])))))),
         ...AREAS.map((area, i) => h('section', { class: 'card' },

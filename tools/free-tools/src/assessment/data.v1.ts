@@ -1,5 +1,8 @@
-// All visitor wording lives here. Question IDs, areas and scoring rules follow
+// All visitor wording lives here. A dental practice reads its own version of it: see dental.ts and ../side.ts. Question IDs, areas and scoring rules follow
 // 01_Readiness.md v1.0. The wording is the owner's plain-language rewrite (copy v1.1).
+
+import { CHECK_PAGE, DENTAL, address, words, wordsFor } from '../side.ts';
+import { AREA_DENTAL, COPY_DENTAL, QUESTIONS_DENTAL, SELLS_DENTAL, WORKERS_DENTAL } from './dental.ts';
 
 export const ASSET_ID = '01-readiness';
 export const RULES_VERSION = '1.0';
@@ -11,14 +14,14 @@ export type Area = (typeof AREAS)[number];
 export const ANSWERS = ['0', '1', '2', '3', 'U', 'X'] as const;
 export type Answer = (typeof ANSWERS)[number];
 
-export const ANSWER_LABELS: Record<Answer, string> = {
+export const ANSWER_LABELS: Record<Answer, string> = words<Record<Answer, string>>({
   '0': 'No, nothing in place yet',
   '1': 'Sometimes, when we remember',
   '2': 'Most of the time. We follow set steps',
   '3': 'Every time, and we check it was done',
   U: 'I’m not sure',
   X: 'This doesn’t apply to my business',
-};
+});
 const SOLO_LABELS: Partial<Record<Answer, string>> = {
   '1': 'Sometimes, when I remember',
   '2': 'Most of the time. I follow set steps',
@@ -45,7 +48,7 @@ export interface AreaInfo {
   after: string;
 }
 
-export const AREA_INFO: Record<Area, AreaInfo> = {
+export const AREA_INFO: Record<Area, AreaInfo> = words<Record<Area, AreaInfo>>({
   Direction: {
     label: 'Direction',
     means: 'knowing what to work on, and what to leave',
@@ -94,9 +97,9 @@ export const AREA_INFO: Record<Area, AreaInfo> = {
     today: 'AI writes a message with the wrong price, and it goes straight out.',
     after: 'A person checks it first. The customer gets the right price.',
   },
-};
+}, AREA_DENTAL);
 
-export const PROFILE_QUESTIONS = [
+const PROFILE = [
   {
     key: 'sells',
     question: 'What do you mainly sell?',
@@ -125,6 +128,8 @@ export const PROFILE_QUESTIONS = [
     ],
   },
 ] as const;
+/** Everyone answers the same three. Only a dental practice's words are different. */
+export const PROFILE_QUESTIONS: typeof PROFILE = words(PROFILE).map((q, i) => (DENTAL && i < 2 ? { ...q, ...[SELLS_DENTAL, WORKERS_DENTAL][i] } : q)) as unknown as typeof PROFILE;
 
 interface Words {
   question: string;
@@ -141,7 +146,7 @@ export interface Question extends Words {
   solo?: Partial<Words>;
 }
 
-export const QUESTIONS: readonly Question[] = [
+export const QUESTIONS: readonly Question[] = wordsFor<Question>([
   {
     id: 'D1', area: 'Direction', topic: 'One clear goal',
     question: 'Have you picked one clear goal for the next 30 days that you can count?',
@@ -342,7 +347,7 @@ export const QUESTIONS: readonly Question[] = [
     action: 'Practise once. Turn it off, do the work by hand, then check nothing was missed.',
     measure: 'Minutes to get back to normal',
   },
-];
+], QUESTIONS_DENTAL);
 
 export const SAFEGUARD_IDS = ['A1', 'A2', 'A3', 'A4'] as const;
 
@@ -353,14 +358,14 @@ export const BANDS = [
   { from: 85, label: 'Next: use what works in more places', liveUse: true },
 ] as const;
 
-export const AI_USES: Record<Area, string> = {
+export const AI_USES: Record<Area, string> = words<Record<Area, string>>({
   Direction: 'Let AI turn your week’s notes into a short list of decisions.',
   Marketing: 'Let AI group your customers’ questions, with names removed, so you can see what people really want.',
   Sales: 'Let AI write the first version of your follow-up message. You read it, then you send it.',
   Support: 'Let AI write a first reply using your ready answers. You check it, then you send it.',
   Operations: 'Let AI turn your rough notes into a step-by-step checklist.',
   'Data and AI': 'Let AI sort made-up customer messages, then see how many it gets right.',
-};
+});
 
 export const SAMPLE = {
   profile: { sells: 'services', workers: 'team', preference: 'Sales' } as Profile,
@@ -368,10 +373,10 @@ export const SAMPLE = {
   answers: '2222 1111 0101 2222 1111 3333',
 };
 
-/** Set a path when the tool exists in this project. The report link appears only then. */
-export const TOOLS: { calculator: string | null; checklist: string | null; prompts: string | null } = { calculator: '/calculator', checklist: null, prompts: '/prompts' };
+/** Set a path when the tool is open to visitors. The report link appears only then. */
+export const TOOLS: { check: string | null; checklist: string | null; prompts: string | null } = { check: CHECK_PAGE, checklist: null, prompts: address('prompts') };
 
-export const COPY = {
+export const COPY = words({
   brand: 'Scale with Olaiya',
   tagline: ['Practical AI.', 'Principled growth.'],
   toolName: 'Free business check',
@@ -396,4 +401,4 @@ export const COPY = {
   inviteRequest: 'Hi Ismail, I’ve just done your business check. Could we spend 20 minutes on the first thing I should fix? I can bring some simple numbers, with no customer names.',
   paidStep: 'First we look closely at how the job is done today. Then we build one fix with you, test it and show you how to run it. This part is paid. You only hear about it if you ask.',
   diy: 'Happy to do it yourself? Save your result, start with the first fix, and check it again on day 7.',
-};
+}, COPY_DENTAL);

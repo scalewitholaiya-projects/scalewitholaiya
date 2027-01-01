@@ -1,7 +1,8 @@
 // Asks for a name and email once, before the first question of any tool.
-// Only the name, email, tool, tips choice and the place in the link they came through are sent from here. See mail.ts for emailed results.
+// Only the name, email, tool, which side its page was written for, tips choice and the place in the link they came through are sent from here. See mail.ts for emailed results.
 import { announce, h } from './dom.ts';
 import { emailCheck, emailIsOn } from './email-on.ts';
+import { PATHWAY } from './side.ts';
 import { band, body, heading } from './ui.ts';
 
 export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check' | 'lost-patient-check' | 'lost-customer-check';
@@ -37,7 +38,7 @@ async function send(tool: Tool): Promise<void> {
   try {
     const response = await fetch('/api/tool-lead', {
       method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: now.name, email: now.email, tips: now.tips && (now.sent.length === 0 || now.asked === true), tool, place: placeHere() }),
+      body: JSON.stringify({ name: now.name, email: now.email, tips: now.tips && (now.sent.length === 0 || now.asked === true), tool, pathway: PATHWAY, place: placeHere() }),
     });
     if (response.ok && details === now) { now.sent.push(tool); delete now.asked; keep(); }
   } catch { /* offline: try again next time */ } finally { sending.delete(tool); }

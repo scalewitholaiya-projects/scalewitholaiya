@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isPathway } from '@/content/pathways';
 import { practice } from '@/lib/leads/config';
 import { MAX_COPIES, MAX_TEXT, TOOLS, resultsEmailOn, sendResult } from '@/lib/results-email';
 
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
   if (Number(request.headers.get('content-length')) > MAX_TEXT * 4) return answer(false, 413);
 
   const body = await request.json().catch(() => null);
-  const { tool, name, email, result, copy } = body ?? {};
+  const { tool, name, email, result, copy, pathway } = body ?? {};
   if (typeof tool !== 'string' || !Object.hasOwn(TOOLS, tool) || typeof name !== 'string' || name.length > 80
     || typeof email !== 'string' || email.length > 254 || !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/.test(email)
     || typeof result !== 'string' || result.trim().length < 40 || result.length > MAX_TEXT
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
   if (tooMany(request.headers.get('x-forwarded-for')?.split(',')[0] ?? 'unknown')) return answer(false, 429);
 
   try {
-    const sent = await sendResult({ tool, name, email, result, copy });
+    const sent = await sendResult({ tool, name, email, result, copy, ...(isPathway(pathway) && { side: pathway }) });
     return answer(sent, sent ? 200 : 502);
   } catch (error) {
     console.error('Results email: could not send', error instanceof Error ? error.name : 'error');

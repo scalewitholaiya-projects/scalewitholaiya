@@ -35,7 +35,7 @@ const TermsPage = () => (
       <ul className={legalList}>
         <li>We confirm the price with you before you pay.</li>
         <li>For now, you pay by bank transfer, using the details on the invoice we send you. Shop orders are finalised with us on WhatsApp.</li>
-        <li>Some clients pay less for a website. Who gets this, and how much comes off, is on our <Link className={legalLink} href="/websites#client-prices">Websites page</Link>.</li>
+        <li>Some clients pay less for a website. Who gets this, and how much comes off, is on our <Link className={legalLink} href="/services/websites#client-prices">Websites page</Link>.</li>
         <li>We may change our prices, but a change will not affect an order you have already paid for.</li>
         <li>Monthly retainers, such as Monthly Care, are not charged automatically. We email you an invoice before each month begins, and nothing leaves your account unless you pay it. The care carries on month by month until you stop. You can stop on any day before the new month begins, on the page of any invoice or by writing to us.</li>
       </ul>

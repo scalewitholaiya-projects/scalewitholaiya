@@ -4,6 +4,7 @@ import { CONTACT } from '../contact.ts';
 import { placeHere, visitor, type Tool } from '../details.ts';
 import { icon } from '../art.ts';
 import { announce, h } from '../dom.ts';
+import { PATHWAY } from '../side.ts';
 import { BOOK_BUTTON, button, clearError, radioGroup, showErrors } from '../ui.ts';
 import { CONTACT_ASK, CONTACT_OPTIONS, HEADING, HOW_USED, INTRO, MAX_WHAT, NOTICE_VERSIONS, PAGE_HEADING, PAGE_INTRO, POINTS_NOTICE, QUESTIONS, WHATSAPP_ASK, type Answers } from './data.v1.ts';
 
@@ -56,7 +57,7 @@ export function questionsCard(tool: Tool | null, sample = false, found?: Found):
     })) return;
     if (extra.contact === 'no') return show('declined');
     show('sending', false);
-    const ok = await post({ kind: 'answers', tool: tool ?? undefined, name: who.name, email: who.email, answers, notice: NOTICE_VERSIONS[0], contact: extra.contact, phone: phone || undefined, whatsapp: Boolean(phone) && extra.whatsapp, place: placeHere() })
+    const ok = await post({ kind: 'answers', tool: tool ?? undefined, name: who.name, email: who.email, answers, notice: NOTICE_VERSIONS[0], contact: extra.contact, phone: phone || undefined, whatsapp: Boolean(phone) && extra.whatsapp, ...(tool && { pathway: PATHWAY }), place: placeHere() })
       .then((r) => r.ok).catch(() => false);
     show(ok ? 'sent' : 'failed');
     announce(ok ? 'Your answers were sent to Ismail.' : 'Your answers were not sent. Please try again.');

@@ -1,4 +1,7 @@
-// The words of the Website Check. The website does the looking (src/lib/website-check/read.ts in the main folder).
+// The words of the Website Check. A dental practice reads its own version of them: see dental.ts and ../side.ts. The website does the looking (src/lib/website-check/read.ts in the main folder).
+import { words, wordsFor } from '../side.ts';
+import { CHECKS_DENTAL, COPY_DENTAL, SAMPLE_DENTAL } from './dental.ts';
+
 export type Answer = 'yes' | 'no' | 'unsure';
 export type CheckId = 'says' | 'whatsapp' | 'next' | 'proof' | 'reach' | 'phone' | 'speed' | 'safe' | 'google' | 'share';
 export interface Seen { headline?: string; action?: string; title?: string; seconds: number }
@@ -7,9 +10,9 @@ export interface Reading { host: string; checks: Record<CheckId, Answer>; seen: 
 export interface Check { id: CheckId; icon: string; name: string; yes: string; no: string; unsure: string; fix: string; how: string; count: string }
 
 /** Most important first. The first three that are missing become "what to fix first". */
-export const CHECKS: Check[] = [
+export const CHECKS: Check[] = wordsFor<Check>([
   { id: 'says', icon: 'D1', name: 'It says what you do', yes: 'You have a main heading. Would a stranger know what you sell from it?', no: 'We couldn’t find a main heading that says what you do.', unsure: 'We couldn’t read your main heading.',
-    fix: 'Say what you do in your main heading', how: 'Write who you help and what they get, in one line. “We clean small offices in Lekki after closing time” tells people more than “Welcome to our website”.', count: 'Show it to three people for five seconds. How many can tell you what you sell?' },
+    fix: 'Say what you do in your main heading', how: 'Write who you help and what they get, in one line. “We clean small offices in town after closing time” tells people more than “Welcome to our website”.', count: 'Show it to three people for five seconds. How many can tell you what you sell?' },
   { id: 'next', icon: 'S3', name: 'There’s a clear next step', yes: 'You have a button or link that asks people to act.', no: 'We couldn’t find a button that asks people to book, buy or message you.', unsure: 'We couldn’t read your buttons.',
     fix: 'Give people one clear next step', how: 'Choose the one thing you want people to do. Put it on a button near the top, in plain words, such as “Book a visit” or “Ask for a price”.', count: 'How many people press the button each week.' },
   { id: 'whatsapp', icon: 'M1', name: 'People can WhatsApp you in one tap', yes: 'We found a link that opens WhatsApp.', no: 'We couldn’t find a link that opens WhatsApp.', unsure: 'We couldn’t tell if you have a WhatsApp link.',
@@ -28,9 +31,9 @@ export const CHECKS: Check[] = [
     fix: 'Write the words Google shows', how: 'Give the page a title with what you do and where, and a description of one or two plain sentences. Google may choose its own words, but this gives it good ones.', count: 'Search for your business name. Do the words make you want to click?' },
   { id: 'share', icon: 'A3', name: 'It looks good when shared', yes: 'There’s a picture for when someone shares your link.', no: 'There’s no picture for when someone shares your link on WhatsApp.', unsure: 'We couldn’t tell.',
     fix: 'Add a picture for shared links', how: 'Ask for a “share picture” to be added to your page. Then send your link to yourself on WhatsApp to see how it looks.', count: 'How your link looks in a WhatsApp chat.' },
-];
+], CHECKS_DENTAL);
 
-export const PROBLEMS: Record<string, [title: string, text: string]> = {
+export const PROBLEMS: Record<string, [title: string, text: string]> = words<Record<string, [title: string, text: string]>>({
   address: ['Please check the address', 'It should look like yourbusiness.com.'],
   'not-found': ['We couldn’t find that website', 'Please check the spelling. If it’s right, the website may be down, and that’s worth fixing first.'],
   refused: ['That website wouldn’t let us in', 'Some websites block visits like ours. It doesn’t mean anything is wrong with yours.'],
@@ -38,15 +41,15 @@ export const PROBLEMS: Record<string, [title: string, text: string]> = {
   'no-answer': ['That website didn’t answer in time', 'Please try again in a minute. If it opens slowly for you too, that’s the first thing to fix.'],
   busy: ['You’ve checked a lot of websites', 'Please try again in an hour.'],
   offline: ['We couldn’t run the check', 'Please check your internet connection and try again.'],
-};
+});
 
-export const SAMPLE: Reading = {
+export const SAMPLE: Reading = words<Reading>({
   host: 'brightoffices.example', readable: true,
   checks: { says: 'no', next: 'yes', whatsapp: 'no', proof: 'no', reach: 'yes', phone: 'yes', speed: 'yes', safe: 'yes', google: 'no', share: 'yes' },
   seen: { headline: 'Welcome to our website', action: 'Contact us', title: 'Bright Offices', seconds: 0.8 },
-};
+}, SAMPLE_DENTAL);
 
-export const COPY = {
+export const COPY = words({
   toolName: 'Free website check',
   headline: ['What do new customers notice', 'on your website?'],
   intro: 'Type your web address. We’ll look at the page the way a new customer would, and show you what to fix first.',
@@ -64,4 +67,4 @@ export const COPY = {
   diy: 'Happy to do it yourself? Save your result and start with number one.',
   paidStep: 'Our team can improve the website you have, or build you a new one. This part is paid. You’ll find what’s included on our Websites page.',
   buildMessage: 'Hi Ismail, I don’t have a website yet. I’d like your team to help me build one.',
-};
+}, COPY_DENTAL);

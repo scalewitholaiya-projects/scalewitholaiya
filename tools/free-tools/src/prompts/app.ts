@@ -6,6 +6,8 @@ import { detailsScreen, known, showWho } from '../details.ts';
 import { mailCard } from '../mail.ts';
 import { questionsCard } from '../questions/card.ts';
 import { announce, copyText, h } from '../dom.ts';
+import { CHECK_PAGE, DENTAL, address, say } from '../side.ts';
+import { PATIENT_NOTE } from './dental.ts';
 import { canPrint } from '../pdf.ts';
 import { band, body, bulletList, button, confirmThen, heading, invitation, keepSection, planSection, popup, questionCard, radioGroup, setUpPage } from '../ui.ts';
 import type { Choice, Part } from '../ui.ts';
@@ -17,7 +19,7 @@ import type { Entry, Filter, Result, Side } from './model.ts';
 import { buildPdf } from './pdf.ts';
 import { buildReport, reportText } from './report.ts';
 
-const BASE = '/prompts';
+const BASE = address('prompts');
 const noFilter = (): Filter => ({ query: '', category: '', onlySaved: false });
 const freshState = () => ({ started: false, sample: false, touched: false, guided: false, filter: noFilter(), saved: new Set<string>(), entry: emptyEntry(), result: null as Result | null, planStart: '' });
 let state = freshState();
@@ -152,7 +154,7 @@ function libraryScreen(): Node[] {
   const matches = state.guided ? bestMatches(state.entry) : [];
   const list = h('ul', { class: 'cases' });
   const summary = h('p', { class: 'picked', id: 'found' });
-  const tabs = h('div', { class: 'tabs', role: 'group', 'aria-label': 'Parts of your business' });
+  const tabs = h('div', { class: 'tabs', role: 'group', 'aria-label': say('Parts of your business') });
   const query = h('input', { type: 'text', id: 'search', maxlength: 80, autocomplete: 'off', oninput: () => { f.query = query.value; draw(true); } });
   query.value = f.query;
 
@@ -259,7 +261,7 @@ function cardScreen(c: Card): Node[] {
   return [
     band(steps(2), h('div', { class: 'hero' }, h('div', {}, h('p', { class: 'eyebrow' }, `Step 2 of 3: ${categoryOf(c.category).label}`), heading(c.title), h('p', { class: 'intro' }, `You’ll get: ${c.gives.charAt(0).toLowerCase()}${c.gives.slice(1)}.`)), scene('fill'))),
     body(
-      cautionNote(), editedNote,
+      DENTAL && h('p', { class: 'note' }, h('strong', {}, 'Before you type. '), PATIENT_NOTE), cautionNote(), editedNote,
       h('section', {}, h('h2', {}, 'Use it with an AI tool'), h('p', {}, COPY.whatIsPrompt),
         h('div', { class: 'card' }, h('h3', {}, 'Add your details'), own('prompt')),
         h('div', { class: 'card' }, h('h3', {}, 'Your prompt'), h('p', { class: 'quiet' }, h('strong', {}, 'Safety words we always add: '), SAFETY), views.prompt,
@@ -358,8 +360,8 @@ function resultsScreen(r: Result): Node[] {
         pdf: () => buildPdf(r, state.planStart), text: () => reportText(r, state.planStart), mail: mailCard('prompts', () => reportText(r, state.planStart), r.sample),
         edit: 'Edit my answers', onedit: () => go('/pack'), onrestart: startAgain,
       }),
-      h('p', { class: 'no-print' }, 'Losing customers who asked? ', h('a', { href: '/lost-patient-check', target: '_blank', rel: 'noopener' }, 'See what last month cost you'),
-        '. Not sure what people see on your website? ', h('a', { href: '/website-check', target: '_blank', rel: 'noopener' }, 'Check it free'), '.')),
+      h('p', { class: 'no-print' }, say('Losing customers who asked? '), h('a', { href: CHECK_PAGE, target: '_blank', rel: 'noopener' }, 'See what last month cost you'),
+        '. Not sure what people see on your website? ', h('a', { href: address('website-check'), target: '_blank', rel: 'noopener' }, 'Check it free'), '.')),
     questionsCard('prompts', state.sample),
     invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: state.sample }),
   ];

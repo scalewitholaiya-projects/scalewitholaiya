@@ -1,7 +1,7 @@
 // Module 2: thirteen weeks of content, one free tool at a time. Ismail can change every title, day and word in his admin, and his words win.
 import type { ToolId } from './tool-state.ts';
 
-/** The four tools that aren't public keep their weeks and ideas. Their words lead to the tool in INSTEAD (tool-state.ts), so nobody is sent to a page that isn't there. */
+/** The five tools that aren't public keep their weeks and ideas. Their words lead to the tool in INSTEAD (tool-state.ts), so nobody is sent to a page that isn't there. */
 /** The words that go out with a tool's picture post, its short videos and its WhatsApp status, and what each tool gives someone. */
 export const TOOL_WORDS: Record<ToolId, { name: string; post: string; video: string; status: string; /** What to say in the desk video, about 45 seconds. */ script: string; gives: [string, string, string] }> = {
   'lost-patient-check': {
@@ -20,24 +20,24 @@ export const TOOL_WORDS: Record<ToolId, { name: string; post: string; video: str
   },
   diagnostic: {
     name: '30-Day Growth Plan', gives: ['One thing to do first', 'A simple plan for 30 days', 'A number that shows if it worked'],
-    post: 'You don’t need ten goals for January. You need one that you finish.\n\nSwipe for a simple way to choose it. If you’re stuck between two, start with the place where customers slip away.\n\nWhat’s your one thing this month? Tell me below.\n\nThe free Follow-Up Calculator can help you choose. It’s at the link in my profile.\n\n#SmallBusinessNigeria #BusinessGrowth #ScaleWithOlaiya',
-    video: 'Pick one thing and give it 30 days. The free Follow-Up Calculator shows what one of them could be worth. Link in my profile.',
-    status: 'Trying to fix everything this January? Pick one thing. See what following up could be worth:',
-    script: 'Don’t try to fix your whole business this January.\n\nIf you write down ten goals, you’ll start ten things. Pick one.\n\nAsk yourself where customers slip away first. Do too few people ask? Do you reply late? Or do they ask the price, then go quiet?\n\nFix that one for 30 days. Write down one number to watch, such as how many people got a reply the same day.\n\nIf you can’t choose, begin with the people who already asked. I made a free Follow-Up Calculator. Type in a few numbers, and it shows what a second message could be worth each month. It’s on scalewitholaiya.com.',
+    post: 'You don’t need ten goals for January. You need one that you finish.\n\nSwipe for a simple way to choose it. If you’re stuck between two, start with the place where customers slip away.\n\nWhat’s your one thing this month? Tell me below.\n\nThe free 2-Minute Lost Customer Check can help you choose. It’s at the link in my profile.\n\n#SmallBusinessOwner #BusinessGrowth #ScaleWithOlaiya',
+    video: 'Pick one thing and give it 30 days. The free Lost Customer Check shows what one of them may be costing you. Link in my profile.',
+    status: 'Trying to fix everything this January? Pick one thing. See what the quiet ones cost you last month:',
+    script: 'Don’t try to fix your whole business this January.\n\nIf you write down ten goals, you’ll start ten things. Pick one.\n\nAsk yourself where customers slip away first. Do too few people ask? Do you reply late? Or do they ask the price, then go quiet?\n\nFix that one for 30 days. Write down one number to watch, such as how many people got a reply the same day.\n\nIf you can’t choose, begin with the people who already asked. I made a free check for that. Seven quick questions, and the Lost Customer Check shows what the quiet ones cost you last month. It’s on scalewitholaiya.com.',
   },
   assessment: {
     name: 'Business Check', gives: ['Where customers may be slipping away', 'The first thing to fix', 'What to do for the next 30 days'],
-    post: 'Before you pay for an advert, look at your last five enquiries.\n\nDid you answer the same day? Did you write a second time? The empty box tells you what to fix first.\n\nTry it now and tell me which box was empty.\n\nThe free Follow-Up Calculator goes further. It shows what the quiet ones could be worth, at the link in my profile.\n\n#SmallBusinessNigeria #CustomerService #ScaleWithOlaiya',
-    video: 'How many customers are you losing without knowing it? The free Follow-Up Calculator shows what they could be worth. Link in my profile.',
-    status: 'Where did your last five enquiries go? See what following up could be worth:',
-    script: 'Where did your last five enquiries go?\n\nNot the ones who bought. The others.\n\nDid you answer them the same day? Did you write a second time? Or did you mean to, and forget?\n\nBefore you look for more customers, keep the people who already asked.\n\nSo look at your own numbers. The Follow-Up Calculator is free, and it shows what a second message could be worth each month. It’s on scalewitholaiya.com.',
+    post: 'Before you pay for an advert, look at your last five enquiries.\n\nDid you answer the same day? Did you write a second time? The empty box tells you what to fix first.\n\nTry it now and tell me which box was empty.\n\nThe free 2-Minute Lost Customer Check goes further. It shows what the quiet ones cost you last month, at the link in my profile.\n\n#SmallBusinessOwner #CustomerService #ScaleWithOlaiya',
+    video: 'How many customers are you losing without knowing it? The free Lost Customer Check shows what they cost you last month. Link in my profile.',
+    status: 'Where did your last five enquiries go? See what the quiet ones cost you:',
+    script: 'Where did your last five enquiries go?\n\nNot the ones who bought. The others.\n\nDid you answer them the same day? Did you write a second time? Or did you mean to, and forget?\n\nBefore you look for more customers, keep the people who already asked.\n\nSo look at your own numbers. The Lost Customer Check is free, and it shows what the quiet ones cost you last month. It’s on scalewitholaiya.com.',
   },
   calculator: {
     name: 'Follow-Up Calculator', gives: ['A picture of what slips away each month', 'What better follow-up could be worth', 'A sum you can test with your own numbers'],
-    post: 'They asked for the price, then went quiet. That isn’t always a no.\n\nThe sum in these pictures is made up. Yours will be different, so work out your own.\n\nWhen did you last write to someone who went quiet?\n\nThe free Follow-Up Calculator is at the link in my profile.\n\n#SalesTips #SmallBusinessNigeria #ScaleWithOlaiya',
-    video: 'They asked the price, then disappeared. Work out what one more message could be worth to you. Free calculator, link in my profile.',
-    status: 'People ask your price, then go quiet? See what following up could be worth:',
-    script: 'They asked for the price. Then they disappeared.\n\nHere’s a made-up example. Twenty people ask your price this month. Five buy, and fifteen go quiet.\n\nYou write to those fifteen once more, politely, and two of them buy. If each one spends ₦20,000, that’s ₦40,000 from one message.\n\nYour numbers will be different, so work out your own. The Follow-Up Calculator is free, on scalewitholaiya.com/calculator. Then go and write that second message today.',
+    post: 'They asked for the price, then went quiet. That isn’t always a no.\n\nThe sum in these pictures is made up. Yours will be different, so work out your own.\n\nWhen did you last write to someone who went quiet?\n\nThe free 2-Minute Lost Customer Check is at the link in my profile.\n\n#SalesTips #SmallBusinessOwner #ScaleWithOlaiya',
+    video: 'They asked the price, then disappeared. See what the quiet ones cost you last month. The free Lost Customer Check, link in my profile.',
+    status: 'People ask your price, then go quiet? See what that cost you last month:',
+    script: 'They asked for the price. Then they disappeared.\n\nHere’s a made-up example. Twenty people ask your price this month. Five buy, and fifteen go quiet.\n\nYou write to those fifteen once more, politely, and two of them buy. If each one spends $50, that’s $100 from one message.\n\nYour numbers will be different, so work out your own. The Lost Customer Check is free, on scalewitholaiya.com/lost-customer-check. Then go and write that second message today.',
   },
   'website-check': {
     name: 'Website Check', gives: ['What a new customer would notice', 'What to fix first on your website', 'A check that only needs your web address'],

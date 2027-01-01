@@ -1,7 +1,7 @@
 // Decides which one email, if any, a person should get next. It sends nothing itself, so it can be
 // tested on made-up leads. Rules it keeps: one sequence at a time, never the same email twice, a reply
 // or a booking stops the invitations, and nothing goes to anyone who didn't agree to that kind of email.
-import { DAY_1, DAY_10, DAY_3, DAY_5, DAY_7, DAY_7_ANSWERED, DENTAL, GENERAL, WIN_BACK, checkIn, day14, forGeneral, invite, oneQuestion, quiet, unfinished, type Mail } from '../../content/lead-emails.ts';
+import { DAY_1, DAY_10, DAY_3, DAY_5, DAY_7, DAY_7_ANSWERED, DENTAL, GENERAL, WIN_BACK, checkIn, day14, forSide, invite, oneQuestion, quiet, unfinished, type Mail } from '../../content/lead-emails.ts';
 import { isOnHold } from '../../content/tool-state.ts';
 import { checkOf, pathwayOf } from './check.ts';
 import { DAY, score, track } from './score.ts';
@@ -23,7 +23,12 @@ export function lastSent(lead: Lead): number {
 const mayTips = (lead: Lead) => Boolean(lead.may.tips && !lead.may.tips.stoppedAt);
 const mayContact = (lead: Lead) => Boolean(lead.may.contact && !lead.may.contact.stoppedAt);
 
+/** The next email, in the words of their own side. */
 export function dueEmail(lead: Lead, now = Date.now()): Due | null {
+  const due = nextEmail(lead, now), c = checkOf(lead);
+  return due && { ...due, mail: forSide(due.mail, c ? pathwayOf(c.a) : lead.pathway) };
+}
+function nextEmail(lead: Lead, now: number): Due | null {
   // Nobody in a resting list, nobody from the older list, and nobody who has written back or booked.
   if (!lead.email || lead.imported || RESTING.includes(lead.stage)) return null;
   // Moving a card to Nurturing by hand starts its emails again.
@@ -100,10 +105,9 @@ function seriesMail(lead: Lead, day: number, first?: Tool): Mail {
   if (day === 1 && first) return DAY_1[first];
   // A dental practice that came another way gets the dental examples too, apart from the two emails that speak about a finished check.
   if (lead.pathway === 'dental' && (day === 3 || day === 5 || day === 10)) return DENTAL[day];
-  const own = lead.pathway === 'general' ? forGeneral : (mail: Mail) => mail;
-  if (day === 3) return own(DAY_3[t]);
+  if (day === 3) return DAY_3[t];
   if (day === 5) return DAY_5[t];
-  if (day === 7) return lead.answeredAt ? DAY_7_ANSWERED : own(DAY_7);
+  if (day === 7) return lead.answeredAt ? DAY_7_ANSWERED : DAY_7;
   if (day === 10) return DAY_10[t];
   return day14(t);
 }

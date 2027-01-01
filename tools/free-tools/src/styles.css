@@ -627,6 +627,7 @@ section.card .field input, section.card .field select { width: 100%; }
   [data-look=general] .band .next { color: #faf8f3; border-color: #33465f; }
   [data-look=general] .band .progress span { background: #33465f; }
   [data-look=general] .band .progress .done { background: var(--gold); }
+  [data-look=general] .big-numbers li { color: var(--slate); }
   [data-look=general] .big-numbers strong { color: var(--emerald-dark); }
   [data-look=general] .for-whom { background: rgb(250 248 243 / .08); box-shadow: inset 0 0 0 1px rgb(250 248 243 / .2); color: #faf8f3; }
   [data-look=general] .chat-phone { border-color: #33465f; }
