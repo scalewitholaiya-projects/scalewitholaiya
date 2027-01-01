@@ -19,15 +19,15 @@ export const generalAudit = {
   ],
   steps: [
     ['A free Growth Call', 'Twenty minutes. We look at your numbers together, and we tell you if the audit isn’t worth it for you.'],
-    ['You show us how people reach you', 'You answer some questions and collect ten recent enquiries, with the names taken out. We go through them together on two calls.'],
+    ['You show us how people reach you', 'You answer some questions and collect ten recent enquiries, with the names taken out. We go through them together on two working calls.'],
     ['We look from the other side', 'We write to your business the way a customer would. We tell you before we do.'],
-    ['You get your report', 'Within 10 working days of the first call, you have it in writing, with three replies ready to use. Then we go through it with you on a last call.'],
+    ['You get your report', 'Within 10 working days of our first working call, you have it in writing, with three replies ready to use. Then we go through it with you on a last call.'],
   ] as [string, string][],
   guarantee: [
     'We count the customers who wrote to you in a normal month and got no reply, or went quiet and never heard from you again.',
     'Then we use your own numbers: how many customers usually buy, and what one new customer is worth to you. You agree each number with us.',
     `If that comes to less than ${price} a month, we send back the full ${price} within 7 days of your report. You don’t have to ask, and you keep the report.`,
-    `Your part is to answer our questions, bring the ten enquiries and join both calls. If something is still missing ${AUDIT_WAIT} days after our first working call, we write the report from what we have, and the guarantee no longer applies.`,
+    `Your part is to answer our questions, bring the ten enquiries and join both working calls. If something is still missing ${AUDIT_WAIT} days after our first working call, we write the report from what we have, and the guarantee no longer applies.`,
     'The guarantee is about what we find. It doesn’t promise you new customers.',
   ],
   privacy: 'We only need counts. Your customers’ names and details stay with you.',

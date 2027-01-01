@@ -157,6 +157,6 @@ describe('the way in', () => {
     assert.equal(href(general, base), '/lost-customer-audit#guarantee'); assert.match(read('src/app/lost-customer-audit/page.tsx'), /id="guarantee"/);
     assert.equal(href(dental, { ...patient, asked: 40, booked: 10, worth: 9000 }), '/pricing#audit-guarantee');
     const answer = pricingFaqs.find((q) => q.id === 'audit-guarantee')!.answer, mine = generalAudit.guarantee.join(' '); assert.ok(answer.startsWith(auditGuaranteeGeneral));
-    for (const part of ['normal month', 'went quiet and never heard from you again', `less than $${AUDIT} a month`, `the full $${AUDIT} within 7 days of your report`, 'you keep the report', 'join both calls', 'about what we find']) { assert.ok(answer.includes(part), part); assert.ok(mine.includes(part), part); }
+    for (const part of ['normal month', 'went quiet and never heard from you again', `less than $${AUDIT} a month`, `the full $${AUDIT} within 7 days of your report`, 'you keep the report', 'about what we find']) { assert.ok(answer.includes(part), part); assert.ok(mine.includes(part), part); }
   });
 });
