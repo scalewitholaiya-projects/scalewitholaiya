@@ -86,12 +86,12 @@ const LostPreview = ({ index, pick, large, other }: Auto & { other?: boolean }) 
   const lost = lostSteps[index], cost = (lost * 8 * (other ? 300 : 1500)) / 40;
   return (
     <Panel large={large}>
-      <p className="mb-3 text-sm font-medium">40 people asked last month and 8 {other ? 'bought' : 'booked'}. How many never heard from you again?</p>
+      <p className={cn('text-sm font-medium', large ? 'mb-3' : 'mb-2')}>40 people asked last month and 8 {other ? 'bought' : 'booked'}. How many never heard from you again?</p>
       <Choices label="People who never heard back" items={lostSteps.map(String)} index={index} pick={pick} />
-      <div className="mt-3 flex flex-wrap gap-1" aria-hidden="true">
-        {Array.from({ length: 40 }, (_, i) => <svg key={i} viewBox="0 0 28 36" className="h-5 w-4"><path d={other ? CHAT_SHAPE : TOOTH_SHAPE} className={cn('transition-all duration-500', i < 8 ? 'fill-[#0E7C66] stroke-[#0E7C66]' : i < 40 - lost ? 'fill-white stroke-[#8FB5AA] dark:fill-white/20' : 'fill-transparent stroke-[#C9A227] [stroke-dasharray:4_4]')} strokeWidth="2.4" /></svg>)}
+      <div className={cn('flex flex-wrap gap-1', large ? 'mt-3' : 'mt-2')} aria-hidden="true">
+        {Array.from({ length: 40 }, (_, i) => <svg key={i} viewBox="0 0 28 36" className={large ? 'h-5 w-4' : 'h-4 w-3'}><path d={other ? CHAT_SHAPE : TOOTH_SHAPE} className={cn('transition-all duration-500', i < 8 ? 'fill-[#0E7C66] stroke-[#0E7C66]' : i < 40 - lost ? 'fill-white stroke-[#8FB5AA] dark:fill-white/20' : 'fill-transparent stroke-[#C9A227] [stroke-dasharray:4_4]')} strokeWidth="2.4" /></svg>)}
       </div>
-      <div className="mt-3 rounded-xl bg-white px-4 py-3 text-[#0F1B2D] dark:bg-[#FAF8F3]">
+      <div className={cn('rounded-xl bg-white px-4 ', large ? 'mt-3 py-3' : 'mt-2 py-2', 'text-[#0F1B2D] dark:bg-[#FAF8F3]')}>
         <p className="text-sm">What that may have cost</p>
         <p key={index} className="font-display text-3xl font-semibold lining-nums leading-none">${cost.toLocaleString('en')} <span className="font-sans text-sm font-normal">in one month</span></p>
       </div>
