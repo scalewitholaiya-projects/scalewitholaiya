@@ -1,5 +1,6 @@
 import { NextResponse, after } from 'next/server';
 import { isPlace } from '@/content/business';
+import { isPathway } from '@/content/pathways';
 import { app } from '@/lib/firebase';
 import { leadsOn, practice } from '@/lib/leads/config';
 import { toolStarted } from '@/lib/leads/run';
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
       after(() => addToNewsletter({ email, firstName, lastName: rest.join(' ') }));
     }
     // Keeps their lead card up to date. Off until the lead system is connected.
-    if (ok && leadsOn()) after(() => toolStarted({ name, email, tool: body.tool, tips, ...(isPlace(body.place) && { place: body.place }) }).catch(() => console.error('Leads: could not update a card')));
+    if (ok && leadsOn()) after(() => toolStarted({ name, email, tool: body.tool, tips, ...(isPathway(body.pathway) && { pathway: body.pathway }), ...(isPlace(body.place) && { place: body.place }) }).catch(() => console.error('Leads: could not update a card')));
     return NextResponse.json({ ok }, { status: ok ? 200 : 502 });
   } catch (error) {
     console.error('Free tools: could not save the details', error);
