@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import { GOES, KINDS, START_HERE, TOOL_WORDS, WEEKS } from '../../src/content/calendar.ts';
 import { PAGES } from '../../src/content/business.ts';
-import { INSTEAD, MAIN, ON_HOLD, PUBLIC, isOnHold, isPublic, openTool, type ToolId } from '../../src/content/tool-state.ts';
+import { INSTEAD, MAIN, OTHER, ON_HOLD, PUBLIC, isOnHold, isPublic, openTool, type ToolId } from '../../src/content/tool-state.ts';
 import { businessStep, numbersOf, recordsOf, type Docs } from '../../src/lib/leads/business.ts';
 import { mayGoOut, peopleIn, toTakeDown, toolOfWeek, weekToShow } from '../../src/lib/leads/content-plan.ts';
 import { add, weekdayOf } from '../../src/lib/leads/days.ts';
@@ -17,7 +17,7 @@ const FIRST = '2027-01-04_1', STREET = '2027-01-11_2';
 describe('the thirteen weeks', () => {
   test('thirteen Mondays in a row, and every tool has a week', () => {
     assert.equal(WEEKS.length, 13); WEEKS.forEach((w, i) => { assert.equal(weekdayOf(w.monday), 1); if (i) assert.equal(w.monday, add(WEEKS[i - 1].monday, 7)); assert.ok(w.tool || w.about); });
-    const tools = WEEKS.flatMap((w) => w.tool ?? []); assert.equal(new Set(tools).size, 7); assert.equal(tools.length, 7); assert.deepEqual(new Set(Object.keys(TOOL_WORDS)), new Set([...tools, MAIN])); for (const t of tools) assert.ok(!isOnHold(openTool(t)) && PAGES.some(([p]) => p === openTool(t)));
+    const tools = WEEKS.flatMap((w) => w.tool ?? []); assert.equal(new Set(tools).size, 7); assert.equal(tools.length, 7); assert.deepEqual(new Set(Object.keys(TOOL_WORDS)), new Set([...tools, MAIN, OTHER])); for (const t of tools) assert.ok(!isOnHold(openTool(t)) && PAGES.some(([p]) => p === openTool(t)));
   });
   test('it adds up to the plan: videos, lessons, interviews, pictures and newsletters', () => {
     const n = (...kinds: string[]) => WEEKS.flatMap((w) => w.posts).filter((p) => kinds.includes(p.kind)).length;
@@ -84,7 +84,7 @@ describe('people who were filmed', () => {
 test('the short addresses lead to the right tools', () => { const c = readFileSync(new URL('../../next.config.ts', import.meta.url), 'utf8'); assert.match(c, /'\/plan', destination: '\/shop'/); assert.match(c, /'\/check', destination: `\/\$\{MAIN\}`/); assert.equal(MAIN, 'lost-patient-check'); });
 
 describe('free tools on hold', () => {
-  test('three are public, two need their link, and three wait', () => { assert.deepEqual([[...PUBLIC].sort(), [...ON_HOLD].sort(), isPublic('assessment') || isPublic('calculator')], [['lost-patient-check', 'prompts', 'website-check'], ['checklist', 'diagnostic', 'offer'], false]); });
+  test('four are public, two need their link, and three wait', () => { assert.deepEqual([[...PUBLIC].sort(), [...ON_HOLD].sort(), isPublic('assessment') || isPublic('calculator')], [['lost-customer-check', 'lost-patient-check', 'prompts', 'website-check'], ['checklist', 'diagnostic', 'offer'], false]); });
   test('nothing people read sends them to a tool that waits', () => {
     const files = ['src/components/AiNews.tsx', 'src/components/Footer.tsx', 'src/content/ai-in-business.ts', 'src/content/series.ts', 'src/content/lead-emails.ts', 'src/content/business.ts', 'src/app/sitemap.ts', ...['assessment', 'calculator', 'prompts', 'website-check'].map((t) => `tools/free-tools/src/${t}/app.ts`)];
     const map = readFileSync(new URL('../../src/app/sitemap.ts', import.meta.url), 'utf8'); for (const t of [...ON_HOLD, 'assessment', 'calculator']) assert.ok(!map.includes(`'${t}'`), t);

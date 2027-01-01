@@ -139,7 +139,7 @@ describe('the emails after it', () => {
   test('tips: six emails about dental practices, on their days, and then silence', async () => {
     await run.checkDone(given('Omar', small)); let lead = await card('Omar'); const start = Date.now(); lead = (await changeLead(lead.id, (l) => { l.may.tips = { at: new Date(start).toISOString(), wording: 'x' }; }))!;
     const seen: string[] = []; for (let d = 0; d < 40; d++) { const due = dueEmail(lead, start + d * DAY); if (due) { seen.push(`${d} ${due.mail.subject}`); lead.sent[due.key] = new Date(start + d * DAY).toISOString(); } }
-    assert.deepEqual(seen, ['1 Your quiet patients are still in your phone', ...([3, 5, 7, 10, 14] as const).map((d) => `${d} ${DENTAL[d].subject}`)]);
+    assert.deepEqual(seen, ['1 Three messages to send tonight', ...([3, 5, 7, 10, 14] as const).map((d) => `${d} ${DENTAL[d].subject}`)]);
   });
   test('no tips: one question on day 2, and nothing more', async () => {
     await run.checkDone(given('Huda', clear)); const lead = await card('Huda'), seen: string[] = []; for (let d = 0; d < 30; d++) { const due = dueEmail(lead, Date.now() + d * DAY); if (due) { seen.push(due.key); lead.sent[due.key] = new Date(Date.now() + d * DAY).toISOString(); } } assert.deepEqual(seen, ['check-in']);
@@ -159,9 +159,9 @@ describe('the two headlines', () => {
 });
 
 test('the practice page shows one that fits, one that doesn’t and one that loses almost nothing', () => {
-  const made = practiceLeads().filter((l) => l.check); assert.deepEqual(made.map((l) => check(l.check!.answers).next), ['call', 'plan', 'keep']); assert.deepEqual(made.map((l) => score(l as Lead).group), ['hot', 'learning', 'learning']);
+  const made = practiceLeads().filter((l) => l.check); assert.deepEqual(made.map((l) => check(l.check!.answers).next), ['call', 'plan', 'keep', 'call', 'plan']); assert.deepEqual(made.map((l) => l.pathway), ['dental', 'dental', 'dental', 'general', 'general']); assert.deepEqual(made.map((l) => score(l as Lead).group), ['hot', 'learning', 'learning', 'hot', 'learning']);
 });
 test('the website leads to the check, and the call is the smaller button', () => {
-  const read = (f: string) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'), hero = read('src/components/Hero.tsx'); assert.ok(hero.indexOf('/${MAIN}') < hero.indexOf('href={BOOKING_LINK}') && hero.includes('/${MAIN}')); assert.match(read('src/components/Header.tsx'), /MAIN\}`\}>Lost Patient Check/);
+  const read = (f: string) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'), hero = read('src/components/Hero.tsx'); assert.ok(hero.indexOf('/${MAIN}') < hero.indexOf('href={BOOKING_LINK}') && hero.includes('/${MAIN}')); assert.match(read('src/components/Header.tsx'), /OTHER : MAIN;/); assert.match(read('src/components/Header.tsx'), /: 'Lost Patient Check'\}/);
   assert.match(read('src/app/privacy-policy/page.tsx'), /we never ask for a patient’s name or details/); assert.match(read('public/free-tools/lost-patient-check.html'), /Lost Patient Check/);
 });

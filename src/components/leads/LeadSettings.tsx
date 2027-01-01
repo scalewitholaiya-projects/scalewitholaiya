@@ -44,6 +44,27 @@ function SalesSettings({ data, act }: { data: Loaded; act: Act }) {
   );
 }
 
+/** The video beside the three win-back messages. The page shows nothing about a video until there is a link here. */
+function WinBackVideos({ data, act }: { data: Loaded; act: Act }) {
+  const pages = [['videoDental', 'For dental practices', '/win-back/dental'], ['videoGeneral', 'For every other business', '/win-back']] as const;
+  const [typed, setTyped] = useState({ videoDental: data.settings.videoDental ?? '', videoGeneral: data.settings.videoGeneral ?? '' });
+  return (
+    <Card className="lg:col-span-2"><CardContent className="pt-6">
+      <h2 className="mb-1 text-lg font-semibold">Your win-back videos</h2>
+      <p className="mb-4 max-w-3xl text-sm text-muted-foreground">People who don’t fit a Growth Call get three free messages to send. Film yourself going through them, put the video on YouTube (unlisted is fine), and paste its link here. It shows on the page at once. Until then, the page says nothing about a video. Use the same link twice if one video fits both.</p>
+      <div className="grid gap-6 lg:grid-cols-2">{pages.map(([key, name, path]) => {
+        const saved = data.settings[key] ?? '';
+        return (
+          <form key={key} onSubmit={(e) => { e.preventDefault(); void act('settings', { [key]: typed[key].trim() }); }}>
+            <label className="text-sm font-medium">{name}<Input inputMode="url" className="mt-1 font-normal" placeholder="Your YouTube link" value={typed[key]} onChange={(e) => setTyped({ ...typed, [key]: e.target.value })} /></label>
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-sm"><Button size="sm" variant="outline" disabled={typed[key].trim() === saved}>{saved && !typed[key].trim() ? 'Take it off the page' : 'Save'}</Button><a href={path} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline">Open the page</a><span className="text-muted-foreground">{saved ? 'A video is on the page.' : 'No video yet.'}</span></div>
+          </form>
+        );
+      })}</div>
+    </CardContent></Card>
+  );
+}
+
 export function LeadSettings({ data, act }: { data: Loaded; act: Act }) {
   const { settings, ready } = data;
   const [alertTo, setAlertTo] = useState(settings.alertTo);
@@ -95,6 +116,7 @@ export function LeadSettings({ data, act }: { data: Loaded; act: Act }) {
         </div>
       </CardContent></Card>
 
+      <WinBackVideos data={data} act={act} />
       <SalesSettings data={data} act={act} />
     </div>
   );

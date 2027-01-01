@@ -7,9 +7,9 @@ import { saveAsWebsite } from '@/lib/leads/store';
 import { addToNewsletter } from '@/lib/newsletter';
 
 // Saves the name and email people give before they use a free tool.
-const TOOLS = ['lost-patient-check', 'offer', 'assessment', 'calculator', 'checklist', 'prompts', 'diagnostic', 'website-check'];
+const TOOLS = ['lost-patient-check', 'lost-customer-check', 'offer', 'assessment', 'calculator', 'checklist', 'prompts', 'diagnostic', 'website-check'];
 /** Firebase's rules list the first six tools by name. The website's own key saves the newer ones. */
-const NEWER = ['website-check', 'lost-patient-check'];
+const NEWER = ['website-check', 'lost-patient-check', 'lost-customer-check'];
 
 type Value = { stringValue: string } | { booleanValue: boolean } | { timestampValue: string };
 

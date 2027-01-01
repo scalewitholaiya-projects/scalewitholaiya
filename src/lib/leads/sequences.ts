@@ -1,9 +1,9 @@
 // Decides which one email, if any, a person should get next. It sends nothing itself, so it can be
 // tested on made-up leads. Rules it keeps: one sequence at a time, never the same email twice, a reply
 // or a booking stops the invitations, and nothing goes to anyone who didn't agree to that kind of email.
-import { DAY_1, DAY_10, DAY_3, DAY_5, DAY_7, DAY_7_ANSWERED, DENTAL, checkIn, day14, forGeneral, invite, oneQuestion, quiet, unfinished, type Mail } from '../../content/lead-emails.ts';
+import { DAY_1, DAY_10, DAY_3, DAY_5, DAY_7, DAY_7_ANSWERED, DENTAL, GENERAL, WIN_BACK, checkIn, day14, forGeneral, invite, oneQuestion, quiet, unfinished, type Mail } from '../../content/lead-emails.ts';
 import { isOnHold } from '../../content/tool-state.ts';
-import { checkOf } from './check.ts';
+import { checkOf, pathwayOf } from './check.ts';
 import { DAY, score, track } from './score.ts';
 import { RESTING, SALES, TOOL_NAMES, type Lead, type Tool } from './types.ts';
 
@@ -58,7 +58,7 @@ export function dueEmail(lead: Lead, now = Date.now()): Due | null {
   // 3. Finished, didn't ask for tips: once, on day 2, about that tool only.
   const last = finished.at(-1);
   if (!mayTips(lead)) {
-    if (last && !lead.answeredAt && !lead.sent['check-in'] && passed(last.end, 2, now) && now - last.end < 9 * DAY) return { key: 'check-in', label: 'Tool check-in', mail: checkIn(last.tool, TOOL_NAMES[last.tool]), marketing: false };
+    if (last && !lead.answeredAt && !lead.sent['check-in'] && passed(last.end, 2, now) && now - last.end < 9 * DAY) return { key: 'check-in', label: 'Tool check-in', mail: afterTool(lead, last.tool), marketing: false };
     return null;
   }
 
@@ -80,10 +80,23 @@ export function dueEmail(lead: Lead, now = Date.now()): Due | null {
   return null;
 }
 
+/** The one question on day 2. Someone who isn't offered the call gets the link to the three win-back messages with it. */
+function afterTool(lead: Lead, tool: Tool): Mail {
+  const c = checkOf(lead), pathway = c && pathwayOf(c.a);
+  const same = pathway && tool === (pathway === 'general' ? 'lost-customer-check' : 'lost-patient-check');
+  return checkIn(tool, TOOL_NAMES[tool], same && c.r.next === 'plan' && c.r.open ? WIN_BACK[pathway].line : undefined);
+}
+
 function seriesMail(lead: Lead, day: number, first?: Tool): Mail {
   const t = track(lead);
-  // Someone who did the Lost Patient Check runs a dental practice, so every email after it is about one.
-  if (checkOf(lead)) return day === 1 ? DAY_1['lost-patient-check'] : DENTAL[day as keyof typeof DENTAL];
+  // Someone who did the Lost Patient Check runs a dental practice, so every email after it is about one. The Lost Customer Check has its own.
+  const c = checkOf(lead);
+  if (c) {
+    const pathway = pathwayOf(c.a);
+    // Someone who isn't offered the call gets the three win-back messages first.
+    if (day === 1) return c.r.next === 'plan' && c.r.open ? WIN_BACK[pathway].mail : DAY_1[pathway === 'general' ? 'lost-customer-check' : 'lost-patient-check'];
+    return (pathway === 'general' ? GENERAL : DENTAL)[day as keyof typeof DENTAL];
+  }
   if (day === 1 && first) return DAY_1[first];
   // A dental practice that came another way gets the dental examples too, apart from the two emails that speak about a finished check.
   if (lead.pathway === 'dental' && (day === 3 || day === 5 || day === 10)) return DENTAL[day];

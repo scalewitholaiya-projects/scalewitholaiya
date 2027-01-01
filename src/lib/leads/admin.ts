@@ -1,4 +1,5 @@
 // What Ismail can do from his admin. Every request is checked against his own sign-in first (see the route).
+import { videoId } from '../../content/win-back.ts';
 import { randomUUID } from 'node:crypto';
 import { cleanAnswers } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { maskBilling } from './invoice.ts';
@@ -212,6 +213,11 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     if (typeof b.sales === 'boolean') change.sales = b.sales;
     if (typeof b.pay === 'boolean') change.pay = b.pay;
     if (typeof b.papers === 'boolean') change.papers = b.papers;
+    for (const k of ['videoDental', 'videoGeneral'] as const) if (k in b) {
+      const link = text(b[k], 200);
+      if (link && !videoId(link)) throw new Refused('Please paste a YouTube link, such as https://youtu.be/ and the letters after it. An unlisted video works too.');
+      change[k] = link;
+    }
     const before = await getSettings();
     if (b.papers === true && !before.sales) throw new Refused('Turn on the sales steps first. The papers follow them.');
     if (b.pay === true && !paymentsReady()) throw new Refused('Add PAYSTACK_SECRET_KEY in Vercel and redeploy first.');

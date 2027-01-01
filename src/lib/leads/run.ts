@@ -17,8 +17,8 @@ import { dailyPages } from './watch.ts';
 import { projectLooks } from './work-plan.ts';
 import { dueEmail } from './sequences.ts';
 import type { CheckId } from '../website-check/read.ts';
-import { FORM } from '../../../tools/free-tools/src/lost-patient-check/data.v1.ts';
-import { check, type Answers as CheckAnswers, type Headline } from '../../../tools/free-tools/src/lost-patient-check/model.ts';
+import { wordsFor } from './check.ts';
+import { check, pathwayOf, type Answers as CheckAnswers, type Headline } from '../../../tools/free-tools/src/lost-patient-check/model.ts';
 import { checkSummary } from './check.ts';
 import { allLeads, businessDocs, changeBusiness, changeLead, findByEmail, getLead, getSettings, saveSettings, upsertLead } from './store.ts';
 import type { Place } from '../../content/business.ts';
@@ -108,28 +108,29 @@ export async function answered(given: Given): Promise<void> {
   } else if (hot) await hotAlert(await getSettings(), lead);
 }
 
-// ---------- the Lost Patient Check ----------
+// ---------- the Lost Patient Check and the Lost Customer Check ----------
 
 export interface Checked { name: string; email: string; phone: string; answers: CheckAnswers; whatsapp: boolean; headline?: Headline; place?: Place }
 
 /** Someone asked for the five messages. Their counts, and what they come to, go on their card. */
 export async function checkDone(given: Checked): Promise<void> {
-  const now = iso(), tool = 'lost-patient-check' as const, name = TOOL_NAMES[tool];
+  const now = iso(), pathway = pathwayOf(given.answers), words = wordsFor(pathway), tool = words.TOOL, name = TOOL_NAMES[tool];
   let hot = false, back = false;
   const lead = await upsertLead(given, name, (card, isNew) => {
     if (isNew && given.place) card.source.place = given.place;
     hot = false;
     back = stopped(card);
-    const headline = card.check?.headline ?? given.headline;
-    card.pathway = 'dental';
-    card.check = { at: now, pathway: 'dental', answers: given.answers, ...(headline && { headline }) };
+    // Each check has its own two headlines, so the first one stays only while they do the same check again.
+    const headline = (card.check?.pathway === pathway ? card.check.headline : undefined) ?? given.headline;
+    card.pathway = pathway;
+    card.check = { at: now, pathway, answers: given.answers, ...(headline && { headline }) };
     card.tools[tool] = { startedAt: card.tools[tool]?.startedAt ?? now, finishedAt: now };
     if (!isNew) card.source.latest = name;
     delete card.imported;
     card.phone = given.phone;
     // Someone who stopped everything stays stopped until Ismail has checked that it is really them.
     if (!back) {
-      card.may.contact = { at: now, wording: `They asked for the five messages, and the form said: “${FORM.notice}” (${WORDING_VERSION})` };
+      card.may.contact = { at: now, wording: `They asked for the five messages, and the form said: “${words.FORM.notice}” (${WORDING_VERSION})` };
       if (given.whatsapp) card.may.whatsapp = { at: now, wording: `“${WHATSAPP_ASK}” (${WORDING_VERSION})` };
     }
     log(card, 'answers', `Finished ${name}\n${checkSummary(given.answers, check(given.answers))}`, now);
@@ -139,7 +140,7 @@ export async function checkDone(given: Checked): Promise<void> {
     card.lastActivityAt = now;
     hot = refresh(card);
   });
-  if (back) await tellReturned(lead, now, 'done the Lost Patient Check with that address');
+  if (back) await tellReturned(lead, now, `done the ${name} with that address`);
   else if (hot) await hotAlert(await getSettings(), lead);
 }
 

@@ -10,6 +10,8 @@ import { caresOf, stateOf } from './care-plan.ts';
 import { add, mondayOf, nextMonth, weekdayOf } from './days.ts';
 import { Refused, counts, isDay, monthOf as salesIn, money, priceOf, saleName } from './deal.ts';
 import { incomeOf } from './income.ts';
+import type { Pathway } from '../../content/pathways.ts';
+import { wordsFor } from './check.ts';
 import { HEADLINES, check, type Headline } from '../../../tools/free-tools/src/lost-patient-check/model.ts';
 import { DAY, lagosDay } from './score.ts';
 import { TOOL_NAMES, type Lead, type Money, type OneSale, type Payment, type Tool } from './types.ts';
@@ -265,19 +267,20 @@ export function toolsIn(leads: Lead[], inside: (day: string) => boolean): ToolLi
   }).sort((a, b) => b.won - a.won || b.calls - a.calls || b.opened - a.opened);
 }
 
-// ---------- the two headlines of the Lost Patient Check ----------
+// ---------- the two headlines of each check ----------
 
 export interface HeadlineLine { headline: Headline; seen: number; started: number; number: number; left: number; fits: number; calls: number }
 /** How many people have to see each one before the difference means anything. */
 export const FAIR = 300;
-export function headlinesIn(leads: Lead[], r: Records, inside: (day: string) => boolean, weeks: (monday: string) => boolean): { lines: HeadlineLine[]; says: string; best?: Headline } {
+export function headlinesIn(leads: Lead[], r: Records, inside: (day: string) => boolean, weeks: (monday: string) => boolean, pathway: Pathway = 'dental'): { lines: HeadlineLine[]; says: string; best?: Headline } {
+  const tool = wordsFor(pathway).TOOL, mark = pathway === 'general' ? 'general_' : '', since = (l: Lead) => l.tools[tool]?.startedAt ?? l.check!.at;
   const total = (field: string) => Object.entries(r.checks).filter(([w]) => weeks(w)).reduce((n, [, v]) => n + (Number(v[field]) || 0), 0);
   const lines = HEADLINES.map((headline): HeadlineLine => {
-    const mine = leads.filter((l) => l.check?.headline === headline && inside(lagosDay(l.tools['lost-patient-check']?.startedAt ?? l.check.at)));
+    const mine = leads.filter((l) => l.check?.headline === headline && (l.check.pathway ?? 'dental') === pathway && inside(lagosDay(since(l))));
     return {
-      headline, seen: total(`${headline}_seen`), started: total(`${headline}_started`), number: total(`${headline}_number`), left: mine.length,
+      headline, seen: total(`${mark}${headline}_seen`), started: total(`${mark}${headline}_started`), number: total(`${mark}${headline}_number`), left: mine.length,
       fits: mine.filter((l) => check(l.check!.answers).next === 'call').length,
-      calls: mine.filter((l) => l.history.some((h) => h.kind === 'call' && h.at >= (l.tools['lost-patient-check']?.startedAt ?? l.check!.at) && h.text.startsWith('Booked a Growth Call'))).length,
+      calls: mine.filter((l) => l.history.some((h) => h.kind === 'call' && h.at >= since(l) && h.text.startsWith('Booked a Growth Call'))).length,
     };
   });
   const [a, b] = lines, least = Math.min(a.seen, b.seen);

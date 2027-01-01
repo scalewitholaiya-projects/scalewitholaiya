@@ -2,7 +2,7 @@
 'use client';
 
 import { BOOKING_LINK } from '@/content/booking';
-import { MAIN } from '@/content/tool-state';
+import { MAIN, OTHER } from '@/content/tool-state';
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { X, ChevronDown } from 'lucide-react';
@@ -43,6 +43,8 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
+  // The one page that is only for other businesses leads to their check.
+  const check = pathname === '/win-back' ? OTHER : MAIN;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -104,7 +106,7 @@ const Header = () => {
               </li>
             ))}
              <li className="w-full space-y-2 pt-4">
-                  <Button asChild className="w-full"><a href={`/${MAIN}`}>See what last month cost you</a></Button>
+                  <Button asChild className="w-full"><a href={`/${check}`}>See what last month cost you</a></Button>
                   <Button asChild variant="outline" className="w-full">
                       <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
                   </Button>
@@ -192,7 +194,7 @@ const Header = () => {
             <CartButton />
             {/* The homepage opens with its own buttons, so these wait until they scroll. */}
             <Button asChild className={cn("hidden lg:inline-flex", pathname === '/' && !isScrolled && "invisible")}>
-                <a href={`/${MAIN}`}>Lost Patient Check</a>
+                <a href={`/${check}`}>{check === OTHER ? 'Lost Customer Check' : 'Lost Patient Check'}</a>
             </Button>
             <Button asChild variant="outline" size="sm" className={cn("hidden bg-transparent xl:inline-flex", pathname === '/' && !isScrolled && "xl:hidden")}>
                 <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer">Book a Growth Call</a>
