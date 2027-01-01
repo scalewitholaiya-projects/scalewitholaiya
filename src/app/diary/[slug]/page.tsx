@@ -4,9 +4,11 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, CalendarClock, Check, Clock, MonitorPlay, Video } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import CheckBand from '@/components/CheckBand';
 import SeriesArt from '@/components/SeriesArt';
 import { Button } from '@/components/ui/button';
 import { channels, diaryLinks, seriesList } from '@/content/series';
+import { diaryMeta } from '../meta';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -16,7 +18,7 @@ export const generateStaticParams = () => seriesList.map(({ slug }) => ({ slug }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const series = seriesList.find((s) => s.slug === slug);
-  return series ? { title: `${series.title} | Scale with Olaiya`, description: `${series.intro} Coming soon.` } : {};
+  return series ? diaryMeta({ title: `${series.title} | Scale with Olaiya`, description: `${series.intro} Coming soon.`, path: `/diary/${slug}` }) : {};
 }
 
 const SeriesPage = async ({ params }: Props) => {
@@ -36,7 +38,7 @@ const SeriesPage = async ({ params }: Props) => {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow pt-16">
-        <section className="top-band">
+        <section className="dark top-band">
           <div className="container mx-auto grid items-center gap-10 px-6 py-12 md:py-20 lg:grid-cols-2 lg:gap-14">
             <div>
               <Link href="/diary" className="text-sm font-medium text-quiet hover:text-foreground">← The Diary</Link>
@@ -45,7 +47,7 @@ const SeriesPage = async ({ params }: Props) => {
               <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-foreground/20 px-4 py-2 text-sm font-medium"><span className="h-2 w-2 rounded-full bg-[#C9A227]" />Episodes coming soon</p>
               <div className="mt-8 flex flex-wrap gap-4">
                 <Button asChild size="lg"><a href={main.href} target="_blank" rel="noopener noreferrer">Follow on {main.name}</a></Button>
-                <Button asChild size="lg" variant="outline" className="border-foreground/60 bg-transparent text-foreground hover:bg-foreground hover:text-background"><Link href="/#contact">Tell Me When It Starts</Link></Button>
+                <Button asChild size="lg" variant="outline" className="border-foreground/60 bg-transparent text-foreground hover:bg-foreground hover:text-background"><a href="#newsletter">Tell Me When It Starts</a></Button>
               </div>
             </div>
             <SeriesArt name={series.slug} className="aspect-[8/5] w-full rounded-2xl border border-foreground/10 shadow-2xl" />
@@ -111,20 +113,13 @@ const SeriesPage = async ({ params }: Props) => {
                 </li>
               ))}
             </ul>
-            <div className="mt-12 flex flex-col items-start gap-6 rounded-2xl border border-primary/25 bg-primary/10 p-6 dark:border-transparent dark:bg-[#0F1B2D] md:flex-row md:items-center md:justify-between md:p-10">
-              <div>
-                <p className="text-sm font-medium text-primary">While you wait</p>
-                <h2 className="mt-1 text-2xl font-semibold md:text-3xl">{series.tool.title}</h2>
-                <p className="mt-2 max-w-xl text-quiet">{series.tool.text}</p>
-              </div>
-              <Button asChild size="lg" className="flex-shrink-0"><a href={series.tool.href}>{series.tool.button}</a></Button>
-            </div>
+            <CheckBand className="mt-12" text={series.check} />
           </div>
         </section>
 
         <section className="container mx-auto max-w-6xl px-6 py-16 md:py-20">
           <h2 className="text-3xl font-semibold tracking-tight">More From the Diary</h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
+          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {diaryLinks.filter((item) => item.art !== series.slug).map((item) => (
               <Link key={item.href} href={item.href} className="group overflow-hidden rounded-2xl border border-border bg-card transition hover:border-primary/50 hover:shadow-xl">
                 <SeriesArt name={item.art} className="aspect-[8/5] w-full" />

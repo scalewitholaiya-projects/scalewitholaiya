@@ -5,8 +5,9 @@ export const channels = {
 } as const;
 
 export type Channel = keyof typeof channels;
-export type SeriesSlug = 'ai-business-school' | 'ai-business-makeover' | 'building-ai-in-public';
+export type SeriesSlug = 'ai-on-the-streets' | 'ai-business-school' | 'building-ai-in-public' | 'ai-business-makeover';
 
+/** The Diary speaks to owners of any business who run everything themselves. Nothing here is about dental practices: they have their own pages. */
 export type Series = {
   slug: SeriesSlug;
   title: string;
@@ -24,123 +25,154 @@ export type Series = {
   topicsTitle: string;
   topicTag?: string; // instead of "Coming soon"
   topics: string[]; // planned, not yet recorded
-  tool: { href: string; title: string; text: string; button: string };
+  check: string; // why this viewer should do the Lost Customer Check while they wait
 };
 
-/**
- * The three series, for owners of dental practices. Each one opens with the patient who was lost, never with the tool.
- * Until a real practice agrees to be shown, every practice and patient in them is made up, and the pages say so.
- */
 export const seriesList: Series[] = [
+  {
+    slug: 'ai-on-the-streets',
+    title: 'AI on the Streets',
+    short: 'Real owners, one honest question: what still follows you home?',
+    intro: 'I stop business owners where they work and ask how much AI they use. Then we get to the real question: what follows you home after you close?',
+    about: [
+      'The salon owner who books clients from bed. The caterer who sends prices at midnight. The school owner who answers parents all weekend. Everyone talks about AI, and hardly anyone asks them.',
+      'So I go and ask. We find the one job that keeps taking their evenings, and I leave them with one simple way to hand it over.',
+    ],
+    learn: [
+      'What keeps other owners working after they close, in their own words',
+      'Where customers slip away on a normal, busy day',
+      'One job you could hand over this week',
+      'How owners like you really feel about AI, good and bad',
+    ],
+    quote: 'The aim is to teach, never to embarrass anyone. You don’t need to know anything about AI to take part or to watch.',
+    steps: [
+      { title: 'The question', text: 'How much AI are you using in your business right now?' },
+      { title: 'The evening', text: 'What they’re still doing when everyone else has gone home.' },
+      { title: 'The cost', text: 'What that one job takes from them, in time and in customers.' },
+      { title: 'The way out', text: 'One simple step they can take, and so can you.' },
+    ],
+    frequency: 'About every two weeks, once it starts',
+    format: 'Street interviews',
+    length: 'About 90 seconds',
+    watch: ['instagram', 'tiktok'],
+    watchNote: 'Short episodes will be on Instagram first, then TikTok.',
+    topicsTitle: 'Questions I’ll Be Asking',
+    topics: [
+      'How much AI are you using in your business?',
+      'What did you do for work after dinner last night?',
+      'What happens when someone asks your price and goes quiet?',
+      'If you could hand over one job tomorrow, which one?',
+    ],
+    check: 'Ask yourself the same kind of questions. Seven quick answers show you what last month’s quiet customers cost.',
+  },
   {
     slug: 'ai-business-school',
     title: 'AI Business School',
-    short: 'One problem that costs you patients. One lesson to fix it.',
-    intro: 'Someone asks about an implant at 10 PM. By morning, they’ve booked somewhere else. Each lesson takes one moment like that and shows you how to keep the next patient.',
+    short: 'One lesson, one job off your plate, one evening back.',
+    intro: 'You started a business to have a better life. Each lesson takes one job off your evenings and shows you how to hand it to AI.',
     about: [
-      'You never see the patient you lost. There’s no complaint and no cancelled visit. Only a message nobody answered, and a chair that stayed empty.',
-      'Each lesson starts with one of those patients and works back to the moment you could have kept them. The examples are always dental, and they’re made up unless I tell you otherwise. You don’t need to know anything about AI.',
+      'You answer the messages, send the prices, chase the payments and plan the posts. By the time you sit down, the day is gone, and the same jobs are waiting tomorrow.',
+      'You don’t need to be good with computers. Every lesson starts with a job you’ll recognise, from a restaurant, a school, an estate agency or a salon. By the end, that job is no longer waiting for you at night.',
     ],
     learn: [
-      'Where a patient slipped away, and why nobody noticed',
-      'What that one moment can cost a practice',
-      'What your front desk could say instead, in words they can copy',
-      'What AI can take off your team, and what should always stay with a person',
+      'Which job to hand over first, so you feel it the same week',
+      'How to answer people while they’re still interested, even when you’re busy',
+      'How to follow up kindly, without having to remember everyone',
+      'Which jobs should always stay with you',
     ],
-    quote: 'The patient first. AI second. If a notebook at the front desk solves it, I’ll tell you that too.',
+    quote: 'Your evening first. AI second. If a simple notebook solves it, I’ll tell you that too.',
     steps: [
-      { title: 'The patient', text: 'Someone wanted braces, aligners or an implant. We start with what happened to them.' },
-      { title: 'The moment', text: 'We find where they slipped away, and what it cost.' },
-      { title: 'The lesson', text: 'One change, step by step, so the next patient gets an answer.' },
-      { title: 'Tomorrow morning', text: 'One thing to try before your first appointment.' },
+      { title: 'The evening job', text: 'One job that keeps you working after you close.' },
+      { title: 'What it costs', text: 'The time, and the customers, it quietly takes from you.' },
+      { title: 'The handover', text: 'We pass it to AI together, one small step at a time.' },
+      { title: 'Your turn', text: 'One thing to do tonight, so tomorrow evening is lighter.' },
     ],
-    frequency: 'Every week, once it starts',
-    format: 'Step-by-step video lessons',
+    frequency: 'One full lesson about every two weeks, once it starts',
+    format: 'Video lessons you can follow along',
     length: '8 to 20 minutes, with short clips',
     watch: ['youtube', 'instagram'],
     watchNote: 'Full lessons will be on YouTube, with short clips on Instagram.',
     topicsTitle: 'Lessons I’m Preparing',
     topics: [
-      'The implant patient who messaged at 10 PM',
-      '“How much are braces?” And then silence',
-      'The missed call nobody called back',
-      'The patient who said “let me think about it”',
+      'The messages you answer from bed',
+      'The price question that goes quiet',
+      'The follow-up you keep meaning to send',
+      'The posts you plan at midnight',
     ],
-    tool: { href: '/calculator', title: 'Follow-Up Calculator', text: 'Patients ask, then go quiet. Type in a few numbers and see what better follow-up could be worth to your practice each month.', button: 'Work Out My Numbers' },
-  },
-  {
-    slug: 'ai-business-makeover',
-    title: 'The AI Business Makeover',
-    short: 'One dental practice, before and after the leak is fixed.',
-    intro: 'The dentistry is beautiful, and patients still disappear before they ever sit in the chair. I find where they go, fix it, and show you the before and after. The first practices are demonstrations, and I’ll say so on screen.',
-    about: [
-      'The waiting room looks full. But three people asked about aligners this week, and nobody got back to them. Each makeover follows one practice from the patient it lost to the moment the next one gets an answer.',
-      'The first makeovers are demonstrations: a made-up practice with made-up patients, and a fix I really build from start to finish. When a real practice agrees to be filmed, I’ll tell you it’s real. Patients’ details never go on screen.',
-      'You don’t have to be a dentist to learn from it. If people ask your price and then go quiet, you’ll recognise the problem.',
-    ],
-    learn: [
-      'Where a busy practice loses people without noticing',
-      'Which leak to fix first, and which can wait',
-      'What changes for the patient, the front desk and the owner',
-      'What didn’t work, told honestly',
-    ],
-    quote: 'If it’s a demonstration, I’ll say so. If it’s a real practice, the owner said yes. I’ll never show you a made-up result as a real one.',
-    steps: [
-      { title: 'The lost patient', text: 'Who asked, what they wanted, and what they heard back.' },
-      { title: 'The leak', text: 'We follow their message through the practice until it stops.' },
-      { title: 'The fix', text: 'We put one thing right, not ten.' },
-      { title: 'The same message again', text: 'We send it a second time, and see what the patient gets now.' },
-    ],
-    frequency: 'About once a month, once it starts',
-    format: 'Before-and-after stories: demonstrations first, real practices when they agree',
-    length: '15 to 20 minutes, with short clips',
-    watch: ['youtube', 'instagram'],
-    watchNote: 'Full makeovers will be on YouTube, with short clips on Instagram.',
-    topicsTitle: 'Makeovers I’m Planning',
-    topicTag: 'Demonstration',
-    topics: [
-      'The practice that closes at 6, when patients ask at 10',
-      'One front desk, a ringing phone and a patient at the counter',
-      'The orthodontist who sends the price and never hears back',
-      'Three inboxes, and nobody watching all of them',
-    ],
-    tool: { href: '/website-check', title: 'Website Check', text: 'Start with your own practice. Type your web address and see what a new patient would notice, and what to fix first.', button: 'Check My Website Free' },
+    check: 'Before the first lesson, find out which job is costing you most. Seven quick questions, and you’ll see it in numbers.',
   },
   {
     slug: 'building-ai-in-public',
     title: 'Building AI in Public',
-    short: 'Watch the fix being built, including the parts that break.',
-    intro: 'A patient asks about braces at night, and nobody’s there to answer. I build the fix in front of you, one part at a time, until that patient gets a reply.',
+    short: 'Watch a tired owner’s job get handed over, mistakes included.',
+    intro: 'I take one job that keeps owners up at night and build the help that takes it over, on camera, including the parts that break.',
     about: [
-      'This is the other half of the Makeover. There, you see the before and after. Here, you see everything in between: the choices, the mistakes and how I put them right.',
-      'The example is always a dental practice, with made-up patients. The lesson is for anyone who’s curious, or who’s about to pay someone to build something like it and wants to know what good looks like.',
+      'Everyone shows you the finished thing. Nobody shows you the wrong answers, the second try and the moment it finally works, so you’re left guessing what’s real.',
+      'Here you watch the whole thing. You’ll know what to expect before you spend your own money or your own weekend on it.',
     ],
     learn: [
-      'What the patient needs to hear, before any tool is chosen',
-      'What the system must never say to a patient',
-      'What broke, and how I fixed it',
-      'What you could do yourself, and when it’s worth getting help',
+      'What it really takes to get one job off an owner’s plate',
+      'What goes wrong, and how I put it right',
+      'Which jobs you could hand over yourself, and when to get help',
+      'The questions to ask before you pay anyone to build for you',
     ],
     quote: 'I’ll only say something works when I’ve built it and tested it myself.',
     steps: [
-      { title: 'The patient', text: 'Who wrote in, what they asked, and who should have answered.' },
-      { title: 'The promise', text: 'What the fix must do for them, and what it must never do.' },
-      { title: 'The build', text: 'I put it together on screen, one part at a time.' },
-      { title: 'The test', text: 'I write in as a made-up patient, and we see what comes back.' },
+      { title: 'The job', text: 'Something an owner does every night and wishes they didn’t.' },
+      { title: 'The promise', text: 'What the help must do, and what it must never do.' },
+      { title: 'The build', text: 'We put it together and watch what breaks.' },
+      { title: 'The first quiet evening', text: 'We test it, and I tell you honestly how it went.' },
     ],
-    frequency: 'About once a month, with each makeover, once it starts',
-    format: 'Screen recordings and build diaries',
+    frequency: 'Every two weeks, once it starts',
+    format: 'Build diaries',
     length: '8 to 20 minutes, with short clips',
     watch: ['youtube', 'instagram'],
     watchNote: 'Full builds will be on YouTube, with short updates on Instagram.',
     topicsTitle: 'Builds on My List',
     topics: [
-      'A first reply for the patient who writes at 10 PM',
-      'A message back for the call nobody picked up',
-      'A kind second message for the patient who went quiet',
-      'One list, so no enquiry gets lost in someone’s phone',
+      'Answering the customer who writes at 11 PM',
+      'Following up with everyone who asked for a price',
+      'Reminding people, so they turn up',
+      'Knowing who’s waiting for you, at a glance',
     ],
-    tool: { href: '/prompts', title: 'Ready-Made Prompts', text: 'Which message does your front desk type again and again? Pick a ready-made one, add your own details, and copy it.', button: 'Get the Free Prompts' },
+    check: 'I build for the job that costs owners most. Two minutes will show you what yours cost you last month.',
+  },
+  {
+    slug: 'ai-business-makeover',
+    title: 'The AI Business Makeover',
+    short: 'One real owner, one job handed over, and the evenings that follow.',
+    intro: 'One owner who does everything. One job that never ends. We hand it over, then go back to see what their evenings look like.',
+    about: [
+      'Most owners don’t see what slips away. The message answered too late. The customer who asked twice, then bought somewhere else. We sit with one owner and find it.',
+      'Then we put one thing right and follow it all the way. Everything is shared with the owner’s permission, and if something doesn’t work, you’ll see that as well.',
+    ],
+    learn: [
+      'How to see where your own business loses customers',
+      'How to choose the one job to hand over first',
+      'What changes in a normal week, and what doesn’t',
+      'What the owner would do differently next time',
+    ],
+    quote: 'No made-up numbers. If I show a result, it happened and the owner agreed to share it.',
+    steps: [
+      { title: 'The visit', text: 'We meet the owner and follow a normal day, right up to closing.' },
+      { title: 'The leak', text: 'We find where time and customers are slipping away.' },
+      { title: 'The handover', text: 'We take one job off their hands and test it.' },
+      { title: 'The return', text: 'We go back and ask what their evenings are like now.' },
+    ],
+    frequency: 'About once a month, once it starts',
+    format: 'Real business stories',
+    length: '15 to 20 minutes, with short clips',
+    watch: ['youtube', 'instagram'],
+    watchNote: 'Full makeovers will be on YouTube, with short clips on Instagram.',
+    topicsTitle: 'Businesses I’d Like to Feature',
+    topicTag: 'Looking for one',
+    topics: [
+      'A food business that takes orders late into the night',
+      'A school that answers the same parents’ questions all week',
+      'An estate agent who loses track of who wanted a viewing',
+      'A salon that takes bookings between clients',
+    ],
+    check: 'Start your own makeover. See what slipped away last month, and which mistake to put right first.',
   },
 ];
 
