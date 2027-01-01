@@ -4,8 +4,12 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import { CAME_FROM, PAGES, SIDE_PLACES, pagesFor } from '../../src/content/business.ts';
 import { BOTH, otherSide } from '../../src/content/pathways.ts';
 import { REACH, reachesFor, sayFor } from '../../src/content/prospects.ts';
+import { PROBLEM, type Mail } from '../../src/content/lead-emails.ts';
+import { CHECK_FOR } from '../../src/content/tool-state.ts';
 import { act } from '../../src/lib/leads/admin.ts';
 import { businessStep, numbersOf, placesIn, recordsOf, type Docs } from '../../src/lib/leads/business.ts';
+import { iso } from '../../src/lib/leads/card.ts';
+import { pathwayOf, type Answers } from '../../src/lib/leads/check.ts';
 import { incomeOf } from '../../src/lib/leads/income.ts';
 import { unsorted } from '../../src/lib/leads/pathway.ts';
 import { madeUpPath } from '../../src/lib/leads/practice.ts';
@@ -15,11 +19,12 @@ import { prospectSums, unsortedProspects } from '../../src/lib/leads/prospects.t
 import { readForm } from '../../src/lib/leads/forms.ts';
 import { answered, dailyRun, toolStarted } from '../../src/lib/leads/run.ts';
 import { samples, samplesFor } from '../../src/lib/leads/samples.ts';
-import { DAY, lagosDay } from '../../src/lib/leads/score.ts';
+import { DAY, lagosDay, type Track } from '../../src/lib/leads/score.ts';
+import { dueEmail } from '../../src/lib/leads/sequences.ts';
 import { together } from '../../src/lib/leads/sides.ts';
-import { allLeads, changeLead, saveSettings } from '../../src/lib/leads/store.ts';
+import { allLeads, blankLead, changeLead, saveSettings } from '../../src/lib/leads/store.ts';
 import { todayOf } from '../../src/lib/leads/today.ts';
-import type { Lead } from '../../src/lib/leads/types.ts';
+import { TOOL_NAMES, type Lead, type Tool } from '../../src/lib/leads/types.ts';
 import { fakes } from './fakes.ts';
 
 let world: Awaited<ReturnType<typeof fakes>>;
@@ -86,6 +91,25 @@ describe('what each side reads', () => {
     const d = samplesFor('dental'), g = samplesFor('general');
     assert.ok(d.length && g.length && d.length < samples().length && g.length < samples().length); assert.doesNotMatch(d.map((s) => s.key).join(' '), /lost-customer-check|win-back-general/); assert.doesNotMatch(g.map((s) => s.key).join(' '), /lost-patient-check|win-back-dental/);
     assert.doesNotMatch(g.map((s) => `${s.mail.subject} ${s.mail.body}`).join('\n'), /dentist|dental|patient/i);
+  });
+  test('the list for a side is exactly what that side gets, word for word', () => {
+    const start = Date.parse('2027-01-04T08:00:00.000Z'), at = iso(start), tracks = Object.keys(PROBLEM) as Track[];
+    // These two name what the person needs help with. The list shows them once, for following up.
+    const key = (m: Mail) => `${m.subject}\n${tracks.reduce((b, t) => b.replace(`help with ${PROBLEM[t]}.`, `help with ${PROBLEM.followup}.`).replace(`If ${PROBLEM[t]} is still`, `If ${PROBLEM.followup} is still`), m.body)}`;
+    for (const side of BOTH) {
+      const listed = new Map(samplesFor(side).filter((s) => !s.key.startsWith('call-')).map((s) => [key(s.mail), s.key])), got = new Set<string>();
+      const full: Answers = { sells: side === 'dental' ? 'braces' : 'food', decides: 'me', asked: 40, booked: 8, worth: 1500, currency: 'USD', speed: 'hour', second: 4 };
+      assert.equal(pathwayOf(full), side);
+      const live = (change: (l: Lead) => void) => { const l = blankLead({ name: 'Amina', email: 'a@example.com' }, 'Free tools', at); l.pathway = side; change(l);
+        for (let now = start; now < start + 130 * DAY; now += DAY) { const due = dueEmail(l, now); if (!due) continue; const k = listed.get(key(due.mail)); assert.ok(k, `${side}: ${due.key} went out, and the list doesn’t have it: ${due.mail.subject}`); got.add(k); l.sent[due.key] = iso(now); } };
+      const may = { at, wording: 'x' }, tools = (Object.keys(TOOL_NAMES) as Tool[]).filter((t) => t !== CHECK_FOR[otherSide(side)]);
+      for (const tool of tools) { live((l) => { l.tools[tool] = { startedAt: at }; }); for (const tips of [true, false]) live((l) => { l.tools[tool] = { startedAt: at, finishedAt: at }; if (tips) l.may.tips = may; }); }
+      for (const problem of tracks) for (const often of ['daily', 'sometimes', undefined]) for (const timing of ['quarter', 'exploring', undefined]) for (const decides of ['together', undefined]) for (const help of ['teach', undefined]) live((l) => { l.answers = { problem, often, timing, decides, help } as Lead['answers']; l.answeredAt = at; l.may = { contact: may, tips: may }; });
+      // Moved to “Not known yet” by hand, with only this one question open.
+      live((l) => { l.answers = { problem: 'replies', often: 'daily', timing: 'quarter', help: 'teach' } as Lead['answers']; l.answeredAt = at; l.may = { contact: may }; l.manual = { group: 'unknown', reason: 'x' } as Lead['manual']; });
+      for (const c of [full, { ...full, asked: 9, booked: 3, second: 1 }, { ...full, decides: 'other' as const }]) for (const tips of [true, false]) live((l) => { l.check = { at, pathway: side, headline: 'a', answers: c }; l.tools[CHECK_FOR[side]] = { startedAt: at, finishedAt: at }; if (tips) l.may.tips = may; });
+      assert.deepEqual([...listed.values()].filter((k) => !got.has(k)), [], `${side}: the list has emails that nobody on this side ever gets`);
+    }
   });
   test('the morning email has a part for each side and the total on top', async () => {
     await saveSettings({ sales: true, sending: 'on', alertTo: 'ismail@example.com' }); const due = lagosDay(Date.now());
