@@ -16,6 +16,7 @@ Every lead is on one of two pathways: a dental practice, or every other business
 
 The whole admin is split the same way. One switch, Dental practices or Every other business, stands in the menu and on top of every page that belongs to one side: Prospects, Leads, Proposals, Invoices, Projects, Monthly Care, After the Work, Income, Links and Views, and Free Tools. The browser remembers it (`src/components/side/useSide.ts`), and `?side=dental` or `?side=general` in an address sets it. `?open=<card>` opens one client and goes to their side. Numbers, Hours and Costs, Second Check, How We Work, Full Copy and Content are for the whole business.
 
+- A tool or form written for one side sends `pathway: 'dental'` or `pathway: 'general'` with the name and email (`/api/tool-lead`) and with the seven questions. It fills an empty side only (`takeSide` in `src/lib/leads/pathway.ts`), and never changes one that is set.
 - People and prospects with no side wait under To Sort (`SortDesk.tsx`). Every page that leaves them out says how many there are.
 - Where each side's people come from is `SIDE_PLACES` in `src/content/business.ts`: paid adverts and cold outreach for dentists, warm outreach and content for everyone else. First messages for each are in `src/content/prospects.ts`.
 - Who to contact today is worked out once, in `src/lib/leads/today.ts`, for the Numbers page and the morning email.
