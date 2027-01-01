@@ -19,7 +19,7 @@ let world: Awaited<ReturnType<typeof fakes>>;
 before(async () => { world = await fakes(); });
 after(() => { world.close(); });
 const at = (d: string, hour = 7) => Date.parse(`${d}T${String(hour).padStart(2, '0')}:00:00+01:00`);
-const person = (now: number) => (name: string, business: string, days: number) => { const t = new Date(now - days * DAY).toISOString(); return { id: name.toLowerCase().replace(/\W+/g, '-'), name, email: 'x@example.com', business: { name: business }, answers: {}, tools: {}, source: { first: 'Referral', latest: 'Referral' }, may: {}, stage: 'ready', stageAt: t, readiness: {}, checks: { problem: true, number: true, decider: true, realistic: true }, sent: {}, followUps: 0, lastActivityAt: t, createdAt: t, updatedAt: t, history: [] } as unknown as Lead; };
+const person = (now: number) => (name: string, business: string, days: number) => { const t = new Date(now - days * DAY).toISOString(); return { id: name.toLowerCase().replace(/\W+/g, '-'), name, email: 'x@example.com', business: { name: business }, pathway: 'dental', answers: {}, tools: {}, source: { first: 'Referral', latest: 'Referral' }, may: {}, stage: 'ready', stageAt: t, readiness: {}, checks: { problem: true, number: true, decider: true, realistic: true }, sent: {}, followUps: 0, lastActivityAt: t, createdAt: t, updatedAt: t, history: [] } as unknown as Lead; };
 const made = (now: number) => { const { leads, docs } = practiceBusiness(person(now), PRACTICE_BILLING(), takeFrom({}), now); return { leads, docs, r: recordsOf(docs) }; };
 const press = (docs: Docs, action: string, body: Record<string, unknown>, now = Date.now()) => { const { doc, change } = businessStep(action, body, now); docs[doc] ??= {}; change(docs[doc]); return recordsOf(docs).ways; };
 

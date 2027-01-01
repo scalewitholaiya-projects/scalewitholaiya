@@ -1,4 +1,5 @@
 // Made-up people for the practice page. None of them exist. Dates are counted from today, so the page always looks current.
+import type { Pathway } from '../../content/pathways.ts';
 import { putBrand } from '../brand/card.ts';
 import { iso, log, refresh } from './card.ts';
 import { dealStep, markPaid, wroteTo } from './deal.ts';
@@ -7,6 +8,8 @@ import { check, type Answers as CheckAnswers, type Headline } from '../../../too
 import { checkSummary } from './check.ts';
 import { TOOL_NAMES, type Lead, type Tool } from './types.ts';
 
+/** Which pathway a made-up business is on. Real cards never guess it: see pathway.ts. */
+export const madeUpPath = (business: string): Pathway => (/dental|ortho|smile|clinic/i.test(business) ? 'dental' : 'general');
 /** Made up. The real rate comes from the Central Bank of Nigeria. */
 export const PRACTICE_RATE = (now = Date.now()) => ({ rate: 1400, date: iso(now).slice(0, 10) });
 
@@ -15,7 +18,7 @@ function practiceSales(now: number, make: (name: string, days: number, tools: To
   const day = (days: number) => iso(now + days * DAY).slice(0, 10);
   const sale = (name: string, business: string, days: number, answers: Lead['answers'], steps: [string, Record<string, unknown>, number][]) => {
     const held = { event: 'made-up', start: iso(now - days * DAY), end: iso(now - days * DAY + 1_200_000), status: 'held' as const };
-    const lead = make(name, days + 2, ['assessment'], { business: { name: business }, contact: 'talk', answeredAt: iso(now - (days + 2) * DAY), stage: 'held', call: held, answers }) as Lead;
+    const lead = make(name, days + 2, ['assessment'], { business: { name: business }, pathway: madeUpPath(business), contact: 'talk', answeredAt: iso(now - (days + 2) * DAY), stage: 'held', call: held, answers }) as Lead;
     log(lead, 'call', 'The Growth Call took place', iso(now - days * DAY));
     for (const [action, body, ago] of steps) (action === 'wrote' ? wroteTo : (l: Lead, b: object, t: number) => dealStep(l, action, b, t))(lead, body, now - ago * DAY);
     return lead;

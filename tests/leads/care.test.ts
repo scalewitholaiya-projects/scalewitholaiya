@@ -36,7 +36,7 @@ beforeEach(async () => {
 const toClients = () => world.sent.filter((m) => !m.to.includes('info@scalewitholaiya.com'));
 
 async function client(name = 'Ola', service = 'starter', currency = 'USD', more: object = {}) {
-  const { id } = await act('add', { name, email: `${name.toLowerCase()}@example.com`, source: 'Event', contact: 'talk' }) as Lead;
+  const { id } = await act('add', { pathway: 'dental', name, email: `${name.toLowerCase()}@example.com`, source: 'Event', contact: 'talk' }) as Lead;
   await changeLead(id, (l) => { l.stage = 'held'; });
   const press = async (action: string, body: object = {}) => { const got = await act(action, { id, ...body }) as Lead & { lead?: Lead; said?: string }; return { lead: got.lead ?? got, said: got.said }; };
   const now = async () => (await getLead(id))!, bills = async () => (await now()).deal!.payments as (Payment & { bill: NonNullable<Payment['bill']> })[];
@@ -244,7 +244,7 @@ describe('the record', () => {
 });
 
 describe('the practice clients', () => {
-  const blank = (name: string, business: string) => ({ id: name, name, email: 'made-up@example.com', business: { name: business }, answers: {}, tools: {}, source: { first: 'x', latest: 'x' }, may: {}, stage: 'ready', stageAt: '', readiness: {}, checks: {}, sent: {}, followUps: 0, lastActivityAt: '', createdAt: '', updatedAt: '', history: [] }) as unknown as Lead;
+  const blank = (name: string, business: string) => ({ id: name, name, email: 'made-up@example.com', business: { name: business }, pathway: 'dental', answers: {}, tools: {}, source: { first: 'x', latest: 'x' }, may: {}, stage: 'ready', stageAt: '', readiness: {}, checks: {}, sent: {}, followUps: 0, lastActivityAt: '', createdAt: '', updatedAt: '', history: [] }) as unknown as Lead;
   for (const shift of [0, 1, 9, 31, 60, 150, 243]) test(`show the same five moments ${shift} days from now`, () => {
     const now = Date.now() + shift * DAY, list = practiceCare(blank, PRACTICE_BILLING(now), takeFrom({}), now).flatMap(caresOf), day = lagosDay(now);
     assert.deepEqual(list.map((c) => stateOf(c, day)), ['on', 'on', 'paused', 'ending', 'closing']);

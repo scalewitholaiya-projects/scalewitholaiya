@@ -36,7 +36,7 @@ const SIGN = { name: 'Ismail Olaiya', agree: true, by: { email: 'info@scalewitho
 const PLAN = { told: 'You run a cleaning company. Replies depend on who is free.', tools: 'WhatsApp Business, and the AI service that writes replies', keeper: 'Bisi, your office manager' };
 async function client(o: { name?: string; service?: string; currency?: string; plan?: object; more?: object } = {}) {
   const { name = 'Amina Bello', service = 'starter', currency = 'NGN' } = o, email = `${name.split(' ')[0].toLowerCase()}@example.com`;
-  const { id } = await act('add', { name, email, source: 'Event', contact: 'talk' }) as Lead;
+  const { id } = await act('add', { pathway: 'dental', name, email, source: 'Event', contact: 'talk' }) as Lead;
   await changeLead(id, (l) => { l.stage = 'held'; l.business.name = 'Bright Rooms Cleaning'; });
   const press = async (action: string, body: object = {}) => { const got = await act(action, { id, ...body }) as Lead & { lead?: Lead; said?: string }; return { lead: got.lead ?? got, said: got.said }; };
   await press('deal', { service, currency, startOn: inDays(20), ...o.more });

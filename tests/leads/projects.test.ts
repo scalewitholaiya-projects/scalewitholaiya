@@ -27,7 +27,7 @@ beforeEach(async () => {
 const toClients = () => world.sent.filter((m) => !m.to.includes('info@scalewitholaiya.com'));
 
 async function client(service = 'starter', { sign = true, start = true, pay = true, plan = {} as object } = {}) {
-  const { id } = await act('add', { name: 'Amina Bello', email: 'amina@example.com', source: 'Event', contact: 'talk' }) as Lead;
+  const { id } = await act('add', { pathway: 'dental', name: 'Amina Bello', email: 'amina@example.com', source: 'Event', contact: 'talk' }) as Lead;
   await changeLead(id, (l) => { l.stage = 'held'; l.business.name = 'Bright Rooms Cleaning'; });
   const press = async (action: string, body: object = {}) => { const got = await act(action, { id, ...body }) as Lead & { lead?: Lead }; return got.lead ?? got; };
   const now = async () => (await getLead(id))!, work = async () => (await now()).deal!.work!;
@@ -113,7 +113,7 @@ describe('starting a project', () => {
     const c = await client();
     await assert.rejects(c.press('signed', { undo: true }), /project has started/);
     await assert.rejects(act('remove', { id: c.id }), /need to keep|may need/);
-    const other = await act('add', { name: 'Amina B', phone: '08000000000' }) as Lead;
+    const other = await act('add', { pathway: 'dental', name: 'Amina B', phone: '08000000000' }) as Lead;
     await assert.rejects(act('join', { id: other.id, other: c.id }), /payments on it|project on it/);
   });
 });
@@ -220,7 +220,7 @@ describe('the morning email and the words for a client', () => {
     assert.match(words, /^Hi Amina,/); assert.doesNotMatch(words, /payment|invoice|Their |undefined/);
   });
   test('the made-up projects stand where they should', () => {
-    const make = (name: string, business: string, days: number) => { const l = blankLead({ name, email: 'x@example.com' }, 'x', new Date(Date.now() - days * DAY).toISOString()); l.business.name = business; l.stage = 'ready'; return l; };
+    const make = (name: string, business: string, days: number) => { const l = blankLead({ name, email: 'x@example.com' }, 'x', new Date(Date.now() - days * DAY).toISOString()); l.business.name = business; l.pathway = 'dental'; l.stage = 'ready'; return l; };
     for (const at of [0, 1, 2, 3, 4, 5, 6]) {
       const leads = practiceProjects(make, PRACTICE_BILLING(Date.now() + at * DAY), takeFrom({}), Date.now() + at * DAY);
       assert.deepEqual(leads.map((l) => projectsOf(l).map(phaseOf)[0]), ['testing', 'building', 'settling', 'testing', undefined], `day ${at}`);

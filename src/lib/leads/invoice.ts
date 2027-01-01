@@ -254,8 +254,8 @@ export const maskBilling = (b: Billing): Billing => { const { ngn, usd, ...rest 
 export function sampleLead(now = Date.now()): Lead {
   const at = iso(now);
   return {
-    id: 'sample', name: 'Amina Bello', email: 'amina@example.com', business: { name: 'Bright Rooms Cleaning (made up)' }, answers: {}, tools: {}, source: { first: '', latest: '' }, may: {}, stage: 'agreed', stageAt: at, readiness: {},
+    id: 'sample', name: 'Amina Bello', email: 'amina@example.com', business: { name: 'Bright Rooms Cleaning (made up)' }, pathway: 'general', answers: {}, tools: {}, source: { first: '', latest: '' }, may: {}, stage: 'agreed', stageAt: at, readiness: {},
     checks: { problem: true, number: true, decider: true, realistic: true }, sent: {}, followUps: 0, lastActivityAt: at, createdAt: at, updatedAt: at, stopKey: '', history: [],
-    deal: { sheet: {}, sale: 1, past: [], followUps: 0, doubts: [], payments: [], service: 'starter', price: 3214, currency: 'NGN', naira: { total: 4_499_600, usd: 3214, rate: 1400, date: at.slice(0, 10), on: at.slice(0, 10) }, sentAt: at, agreedAt: at, paperAt: at, billTo: { address: 'Yaba, Lagos, Nigeria' } },
+    deal: { path: 'general', called: 'The Never-Closed Sales Desk', sheet: {}, sale: 1, past: [], followUps: 0, doubts: [], payments: [], service: 'starter', price: 3214, currency: 'NGN', naira: { total: 4_499_600, usd: 3214, rate: 1400, date: at.slice(0, 10), on: at.slice(0, 10) }, sentAt: at, agreedAt: at, paperAt: at, billTo: { address: 'Yaba, Lagos, Nigeria' } },
   };
 }

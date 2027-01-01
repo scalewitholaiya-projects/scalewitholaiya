@@ -1,5 +1,7 @@
 // What every offer is called. The pages, the admin and the papers all read the names from here, so an owner never meets two names for one thing.
+// The website speaks to dental practices, so the names at the top are theirs. Every other business has its own, in GENERAL_NAMES, on its card and its papers.
 // "full" is for the package cards. "name" is the short form, for everything else. "line" is the headline under a package's name.
+import type { Pathway } from './pathways.ts';
 
 export const PACKAGE_NAMES = {
   starter: {
@@ -20,6 +22,26 @@ export const SMALLER_FULL = 'The Organised Front Desk That Keeps Every Enquiry i
 export const CARE_NAMES = { light: 'The Monthly Check-Up', essential: 'The Weekly Check-Up', growth: 'The Check-Up and Polish', managed: 'The Full-Care Plan' } as const;
 export const SITE_NAMES = { 'site-page': 'The One-Week Patient Page', 'site-full': 'The Website Patients Trust', 'site-crm': 'The Website That Remembers Every Patient' } as const;
 export const SESSION_NAME = 'The One-Sitting Practice Plan', WORKSHOP_NAME = 'The AI-Ready Practice Workshop';
+
+/** The same offers, for every other business. Same work and same prices. What someone bought keeps the name on its papers: see saleName in deal.ts. */
+export const GENERAL_NAMES = {
+  starter: {
+    full: 'The Never-Closed Sales Desk That Answers Customers While You Sleep', name: 'The Never-Closed Sales Desk',
+    line: 'How to Answer Customers at 10 PM Without Hiring Night Staff, Even If Your Team Goes Home at 6',
+  },
+  accelerator: {
+    full: 'The Never-Forget Follow-Up System That Brings Quiet Customers Back', name: 'The Never-Forget Follow-Up System',
+    line: 'How to Win Back Customers Who Went Quiet Without Chasing Them Yourself, Even If They Asked Months Ago',
+  },
+  transformation: {
+    full: 'The Self-Running Office That Gives You Your Evenings Back', name: 'The Self-Running Office',
+    line: 'How to Take Two Weeks Off Without Your Phone Buzzing, Even If Every Question Ends With You Today',
+  },
+  smaller: 'The Organised Sales Desk', audit: 'The Lost Customer Audit', session: 'The One-Sitting Growth Plan', workshop: 'The AI-Ready Team Workshop',
+  'site-page': 'The One-Week Customer Page', 'site-full': 'The Website Customers Trust', 'site-crm': 'The Website That Remembers Every Customer',
+  care: { light: 'The Monthly Tune-Up', essential: 'The Weekly Tune-Up', growth: 'The Tune-Up and Polish', managed: 'The Full-Care Plan' },
+} as const;
+export const careName = (plan: keyof typeof CARE_NAMES, path?: Pathway): string => (path === 'general' ? GENERAL_NAMES.care : CARE_NAMES)[plan];
 
 /** A name in the middle of a sentence: “the Weekly Check-Up”. A name that doesn't begin with "The" stays as it is. */
 export const mid = (name: string) => name.replace(/^The /, 'the ');

@@ -5,11 +5,13 @@ import { Check, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { EIGHT, HOUR, LOST, PROPOSAL_DAYS, SERVICES, TO_BUILD, canThree, isBuild, isPackage, proposalFollowUps } from '@/content/sales';
+import { HOUR, LOST, PROPOSAL_DAYS, SERVICES, TO_BUILD, canThree, eightFor, isBuild, isPackage, nameFor, proposalFollowUps } from '@/content/sales';
+import { callGuide } from '@/content/growth-call';
 import { KIT_DIFFERENCE } from '@/content/brand-kits';
 import { SITE_OFF, SITE_PRICES, isSite } from '@/content/websites';
-import { BOUGHT, boughtHere, clientNote, dateText, dollars, floorOf, messagesFor, money, nairaText, needsPaper, nextPart, paidFirst, priceOf, proposalNotes, saleWords, saleName, split, valueCheck, valueWords } from '@/lib/leads/deal';
+import { BOUGHT, boughtHere, boughtWords, clientNote, dateText, dollars, floorOf, messagesFor, money, nairaText, needsPaper, nextPart, paidFirst, priceOf, proposalNotes, saleWords, saleName, split, valueCheck, valueWords } from '@/lib/leads/deal';
 import { STATES, careLooks, caresOf, stateOf } from '@/lib/leads/care-plan';
+import { barOf } from '@/lib/leads/fits';
 import { lineUp } from '@/lib/leads/invoice';
 import { paperState, refsOf } from '@/lib/leads/papers';
 import { lagosDay } from '@/lib/leads/score';
@@ -29,20 +31,26 @@ function CallSheet({ card, act, deal }: { card: Card; act: Act; deal: Deal }) {
   const s = deal.sheet;
   const save = (key: keyof Sheet) => (v: string | boolean) => act('sheet', { id: card.id, sheet: { [key]: v } });
   const value = valueCheck(s, isBuild(deal.service) ? priceOf(deal) : undefined);
-  const unit = deal.currency === 'NGN' ? 'naira' : 'dollars';
+  const unit = deal.currency === 'NGN' ? 'naira' : 'dollars', g = callGuide(card.pathway), bar = barOf(card as Lead);
   return (
     <Part title="Call sheet">
       <div className="space-y-4">
+        {bar && <div className="rounded-lg border p-4 text-sm">
+          <p className="font-semibold">Does {card.business.name || card.name} fit the audit?</p>
+          <ul className="mt-2 space-y-1.5">{bar.map((b) => <li key={b.text} className="flex gap-2.5"><Check className={cn('mt-0.5 h-4 w-4 shrink-0', b.ok ? 'text-primary' : 'opacity-25')} aria-hidden /><span><span className={cn(!b.ok && 'text-muted-foreground')}>{b.text}</span><span className="text-muted-foreground">. {b.says}</span></span></li>)}</ul>
+          {bar.some((b) => b.ok === false) && <p className="mt-3">One of these is a no, so don’t sell the audit yet. Offer {nameFor('session-online', card.pathway)!.replace(/, online$/, '').replace(/^The /, 'the ')}, or a free tool.</p>}
+        </div>}
+        <details className="rounded-lg border p-4 text-sm"><summary className="cursor-pointer font-semibold">What to ask on this call</summary><ol className="mt-3 list-decimal space-y-1.5 pl-5">{g.ask.map((q) => <li key={q}>{q}</li>)}</ol><p className="mt-3 text-muted-foreground">{g.feel}</p></details>
         <Box area label="0 to 2: what would make this call useful for them" value={s.goal ?? ''} save={save('goal')} />
-        <Box area label="2 to 8: their last ten enquiries, and what happened to each one" value={s.ten ?? ''} save={save('ten')} />
+        <Box area label={g.sheet.ten} value={s.ten ?? ''} save={save('ten')} />
         <div>
           <p className="mb-2 text-sm font-medium">8 to 12: the four numbers, in their words</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <Pick label="Where is this client?" className="sm:col-span-2" value={deal.currency ?? ''} onChange={(currency) => void act('deal', { id: card.id, currency })} options={WHERE} />
-            <Box type="number" label="Enquiries in a month" value={num(s.enquiries)} save={save('enquiries')} />
-            <Box type="number" label="How many of those buy" value={num(s.bought)} save={save('bought')} />
-            <Box type="number" label={`What an average customer is worth, in ${unit}`} value={num(s.worth)} save={save('worth')} />
-            <Box type="number" label="How many never hear from them a second time" value={num(s.missed)} save={save('missed')} />
+            <Box type="number" label={g.sheet.enquiries} value={num(s.enquiries)} save={save('enquiries')} />
+            <Box type="number" label={g.sheet.bought} value={num(s.bought)} save={save('bought')} />
+            <Box type="number" label={`${g.sheet.worth}, in ${unit}`} value={num(s.worth)} save={save('worth')} />
+            <Box type="number" label={g.sheet.missed} value={num(s.missed)} save={save('missed')} />
           </div>
           <label className="mt-3 flex items-center gap-3 text-sm"><Checkbox checked={Boolean(s.guess)} onCheckedChange={(v) => void save('guess')(v === true)} />These numbers are a careful guess</label>
           <div className="mt-3 rounded-lg bg-muted/60 p-4 text-sm">
@@ -54,7 +62,7 @@ function CallSheet({ card, act, deal }: { card: Card; act: Act; deal: Deal }) {
         <Box area label="The free fix you gave them" value={s.fix ?? ''} save={save('fix')} />
         <Box area label="15 to 18: why it fits, from what they said" value={s.fit ?? ''} save={save('fit')} />
         <div className="grid gap-3 sm:grid-cols-2">
-          <Box label="One thing it won’t do" value={s.limit ?? ''} save={save('limit')} hint="It won’t bring new enquiries" />
+          <Box label="One thing it won’t do" value={s.limit ?? ''} save={save('limit')} hint={g.sheet.limit} />
           <Box type="number" label={`Software cost a month, in ${unit}`} value={num(s.software)} save={save('software')} />
         </div>
         <Box area label="18 to 20: what you promised, and by when" value={deal.promises ?? ''} save={(promises) => act('deal', { id: card.id, promises })} />
@@ -113,16 +121,16 @@ function Sale({ card, act, deal, billing, papersOn }: { card: Card; act: Act; de
       {s === 'lost' && deal.lost && <p className="mb-4 rounded-lg bg-muted/60 p-4 text-sm">Lost on {day(deal.lost.at)}. Reason: {LOST[deal.lost.reason]}.{deal.lost.words ? ` “${deal.lost.words}”` : ''}</p>}
       {s === 'notfit' && deal.notFit && <p className="mb-4 rounded-lg bg-muted/60 p-4 text-sm">Not a fit for now. First thing to fix: {deal.notFit}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Pick label="Service" className="sm:col-span-2" value={deal.service ?? ''} onChange={(v) => { setLess(null); void change({ service: v }); }} options={[['', 'Choose one'], ...Object.entries(SERVICES).map(([k, v]): [string, string] => [k, v.open ? `${v.name}, at a price you type` : `${v.name}, ${v.from ? 'from ' : ''}${dollars(v.price)}`])]} />
+        <Pick label="Service" className="sm:col-span-2" value={deal.service ?? ''} onChange={(v) => { setLess(null); void change({ service: v }); }} options={[['', 'Choose one'], ...Object.entries(SERVICES).map(([k, v]): [string, string] => [k, v.open ? `${v.name}, at a price you type` : `${nameFor(k, deal.path ?? card.pathway)}, ${v.from ? 'from ' : ''}${dollars(v.price)}`])]} />
         {service?.open && <Box label="Hours it will take you, counted carefully. Only you see this" type="number" value={num(deal.plan?.hours)} save={(hours) => act('paperPlan', { id, plan: { hours } })} hint="8" />}
         {service?.open && <div className="flex items-end pb-1 text-sm text-muted-foreground">{deal.plan?.hours ? <span>At {dollars(HOUR)} an hour, that’s {dollars(deal.plan.hours * HOUR)}. {deal.price !== deal.plan.hours * HOUR && <button type="button" className="font-medium text-foreground underline underline-offset-2" onClick={() => setPrice(String(deal.plan!.hours! * HOUR))}>Use this price</button>}</span> : <span>Count the hours first, and the price follows at {dollars(HOUR)} an hour. You can still type your own.</span>}</div>}
-        {site && <Pick label="What have they bought from you before?" className="sm:col-span-2" value={deal.had ?? ''} onChange={(had) => { setLess(null); void change({ had }); }} options={[['', here ? `This card shows ${BOUGHT[here]}` : 'This card shows no workshop or package'], ...Object.entries(BOUGHT), ['none', 'Nothing that brings a discount']].map(([k, v]): [string, string] => [k, v.charAt(0).toUpperCase() + v.slice(1)])} />}
+        {site && <Pick label="What have they bought from you before?" className="sm:col-span-2" value={deal.had ?? ''} onChange={(had) => { setLess(null); void change({ had }); }} options={[['', here ? `This card shows ${boughtWords(here, card.pathway)}` : 'This card shows no workshop or package'], ...(Object.keys(BOUGHT) as (keyof typeof BOUGHT)[]).map((k) => [k, boughtWords(k, card.pathway)]), ['none', 'Nothing that brings a discount']].map(([k, v]): [string, string] => [k, v.charAt(0).toUpperCase() + v.slice(1)])} />}
         <Box type="number" label={`Your price in dollars${service?.monthly ? ', each month' : ''}`} value={num(deal.price)} save={setPrice} again={less === null} />
         <Pick label="Where is this client?" value={deal.currency ?? ''} onChange={(currency) => void change({ currency })} options={WHERE} />
         <Box type="date" label="The price holds until" value={deal.holdsUntil ?? ''} save={(holdsUntil) => change({ holdsUntil })} />
         <Box type="date" label="Work can start on" value={deal.startOn ?? ''} save={(startOn) => change({ startOn })} />
       </div>
-      {site && <p className="mt-3 rounded-lg bg-muted/60 p-4 text-sm">{deal.offer ? <><span className="font-semibold">{deal.offer.share}% off,</span> because they’ve bought {BOUGHT[deal.offer.had]}. That takes {dollars(deal.offer.saved)} off the usual {dollars(SITE_PRICES[deal.service as 'site-full'])}, and the price above already has it.</> : deal.service === 'site-full' ? `The usual price. It’s ${SITE_OFF['site-full'].workshop}% less for a business that has bought a workshop or a package. A session or an audit alone doesn’t count.` : `The usual price. It’s ${SITE_OFF['site-crm'].starter}% less with Starter or Accelerator, and ${SITE_OFF['site-crm'].transformation}% less with Transformation. A workshop, a session or an audit alone doesn’t count.`}</p>}
+      {site && <p className="mt-3 rounded-lg bg-muted/60 p-4 text-sm">{deal.offer ? <><span className="font-semibold">{deal.offer.share}% off,</span> because they’ve bought {boughtWords(deal.offer.had, deal.path)}. That takes {dollars(deal.offer.saved)} off the usual {dollars(SITE_PRICES[deal.service as 'site-full'])}, and the price above already has it.</> : deal.service === 'site-full' ? `The usual price. It’s ${SITE_OFF['site-full'].workshop}% less for a business that has bought a workshop or a package. A session or an audit alone doesn’t count.` : `The usual price. It’s ${SITE_OFF['site-crm'].starter}% less with ${boughtWords('starter', card.pathway)} or ${boughtWords('accelerator', card.pathway)}, and ${SITE_OFF['site-crm'].transformation}% less with ${boughtWords('transformation', card.pathway)}. A workshop, a session or an audit alone doesn’t count.`}</p>}
       {!over && deal.service === 'brand-full' && <p className="mt-3 rounded-lg bg-muted/60 p-4 text-sm">If they have the free Small Brand Kit, they pay the {dollars(KIT_DIFFERENCE)} difference. Type {KIT_DIFFERENCE} as the price, and write “The Small Brand Kit, which is your gift” as what you took out.</p>}
       {!over && TO_BUILD[deal.service ?? '']?.length > 0 && <p className="mt-3 rounded-lg border border-amber-500/60 p-4 text-sm">Before you send this, choose a start date that leaves time to build. The copy we give clients doesn’t have these yet: {TO_BUILD[deal.service!].join(', ')}.</p>}
       {less && service && <form className="mt-3 rounded-lg border border-amber-500/60 p-4 text-sm" onSubmit={async (e) => { e.preventDefault(); if (await change({ price: less.price, why: less.why })) setLess(null); }}>
@@ -160,7 +168,7 @@ function Doubts({ card, act, deal }: { card: Card; act: Act; deal: Deal }) {
   return (
     <Part title="Doubts">
       <p className="mb-3 text-sm text-muted-foreground">Ask first, answer once, and accept a no. Press the button when they say it, so you can count it later.</p>
-      <ul className="divide-y rounded-lg border">{EIGHT.map((d) => { const said = deal.doubts.filter((x) => x.key === d.key); return (
+      <ul className="divide-y rounded-lg border">{eightFor(card.pathway).map((d) => { const said = deal.doubts.filter((x) => x.key === d.key); return (
         <li key={d.key} className="p-3">
           <div className="flex items-center justify-between gap-3">
             <details className="min-w-0 flex-1"><summary className="cursor-pointer text-sm font-medium">“{d.doubt}”{said.length > 0 && <span className="ml-2 font-normal text-muted-foreground">{said.length === 1 ? `said ${day(said[0].at)}` : `said ${said.length} times`}</span>}</summary>

@@ -1,6 +1,7 @@
 // Small pieces of a lead card's life that need no secrets, so the admin page can use them too.
 import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { checkOf, checkSummary } from './check.ts';
+import { followPath } from './pathway.ts';
 import { lagosDay, nextStep, score, service } from './score.ts';
 import { RESTING, SALES, STAGES, type Entry, type Lead, type Stage } from './types.ts';
 
@@ -17,6 +18,7 @@ export function move(lead: Lead, stage: Stage, now = iso()): void {
 
 /** Scores the card again and sets its next step. Returns true when it has just turned hot. */
 export function refresh(lead: Lead, now = Date.now()): boolean {
+  followPath(lead);
   const { points, group } = score(lead, now);
   Object.assign(lead, { score: points, group, scoredAt: iso(now) });
   const justHot = group === 'hot' && !lead.hotAt && lead.stage !== 'stop' && !SALES.includes(lead.stage);

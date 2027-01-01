@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import type { Billing, Group, Lead, Settings } from '@/lib/leads/types';
 import { GROUPS } from '@/lib/leads/types';
+import { PATHWAYS, type Pathway } from '@/content/pathways';
 
 /** A card as the browser sees it. The key for its stop link stays on the server. */
 export type Card = Omit<Lead, 'stopKey'>;
@@ -28,6 +29,21 @@ export const GroupTag = ({ group, points }: { group: Group; points?: number }) =
     {GROUPS[group]}{points !== undefined && group !== 'unknown' && <span className="font-normal">{points}</span>}
   </span>
 );
+
+/** Dental, general, or nobody has said yet. */
+export const PathTag = ({ path }: { path?: Pathway }) => (
+  <span className={cn('inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 font-sans text-xs font-medium', path === 'dental' ? 'border-primary/50 text-primary' : path ? 'border-foreground/25' : 'border-dashed border-amber-600/70 text-amber-800 dark:text-amber-300')}>{path === 'dental' ? 'Dental' : path ? 'General' : 'Pathway not set'}</span>
+);
+/** One press, and the card, its messages and its papers use the right words. It is never filled in by a guess. */
+export function ChoosePath({ card, act }: { card: Card; act: Act }) {
+  return (
+    <div className="mb-5 rounded-lg border border-amber-500/60 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
+      <p className="font-semibold">Which pathway is {card.name.split(/\s+/)[0]} on?</p>
+      <p className="mt-1">This decides the words in your messages, your call notes, the proposal and the agreement.</p>
+      <div className="mt-3 flex flex-wrap gap-2">{(Object.entries(PATHWAYS) as [Pathway, string][]).map(([k, name]) => <Button key={k} type="button" size="sm" onClick={() => void act('update', { id: card.id, change: { pathway: k } })}>{name}</Button>)}</div>
+    </div>
+  );
+}
 
 const Z = { timeZone: 'Africa/Lagos' } as const;
 export const day = (t?: string) => (t ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', ...Z }).format(new Date(t)) : '');

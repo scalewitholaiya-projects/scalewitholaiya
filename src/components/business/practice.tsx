@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import type { Act } from '@/components/leads/shared';
 import { businessStep, type Docs } from '@/lib/leads/business';
+import { madeUpPath } from '@/lib/leads/practice';
 import { practiceBusiness } from '@/lib/leads/practice-business';
 import { cardsOf, prospectAnswered } from '@/lib/leads/prospects';
 import { PRACTICE_BILLING, takeFrom } from '@/lib/leads/practice-invoices';
@@ -20,7 +21,7 @@ import { WaysDesk } from './WaysDesk';
 /** A made-up card with nothing on it but a name. */
 export const blank = (name: string, business: string, days: number) => {
   const at = new Date(Date.now() - days * 86_400_000).toISOString();
-  return { id: name.toLowerCase().replace(/\W+/g, '-'), name, email: `${name.split(' ')[0].toLowerCase()}@example.com`, business: { name: business }, answers: {}, tools: {}, source: { first: 'Referral', latest: 'Referral' }, may: {}, stage: 'ready', stageAt: at, readiness: {}, checks: { problem: true, number: true, decider: true, realistic: true }, sent: {}, followUps: 0, lastActivityAt: at, createdAt: at, updatedAt: at, history: [] } as unknown as Lead;
+  return { id: name.toLowerCase().replace(/\W+/g, '-'), name, email: `${name.split(' ')[0].toLowerCase()}@example.com`, business: { name: business }, pathway: madeUpPath(business), answers: {}, tools: {}, source: { first: 'Referral', latest: 'Referral' }, may: {}, stage: 'ready', stageAt: at, readiness: {}, checks: { problem: true, number: true, decider: true, realistic: true }, sent: {}, followUps: 0, lastActivityAt: at, createdAt: at, updatedAt: at, history: [] } as unknown as Lead;
 };
 /** The made-up records live in this browser tab only. The same steps really work on them, and a reload starts again. */
 export function practiceBusinessAsk(): { ask: Act; fetch: Fetch } {

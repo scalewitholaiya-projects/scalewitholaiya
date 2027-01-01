@@ -22,6 +22,7 @@ import { samples } from './samples.ts';
 import { BUSINESS_ACTIONS, businessStep } from './business.ts';
 import { cardsOf, linkOf, prospectAnswered, prospectsOf, storyOf } from './prospects.ts';
 import { isPlace } from '../../content/business.ts';
+import { PATHWAYS, isPathway } from '../../content/pathways.ts';
 import { addLead, allLeads, blankLead, businessDocs, changeBusiness, changeLead, deleteLead, findByEmail, findByPhone, getBilling, getLead, getNumbers, getSettings, oldToolLeads, saveSettings } from './store.ts';
 import { DEALS, GROUPS, SALES, STAGES, TOOL_NAMES, isTool, type Lead, type Permission, type Settings } from './types.ts';
 
@@ -66,6 +67,11 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
       if ('phone' in c) { const phone = cleanPhone(c.phone); if (c.phone && !phone) throw new Refused('Please check the phone number.'); if (phone) lead.phone = phone; else delete lead.phone; }
       if (c.business) for (const key of ['name', 'sector', 'website'] as const) if (key in c.business) lead.business[key] = text(c.business[key], 120);
       if ('place' in c) { if (isPlace(c.place)) lead.source.place = c.place; else delete lead.source.place; }
+      if ('pathway' in c) {
+        const path = isPathway(c.pathway) ? c.pathway : undefined;
+        if (path !== lead.pathway) { if (path) lead.pathway = path; else delete lead.pathway; log(lead, 'change', path ? `You set the pathway: ${PATHWAYS[path]}` : 'You cleared the pathway'); }
+      }
+      if ('greet' in c) { if (c.greet === 'hello') lead.greet = 'hello'; else delete lead.greet; }
       if (c.answers) lead.answers = cleanAnswers({ ...lead.answers, ...c.answers });
       if (c.readiness) lead.readiness = { enquiries: Boolean(c.readiness.enquiries), owner: Boolean(c.readiness.owner) };
       if (c.checks) {
@@ -132,6 +138,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     if (known) throw new Refused(`${known.name} already has a card with that ${email && known.email === email ? 'email address' : 'number'}.`);
     const lead = blankLead({ name, email, phone }, text(b.source, 60) || 'Added by you');
     lead.answers = cleanAnswers(b.answers);
+    if (isPathway(b.pathway)) lead.pathway = b.pathway;
     if (Object.keys(lead.answers).length) { lead.answeredAt = lead.createdAt; lead.stage = 'qualifying'; }
     if (b.contact === 'talk' || b.contact === 'email') lead.contact = b.contact;
     if (b.next?.what || b.next?.due) lead.next = stepOf(b.next);
