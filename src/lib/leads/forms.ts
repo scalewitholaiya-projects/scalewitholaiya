@@ -3,13 +3,14 @@ import { NOTICE_VERSIONS, cleanAnswers, type Answers } from '../../../tools/free
 import { isPlace } from '../../content/business.ts';
 import { cleanPhone, validEmail } from './guard.ts';
 import { TOOL_NAMES, isTool, type Tool } from './types.ts';
-import type { Booking, Found, Given } from './run.ts';
+import type { Booking, Checked, Found, Given } from './run.ts';
+import { HEADLINES, readAnswers } from '../../../tools/free-tools/src/lost-patient-check/model.ts';
 import { CHECKS, type CheckId } from '../website-check/read.ts';
 import { readAddress } from '../website-check/open.ts';
 
 const text = (v: unknown, most: number) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, most) : '');
 
-export type Form = { kind: 'finished'; email: string; tool: Tool; found?: Found } | { kind: 'answers'; given: Given } | null;
+export type Form = { kind: 'finished'; email: string; tool: Tool; found?: Found } | { kind: 'answers'; given: Given } | { kind: 'check'; given: Checked } | null;
 
 /** Only a real-looking address and our own list of checks get through. */
 function readFound(b: Record<string, unknown>): { found: Found } | undefined {
@@ -23,6 +24,11 @@ export function readForm(body: unknown): Form {
   if (!validEmail(email)) return null;
   if (b.kind === 'finished') return isTool(b.tool) ? { kind: 'finished', email, tool: b.tool, ...(b.tool === 'website-check' && readFound(b)) } : null;
   const name = text(b.name, 80);
+  if (b.kind === 'check') {
+    const answers = readAnswers(b.answers), phone = cleanPhone(b.phone), headline = HEADLINES.find((x) => x === b.headline);
+    // Nobody asks for the messages without a name and a number, and a check that doesn't add up is never kept.
+    return name && answers && phone ? { kind: 'check', given: { name, email, phone, answers, whatsapp: b.whatsapp === true, ...(headline && { headline }), ...(isPlace(b.place) && { place: b.place }) } } : null;
+  }
   // Without a clear yes, nothing is kept. The form itself doesn't send a "no" at all.
   if (b.kind !== 'answers' || !name || (b.contact !== 'talk' && b.contact !== 'email')) return null;
   const phone = cleanPhone(b.phone);

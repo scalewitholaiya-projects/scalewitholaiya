@@ -4,6 +4,7 @@ import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { KIT_PRICES } from '../../content/brand-kits.ts';
 import { PACKAGE_NAMES, SESSION_NAME, WORKSHOP_NAME } from '../../content/names.ts';
 import { PROPOSAL_DAYS, SERVICES, auditCredit, isBuild } from '../../content/sales.ts';
+import { checkOf, checkPoints } from './check.ts';
 import { workNext } from './work-plan.ts';
 import { DEALS, type Group, type Lead, type NextStep, type Tool } from './types.ts';
 
@@ -44,6 +45,13 @@ export function score(lead: Lead, now = Date.now()): Scored {
   // Registering a brand is asking us to build something, whatever they said about AI before.
   const wantsBrand = Boolean(lead.brands?.length);
   const a = wantsBrand ? { ...lead.answers, help: 'build' } : lead.answers;
+  const c = wantsBrand ? undefined : checkOf(lead);
+  if (c) {
+    const lines: Line[] = [...checkPoints(c.a, c.r), action(lead, now)], fits = c.r.next === 'call';
+    // The three rules on the check decide the group, so the card says the same as the owner's screen. Points only put people in order.
+    const all = lines.reduce((sum, l) => sum + l.points, 0), points = fits ? Math.max(all, HOT) : Math.min(all, HOT - 1);
+    return { points, lines, group: lead.manual?.group ?? (fits ? 'hot' : 'learning'), byHand: Boolean(lead.manual) };
+  }
   const said = (id: 'often' | 'timing' | 'decides' | 'help') => (a[id] ? labelOf(id, a[id]) : 'Not answered');
   const ready = Number(!!lead.readiness.enquiries) + Number(!!lead.readiness.owner);
   const lines: Line[] = [
@@ -68,6 +76,7 @@ const WORKSHOP = `${WORKSHOP_NAME}, from ${usd(SERVICES['workshop-online'].price
 const PACKAGE = (k: keyof typeof PACKAGE_NAMES) => `${PACKAGE_NAMES[k].name}, from ${usd(SERVICES[k].price)}`;
 /** Where each free tool leads, for someone who skipped the questions. From the Module 3 plan. */
 const AFTER: Record<Tool, (alone: boolean) => string> = {
+  'lost-patient-check': () => AUDIT,
   offer: () => `${SESSION}, or ${PAGE}`, diagnostic: () => AUDIT, assessment: () => AUDIT, calculator: () => `${AUDIT}, then ${PACKAGE('starter')}`,
   'website-check': () => `${PAGE}, or ${SERVICES['site-full'].name}, ${usd(SERVICES['site-full'].price)}`, prompts: (alone) => (alone ? SESSION : WORKSHOP), checklist: (alone) => (alone ? SESSION : WORKSHOP),
 };
@@ -76,6 +85,8 @@ const newestTool = (lead: Lead) => (Object.entries(lead.tools) as [Tool, { start
 export function service(lead: Lead): string {
   const { help, team, problem } = lead.answers, tool = newestTool(lead);
   if (lead.brands?.length) return `Brand kit, $${KIT_PRICES.small} or $${KIT_PRICES.full}`;
+  const c = checkOf(lead);
+  if (c) return c.r.next === 'call' ? `${AUDIT}, then ${PACKAGE('starter')}` : c.r.next === 'keep' ? `Nothing to sell yet: their check found less than $${auditCredit}` : SESSION;
   if (help === 'self') return 'Free tools and the newsletter';
   if (help === 'teach') return !team || team === '1' ? SESSION : WORKSHOP;
   if (help === 'build') {
@@ -163,6 +174,8 @@ export function nextStep(lead: Lead, group: Group, now = Date.now()): NextStep |
 /** Which of the five tracks someone's emails follow: what they told us, or else the tool they used. */
 export type Track = 'enquiries' | 'replies' | 'followup' | 'closing' | 'time';
 export function track(lead: Lead): Track {
+  const c = checkOf(lead);
+  if (c) return c.r.mistake === 'late' ? 'replies' : 'followup';
   if (lead.answers.problem) return lead.answers.problem as Track;
   const last = newestTool(lead);
   return ({ offer: 'enquiries', 'website-check': 'enquiries', diagnostic: 'enquiries', prompts: 'replies', calculator: 'followup', assessment: 'followup', checklist: 'time' } as Record<string, Track>)[last ?? ''] ?? 'followup';

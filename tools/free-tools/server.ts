@@ -22,7 +22,7 @@ export const server = createServer(async (req, res) => {
     // The real one saves to the website's admin. The preview only says yes.
     if (req.method === 'POST' && req.url === '/api/tool-lead') { req.resume(); return send(200, 'application/json', '{"ok":true}'); }
     if (req.method === 'GET' && req.url === '/api/tool-result') return send(200, 'application/json', '{"on":false}');
-    if (req.method === 'POST' && req.url === '/api/lead') { req.resume(); return send(200, 'application/json', '{"ok":true}'); }
+    if (req.method === 'POST' && (req.url === '/api/lead' || req.url === '/api/check')) { req.resume(); return send(200, 'application/json', '{"ok":true}'); }
     // Start the preview with QUESTIONS=1 to see the seven questions after a result.
     if (req.method === 'GET' && req.url === '/api/lead') return send(200, 'application/json', JSON.stringify({ on: process.env.QUESTIONS === '1', cards: false }));
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, 'text/plain', 'Not allowed');
@@ -31,7 +31,7 @@ export const server = createServer(async (req, res) => {
       res.writeHead(302, { ...HEADERS, Location: '/offer' });
       return res.end();
     }
-    for (const [tool, page] of [['/offer', 'offer.html'], ['/assessment', 'assessment.html'], ['/calculator', 'calculator.html'], ['/checklist', 'checklist.html'], ['/prompts', 'prompts.html'], ['/diagnostic', 'diagnostic.html'], ['/website-check', 'website-check.html'], ['/questions', 'questions.html']]) {
+    for (const [tool, page] of [['/lost-patient-check', 'lost-patient-check.html'], ['/offer', 'offer.html'], ['/assessment', 'assessment.html'], ['/calculator', 'calculator.html'], ['/checklist', 'checklist.html'], ['/prompts', 'prompts.html'], ['/diagnostic', 'diagnostic.html'], ['/website-check', 'website-check.html'], ['/questions', 'questions.html']]) {
       if (path === tool || path.startsWith(`${tool}/`)) return send(200, 'text/html', await readFile(new URL(page, root), 'utf8'));
     }
     if (/^\/src\/fonts\/[a-z-]+\.woff2$/.test(path)) return send(200, 'font/woff2', await readFile(new URL(`.${path}`, root)));

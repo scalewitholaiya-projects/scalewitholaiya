@@ -10,7 +10,7 @@ export function foundPlace(): Place | undefined {
 }
 
 /** Pages that open by themselves and not inside the website's own pages, so the place has to travel in their address. */
-const APART = ['/offer', '/assessment', '/calculator', '/checklist', '/prompts', '/diagnostic', '/website-check', '/questions', '/build-my-brand'];
+const APART = ['/lost-patient-check', '/offer', '/assessment', '/calculator', '/checklist', '/prompts', '/diagnostic', '/website-check', '/questions', '/build-my-brand'];
 /** The same link, with the place on it. Undefined when it needs none. */
 export function carry(href: string, here: string, from: Place): string | undefined {
   let url: URL;

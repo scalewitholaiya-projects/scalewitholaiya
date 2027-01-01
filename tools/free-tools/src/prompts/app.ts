@@ -358,7 +358,7 @@ function resultsScreen(r: Result): Node[] {
         pdf: () => buildPdf(r, state.planStart), text: () => reportText(r, state.planStart), mail: mailCard('prompts', () => reportText(r, state.planStart), r.sample),
         edit: 'Edit my answers', onedit: () => go('/pack'), onrestart: startAgain,
       }),
-      h('p', { class: 'no-print' }, 'Losing customers who asked? ', h('a', { href: '/calculator', target: '_blank', rel: 'noopener' }, 'See what follow-up could be worth'),
+      h('p', { class: 'no-print' }, 'Losing customers who asked? ', h('a', { href: '/lost-patient-check', target: '_blank', rel: 'noopener' }, 'See what last month cost you'),
         '. Not sure what people see on your website? ', h('a', { href: '/website-check', target: '_blank', rel: 'noopener' }, 'Check it free'), '.')),
     questionsCard('prompts', state.sample),
     invitation({ heading: COPY.inviteHeading, body: COPY.inviteBody, message: COPY.inviteRequest, diy: COPY.diy, paid: COPY.paidStep, sample: state.sample }),

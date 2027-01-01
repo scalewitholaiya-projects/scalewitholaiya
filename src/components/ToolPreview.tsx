@@ -79,6 +79,25 @@ const CheckPreview = ({ index, pick, large }: Auto) => (
   </Panel>
 );
 
+// The same sum as the check: 40 people asked, 8 booked, and one patient is worth $1,500.
+const lostSteps = [4, 8, 12, 16];
+const LostPatientPreview = ({ index, pick, large }: Auto) => {
+  const lost = lostSteps[index], cost = (lost * 8 * 1500) / 40;
+  return (
+    <Panel large={large}>
+      <p className="mb-3 text-sm font-medium">40 people asked last month and 8 booked. How many never heard from you again?</p>
+      <Choices label="People who never heard back" items={lostSteps.map(String)} index={index} pick={pick} />
+      <div className="mt-3 flex flex-wrap gap-1" aria-hidden="true">
+        {Array.from({ length: 40 }, (_, i) => <svg key={i} viewBox="0 0 28 36" className="h-5 w-4"><path d="M7 4h14a5 5 0 0 1 5 5v13a11 11 0 0 1-11 11h-2A11 11 0 0 1 2 22V9a5 5 0 0 1 5-5Z" className={cn('transition-all duration-500', i < 8 ? 'fill-[#0E7C66] stroke-[#0E7C66]' : i < 40 - lost ? 'fill-white stroke-[#8FB5AA] dark:fill-white/20' : 'fill-transparent stroke-[#C9A227] [stroke-dasharray:4_4]')} strokeWidth="2.4" /></svg>)}
+      </div>
+      <div className="mt-3 rounded-xl bg-white px-4 py-3 text-[#0F1B2D] dark:bg-[#FAF8F3]">
+        <p className="text-sm">What that may have cost</p>
+        <p key={index} className="font-display text-3xl font-semibold lining-nums leading-none">${cost.toLocaleString('en')} <span className="font-sans text-sm font-normal">in one month</span></p>
+      </div>
+    </Panel>
+  );
+};
+
 const VALUE = 1000;
 const CalculatorPreview = ({ index, pick, large }: Auto) => {
   const extra = index + 1;
@@ -179,6 +198,7 @@ const WebsitePreview = ({ index, pick, large }: Auto) => (
 );
 
 const previews: Record<ToolId, { View: (props: Auto) => ReactNode; count: number; ms: number }> = {
+  'lost-patient-check': { View: LostPatientPreview, count: lostSteps.length, ms: 2600 },
   offer: { View: OfferPreview, count: offers.length, ms: 6000 },
   'website-check': { View: WebsitePreview, count: pages.length, ms: 4600 },
   assessment: { View: CheckPreview, count: 3, ms: 3400 },

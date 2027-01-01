@@ -38,6 +38,7 @@ const PrivacyPolicyPage = () => (
         <li><strong>Waitlist:</strong> your email address.</li>
         <li><strong>Free tools:</strong> your name, email address, which free tools you use{leads && ' and finish'} and whether you asked for tips. {emailed ? 'When you finish, your result is sent through our website so we can email you a copy. We do not save it in our own records.' : 'The answers you give inside a tool stay on your device. We do not receive them.'}</li>
         <li><strong>Website Check:</strong> the web address you type. Our website opens that page once to look at it. {leads && 'We keep the address and what the check found with your other details, so we can help you with it. '}We only look at what anyone can see on the page.</li>
+        {leads && <li><strong>Lost Patient Check:</strong> your answers stay in your browser until you ask for the five messages. Then we keep your name, email address, WhatsApp number, your answers and the number they came to. The answers are counts, and we never ask for a patient’s name or details. If you choose “No, thank you”, none of it is sent to us.</li>}
         {leads && <li><strong>Questions about your business (optional):</strong> what your business does, its size, what you want help with, how often the problem happens, when you want it fixed, who decides, and the kind of help you prefer. We also keep how you said we may contact you and, if you give it, your WhatsApp number. If you choose “No, thank you”, nothing you answered is sent to us.</li>}
         {leads && <li><strong>Build My Brand registration:</strong> your name, email address, WhatsApp number if you give it, and what you tell us about your brand: what you sell, your customers, the look you want, your files link, the contact details and prices to print, and who approves the design. We save your answers each time you move to the next step, even if you don’t finish.</li>}
         <li><strong>2x Revenue Roadmap registration (now closed):</strong> your name, email address, amount paid and payment reference.</li>
@@ -47,6 +48,7 @@ const PrivacyPolicyPage = () => (
         <li><strong>Shop orders:</strong> when you check out, WhatsApp opens with your order details filled in. We receive them, along with your WhatsApp number, only if you send the message.</li>
         <li><strong>Button clicks:</strong> we count clicks on some buttons. We store only the totals, not who clicked.</li>
         {leads && <li><strong>Links we share:</strong> some of our links carry the name of the place we posted them, such as TikTok or a flyer. We count how often each one is opened, as a total only. If you use a free tool, register a brand or book a call in the same visit, we note that place with your details, so we know where people find us. We store nothing on your device for this.</li>}
+        {leads && <li><strong>Two headlines:</strong> the Lost Patient Check opens with one of two headlines, so we can learn which one helps more. We count how many people see each one, start the check and reach their number, as totals only. If you leave your details, we note which headline you saw.</li>}
       </ul>
       <p>Please do not send us passwords, card numbers or other people’s private details.</p>
     </LegalSection>
@@ -67,7 +69,7 @@ const PrivacyPolicyPage = () => (
         {emailed && <li>To email you a copy of your free tool result, because you asked for the result and gave us your email address.</li>}
         {leads && <>
           <li>To contact you about the answers you sent us. We do this only if you say yes, and you can take that yes back at any time.</li>
-          <li>To decide who to help first and which service may fit. Fixed rules give your answers points. They look at your problem, timing, who decides, the help you want and what you do next. A person reads your answers and decides what happens. The points never change a price or whether you get a reply. This is our legitimate interest in answering people in a sensible order, and you can object to it.</li>
+          <li>To decide who to help first and which service may fit. Fixed rules give your answers points. They look at your problem, timing, who decides, the help you want and what you do next. In the Lost Patient Check they look at how many people ask, who decides, what one patient is worth and what slipped away, and they choose which next step you see. A person reads your answers and decides what happens. The points never change a price or whether you get a reply. This is our legitimate interest in answering people in a sensible order, and you can object to it.</li>
           <li>To plan, price and design the brand you registered, and to contact you about it, because you asked us to. We give those answers points in the same way.</li>
           <li>To send reminders about a call you booked, because you asked for the call.</li>
           <li>To message you on WhatsApp about your answers, only if you tick the box for it or write to us there first.</li>
@@ -102,7 +104,7 @@ const PrivacyPolicyPage = () => (
 
     <LegalSection title="6. Information kept in your browser">
       <p>
-        This website uses your browser’s storage to remember things such as your light or dark theme, the items in your cart, {leads && 'your Build My Brand answers until you clear them, '}and your name and email address for the free tools. Services
+        This website uses your browser’s storage to remember things such as your light or dark theme, the items in your cart, {leads && 'your Build My Brand answers until you clear them, which headline of the Lost Patient Check you saw, '}and your name and email address for the free tools. Services
         like Stripe and Calendly may set their own cookies when you use them. You can clear these at any time in your browser settings.
       </p>
     </LegalSection>

@@ -17,7 +17,7 @@ export const BY_HAND: Record<string, Place> = { 'found by you': 'found', newslet
 
 /** Where a link can open. A tool on hold isn't here, and an old link to one opens the free tools page. */
 export const PAGES: [path: string, name: string][] = [
-  ['', 'The front page'], ['book', 'Book a Growth Call'], ['shop', 'All the free tools'], ['calculator', 'Follow-Up Calculator'], ['website-check', 'Website Check'], ['prompts', 'Ready-Made Prompts'],
+  ['', 'The front page'], ['book', 'Book a Growth Call'], ['lost-patient-check', 'Lost Patient Check'], ['shop', 'All the free tools'], ['calculator', 'Follow-Up Calculator'], ['website-check', 'Website Check'], ['prompts', 'Ready-Made Prompts'],
   ['assessment', 'Business Check, for owners who bought the audit'], ['pricing', 'Services'], ['websites', 'Websites'], ['build-my-brand', 'Build My Brand'],
 ];
 

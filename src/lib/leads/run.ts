@@ -16,6 +16,9 @@ import { dailyPages } from './watch.ts';
 import { projectLooks } from './work-plan.ts';
 import { dueEmail } from './sequences.ts';
 import type { CheckId } from '../website-check/read.ts';
+import { FORM } from '../../../tools/free-tools/src/lost-patient-check/data.v1.ts';
+import { check, type Answers as CheckAnswers, type Headline } from '../../../tools/free-tools/src/lost-patient-check/model.ts';
+import { checkSummary } from './check.ts';
 import { allLeads, businessDocs, changeBusiness, changeLead, findByEmail, getLead, getSettings, saveSettings, upsertLead } from './store.ts';
 import type { Place } from '../../content/business.ts';
 import { DEALS, RESTING, SALES, TOOL_NAMES, type Call, type Lead, type Settings, type Tool } from './types.ts';
@@ -100,11 +103,50 @@ export async function answered(given: Given): Promise<void> {
     hot = refresh(card);
   });
   if (back) {
-    await tellIsmail(await getSettings(), `${lead.name} stopped your emails before, and now asks for help`, [
-      `**${lead.name}** (${lead.email}) once stopped all emails. Someone has now answered your questions with that address and said you may contact them.`, '',
-      ...summary(lead).split('\n'), '', 'The website will not write to them. If you believe it is them, reply yourself and move the card out of Do not contact.',
-    ], `back-${lead.id}-${now}`);
+    await tellReturned(lead, now, 'answered your questions with that address and said you may contact them');
   } else if (hot) await hotAlert(await getSettings(), lead);
+}
+
+// ---------- the Lost Patient Check ----------
+
+export interface Checked { name: string; email: string; phone: string; answers: CheckAnswers; whatsapp: boolean; headline?: Headline; place?: Place }
+
+/** Someone asked for the five messages. Their counts, and what they come to, go on their card. */
+export async function checkDone(given: Checked): Promise<void> {
+  const now = iso(), tool = 'lost-patient-check' as const, name = TOOL_NAMES[tool];
+  let hot = false, back = false;
+  const lead = await upsertLead(given, name, (card, isNew) => {
+    if (isNew && given.place) card.source.place = given.place;
+    hot = false;
+    back = stopped(card);
+    const headline = card.check?.headline ?? given.headline;
+    card.pathway = 'dental';
+    card.check = { at: now, pathway: 'dental', answers: given.answers, ...(headline && { headline }) };
+    card.tools[tool] = { startedAt: card.tools[tool]?.startedAt ?? now, finishedAt: now };
+    if (!isNew) card.source.latest = name;
+    delete card.imported;
+    card.phone = given.phone;
+    // Someone who stopped everything stays stopped until Ismail has checked that it is really them.
+    if (!back) {
+      card.may.contact = { at: now, wording: `They asked for the five messages, and the form said: “${FORM.notice}” (${WORDING_VERSION})` };
+      if (given.whatsapp) card.may.whatsapp = { at: now, wording: `“${WHATSAPP_ASK}” (${WORDING_VERSION})` };
+    }
+    log(card, 'answers', `Finished ${name}\n${checkSummary(given.answers, check(given.answers))}`, now);
+    delete card.repliedAt;
+    delete card.next;
+    if (['quiet', 'closed', 'later', 'lost', 'notfit'].includes(card.stage)) move(card, 'qualifying', now);
+    card.lastActivityAt = now;
+    hot = refresh(card);
+  });
+  if (back) await tellReturned(lead, now, 'done the Lost Patient Check with that address');
+  else if (hot) await hotAlert(await getSettings(), lead);
+}
+
+async function tellReturned(lead: Lead, now: string, how: string): Promise<void> {
+  await tellIsmail(await getSettings(), `${lead.name} stopped your emails before, and now asks for help`, [
+    `**${lead.name}** (${lead.email}) once stopped all emails. Someone has now ${how}.`, '',
+    ...summary(lead).split('\n'), '', 'The website will not write to them. If you believe it is them, reply yourself and move the card out of Do not contact.',
+  ], `back-${lead.id}-${now}`);
 }
 
 async function hotAlert(settings: Settings, lead: Lead): Promise<void> {

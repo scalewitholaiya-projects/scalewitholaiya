@@ -1,5 +1,5 @@
 import type {NextConfig} from 'next';
-import { ON_HOLD, TOOL_STATE } from './src/content/tool-state';
+import { BY_LINK, MAIN, ON_HOLD, TOOL_STATE } from './src/content/tool-state';
 
 const freeTools = [...Object.keys(TOOL_STATE).filter((tool) => !ON_HOLD.some((held) => held === tool)), 'questions'];
 
@@ -42,7 +42,7 @@ const nextConfig: NextConfig = {
     return [
       ...ramadanHeaders,
       // Only for people who have the link, so search engines leave it out.
-      { source: '/assessment/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
+      ...BY_LINK.map((tool) => ({ source: `/${tool}/:path*`, headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] })),
       ...freeTools.flatMap((tool) => [
         { source: `/${tool}`, headers: freeToolHeaders },
         { source: `/${tool}/:path*`, headers: freeToolHeaders },
@@ -57,7 +57,7 @@ const nextConfig: NextConfig = {
       ...ON_HOLD.flatMap((tool) => [`/${tool}`, `/${tool}/:path*`].map((source) => ({ source, destination: '/shop', permanent: false }))),
       // Addresses that are easy to say in a video.
       { source: '/plan', destination: '/shop', permanent: false },
-      { source: '/check', destination: '/assessment', permanent: false },
+      { source: '/check', destination: `/${MAIN}`, permanent: false },
       // The 2x Revenue Roadmap offer has closed.
       { source: '/2x-revenueroadmap', destination: '/pricing', permanent: false },
       // Page to Purpose has ended. Old links go to the Diary.

@@ -1,8 +1,9 @@
 // Decides which one email, if any, a person should get next. It sends nothing itself, so it can be
 // tested on made-up leads. Rules it keeps: one sequence at a time, never the same email twice, a reply
 // or a booking stops the invitations, and nothing goes to anyone who didn't agree to that kind of email.
-import { DAY_1, DAY_10, DAY_3, DAY_5, DAY_7, DAY_7_ANSWERED, checkIn, day14, invite, oneQuestion, quiet, unfinished, type Mail } from '../../content/lead-emails.ts';
+import { DAY_1, DAY_10, DAY_3, DAY_5, DAY_7, DAY_7_ANSWERED, DENTAL, checkIn, day14, invite, oneQuestion, quiet, unfinished, type Mail } from '../../content/lead-emails.ts';
 import { isOnHold } from '../../content/tool-state.ts';
+import { checkOf } from './check.ts';
 import { DAY, score, track } from './score.ts';
 import { RESTING, SALES, TOOL_NAMES, type Lead, type Tool } from './types.ts';
 
@@ -81,6 +82,8 @@ export function dueEmail(lead: Lead, now = Date.now()): Due | null {
 
 function seriesMail(lead: Lead, day: number, first?: Tool): Mail {
   const t = track(lead);
+  // Someone who did the Lost Patient Check runs a dental practice, so every email after it is about one.
+  if (checkOf(lead)) return day === 1 ? DAY_1['lost-patient-check'] : DENTAL[day as keyof typeof DENTAL];
   if (day === 1 && first) return DAY_1[first];
   if (day === 3) return DAY_3[t];
   if (day === 5) return DAY_5[t];

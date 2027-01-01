@@ -1,5 +1,6 @@
 // Small pieces of a lead card's life that need no secrets, so the admin page can use them too.
 import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
+import { checkOf, checkSummary } from './check.ts';
 import { lagosDay, nextStep, score, service } from './score.ts';
 import { RESTING, SALES, STAGES, type Entry, type Lead, type Stage } from './types.ts';
 
@@ -28,8 +29,11 @@ export function refresh(lead: Lead, now = Date.now()): boolean {
   return justHot;
 }
 
-export const summary = (lead: Lead) => (['what', 'team', 'problem', 'often', 'timing', 'decides', 'help'] as const)
+const answersText = (lead: Lead) => (['what', 'team', 'problem', 'often', 'timing', 'decides', 'help'] as const)
   .map((q) => `${{ what: 'Business', team: 'Team', problem: 'Wants help with', often: 'How often', timing: 'When', decides: 'Who decides', help: 'Help wanted' }[q]}: ${lead.answers[q] ? labelOf(q, lead.answers[q]) : 'not answered'}`).join('\n');
+
+/** What they told us: the check, or the seven questions, whichever came last. */
+export const summary = (lead: Lead) => { const c = checkOf(lead); return c ? checkSummary(c.a, c.r) : answersText(lead); };
 
 export const whenText = (start: string, zone = 'Africa/Lagos') => {
   let tz = zone;

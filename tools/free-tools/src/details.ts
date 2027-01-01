@@ -4,9 +4,9 @@ import { announce, h } from './dom.ts';
 import { emailCheck, emailIsOn } from './email-on.ts';
 import { band, body, heading } from './ui.ts';
 
-export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check';
+export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check' | 'lost-patient-check';
 /** mail: they were told their result would be emailed. */
-interface Details { name: string; email: string; tips: boolean; sent: Tool[]; mail?: boolean }
+interface Details { name: string; email: string; tips: boolean; sent: Tool[]; mail?: boolean; /** They ticked the tips box after an earlier tool was already saved. */ asked?: boolean }
 
 /** The place in the link that brought them, such as "tiktok". It is read once, when the page opens, because the address changes with each step. It stays in this page's memory only. */
 const cameFrom = new URLSearchParams(location.search).get('from')?.slice(0, 20) || undefined;
@@ -37,13 +37,19 @@ async function send(tool: Tool): Promise<void> {
   try {
     const response = await fetch('/api/tool-lead', {
       method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: now.name, email: now.email, tips: now.tips && now.sent.length === 0, tool, place: placeHere() }),
+      body: JSON.stringify({ name: now.name, email: now.email, tips: now.tips && (now.sent.length === 0 || now.asked === true), tool, place: placeHere() }),
     });
-    if (response.ok && details === now) { now.sent.push(tool); keep(); }
+    if (response.ok && details === now) { now.sent.push(tool); delete now.asked; keep(); }
   } catch { /* offline: try again next time */ } finally { sending.delete(tool); }
 }
 
 export const visitor = () => details;
+/** For a tool with a form of its own. Someone we know already keeps the list of tools they opened, unless the address is another one. */
+export function remember(who: { name: string; email: string; tips: boolean; mail: boolean }): void {
+  const same = details?.email.toLowerCase() === who.email.toLowerCase() ? details : null;
+  details = { ...who, tips: who.tips || Boolean(same?.tips), sent: same?.sent ?? [], ...(who.tips && { asked: true }) };
+  keep();
+}
 
 /** True once we know who this is. Also records that they opened this tool. */
 export function known(tool: Tool): boolean {
@@ -94,7 +100,7 @@ export function detailsScreen(tool: Tool, done: () => void): Node[] {
 
   return [
     band(h('p', { class: 'eyebrow' }, 'Before you start'), heading('First, tell us who you are'),
-      h('p', { class: 'intro' }, 'It’s free. Fill this in once and you can use all seven tools on this device.')),
+      h('p', { class: 'intro' }, 'It’s free. Fill this in once and you can use all our free tools on this device.')),
     body(h('form', { novalidate: true, class: 'card details', onsubmit: submit },
       h('div', { class: 'pair' }, name.row, email.row),
       h('label', { class: 'option' }, tips, h('span', {}, 'Also email me practical AI tips. I can stop at any time.')),

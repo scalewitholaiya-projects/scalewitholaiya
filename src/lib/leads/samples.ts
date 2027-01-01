@@ -23,6 +23,7 @@ export function samples(): { key: string; group: string; name: string; mail: ema
     { key: 'series-7-answered', group: '14-day series, day 7', name: 'Has answered them', mail: emails.DAY_7_ANSWERED },
     ...tracks.map((t) => ({ key: `series-10-${t}`, group: '14-day series, day 10', name: T[t], mail: emails.DAY_10[t] })),
     { key: 'series-14', group: '14-day series, day 14', name: 'Invitation to a Growth Call', mail: emails.day14('followup') },
+    ...([3, 5, 7, 10, 14] as const).map((d) => ({ key: `dental-${d}`, group: 'After the Lost Patient Check', name: `Day ${d}`, mail: emails.DENTAL[d] })),
     { key: 'call-day', group: 'Growth Call', name: '24 hours before', mail: emails.dayBefore(call) },
     { key: 'call-hour', group: 'Growth Call', name: '1 hour before', mail: emails.hourBefore(call) },
     { key: 'call-missed', group: 'Growth Call', name: 'Missed call, same day', mail: emails.missed('followup') },

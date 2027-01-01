@@ -2,12 +2,15 @@
 import type { BrandAnswers } from '../../content/brand-brief.ts';
 import type { Place as Found } from '../../content/business.ts';
 import type { CareKind, CloseKey, Colour, SignKey, WhyKey } from '../../content/care.ts';
+import type { Pathway } from '../../content/pathways.ts';
 import type { Round, StepKey } from '../../content/project.ts';
 import type { Bought } from '../../content/websites.ts';
 import type { Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
+import type { Answers as CheckAnswers, Headline } from '../../../tools/free-tools/src/lost-patient-check/model.ts';
 
-export type Tool = 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check';
+export type Tool = 'lost-patient-check' | 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check';
 export const TOOL_NAMES: Record<Tool, string> = {
+  'lost-patient-check': 'Lost Patient Check',
   offer: 'Offer Builder', assessment: 'Business Check', calculator: 'Follow-Up Calculator',
   checklist: 'Time Back Checklist', prompts: 'Ready-Made Prompts', diagnostic: '30-Day Growth Plan', 'website-check': 'Website Check',
 };
@@ -54,6 +57,9 @@ export interface Brand {
   wording: string;
   answers: BrandAnswers;
 }
+
+/** The newest Lost Patient Check, in counts only. What it comes to is worked out from these every time, so the card and the owner always see the same number. "headline": which of the two brought them, from the first time. */
+export interface LostCheck { at: string; pathway: Pathway; answers: CheckAnswers; headline?: Headline }
 
 /** What was heard on the Growth Call. The four numbers are always theirs, never ours, and money is in their own currency. */
 export interface Sheet {
@@ -266,6 +272,9 @@ export interface Lead {
   contact?: 'talk' | 'email';
   /** The notice about points they saw before their latest answers. */
   pointsNotice?: { at: string; version: string };
+  /** Which of the two roads they are on: a dental practice, or any other business. */
+  pathway?: Pathway;
+  check?: LostCheck;
   /** Brands they asked us to build. */
   brands?: Brand[];
   tools: Partial<Record<Tool, { startedAt: string; finishedAt?: string }>>;
