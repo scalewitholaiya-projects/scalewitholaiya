@@ -113,7 +113,7 @@ const PLAN_IS = `${PLAN_NAME} is one online conversation, 60 to 75 minutes, made
 const PLAN_WHY: Record<Reason, (a: Answers) => [string, string]> = {
   nobody: () => ['First, get people to ask', 'You don’t have a follow-up problem yet. You need a clear offer, and one place where customers see it.'],
   few: (a) => ['You don’t need a big system yet', `With ${dental.num(a.asked)} ${a.asked === 1 ? 'enquiry' : 'enquiries'} in a month, each person matters more, and a few good messages will do more for you than an audit.`],
-  worth: () => ['Start small', 'For what last month’s enquiries were worth to you, a full audit is more than you need. A few good messages are enough to start.'],
+  worth: (a) => ['Start small', `${a.booked ? 'Less slipped away last month than a full audit costs, so you don’t need one.' : 'For what one customer spends with you, a full audit is more than you need.'} A few good messages are enough to start.`],
   decides: () => ['Show this to the person who decides', 'Your number will mean the most to them. Do this first, before you spend anything.'],
 };
 const nextStep = (a: Answers, r: Result): dental.Step => dental.stepFrom(a, r, {

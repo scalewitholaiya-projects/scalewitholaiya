@@ -39,10 +39,11 @@ export const inDollars = (amount: number, currency: Currency) => amount / PER_DO
 
 /** Who fits a Growth Call and the audit, agreed on Dec 31, 2026. */
 export const FIT = { asked: 20, worth: 1000 } as const;
-/** The same question for every other business. The audit follows ten real enquiries, so there have to be ten. And all the people who asked
- *  last month have to be worth $4,000 together: if half of them never hear back and one in four buys, that is $500 a month, about what the
- *  audit costs. They count together because a food business with 200 small orders can lose as much as a builder with ten big jobs. */
-export const GENERAL_FIT = { asked: 10, together: 4000 } as const;
+/** The same question for every other business: 20 people ask, they decide, and by their own numbers at least the price of the audit slips away.
+ *  There is no worth on its own, because a food business with 200 small orders can lose as much as a builder with 20 big jobs.
+ *  When nobody bought there is no sum, so the people who asked have to be worth $4,000 together: if half never hear back and one in four buys,
+ *  that is $500. The call sheet has the same bar (src/content/growth-call.ts), and a test compares them. */
+export const GENERAL_FIT = { asked: 20, together: 4000 } as const;
 /** What the audit costs, and has to find to be worth it. A test compares it with the Services page. */
 export const AUDIT = 499;
 /** What the smaller plan costs online. */
@@ -88,10 +89,11 @@ export function check(a: Answers): Result {
   const amount = known ? sum(people) : undefined, usd = amount === undefined ? undefined : inDollars(amount, a.currency);
 
   const mistake: Mistake = !a.asked ? 'none' : unknown ? 'list' : lost > 0 && lost * 2 >= open ? 'one' : late ? 'late' : lost > 0 ? 'one' : 'none';
-  const worth = inDollars(a.worth, a.currency), general = pathwayOf(a) === 'general';
-  const few = a.asked < (general ? GENERAL_FIT : FIT).asked, little = general ? worth * a.asked < GENERAL_FIT.together : worth < FIT.worth;
-  const reason: Reason | undefined = !a.asked ? 'nobody' : a.decides === 'other' ? 'decides' : few ? 'few' : little ? 'worth' : undefined;
   const kind: Kind = !a.asked ? 'none' : unknown && known ? 'unknown' : lost === 0 ? 'clear' : !known ? 'nobooking' : usd! < AUDIT ? 'small' : 'loss';
+  const worth = inDollars(a.worth, a.currency), general = pathwayOf(a) === 'general';
+  const few = a.asked < (general ? GENERAL_FIT : FIT).asked;
+  const little = !general ? worth < FIT.worth : kind !== 'clear' && (usd === undefined ? worth * a.asked < GENERAL_FIT.together : usd < AUDIT);
+  const reason: Reason | undefined = !a.asked ? 'nobody' : a.decides === 'other' ? 'decides' : few ? 'few' : little ? 'worth' : undefined;
   const next: Next = reason ? 'plan' : kind === 'clear' || kind === 'small' || (kind === 'unknown' && usd! < AUDIT) ? 'keep' : 'call';
 
   return {

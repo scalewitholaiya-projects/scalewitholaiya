@@ -1,7 +1,7 @@
 // The Lost Patient Check, or the Lost Customer Check, on a lead card, in plain words. It holds no secrets and no sums of its own: every number comes from the
 // same file the owner's screen used (tools/free-tools/src/lost-patient-check).
-import { GENERAL_NAMES, type Pathway } from '../../content/pathways.ts';
-import { SESSION_NAME } from '../../content/names.ts';
+import { GENERAL_NAMES, SESSION_NAME } from '../../content/names.ts';
+import type { Pathway } from '../../content/pathways.ts';
 import { TRADE_NAMES, general } from '../../../tools/free-tools/src/lost-customer-check/data.v1.ts';
 import { MISTAKES, cash, dental, num, speedWords } from '../../../tools/free-tools/src/lost-patient-check/data.v1.ts';
 import { AUDIT, FIT, GENERAL_FIT, check, inDollars, isTrade, pathwayOf, tidy, type Answers, type Result, type Sells } from '../../../tools/free-tools/src/lost-patient-check/model.ts';
@@ -48,7 +48,7 @@ export const checkSummary = (a: Answers, r: Result) => checkRows(a, r).map(([k, 
 
 /** The score, from the check alone. Someone who fits always reaches "hot", and someone who doesn't never does by points. */
 export function checkPoints(a: Answers, r: Result) {
-  const other = isTrade(a.sells), usd = inDollars(a.worth, a.currency), enough = other ? usd * a.asked >= GENERAL_FIT.together : usd >= FIT.worth, much = r.kind === 'nobooking' || (r.usd ?? 0) >= AUDIT;
+  const other = isTrade(a.sells), usd = inDollars(a.worth, a.currency), enough = other ? (r.usd ?? 0) >= AUDIT || (r.kind === 'nobooking' && r.reason !== 'worth') : usd >= FIT.worth, much = r.kind === 'nobooking' || (r.usd ?? 0) >= AUDIT;
   return [
     { name: 'Problem', points: much ? 30 : r.lost ? 10 : 0, why: came(a, r) },
     { name: 'Enquiries', points: a.asked >= (other ? GENERAL_FIT : FIT).asked ? 20 : a.asked ? 8 : 0, why: `${num(a.asked)} last month` },

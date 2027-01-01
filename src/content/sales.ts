@@ -3,30 +3,31 @@
 import type { Message } from './lead-messages.ts';
 import { AUDIT_NAME, AUDIT_PRICE as AUDIT, auditGuarantee } from './pricing.ts';
 import { KIT_PRICES, isKit } from './brand-kits.ts';
-import { PACKAGE_NAMES, SESSION_NAME, SITE_NAMES, SMALLER_NAME, WORKSHOP_NAME, mid } from './names.ts';
+import { GENERAL_NAMES as G, PACKAGE_NAMES, SESSION_NAME, SITE_NAMES, SMALLER_NAME, WORKSHOP_NAME, mid } from './names.ts';
+import type { Pathway } from './pathways.ts';
 import { SITE_PRICES, type Bought } from './websites.ts';
 
 export const auditCredit = AUDIT;
 
 /** "paper": it needs a signed agreement before it counts as won. "parts": how the price is split, in hundredths. */
-export interface Service { name: string; price: number; paper: boolean; parts: number[]; from?: boolean; monthly?: boolean; template?: string;
+export interface Service { name: string; /** What every business that isn't a dental practice sees, where that differs. */ general?: string; price: number; paper: boolean; parts: number[]; from?: boolean; monthly?: boolean; template?: string;
   /** No list price. He names the job and its price himself. */
   open?: boolean }
 export const SERVICES: Record<string, Service> = {
-  'session-online': { name: `${SESSION_NAME}, online`, price: 99.99, paper: false, parts: [100], template: 'Quotation, any small job' },
-  'session-person': { name: `${SESSION_NAME}, in person`, price: 349.99, paper: false, parts: [100], template: 'Quotation, any small job' },
-  'workshop-online': { name: `${WORKSHOP_NAME}, online`, price: 1299.99, paper: false, parts: [100], template: 'Quotation, any small job' },
-  'workshop-person': { name: `${WORKSHOP_NAME}, in person`, price: 1799.99, paper: false, parts: [100], template: 'Quotation, any small job' },
-  audit: { name: AUDIT_NAME, price: AUDIT, paper: false, parts: [100], template: 'Quotation, audit' },
-  starter: { name: PACKAGE_NAMES.starter.name, price: 3214, paper: true, parts: [50, 50], from: true, template: 'Proposal, Never-Closed Front Desk' },
+  'session-online': { name: `${SESSION_NAME}, online`, general: `${G.session}, online`, price: 99.99, paper: false, parts: [100], template: 'Quotation, any small job' },
+  'session-person': { name: `${SESSION_NAME}, in person`, general: `${G.session}, in person`, price: 349.99, paper: false, parts: [100], template: 'Quotation, any small job' },
+  'workshop-online': { name: `${WORKSHOP_NAME}, online`, general: `${G.workshop}, online`, price: 1299.99, paper: false, parts: [100], template: 'Quotation, any small job' },
+  'workshop-person': { name: `${WORKSHOP_NAME}, in person`, general: `${G.workshop}, in person`, price: 1799.99, paper: false, parts: [100], template: 'Quotation, any small job' },
+  audit: { name: AUDIT_NAME, general: G.audit, price: AUDIT, paper: false, parts: [100], template: 'Quotation, audit' },
+  starter: { name: PACKAGE_NAMES.starter.name, general: G.starter.name, price: 3214, paper: true, parts: [50, 50], from: true, template: 'Proposal, Never-Closed Front Desk' },
   // No Word file for this one: the card makes its proposal.
-  smaller: { name: SMALLER_NAME, price: 2450, paper: true, parts: [50, 50], from: true },
-  accelerator: { name: PACKAGE_NAMES.accelerator.name, price: 4999, paper: true, parts: [50, 50], from: true, template: 'Proposal, Never-Forget Follow-Up System' },
-  transformation: { name: PACKAGE_NAMES.transformation.name, price: 10000, paper: true, parts: [40, 30, 30], from: true, template: 'Proposal, Self-Running Front Office' },
+  smaller: { name: SMALLER_NAME, general: G.smaller, price: 2450, paper: true, parts: [50, 50], from: true },
+  accelerator: { name: PACKAGE_NAMES.accelerator.name, general: G.accelerator.name, price: 4999, paper: true, parts: [50, 50], from: true, template: 'Proposal, Never-Forget Follow-Up System' },
+  transformation: { name: PACKAGE_NAMES.transformation.name, general: G.transformation.name, price: 10000, paper: true, parts: [40, 30, 30], from: true, template: 'Proposal, Self-Running Front Office' },
   // The client discounts are in websites.ts. A card works out by itself which one a client gets.
-  'site-page': { name: SITE_NAMES['site-page'], price: SITE_PRICES['site-page'], paper: false, parts: [100] },
-  'site-full': { name: SITE_NAMES['site-full'], price: SITE_PRICES['site-full'], paper: false, parts: [50, 50] },
-  'site-crm': { name: SITE_NAMES['site-crm'], price: SITE_PRICES['site-crm'], paper: true, parts: [50, 50] },
+  'site-page': { name: SITE_NAMES['site-page'], general: G['site-page'], price: SITE_PRICES['site-page'], paper: false, parts: [100] },
+  'site-full': { name: SITE_NAMES['site-full'], general: G['site-full'], price: SITE_PRICES['site-full'], paper: false, parts: [50, 50] },
+  'site-crm': { name: SITE_NAMES['site-crm'], general: G['site-crm'], price: SITE_PRICES['site-crm'], paper: true, parts: [50, 50] },
   // The paid brand kits. The free one that comes with a bigger purchase isn't a sale, so it isn't here.
   'brand-small': { name: 'Small Brand Kit', price: KIT_PRICES.small, paper: false, parts: [50, 50] },
   'brand-full': { name: 'Full Brand Kit', price: KIT_PRICES.full, paper: false, parts: [50, 50] },
@@ -34,6 +35,8 @@ export const SERVICES: Record<string, Service> = {
   small: { name: 'Small Job', price: 0, paper: false, parts: [100], open: true },
   care: { name: 'Monthly Care', price: 100, paper: true, parts: [100], from: true, monthly: true, template: 'Quotation, any small job' },
 };
+/** What a service is called for this client. Without a pathway it has the name on the website. */
+export const nameFor = (service: string | undefined, path?: Pathway): string | undefined => { const s = SERVICES[service ?? '']; return s && ((path === 'general' && s.general) || s.name); };
 /** What an hour of careful work is worth when he prices a small job. The client sees one price, and never the hours. */
 export const HOUR = 60;
 /** The first package, with or without its AI assistant. */
@@ -82,6 +85,10 @@ export const EIGHT: Doubt[] = [
     paths: [['Nobody used it', 'Plan the training, and name one person who will look after it.'], ['It gave wrong answers', 'Show the approved list and the handover to a person.'], ['It didn’t bring sales', 'Go back to their offer and their enquiries before you suggest a build.']],
     stop: 'the thing that broke it last time is still there. Say so.' },
 ];
+/** The same eight doubts, in the words of this client's pathway. The sheet was written for dental practices first. */
+export const eightFor = (path?: Pathway): Doubt[] => (path !== 'general' ? EIGHT : EIGHT.map((d) => ({
+  ...d, paths: d.paths.map(([when, say]): [string, string] => [when, say.replace('the Lost Patient Audit', 'the Lost Customer Audit').replace('new patients', 'new customers').replace(mid(SESSION_NAME), mid(G.session))]),
+})));
 
 /** What the messages can use. Dates are already in words. */
 export interface SaleWords { first: string; start?: string; holds?: string; doubt?: string; service?: string; price?: string; ready?: string; not?: string; halves?: boolean; amount?: string; due?: string; link?: string;

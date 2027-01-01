@@ -107,18 +107,18 @@ describe('when someone answers', () => {
     await assert.rejects(act('prospectAdd', { name: 'bright steps school' }), /under Leads already/); await assert.rejects(act('prospectLead', { id, name: 'Ada', phone: '08012345678', next }), /isn’t on the list/);
   });
   test('a person who has a card already keeps that one', async () => {
-    const lead = await act('add', { name: 'Ada Obi', phone: '08012345678', source: 'WhatsApp' }) as Lead, id = await add();
+    const lead = await act('add', { pathway: 'dental', name: 'Ada Obi', phone: '08012345678', source: 'WhatsApp' }) as Lead, id = await add();
     const got = await act('prospectLead', { id, name: 'Ada', phone: '08012345678', next, talk: true }) as any;
     assert.equal(got.card.id, lead.id); assert.deepEqual([got.card.name, got.card.business.name, got.card.source.first, got.card.contact], ['Ada Obi', school.name, 'WhatsApp', 'talk']); assert.equal((await act('load', {}) as any).leads.length, 1);
   });
   test('it needs a way to reach them, a next step and a date, and respects a stop', async () => {
     const id = await add();
     for (const [body, why] of [[{ name: 'Ada', next }, /email address or a phone/], [{ name: 'Ada', phone: '123', next }, /check the phone/], [{ name: 'Ada', phone: '08012345678' }, /next step needs words/], [{ phone: '08012345678', next }, /needs a name/]] as const) await assert.rejects(act('prospectLead', { id, ...body }), why);
-    const lead = await act('add', { name: 'Ben', phone: '08099999999' }) as Lead; await act('stopped', { id: lead.id }); await assert.rejects(act('prospectLead', { id, name: 'Ben', phone: '08099999999', next }), /asked you to stop/);
+    const lead = await act('add', { pathway: 'dental', name: 'Ben', phone: '08099999999' }) as Lead; await act('stopped', { id: lead.id }); await assert.rejects(act('prospectLead', { id, name: 'Ben', phone: '08099999999', next }), /asked you to stop/);
     assert.equal((await act('numbers', {}) as any).docs.prospects.list.length, 1, 'the business is still there');
   });
   test('a list the browser sends is never used in place of the real cards', async () => {
-    await act('add', { name: 'Ada', phone: '08012345678' }).then((l: any) => act('update', { id: l.id, change: { business: { name: school.name } } }));
+    await act('add', { pathway: 'dental', name: 'Ada', phone: '08012345678' }).then((l: any) => act('update', { id: l.id, change: { business: { name: school.name } } }));
     await assert.rejects(act('prospectAdd', { ...school, cards: [] }), /under Leads already/);
   });
   test('the morning email names the ones due, and old ones are cleared', async () => {
@@ -133,8 +133,8 @@ describe('the lead card for someone he contacted first', () => {
   const lead = (more: Partial<Lead> = {}) => ({ ...blankLead({ name: 'Ada Obi', email: 'ada@example.com' }, 'Found by you'), ...more }) as Lead;
   test('a card he adds is never left without a date', async () => {
     world.clear();
-    const bare = await act('add', { name: 'Ada', phone: '08012345678', source: 'Found by you' }) as Lead; assert.deepEqual([bare.next?.what, bare.next?.who], ['Choose the next step with them, and its date', 'Ismail']); assert.equal(bare.contact, undefined);
-    const set = await act('add', { name: 'Ben', phone: '08012345679', next: { what: 'Call Ben', due: '2027-02-01' } }) as Lead; assert.deepEqual([set.next?.what, set.next?.own], ['Call Ben', true]); await assert.rejects(act('add', { name: 'Cee', phone: '08012345670', next: { what: 'Call', due: '' } }), /words and a date/);
+    const bare = await act('add', { pathway: 'dental', name: 'Ada', phone: '08012345678', source: 'Found by you' }) as Lead; assert.deepEqual([bare.next?.what, bare.next?.who], ['Choose the next step with them, and its date', 'Ismail']); assert.equal(bare.contact, undefined);
+    const set = await act('add', { pathway: 'dental', name: 'Ben', phone: '08012345679', next: { what: 'Call Ben', due: '2027-02-01' } }) as Lead; assert.deepEqual([set.next?.what, set.next?.own], ['Call Ben', true]); await assert.rejects(act('add', { pathway: 'dental', name: 'Cee', phone: '08012345670', next: { what: 'Call', due: '' } }), /words and a date/);
     assert.ok(!needsDate(lead({ tools: { offer: { startedAt: '2027-01-01' } } }))); assert.ok(!needsDate(lead({ stage: 'nurturing' }))); assert.ok(!needsDate(lead({ imported: true }))); assert.ok(!needsDate(lead({ may: { tips: { at: '', wording: '' } } }))); assert.ok(needsDate(lead({ may: { tips: { at: '', wording: '', stoppedAt: '1' } } })));
   });
   test('its messages never thank them for something they haven’t said, promise nothing and name no price', () => {

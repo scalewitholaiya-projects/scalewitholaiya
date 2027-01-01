@@ -2,8 +2,8 @@
 // They are free. The smaller plan sits under them, and the last words say how to have it done every day.
 // Rules for these: no pressure, no made-up deadline, no discount, and an easy way to say no in every message.
 import { SERVICES } from './sales.ts';
-import { SESSION_NAME } from './names.ts';
-import { GENERAL_NAMES, type Pathway } from './pathways.ts';
+import { GENERAL_NAMES, SESSION_NAME } from './names.ts';
+import type { Pathway } from './pathways.ts';
 
 export interface WinBack {
   path: string; eyebrow: string; title: [string, string]; intro: string;

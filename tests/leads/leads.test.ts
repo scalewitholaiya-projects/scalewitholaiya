@@ -349,8 +349,8 @@ describe('the lead desk', () => {
     assert.equal((await findByEmail('old@example.com'))!.group, 'unknown');
   });
   test('a WhatsApp lead can be added, joined and deleted', async () => {
-    const a = await act('add', { name: 'Bola', phone: '08012345678', source: 'WhatsApp', answers: daniel }) as Lead;
-    await assert.rejects(act('add', { name: 'Bola', phone: '+2348012345678' }), /already has a card/);
+    const a = await act('add', { pathway: 'dental', name: 'Bola', phone: '08012345678', source: 'WhatsApp', answers: daniel }) as Lead;
+    await assert.rejects(act('add', { pathway: 'dental', name: 'Bola', phone: '+2348012345678' }), /already has a card/);
     await run.toolStarted({ name: 'Bola', email: 'bola@example.com', tool: 'offer', tips: true });
     const b = await card('Bola');
     await run.stopAll(b.id, 'x');
@@ -361,11 +361,11 @@ describe('the lead desk', () => {
     assert.equal((await allLeads()).length, 0);
   });
   test('refuses what it should', async () => {
-    const { id } = await act('add', { name: 'Bola', email: 'bola@example.com' }) as Lead;
+    const { id } = await act('add', { pathway: 'dental', name: 'Bola', email: 'bola@example.com' }) as Lead;
     for (const [action, body] of [['update', { id, change: { manual: { group: 'hot' } } }], ['update', { id, change: { stage: 'closed' } }], ['note', { id, text: ' ' }], ['held', { id }], ['permission', { id, kind: 'whatsapp' }], ['add', { name: 'x' }], ['constructor', {}], ['settings', { alertTo: 'x' }], ['sample', { key: 'quiet' }], ['update', { id: 'none', change: {} }]] as const) await assert.rejects(act(action, body as any), `${action} ${JSON.stringify(body)}`);
   });
   test('Ismail’s own next step stays put', async () => {
-    const { id } = await act('add', { name: 'Bola', email: 'bola@example.com' }) as Lead;
+    const { id } = await act('add', { pathway: 'dental', name: 'Bola', email: 'bola@example.com' }) as Lead;
     await act('update', { id, change: { next: { what: 'Send the price list', due: '2027-01-08' } } });
     await run.dailyRun();
     assert.equal((await card('Bola')).next!.what, 'Send the price list');

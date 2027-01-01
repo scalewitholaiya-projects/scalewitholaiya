@@ -34,7 +34,7 @@ const flat = (blocks: Block[]) => JSON.stringify(blocks);
 const toClients = () => world.sent.filter((m) => !m.to.includes('info@scalewitholaiya.com'));
 
 async function person(currency = 'USD', name = 'Amina Bello') {
-  const { id } = await act('add', { name, email: `${name.split(' ')[0].toLowerCase()}@example.com`, source: 'Event', contact: 'talk' }) as Lead;
+  const { id } = await act('add', { pathway: 'dental', name, email: `${name.split(' ')[0].toLowerCase()}@example.com`, source: 'Event', contact: 'talk' }) as Lead;
   await changeLead(id, (l) => { l.stage = 'held'; l.business.name = 'Bright Rooms Cleaning'; });
   const press = async (action: string, body: object = {}) => { const got = await act(action, { id, ...body }) as Lead & { lead?: Lead }; return got.lead ?? got; };
   const now = async () => (await getLead(id))!, deal = async () => (await now()).deal!;

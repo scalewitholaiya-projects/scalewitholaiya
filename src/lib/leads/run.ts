@@ -3,6 +3,7 @@ import { dailyInvoices } from './billing.ts';
 import { dailyPapers } from './paperwork.ts';
 import { CONTACT_ASK, CONTACT_OPTIONS, TIPS_ASK, WHATSAPP_ASK, WORDING_VERSION, type Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { dayBefore, hourBefore, missed as missedMail, type CallWords } from '../../content/lead-emails.ts';
+import { PATHWAYS } from '../../content/pathways.ts';
 import { deliver, takeBack, tellIsmail, leaveNewsletter } from './email.ts';
 import { iso, log, morningList, move, refresh, summary, whenText } from './card.ts';
 import { DAY, lagosDay, service, track } from './score.ts';
@@ -150,11 +151,12 @@ async function tellReturned(lead: Lead, now: string, how: string): Promise<void>
   ], `back-${lead.id}-${now}`);
 }
 
+const pathLine = (lead: Lead) => `Pathway: ${lead.pathway ? PATHWAYS[lead.pathway] : 'not set yet. Choose it on the card, and your words for them follow'}`;
 async function hotAlert(settings: Settings, lead: Lead): Promise<void> {
   await tellIsmail(settings, `Hot lead: ${lead.name}, ${lead.score} points`, [
     `**${lead.name}** has turned hot with ${lead.score} points. Please reply yourself this working day.`, '',
     ...summary(lead).split('\n'), '',
-    `Service to discuss: ${service(lead)}`,
+    pathLine(lead), `Service to discuss: ${service(lead)}`,
     `Email: ${lead.email || 'not given'}`,
     `WhatsApp: ${lead.phone ? `${lead.phone}${lead.may.whatsapp ? '' : ' (they did not agree to WhatsApp messages)'}` : 'not given'}`,
     '', 'A message you can copy is on the lead card.',
@@ -194,7 +196,7 @@ export async function callBooked(b: Booking): Promise<void> {
   const settings = await getSettings();
   await holdReminders(settings, lead.id);
   await tellIsmail(settings, `Growth Call booked: ${lead.name}`, [
-    `**${lead.name}** booked a Growth Call for ${whenText(b.start)}.`, '', ...summary(lead).split('\n'), '', `Service to discuss: ${service(lead)}`,
+    `**${lead.name}** booked a Growth Call for ${whenText(b.start)}.`, '', ...summary(lead).split('\n'), '', pathLine(lead), `Service to discuss: ${service(lead)}`,
   ], `booked-${b.event.split('/').pop()}`);
 }
 

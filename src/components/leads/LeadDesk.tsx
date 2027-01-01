@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { CAME_FROM } from '@/content/business';
+import { PATHWAYS } from '@/content/pathways';
 import { morningList } from '@/lib/leads/card';
 import { lagosDay, score, service } from '@/lib/leads/score';
 import { monthOf } from '@/lib/leads/deal';
@@ -15,7 +16,7 @@ import { labelOf, QUESTIONS } from '../../../tools/free-tools/src/questions/data
 import { BrandList } from './BrandBriefs';
 import { LeadCard } from './LeadCard';
 import { LeadEmails, LeadSettings } from './LeadSettings';
-import { GroupTag, Pick, day, type Act, type Card as LeadData } from './shared';
+import { GroupTag, PathTag, Pick, day, type Act, type Card as LeadData } from './shared';
 import { useDesk } from './useDesk';
 
 const TABS = { today: 'Today', all: 'All leads', brands: 'Brands', numbers: 'Numbers', emails: 'Emails', settings: 'Settings' } as const;
@@ -23,7 +24,7 @@ const options = (id: string): [string, string][] => QUESTIONS.find((q) => q.id =
 
 function AddLead({ act }: { act: Act }) {
   const [open, setOpen] = useState(false);
-  const empty = { name: '', phone: '', email: '', source: 'WhatsApp', contact: '' };
+  const empty = { name: '', phone: '', email: '', source: 'WhatsApp', contact: '', pathway: '' };
   const [who, setWho] = useState(empty);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [next, setNext] = useState({ what: '', due: '' });
@@ -35,6 +36,7 @@ function AddLead({ act }: { act: Act }) {
         <DialogHeader><DialogTitle>Add a lead</DialogTitle><DialogDescription>For someone from WhatsApp, an event or a referral. Fill in only what they told you.</DialogDescription></DialogHeader>
         <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (await act('add', { ...who, answers, next })) { setWho(empty); setAnswers({}); setNext({ what: '', due: '' }); setOpen(false); } }}>
           {text('name', 'Name')}<div className="grid gap-3 sm:grid-cols-2">{text('phone', 'WhatsApp number', 'tel')}{text('email', 'Email, if you have it', 'email')}</div>
+          <Pick label="Dental practice, or another business?" value={who.pathway} onChange={(pathway) => setWho({ ...who, pathway })} options={[['', 'You don’t know yet'], ...Object.entries(PATHWAYS)]} />
           <div className="grid gap-3 sm:grid-cols-2">
             <Pick label="Came from" value={who.source} onChange={(source) => setWho({ ...who, source })} options={CAME_FROM.map((s) => [s, s])} />
             <Pick label="Do they want to talk?" value={who.contact} onChange={(contact) => setWho({ ...who, contact })} options={[['', 'They didn’t say'], ['talk', 'Yes, they asked to talk'], ['email', 'Messages are fine for now']]} />
@@ -57,19 +59,19 @@ const cell = (v: string) => `"${(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v).replace(/
 
 function AllLeads({ leads, act, sales, onOpen }: { leads: LeadData[]; act: Act; sales: boolean; onOpen: (id: string) => void }) {
   const [search, setSearch] = useState('');
-  const [f, setF] = useState({ group: '', stage: '', problem: '', team: '', source: '', sector: '' });
+  const [f, setF] = useState({ group: '', stage: '', problem: '', team: '', source: '', sector: '', path: '' });
   const set = (key: keyof typeof f) => (v: string) => setF({ ...f, [key]: v });
   const values = (get: (l: LeadData) => string | undefined): [string, string][] => [...new Set(leads.map(get).filter((v): v is string => Boolean(v)))].sort().map((v) => [v, v]);
   const rows = useMemo(() => leads.map((lead) => ({ lead, ...score(lead as Lead) })).filter(({ lead, group }) =>
     (!search || [lead.name, lead.email, lead.phone, lead.business.name, lead.answers.what].some((v) => v?.toLowerCase().includes(search.trim().toLowerCase())))
     && (!f.group || group === f.group) && (f.stage ? lead.stage === f.stage : lead.stage !== 'stop' || Boolean(search)) && (!f.problem || lead.answers.problem === f.problem)
-    && (!f.team || lead.answers.team === f.team) && (!f.source || lead.source.first === f.source) && (!f.sector || lead.business.sector === f.sector))
+    && (!f.team || lead.answers.team === f.team) && (!f.source || lead.source.first === f.source) && (!f.sector || lead.business.sector === f.sector) && (!f.path || (lead.pathway ?? 'none') === f.path))
     .sort((a, b) => ['hot', 'warm', 'unknown', 'learning'].indexOf(a.group) - ['hot', 'warm', 'unknown', 'learning'].indexOf(b.group) || b.points - a.points), [leads, search, f]);
 
   const exportCsv = () => {
-    const head = ['Name', 'Email', 'WhatsApp', 'Business', 'Sector', 'Group', 'Points', 'Stage', 'Wants help with', 'When', 'Next step', 'Due', 'First source', 'Tips by email', 'WhatsApp messages', 'Added'];
+    const head = ['Name', 'Email', 'WhatsApp', 'Business', 'Pathway', 'Sector', 'Group', 'Points', 'Stage', 'Wants help with', 'When', 'Next step', 'Due', 'First source', 'Tips by email', 'WhatsApp messages', 'Added'];
     const yes = (p?: { stoppedAt?: string }) => (p && !p.stoppedAt ? 'Yes' : 'No');
-    const body = rows.map(({ lead: l, group, points }) => [l.name, l.email, l.phone ?? '', l.business.name ?? '', l.business.sector ?? '', GROUPS[group], String(points), STAGES[l.stage], labelOf('problem', l.answers.problem), labelOf('timing', l.answers.timing), l.next?.what ?? '', day(l.next?.due), l.source.first, yes(l.may.tips), yes(l.may.whatsapp), day(l.createdAt)]);
+    const body = rows.map(({ lead: l, group, points }) => [l.name, l.email, l.phone ?? '', l.business.name ?? '', l.pathway ? PATHWAYS[l.pathway] : 'Not set', l.business.sector ?? '', GROUPS[group], String(points), STAGES[l.stage], labelOf('problem', l.answers.problem), labelOf('timing', l.answers.timing), l.next?.what ?? '', day(l.next?.due), l.source.first, yes(l.may.tips), yes(l.may.whatsapp), day(l.createdAt)]);
     const url = URL.createObjectURL(new Blob(['\ufeff' + [head, ...body].map((r) => r.map(cell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' }));
     Object.assign(document.createElement('a'), { href: url, download: 'leads.csv' }).click();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
@@ -81,6 +83,7 @@ function AllLeads({ leads, act, sales, onOpen }: { leads: LeadData[]; act: Act; 
         <label className="min-w-56 flex-1 text-sm font-medium">Find someone<Input className="mt-1 font-normal" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name, email, number or business" /></label>
         <Button size="sm" variant="outline" onClick={exportCsv} disabled={!rows.length}><Download className="mr-2 h-4 w-4" />Export</Button><AddLead act={act} />
       </div>
+      <div role="group" aria-label="Pathway" className="flex flex-wrap gap-2">{([['', 'Everyone'], ...Object.entries(PATHWAYS), ['none', 'Not set']] as [string, string][]).map(([k, name]) => { const n = leads.filter((l) => l.stage !== 'stop' && (!k || (l.pathway ?? 'none') === k)).length; return (k !== 'none' || n > 0) && <Button key={k} size="sm" variant={f.path === k ? 'default' : 'outline'} aria-pressed={f.path === k} onClick={() => set('path')(k)}>{name} ({n})</Button>; })}</div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
         <Pick label="Group" value={f.group} onChange={set('group')} options={[['', 'All'], ...Object.entries(GROUPS)]} />
         <Pick label="Stage" value={f.stage} onChange={set('stage')} options={[['', 'All but Do not contact'], ...Object.entries(STAGES).filter(([s]) => sales || !(SALES as string[]).includes(s) || leads.some((l) => l.stage === s))]} />
@@ -92,9 +95,9 @@ function AllLeads({ leads, act, sales, onOpen }: { leads: LeadData[]; act: Act; 
       <Card><CardContent className="p-0">
         {!rows.length ? <p className="px-6 py-16 text-center text-muted-foreground">{leads.length ? 'Nobody matches that.' : 'Nobody yet. People appear here when they use a free tool, answer your questions or book a call.'}</p> : (
           <ul className="divide-y">{rows.map(({ lead, group, points }) => (
-            <li key={lead.id}><button onClick={() => onOpen(lead.id)} className="grid w-full gap-x-4 gap-y-1 px-4 py-3.5 text-left hover:bg-muted/60 sm:px-6 md:grid-cols-[1.4fr_7rem_1fr_1.6fr] md:items-center">
+            <li key={lead.id}><button onClick={() => onOpen(lead.id)} className="grid w-full gap-x-4 gap-y-1 px-4 py-3.5 text-left hover:bg-muted/60 sm:px-6 md:grid-cols-[1.4fr_9rem_1fr_1.6fr] md:items-center">
               <span className="min-w-0"><span className="block truncate font-medium">{lead.name}</span><span className="block truncate text-sm text-muted-foreground">{lead.business.name || lead.answers.what || lead.email || lead.phone}</span></span>
-              <span><GroupTag group={group} points={points} /></span>
+              <span className="flex flex-wrap gap-1.5 md:flex-col md:items-start"><GroupTag group={group} points={points} /><PathTag path={lead.pathway} /></span>
               <span className="text-sm"><span className="block">{STAGES[lead.stage]}</span><span className="block text-muted-foreground">{lead.brands?.length ? 'A brand' : labelOf('problem', lead.answers.problem) || 'Problem not known yet'}</span></span>
               <span className="text-sm">{lead.next && !lead.next.who.startsWith('Website') ? <><span className="block">{lead.next.what}</span><span className="block text-muted-foreground">by {day(lead.next.due)}</span></> : <span className="text-muted-foreground">{RESTING.includes(lead.stage) ? 'Nothing planned' : 'Nothing for you to do'}</span>}</span>
             </button></li>
@@ -178,7 +181,7 @@ export function LeadDesk({ ask, banner }: { ask: Act; banner?: string }) {
 
       {tab === 'today' && (today.length ? <div className="grid items-start gap-6 lg:grid-cols-2">{today.map((s) => (
         <Card key={s.title}><CardContent className="pt-6"><h2 className="mb-3 text-lg font-semibold">{s.title}</h2><ul className="divide-y">{s.items.map((i) => { const l = data.leads.find((x) => x.id === i.id)!; return (
-          <li key={i.id}><button onClick={() => setOpen(i.id)} className="-mx-2 block w-[calc(100%+1rem)] rounded-md px-2 py-3 text-left hover:bg-muted/60"><span className="flex items-center gap-2 font-medium">{l.name}<GroupTag {...score(l as Lead)} /></span><span className="mt-0.5 block text-sm">{i.text}</span>{!i.text.includes(service(l as Lead)) && <span className="block text-sm text-muted-foreground">{service(l as Lead) === 'Not known yet' ? 'Service not known yet' : `Service to discuss: ${service(l as Lead)}`}</span>}</button></li>
+          <li key={i.id}><button onClick={() => setOpen(i.id)} className="-mx-2 block w-[calc(100%+1rem)] rounded-md px-2 py-3 text-left hover:bg-muted/60"><span className="flex items-center gap-2 font-medium">{l.name}<GroupTag {...score(l as Lead)} /><PathTag path={l.pathway} /></span><span className="mt-0.5 block text-sm">{i.text}</span>{!i.text.includes(service(l as Lead)) && <span className="block text-sm text-muted-foreground">{service(l as Lead) === 'Not known yet' ? 'Service not known yet' : `Service to discuss: ${service(l as Lead)}`}</span>}</button></li>
         ); })}</ul></CardContent></Card>
       ))}</div> : <Card><CardContent className="py-16 text-center text-muted-foreground">No hot leads, calls or late steps today.</CardContent></Card>)}
       {tab === 'all' && <AllLeads leads={data.leads} act={act} sales={data.settings.sales} onOpen={setOpen} />}

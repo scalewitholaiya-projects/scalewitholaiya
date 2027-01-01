@@ -8,7 +8,8 @@ import { AUDIT, DECIDES, GENERAL_CURRENCIES, GENERAL_FIT, SELLS, SPEEDS, TRADES,
 import { FREE_TITLE, reportText } from '../../tools/free-tools/src/lost-patient-check/report.ts';
 import { GENERAL, WIN_BACK as MAIL } from '../../src/content/lead-emails.ts';
 import { checkFollowUps } from '../../src/content/lead-messages.ts';
-import { GENERAL_NAMES } from '../../src/content/pathways.ts';
+import { BARS } from '../../src/content/growth-call.ts';
+import { GENERAL_NAMES } from '../../src/content/names.ts';
 import { SERVICES } from '../../src/content/sales.ts';
 import { WIN_BACK, videoId } from '../../src/content/win-back.ts';
 import { act } from '../../src/lib/leads/admin.ts';
@@ -51,12 +52,12 @@ describe('the Lost Customer Check', () => {
     const r = check(base); assert.equal(r.lost, 12); assert.equal(r.amount, (12 * 10 * 400) / 40); assert.equal(r.kind, 'loss'); assert.equal(r.next, 'call');
     const v = general.reveal(base, r, 'December'); assert.match(v.title[0], /^About \$1,200 /); assert.match(v.sum[2], /12 × 10 ÷ 40 × 400/); assert.match(v.sum[1], /did buy.*3 customers on average/);
   });
-  test('who fits: ten people, they decide, and $4,000 together', () => {
-    assert.deepEqual(GENERAL_FIT, { asked: 10, together: 4000 });
-    assert.equal(check({ ...base, asked: 10, booked: 4, worth: 400, second: 0 }).next, 'call'); assert.equal(check({ ...base, asked: 200, booked: 50, worth: 20, second: 50 }).next, 'call');
-    assert.deepEqual([check({ ...base, asked: 9, booked: 2, second: 0 }).reason, check({ ...base, asked: 10, booked: 4, worth: 399, second: 0 }).reason, check({ ...base, decides: 'other' }).reason, check({ ...base, asked: 0, booked: 0 }).reason], ['few', 'worth', 'decides', 'nobody']);
-    // The reason for $4,000: half never hear back, and one in four buys.
-    const at = check({ ...base, asked: 20, booked: 5, worth: 200, second: 5 }); assert.equal(at.usd, 500); assert.ok(at.usd! >= AUDIT);
+  test('who fits: twenty people, they decide, and at least the price of the audit slipping away', () => {
+    assert.equal(GENERAL_FIT.asked, BARS.general.asked); assert.equal(AUDIT, BARS.general.lost); assert.equal(BARS.general.worth, undefined);
+    assert.equal(check({ ...base, asked: 20, booked: 5, worth: 400, second: 0 }).next, 'call'); assert.equal(check({ ...base, asked: 200, booked: 50, worth: 20, second: 50 }).next, 'call');
+    assert.deepEqual([check({ ...base, asked: 19, booked: 2, second: 0 }).reason, check({ ...base, asked: 20, booked: 5, worth: 100, second: 0 }).reason, check({ ...base, decides: 'other' }).reason, check({ ...base, asked: 0, booked: 0 }).reason], ['few', 'worth', 'decides', 'nobody']);
+    // Nobody bought, so there is no sum: together they have to be worth enough.
+    assert.equal(check({ ...base, asked: 20, booked: 0, worth: 200, second: 5 }).next, 'call'); assert.equal(check({ ...base, asked: 20, booked: 0, worth: 199, second: 5 }).reason, 'worth'); assert.equal(check({ ...base, asked: 30, booked: 10, second: 20 }).next, 'keep');
   });
   test('the dental bar hasn’t moved', () => { assert.equal(check({ ...patient, asked: 20, booked: 5, worth: 3673, second: 0 }).next, 'call'); assert.equal(check({ ...patient, asked: 19, booked: 5, worth: 9000, second: 0 }).reason, 'few'); });
   test('pounds, euros and Canadian dollars change the money shown, and who fits goes by dollars', () => {
