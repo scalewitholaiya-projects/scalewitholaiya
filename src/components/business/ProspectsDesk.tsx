@@ -40,7 +40,7 @@ export function Prospects({ b, act, shown }: { b: Business; act: Act; shown?: st
       <Title name="Prospects" action={<dl className="flex gap-8 text-sm">{([['This week', week], ['Last 28 days', month]] as const).map(([name, n]) => <div key={name}><dt className="text-muted-foreground">{name}</dt><dd className="mt-0.5 font-semibold">{n.met} contacted, {n.answered} answered</dd></div>)}</dl>}>{side === 'dental' ? 'Private dental practices you’ve chosen to write to. Once a dentist answers, they move to your dental Leads.' : 'People you know and businesses you could be introduced to. Once someone answers, they move to Leads, with every other business.'} Nothing here contacts anyone by itself.</Title>
       {said && <p role="status" className="mb-6 rounded-lg border border-primary/40 bg-primary/5 p-4 text-sm">{said}</p>}
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div className="contents space-y-6 xl:block">
+        <div className="max-xl:contents xl:space-y-6">
           <AddOne key={side} side={side} b={b} act={act} say={setSaid} />
           <div className="space-y-6 max-xl:order-last"><Sources side={side} />
           <Panel title="Does it belong here?" note="Three or more is enough."><ul className="divide-y border-t text-sm">{FITS[side].map((f) => <li key={f} className="py-2.5 leading-relaxed">{f}</li>)}</ul></Panel>
