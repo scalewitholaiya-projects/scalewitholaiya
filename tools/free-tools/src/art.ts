@@ -21,9 +21,9 @@ let unique = 0;
 /** Primary logo, for white and pale backgrounds. */
 export function logo(): SVGElement {
   return s('svg', { viewBox: `0 0 ${LOGO.width} ${LOGO.height}`, class: 'logo', role: 'img', 'aria-label': 'Scale with Olaiya' },
-    LOGO.small.map((d) => s('path', { d, fill: EMERALD })),
-    s('path', { d: LOGO.word, fill: NAVY, 'fill-rule': 'evenodd' }),
-    s('path', { d: LOGO.arrow, fill: EMERALD, 'fill-rule': 'evenodd' }));
+    LOGO.small.map((d) => s('path', { d, fill: EMERALD, class: 'accent' })),
+    s('path', { d: LOGO.word, class: 'ink', fill: NAVY, 'fill-rule': 'evenodd' }),
+    s('path', { d: LOGO.arrow, class: 'accent', fill: EMERALD, 'fill-rule': 'evenodd' }));
 }
 
 const ICONS: Record<string, string> = {

@@ -500,9 +500,9 @@ section.card .field input, section.card .field select { width: 100%; }
 .chat-top svg { width: 1.7rem; height: 1.7rem; background: #fff; border-radius: 50%; padding: .25rem; fill: var(--emerald); }
 .chat ol { list-style: none; margin: 0; padding: 1rem .8rem 1.2rem; background: var(--sand-soft); display: flex; flex-direction: column; gap: .5rem; min-height: 22.5rem; }
 .chat li { margin: 0; max-width: 84%; padding: .6rem .85rem; border-radius: 1rem; font-size: .95rem; line-height: 1.4; color: var(--navy); overflow-wrap: break-word; }
-.chat .them { align-self: start; background: #fff; border-bottom-left-radius: .3rem; }
-.chat .you { align-self: end; background: #cfeadf; border-bottom-right-radius: .3rem; }
-.chat .time { align-self: center; padding: .3rem 0 0; font-size: .8rem; font-weight: 600; color: var(--slate); }
+.chat li.them { align-self: start; background: #fff; border-bottom-left-radius: .3rem; }
+.chat li.you { align-self: end; background: #cfeadf; border-bottom-right-radius: .3rem; }
+.chat li.time { align-self: center; padding: .3rem 0 0; font-size: .8rem; font-weight: 600; color: var(--slate); }
 .chat .n6 { box-shadow: inset 0 0 0 2px var(--gold); }
 .chat figcaption { text-align: center; font-size: .88rem; margin-top: .9rem; }
 .chat:not(.still) li { animation: chat-in .5s both; }
@@ -517,9 +517,7 @@ section.card .field input, section.card .field select { width: 100%; }
 .wire .on .tie { stroke: var(--emerald); }
 .wire .metal { fill: #eef2f3; }
 .wire .on .metal { fill: #c9d3d8; }
-/* The check for every other business: dots on the wire, and a chat bubble for each person */
-.wire .dot { fill: #eef2f3; stroke: #b9cbc5; stroke-width: 2.6; }
-.wire .on .dot { fill: var(--emerald); stroke: var(--emerald); }
+/* The check for every other business has a chat bubble for each person */
 .tooth path.bubble-tick { fill: none; stroke: var(--emerald); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .steps-nav { justify-content: space-between; }
 .typed select { max-width: 11rem; }
@@ -596,3 +594,47 @@ section.card .field input, section.card .field select { width: 100%; }
 @media (min-width: 48rem) { .check-form { padding: 2rem 2.2rem; } .next-box { padding: 2.1rem 2.3rem; } .chat { max-width: 23rem; } }
 @media (min-width: 60rem) { .hero.check-hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 3.5rem; } }
 @media (prefers-reduced-motion: reduce) { .tooth.lost, .chat li { animation: none; } }
+
+/* ---------- Every tool that isn't for dental practices: the normal Scale with Olaiya look, navy and gold on ivory ---------- */
+.progress.seven { grid-template-columns: repeat(7, 1fr); max-width: 21rem; margin-bottom: 1.3rem; }
+[data-look=general] { --ivory: #faf8f3; --sand: #e3dfd4; --sand-soft: #f3f0e8; --panel: #faf8f3; --track: #ddd8ca; }
+@media screen {
+  [data-look=general] body { background: var(--ivory); }
+  [data-look=general] .site { background: var(--navy); border-color: #22344e; }
+  [data-look=general] :is(.site, .site-foot) .logo .ink { fill: #faf8f3; }
+  [data-look=general] :is(.site, .site-foot) .logo .accent { fill: var(--gold); }
+  [data-look=general] .band { background: radial-gradient(44rem 32rem at 84% 24%, rgb(14 124 102 / .42), transparent 70%), radial-gradient(32rem 22rem at 100% 100%, rgb(201 162 39 / .14), transparent 70%), var(--navy); color: #c6cfda; border: 0; }
+  [data-look=general] .band :is(h1, .wrap > h2, .wrap > h3, .hero > div > h2), [data-look=general] .band > .wrap > :is(h2, h3) { color: #faf8f3; }
+  [data-look=general] .band h1 em { color: #dcb63a; }
+  [data-look=general] .band .eyebrow { color: #dcb63a; }
+  [data-look=general] .band .primary { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+  [data-look=general] .band .primary:hover { background: #d9b544; border-color: #d9b544; }
+  [data-look=general] .band .secondary { background: transparent; color: #faf8f3; border-color: #faf8f3; }
+  [data-look=general] .band .secondary:hover { background: var(--navy-soft); }
+  [data-look=general] .band .link { color: #faf8f3; }
+  [data-look=general] .band :is(.today, .next-box, .scene, .route, .card) :is(.primary, .link) { color: var(--navy); }
+  [data-look=general] .band :is(button, a, summary):focus-visible { outline-color: var(--gold); }
+  [data-look=general] .band details { border-color: #33465f; }
+  [data-look=general] .band summary, [data-look=general] .invite details a { color: #faf8f3; }
+  [data-look=general] .band .scene { border-color: #33465f; }
+  [data-look=general] .band .address-form label { color: #faf8f3; }
+  [data-look=general] .band .error { color: #ffc9b8; }
+  [data-look=general] .band .looking { background: #33465f; }
+  [data-look=general] .band .looking span { background: var(--gold); }
+  [data-look=general] .band .score-value { color: #faf8f3; }
+  [data-look=general] .band .score-value.words { border-color: #33465f; }
+  [data-look=general] .band .ring circle:first-of-type { stroke: #33465f; }
+  [data-look=general] .band .next { color: #faf8f3; border-color: #33465f; }
+  [data-look=general] .band .progress span { background: #33465f; }
+  [data-look=general] .band .progress .done { background: var(--gold); }
+  [data-look=general] .big-numbers strong { color: var(--emerald-dark); }
+  [data-look=general] .for-whom { background: rgb(250 248 243 / .08); box-shadow: inset 0 0 0 1px rgb(250 248 243 / .2); color: #faf8f3; }
+  [data-look=general] .chat-phone { border-color: #33465f; }
+  [data-look=general] .band .teeth-key, [data-look=general] .band .teeth-key strong { color: #faf8f3; }
+  [data-look=general] .band .tooth.lost path, [data-look=general] .band .lost .swatch { stroke: #e0b93a; border-color: #e0b93a; }
+  [data-look=general] .band .tooth.again path { fill: #47607c; stroke: #7f95ad; }
+  [data-look=general] .band .again .swatch { background: #47607c; border-color: #7f95ad; }
+  [data-look=general] .band .year { color: #faf8f3; border-color: #33465f; }
+  [data-look=general] .site-foot { background: #0b1422; color: #b9c4d0; border-color: #22344e; }
+  [data-look=general] .site-foot em { color: #dcb63a; }
+}
