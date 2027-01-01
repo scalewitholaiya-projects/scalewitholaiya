@@ -7,12 +7,16 @@ import { Box, Pick, type Act, type Card } from '@/components/leads/shared';
 import { useDesk } from '@/components/leads/useDesk';
 import { PaperOver } from '@/components/paper/PaperOver';
 import { Chip, short } from '@/components/project/ProjectTabs';
+import { SideBar } from '@/components/side/SideBar';
+import { useSide } from '@/components/side/useSide';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Card as Panel, CardContent } from '@/components/ui/card';
 import { PLACES, downMessage, introMessage, pointsFor, reviewMessage, storyMessage } from '@/content/results';
+import type { Pathway } from '@/content/pathways';
 import { type Review } from '@/content/reviews';
+import { unsorted } from '@/lib/leads/pathway';
 import { dateText } from '@/lib/leads/deal';
 import { PROOF_STATES, YEAR_STATES, askWords, boughtList, boughtText, boxesOf, firstOf, proofMissing, proofState, resultLooks, reviewsDue, sentOf, storyBlocks, underName, unknownSender, yearBlocks, yearMissing, yearState, yearWords, yearsOf, type ProofState, type ResultTab, type Year } from '@/lib/leads/results-plan';
 import { lagosDay } from '@/lib/leads/score';
@@ -46,17 +50,18 @@ export function Desk({ leads: cards, wall, banner, tab, setTab, open, setOpen, a
   // One at a time, so a box he just left is saved before the button he pressed next.
   const line = useRef<Promise<unknown>>(Promise.resolve());
   const act: Act = useCallback((action, body) => { const mine = line.current.then(() => send(action, body)); line.current = mine.catch(() => undefined); return mine; }, [send]);
-  const leads = cards as Lead[], now = today(), looks = resultLooks(leads), years = leads.flatMap((l) => yearsOf(l, now)), proofs = leads.flatMap((lead) => (lead.proofs ?? []).map((p) => ({ lead, p }))), sent = sentOf(leads);
-  const waits = (t: ResultTab) => looks.filter((l) => l.tab === t && l.now).length, urgent = looks.filter((l) => l.now);
+  const [side] = useSide(), everyone = cards as Lead[], leads = everyone.filter((l) => l.pathway === side), now = today(), looks = resultLooks(leads), years = leads.flatMap((l) => yearsOf(l, now)), proofs = leads.flatMap((lead) => (lead.proofs ?? []).map((p) => ({ lead, p }))), sent = sentOf(leads);
+  const waits = (t: ResultTab) => looks.filter((l) => l.tab === t && l.now).length, urgent = looks.filter((l) => l.now), waitsOn = (p: Pathway) => resultLooks(everyone.filter((l) => l.pathway === p)).filter((l) => l.now).length;
   const warn = banner && <p className="mb-6 rounded-lg border border-amber-500/60 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">{banner}</p>;
-  const lead = open && leads.find((l) => l.id === open.id), proof = lead?.proofs?.find((p) => p.id === open?.proof), year = years.find((y) => y.lead.id === open?.id && y.project.sale.sale === open?.sale);
+  const lead = open && everyone.find((l) => l.id === open.id), proof = lead?.proofs?.find((p) => p.id === open?.proof), year = everyone.flatMap((l) => yearsOf(l, now)).find((y) => y.lead.id === open?.id && y.project.sale.sale === open?.sale);
   const back = <div className="mb-4"><Button size="sm" variant="ghost" onClick={() => setOpen(null)}><ArrowLeft className="mr-1 h-4 w-4" />{TABS[tab]}</Button></div>;
   if (lead && proof) return <>{warn}{back}<ProofView key={proof.id} lead={lead} card={cards.find((l) => l.id === lead.id)!} p={proof} wall={wall} act={act} onGone={() => setOpen(null)} /></>;
   if (year) return <>{warn}{back}<YearView key={`${open!.id}${open!.sale}`} y={year} card={cards.find((l) => l.id === open!.id)!} act={act} /></>;
   return (
     <div>
       {warn}
-      <div className="mb-6"><h1 className="text-3xl font-bold">After the work</h1><p className="mt-1 text-muted-foreground">{urgent.length ? `${urgent.length} ${urgent.length === 1 ? 'thing waits' : 'things wait'} for you today.` : 'Nothing waits for you today.'}</p></div>
+      <SideBar waits={{ dental: waitsOn('dental'), general: waitsOn('general') }} loose={unsorted(everyone.filter((l) => boughtList(l).length || l.proofs?.length || l.sentBy)).length} what="client" />
+      <div className="mb-6"><h1 className="text-3xl font-bold">After the work</h1><p className="mt-1 text-muted-foreground">{urgent.length ? `${urgent.length} ${urgent.length === 1 ? 'thing waits' : 'things wait'} for you today.` : 'Nothing waits for you today on this side.'}</p></div>
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3"><Figure name="Years to review" value={years.filter((y) => ['due', 'soon'].includes(yearState(y, now))).length} note="Due now, or up within two weeks" /><Figure name="Written yeses" value={proofs.filter(({ p }) => proofState(p) === 'yes').length} note="Reviews and stories you may show" /><Figure name="Sent by someone" value={sent.length} note={sent.some((s) => s.bought) ? `${sent.filter((s) => s.bought).length} of them bought something` : 'None of them has bought yet'} /></div>
       {urgent.length > 0 && <div className="mb-8 rounded-2xl border border-[#C9A227]/70 bg-card p-5"><h2 className="text-lg font-semibold">Waits for you</h2><ul className="mt-3 divide-y">{urgent.map((l) => <li key={l.id + l.text}><button className="group flex w-full items-start justify-between gap-4 py-2.5 text-left text-sm leading-relaxed" onClick={() => setTab(l.tab)}><span className="flex min-w-0 flex-1 gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A227]" aria-hidden /><span className="flex-1"><span className="font-medium">{l.name}.</span> {l.text}</span></span><ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden /></button></li>)}</ul></div>}
       <div role="group" aria-label="Choose a view" className="mb-6 flex flex-wrap gap-2">{(Object.keys(TABS) as ResultTab[]).map((t) => <Button key={t} size="sm" variant={tab === t ? 'default' : 'outline'} aria-pressed={tab === t} onClick={() => setTab(t)}>{TABS[t]}{waits(t) > 0 ? ` (${waits(t)})` : ''}</Button>)}</div>

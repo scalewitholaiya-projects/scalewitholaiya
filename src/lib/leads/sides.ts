@@ -6,7 +6,8 @@ import { pathOf } from './pathway.ts';
 import { lagosDay } from './score.ts';
 import type { Lead, Money, OneSale } from './types.ts';
 
-export interface Side { /** None: nobody has said which one it is. */ path?: Pathway; name: string; leads: number; hot: number; calls: number; audits: number; free: number; won: number; received: { usd: number; ngn: number } }
+export interface Side { /** None: nobody has said which one it is. */ path?: Pathway; name: string; leads: number; hot: number; calls: number; audits: number; free: number; won: number; received: { usd: number; ngn: number };
+  /** What repeats each month now, and the new businesses he contacted in these days. */ every?: { usd: number; ngn: number }; met?: number; answered?: number }
 const cents = (n: number) => Math.round(n * 100) / 100;
 /** The pathway of a payment: its own sale's, so one client can never count twice. */
 export const pathOfSale = (lead: Lead, sale: number): Pathway | undefined => pathOf(lead, lead.deal && (lead.deal.sale === sale ? lead.deal : lead.deal.past.find((s) => s.sale === sale)));
@@ -27,4 +28,9 @@ export function sidesOf(leads: Lead[], inside: (day: string) => boolean): Side[]
     };
   });
 }
-export const emptySide = (s: Side) => !(s.leads || s.calls || s.won || s.free || s.received.usd || s.received.ngn);
+export const emptySide = (s: Side) => !(s.leads || s.calls || s.won || s.free || s.received.usd || s.received.ngn || s.every?.usd || s.every?.ngn || s.met);
+/** Both sides, and whatever isn't sorted yet, as one line. */
+export function together(sides: Side[]): Side {
+  const add = (f: (s: Side) => number | undefined) => cents(sides.reduce((n, s) => n + (f(s) ?? 0), 0)), sum = (f: (s: Side) => { usd: number; ngn: number } | undefined) => ({ usd: add((s) => f(s)?.usd), ngn: add((s) => f(s)?.ngn) });
+  return { name: 'Together', leads: add((s) => s.leads), hot: add((s) => s.hot), calls: add((s) => s.calls), audits: add((s) => s.audits), free: add((s) => s.free), won: add((s) => s.won), received: sum((s) => s.received), every: sum((s) => s.every), met: add((s) => s.met), answered: add((s) => s.answered) };
+}

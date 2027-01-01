@@ -1,8 +1,14 @@
 import * as emails from '../../content/lead-emails.ts';
+import { otherSide, type Pathway } from '../../content/pathways.ts';
 import { isOnHold } from '../../content/tool-state.ts';
 import { iso, whenText } from './card.ts';
 import { DAY } from './score.ts';
 import { TOOL_NAMES } from './types.ts';
+
+/** The emails only one side gets, by the start of their name. Everyone else's are shared, and the general side gets them without the lines for dentists. */
+const ONLY: Record<Pathway, RegExp> = { dental: /(^|-)(lost-patient-check|win-back-dental|dental-\d+)$/, general: /(^|-)(lost-customer-check|win-back-general|general-\d+)$/ };
+/** What someone on this side can get, exactly as they would get it. */
+export const samplesFor = (side: Pathway) => samples().filter((s) => !ONLY[otherSide(side)].test(s.key)).map((s) => (side === 'general' ? { ...s, mail: emails.forGeneral(s.mail) } : s));
 
 /** Every automatic email, filled in with a made-up person. Used for the list in the admin and for samples. */
 export function samples(): { key: string; group: string; name: string; mail: emails.Mail }[] {

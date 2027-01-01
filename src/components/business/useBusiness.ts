@@ -18,6 +18,8 @@ export function useBusiness(ask: Act, banner?: string) {
   const act: Act = useCallback(async (action, body) => {
     try {
       const got = await ask(action, body);
+      const lead: Lead | undefined = got?.lead ?? (got?.history ? got : undefined);
+      if (lead) setData((d) => d && { ...d, leads: d.leads.map((l) => (l.id === lead.id ? lead : l)) });
       if (got?.docs) setData((d) => d && { ...d, docs: { ...d.docs, ...got.docs } });
       return got ?? true;
     } catch (e) { toast({ title: e instanceof Error ? e.message : 'Something went wrong.', variant: banner ? 'default' : 'destructive' }); return undefined; }

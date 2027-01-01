@@ -7,6 +7,10 @@ import { short } from '@/components/project/ProjectTabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CLIENT_WEEK, COSTS, EVERY, LINKED, PLACES, WORK, type CostKind, type Every, type Place, type WorkKey } from '@/content/business';
+import { BOTH, SIDE_NAMES } from '@/content/pathways';
+import { SideTag } from '@/components/side/SideBar';
+import { pathOf } from '@/lib/leads/pathway';
+import { pathOfSale } from '@/lib/leads/sides';
 import { caresOf, stateOf } from '@/lib/leads/care-plan';
 import { hoursText, jobKey, mondayOf, numbersOf, renews, roomOf, type Cost, type Hour, type Records } from '@/lib/leads/business';
 import { money } from '@/lib/leads/deal';
@@ -56,6 +60,7 @@ function HoursTab_({ b, act }: { b: Business; act: Act }) {
   // The ones he used last, for one press on another day.
   const usual = [...new Map(r.hours.slice(0, 40).map((h) => [h.work ?? jobKey(h.card!, h.sale ?? 1), h])).entries()].filter(([k]) => list.some((t) => t.value === k)).slice(0, 4);
   const days = [...new Set(r.hours.map((h) => h.on))].slice(0, 14);
+  const halves = [...BOTH, undefined].map((p) => [p, of((h) => { const l = h.card && leads.find((x) => x.id === h.card); return Boolean(l) && pathOfSale(l as Lead, h.sale ?? 1) === p; })] as const).filter(([, m]) => m > 0);
   const bars: [string, number, number][] = [['Client work', of((h) => Boolean(h.card)), CLIENT_WEEK], ...(Object.keys(WORK) as WorkKey[]).map((k): [string, number, number] => [WORK[k].name, of((h) => h.work === k), WORK[k].week])];
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
@@ -75,7 +80,7 @@ function HoursTab_({ b, act }: { b: Business; act: Act }) {
         </Panel>
       </div>
       <div className="space-y-6">
-        <Panel title="This week" note={`Since ${short(monday)}, beside the week in your plan.`}><ul className="space-y-4">{bars.map(([name, m, most]) => <li key={name}><p className="flex justify-between gap-4 text-sm"><span className="font-medium">{name}</span><span className="tabular-nums text-muted-foreground">{hoursText(m)} of {most}</span></p><span aria-hidden className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-muted"><span className={cn('block h-full rounded-full', m > most * 60 ? 'bg-[#C9A227]' : 'bg-primary')} style={{ width: `${Math.min(100, (m / 60 / most) * 100)}%` }} /></span></li>)}</ul></Panel>
+        <Panel title="This week" note={`Since ${short(monday)}, beside the week in your plan.`}><ul className="space-y-4">{bars.map(([name, m, most]) => <li key={name}><p className="flex justify-between gap-4 text-sm"><span className="font-medium">{name}</span><span className="tabular-nums text-muted-foreground">{hoursText(m)} of {most}</span></p><span aria-hidden className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-muted"><span className={cn('block h-full rounded-full', m > most * 60 ? 'bg-[#C9A227]' : 'bg-primary')} style={{ width: `${Math.min(100, (m / 60 / most) * 100)}%` }} /></span></li>)}</ul>{halves.length > 0 && <p className="mt-4 border-t pt-4 text-sm text-muted-foreground">Client work, by side: {halves.map(([p, m]) => `${p ? SIDE_NAMES[p].toLowerCase() : 'not sorted yet'} ${hoursText(m)}`).join(', ')}.</p>}</Panel>
         <Panel title="What you wrote down">{days.length ? <ul className="divide-y border-t">{days.map((d) => { const mine = r.hours.filter((h) => h.on === d); return (
           <li key={d} className="py-4"><p className="flex justify-between gap-4 text-sm font-semibold"><span>{short(d)}</span><span className="tabular-nums">{hoursText(mine.reduce((n, h) => n + h.min, 0))}</span></p><ul className="mt-2 space-y-1.5">{mine.map((h) => <li key={h.id} className="flex items-start justify-between gap-3 text-sm"><span className="min-w-0"><span className="font-medium">{nameOfHour(h, leads)}</span>{h.what && <span className="text-muted-foreground">. {h.what}</span>}</span><span className="flex shrink-0 whitespace-nowrap items-center gap-2 tabular-nums text-muted-foreground">{hoursText(h.min)}<button type="button" className="rounded p-1 hover:bg-muted hover:text-foreground" aria-label={`Delete ${hoursText(h.min)} for ${nameOfHour(h, leads)}`} onClick={() => void act('hourDrop', { id: h.id, on: h.on })}><Trash2 className="h-4 w-4" /></button></span></li>)}</ul></li>); })}</ul> : <Empty>Nothing yet. Start with today. Hours you don’t write down can’t be found again.</Empty>}</Panel>
       </div>
@@ -86,20 +91,20 @@ function HoursTab_({ b, act }: { b: Business; act: Act }) {
 function JobRow({ j, act, today }: { j: ReturnType<typeof roomOf>['jobs'][number]; act: Act; today: string }) {
   const [open, setOpen] = useState(false), [hours, setHours] = useState(String(j.guess || '')), over = j.guess > 0 && j.spent > j.guess, body = { card: j.lead.id, sale: j.sale.sale };
   return (
-    <li className="py-4"><div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3"><div className="min-w-0 flex-1 basis-56"><p className="font-medium">{nameOf(j.lead)}</p><p className="text-sm text-muted-foreground">{j.name}</p><p className={cn('mt-1 text-sm tabular-nums', over ? 'font-medium text-destructive' : 'text-muted-foreground')}>{hoursText(j.spent * 60)} of about {j.guess || '?'} hours{over ? '. It’s taking longer than you thought' : ''}</p></div>
+    <li className="py-4"><div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3"><div className="min-w-0 flex-1 basis-56"><p className="flex flex-wrap items-center gap-2 font-medium">{nameOf(j.lead)}<SideTag side={pathOf(j.lead, j.sale)} /></p><p className="text-sm text-muted-foreground">{j.name}</p><p className={cn('mt-1 text-sm tabular-nums', over ? 'font-medium text-destructive' : 'text-muted-foreground')}>{hoursText(j.spent * 60)} of about {j.guess || '?'} hours{over ? '. It’s taking longer than you thought' : ''}</p></div>
       <div className="flex flex-wrap gap-2"><Button size="sm" variant="ghost" onClick={() => setOpen(!open)}>Change the guess</Button>{j.build ? <Button size="sm" variant="outline" asChild><a href="/admin-olaiya/projects">Open the project</a></Button> : <Button size="sm" variant="outline" onClick={() => void act('jobSet', { ...body, done: today })}><Check className="mr-1.5 h-4 w-4" aria-hidden />It’s finished</Button>}</div></div>
       {open && <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={async (e) => { e.preventDefault(); if (await act('jobSet', { ...body, hours })) setOpen(false); }}><label className="text-sm font-medium">Hours it should take<Input className="mt-1 w-32 font-normal" inputMode="decimal" value={hours} onChange={(e) => setHours(e.target.value)} /></label><Button type="submit" size="sm" variant="outline">Save</Button></form>}
     </li>
   );
 }
 
-const EMPTY = (today: string) => ({ what: '', amount: '', cur: 'USD' as Money, kind: 'tools' as CostKind, every: 'month' as Every, from: today, place: '' as Place | '', limit: '' });
+const EMPTY = (today: string) => ({ what: '', amount: '', cur: 'USD' as Money, kind: 'tools' as CostKind, every: 'month' as Every, from: today, place: '' as Place | '', side: '', limit: '' });
 function CostsTab({ b, act }: { b: Business; act: Act }) {
   const { records: r } = b, today = lagosDay(Date.now()), month = today.slice(0, 7), [f, setF] = useState(() => EMPTY(today)), [busy, setBusy] = useState(false), n = useMemo(() => numbersOf(b.leads, r, { rate: b.rate?.value }), [b, r]);
   const set = (x: Partial<typeof f>) => setF({ ...f, ...x }), back = f.kind === 'back';
   const live = r.costs.filter((c) => c.every !== 'once' && (!c.until || c.until >= today)).sort((x, y) => (renews(x, today) ?? '9').localeCompare(renews(y, today) ?? '9')), stopped = r.costs.filter((c) => c.every !== 'once' && c.until && c.until < today), once = r.costs.filter((c) => c.every === 'once').sort((x, y) => y.from.localeCompare(x.from));
   const drop = (c: Cost) => <button type="button" className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={`Delete ${c.what}`} onClick={() => { if (window.confirm(`Delete ${c.what} from every month? If you only stopped paying for it, press Stop it instead.`)) void act('costDrop', { id: c.id }); }}><Trash2 className="h-4 w-4" /></button>;
-  const row = (c: Cost, extra: ReactNode, says: string) => <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3.5"><div className="min-w-0 flex-1 basis-48"><p className="font-medium">{c.what}</p><p className="text-sm text-muted-foreground">{COSTS[c.kind]}{c.place ? `, ${PLACES[c.place]}` : ''}. {says}{c.limit ? `. Limit ${money(c.limit, c.cur)} a month` : ''}</p></div><div className="flex items-center gap-3 whitespace-nowrap"><span className="font-semibold tabular-nums">{money(c.amount, c.cur)}{c.every === 'once' ? '' : c.every === 'month' ? ' a month' : ' a year'}</span>{extra}{drop(c)}</div></li>;
+  const row = (c: Cost, extra: ReactNode, says: string) => <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3.5"><div className="min-w-0 flex-1 basis-48"><p className="font-medium">{c.what}</p><p className="text-sm text-muted-foreground">{COSTS[c.kind]}{c.place ? `, ${PLACES[c.place]}` : ''}{c.side ? `, for ${SIDE_NAMES[c.side].toLowerCase()}` : ''}. {says}{c.limit ? `. Limit ${money(c.limit, c.cur)} a month` : ''}</p></div><div className="flex items-center gap-3 whitespace-nowrap"><span className="font-semibold tabular-nums">{money(c.amount, c.cur)}{c.every === 'once' ? '' : c.every === 'month' ? ' a month' : ' a year'}</span>{extra}{drop(c)}</div></li>;
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <Panel title="Add a cost" note="Never type a card number, a password or an account number here.">
@@ -111,6 +116,7 @@ function CostsTab({ b, act }: { b: Business; act: Act }) {
             <Pick label="How often" value={f.every} onChange={(v) => set({ every: v as Every })} options={(Object.entries(EVERY) as [string, string][]).filter(([k]) => !back || k === 'once')} />
             <label className="text-sm font-medium">{f.every === 'once' ? 'Day' : 'Day it’s taken'}<Input type="date" className="mt-1 font-normal" value={f.from} onChange={(e) => set({ from: e.target.value })} /></label>
             {f.kind === 'winning' && <Pick label="Where it ran, for an advert" value={f.place} onChange={(v) => set({ place: v as Place })} options={[['', 'Nowhere, or many places'], ...LINKED.map((p): [string, string] => [p, PLACES[p]])]} />}
+            {f.kind === 'winning' && <Pick label="Which side is it for?" value={f.side} onChange={(side) => set({ side })} options={[['', 'Both of them'], ...BOTH.map((p): [string, string] => [p, SIDE_NAMES[p]])]} />}
             {f.kind === 'ai' && <label className="text-sm font-medium">The most it may cost a month<Input className="mt-1 font-normal" inputMode="decimal" value={f.limit} onChange={(e) => set({ limit: e.target.value })} placeholder="10" /></label>}
           </div>
           <Button type="submit" className="mt-5" disabled={busy || !f.what.trim() || !f.amount}>Save</Button>

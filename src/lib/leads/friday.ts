@@ -3,6 +3,7 @@ import { POTS } from '../../content/ways.ts';
 import { numbersOf, potsOf, type Records, type Sum } from './business.ts';
 import { SITE } from './config.ts';
 import { prospectSums } from './prospects.ts';
+import { BOTH, SHORT_NAMES } from '../../content/pathways.ts';
 import { emptySide, isSale, sidesOf, type Side } from './sides.ts';
 import { add, nextMonth, weekdayOf } from './days.ts';
 import { counts, money } from './deal.ts';
@@ -29,14 +30,14 @@ export function lastSeven(leads: Lead[], now = Date.now()): { leads: number; hot
 }
 
 /** One line for each pathway, so the two never hide each other. */
-export const sideLines = (sides: Side[]) => sides.filter((s) => s.path || !emptySide(s)).map((s) => `${s.name}: ${[count(s.leads, 'lead'), count(s.calls, 'call'), count(s.audits, 'paid audit'), ...(s.free ? [count(s.free, 'free audit')] : []), count(s.won, 'sale')].join(', ')}, ${both(s.received)}`);
+export const sideLines = (sides: Side[]) => sides.filter((s) => s.path || !emptySide(s)).map((s) => `${s.name}: ${[count(s.leads, 'lead'), count(s.calls, 'call'), count(s.audits, 'paid audit'), ...(s.free ? [count(s.free, 'free audit')] : []), count(s.won, 'sale')].join(', ')}, ${both(s.received)}${s.every?.usd || s.every?.ngn ? `, and ${both(s.every)} every month` : ''}`);
 
 export interface Friday { subject: string; lines: string[] }
 export function fridayNote(leads: Lead[], r: Records, now = Date.now(), rate?: number): Friday {
   const today = lagosDay(now), first = Number(today.slice(8)) <= 7, here = today.slice(0, 7), month = first ? nextMonth(here, -1) : here, n = numbersOf(leads, r, { month, now, rate }), week = lastSeven(leads, now), top = n.places.find((p) => p.place && p.leads), met = prospectSums(r.prospects, add(today, -7), today);
   const lines = [
     '**The last seven days**', `Received: ${both(week.received)}`, `New leads: ${week.leads}${week.leads ? `, and ${week.hot} hot` : ''}`, `Calls and sales: ${count(week.calls, 'call')} and ${count(week.won, 'sale')}`, ...sideLines(week.sides),
-    ...(r.prospects.list.length || met.met || met.answered ? [`New businesses: you contacted ${met.met}, and ${met.answered} answered`] : []), '',
+    ...(r.prospects.list.length || met.met || met.answered ? [`New businesses: you contacted ${met.met}, and ${met.answered} answered`, ...BOTH.map((p) => { const x = prospectSums(r.prospects, add(today, -7), today, p); return `${SHORT_NAMES[p]}: ${x.met} contacted, ${x.answered} answered`; })] : []), '',
     `**${nameOfMonth(month)}${first ? ', the whole month' : ' so far'}**`, `Received: ${both(n.received)}`, `Kept, after costs: ${both(n.kept)}`, `Comes in every month: ${both(n.repeats)}`, `New leads: ${n.leads.count}${top ? `, and most came from ${top.name}` : ''}`, `Calls and sales: ${count(n.calls, 'call')} and ${count(n.won, 'sale')}`, ...sideLines(n.sides),
     `Client work booked: ${Math.round(n.room.booked)} of ${n.room.of} hours. First free start: ${longDay(n.room.free)}`, '',
   ];
