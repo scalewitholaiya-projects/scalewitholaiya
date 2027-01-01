@@ -83,8 +83,10 @@ export const SERVICES_WORDS = {
   general: forGeneral({ packages, paying, carePlans, startSmall: startSmall.map((x) => (x.link?.href === '/websites' ? { ...x, link: { ...x.link, href: '/services/websites' } } : x)), comparison, faqs: pricingFaqs }),
 };
 const { offers, compareSites, clientPrices, discountRule, websites, quietLosses, steps, websiteFaqs } = dentalSites;
+/** Our own website, with the pictures of a page made for any business, so nobody meets a picture of braces here. */
+const OUR_SITE = websites.map((site) => (site.computer.includes('website-olaiya-') ? { ...site, address: 'https://www.scalewitholaiya.com/start', computer: '/images/website-olaiya-any-computer.jpg', phone: '/images/website-olaiya-any-phone.jpg' } : site));
 /** What the Websites page shows, for each side. */
 export const WEBSITES_WORDS = {
   dental: { offers, compareSites, clientPrices, discountRule, websites, quietLosses, steps, faqs: websiteFaqs },
-  general: forGeneral({ offers, compareSites, clientPrices, discountRule, websites, quietLosses, steps, faqs: websiteFaqs }),
+  general: forGeneral({ offers, compareSites, clientPrices, discountRule, websites: OUR_SITE, quietLosses, steps, faqs: websiteFaqs }),
 };

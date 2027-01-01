@@ -24,6 +24,7 @@ const strings = (v: unknown): string[] => (typeof v === 'string' ? [v] : v && ty
 describe('the Services and Websites pages of each side', () => {
   const general = [SERVICES_WORDS.general, WEBSITES_WORDS.general], dental = [SERVICES_WORDS.dental, WEBSITES_WORDS.dental];
   test('no dental word is left on the general ones, and the dental ones keep theirs', () => { for (const line of strings(general)) assert.doesNotMatch(line, DENTAL, line); assert.match(strings(dental).join(' '), /braces/); });
+  test('our own website is shown there without a picture of braces', () => { const [site] = WEBSITES_WORDS.general.websites; assert.match(site.computer, /-any-/); assert.match(site.phone, /-any-/); for (const f of [site.computer, site.phone]) assert.ok(existsSync(new URL(`../../public${f}`, import.meta.url))); });
   test('the same prices, limits and numbers on both', () => { const n = (v: unknown) => strings(v).map((x) => (x.match(/\$?[\d,.]*\d%?/g) ?? []).join(' ')); assert.deepEqual(n(general), n(dental)); });
   test('every line written for other businesses still stands in for a dental line', () => { const all = new Set(strings(dental)); for (const line of Object.keys(OWN)) assert.ok(all.has(line), line); });
 });
