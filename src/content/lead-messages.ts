@@ -90,8 +90,8 @@ export const openers = (k: Known): Message[] => {
   const hi = k.first ? `Hi ${k.first},` : 'Hi,', hello = `Hello ${k.first || '[name]'}`, dental = k.path === 'dental';
   const help = dental ? 'I help dental practices answer every enquiry about braces, aligners and implants, and follow up until the person books or says no.' : 'I help business owners reply faster and follow up with customers.';
   const ask = dental ? 'What happens in your practice when someone asks about braces at nine at night?' : 'What happens in your business when someone new asks about a price?';
-  // A general owner gets the calculator, because the Lost Patient Check is only for practices.
-  const tool = k.path === 'general' ? 'Follow-Up Calculator' : '2-Minute Lost Patient Check', shows = k.path === 'general' ? 'what better follow-up could be worth to you' : 'what last month may have cost you';
+  // Each pathway has its own check. Someone who isn't on one yet gets the one that fits any business.
+  const tool = dental ? '2-Minute Lost Patient Check' : '2-Minute Lost Customer Check', shows = 'what last month may have cost you';
   return [
     { name: 'Your first question', subject: dental ? 'A question about your practice' : 'A question about your business',
       email: `${hi}\n\nIt was good to talk with you [when or where].\n\n${help} ${ask}\n\nIsmail`,
@@ -124,7 +124,7 @@ export const personal = (k: Known): Message[] => {
 };
 
 /** The same answers, for an owner who doesn't run a dental practice. */
-export const doubtsFor = (path?: Pathway) => (path !== 'general' ? DOUBTS : DOUBTS.map((d) => ({ ...d, answer: d.answer.replace(LINKS['lost-patient-check'], LINKS.calculator) })));
+export const doubtsFor = (path?: Pathway) => (path === 'dental' ? DOUBTS : DOUBTS.map((d) => ({ ...d, answer: d.answer.replace(LINKS['lost-patient-check'], LINKS['lost-customer-check']) })));
 /** Short, honest answers to the five doubts people have most. Module 5 turns these into full scripts. */
 export const DOUBTS: { doubt: string; answer: string }[] = [
   { doubt: 'It’s expensive', answer: `I understand. Is it more than you planned to spend, or are you not sure it’s worth it?\n\nIf it’s the budget, we can start smaller, with one part of the problem. If you’re not sure it’s worth it, put your own numbers in here and see what comes out: ${LINKS['lost-patient-check']}\n\nIf the numbers don’t work for you, I’ll tell you not to buy it.` },

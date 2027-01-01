@@ -116,7 +116,7 @@ export async function paperPdf(paper: Paper, pen = false): Promise<Buffer> {
     draw({ t: 'h1', text: 'How to sign on paper' });
     draw({ t: 'p', text: `This page isn’t part of the ${paper.kind}. It only helps you sign it.` });
     draw({ t: 'ol', items: ['Read it all first. If something isn’t clear or isn’t right, ask before you sign.', ...(paper.kind === 'agreement' ? ['Tick the boxes you choose. An empty box means no.', `Sign and write the date under Signatures, on the side for ${paper.to.legal}.`] : ['Sign, and write your name and the date under “Your yes, on paper”.']), 'Please don’t cross out or add any words by hand. If something should change, we’ll send you a new one.',
-      'Send every page back. You can add a scan or photos on your private page, reply to our email with them, or give us the paper itself.', `We check it and record it, and you get ${paper.kind === 'agreement' ? 'a copy for your files and then your first invoice' : 'your invoice by email'}.`] });
+      'Send every page back. You can add a scan or photos on your private page, reply to our email with them, or give us the paper itself.', `We check it and record it, and you get ${paper.kind === 'agreement' ? `a copy for your files${paper.free ? '' : ' and then your first invoice'}` : 'your invoice by email'}.`] });
     draw({ t: 'p', text: `**Who signs:** ${paper.to.name}${paper.to.role ? `, ${paper.to.role}` : ''}. If someone else should sign, tell us first.` });
     draw({ t: 'p', text: `**Which words these are:** ${paper.no}, with the fingerprint (SHA-256) ${paper.hash}. The page online has the same one.` });
   }

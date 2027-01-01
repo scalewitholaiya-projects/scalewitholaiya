@@ -2,18 +2,19 @@
 
 import { useState } from 'react';
 import { ArrowRight, Check, CircleDashed, Loader2 } from 'lucide-react';
-import type { Act, Card as LeadData, Loaded } from '@/components/leads/shared';
+import { Box, type Act, type Card as LeadData, type Loaded } from '@/components/leads/shared';
 import { useDesk } from '@/components/leads/useDesk';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { dateText, priceText, saleName } from '@/lib/leads/deal';
-import { NAMES, paperRows, refsOf, type PaperRow } from '@/lib/leads/papers';
+import { freeGiven, nameOf, paperRows, refsOf, type PaperRow } from '@/lib/leads/papers';
 import { lagosDay } from '@/lib/leads/score';
 import type { Lead } from '@/lib/leads/types';
+import { Agreements } from './Agreements';
 import { PaperChip, PapersPanel } from './PapersPanel';
 
-const TABS = { open: 'Waiting for them', make: 'To send', signed: 'Agreed and signed', all: 'Every number', settings: 'Settings' } as const;
+const TABS = { open: 'Waiting for them', make: 'To send', signed: 'Agreed and signed', all: 'Every number', agreements: 'Agreements', settings: 'Settings' } as const;
 const Figure = ({ name, n, note }: { name: string; n: number; note: string }) => <div className="rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">{name}</p><p className="mt-2 font-display text-4xl font-semibold leading-tight lining-nums">{n}</p><p className="mt-2 text-xs text-muted-foreground">{note}</p></div>;
 
 /** Every proposal, quotation and agreement in one place. "ask" talks to the website, or to the practice copy. */
@@ -28,7 +29,7 @@ export function PapersDesk({ ask, banner }: { ask: Act; banner?: string }) {
   const waiting = rows.filter((r) => r.state === 'open' || r.state === 'late'), signed = rows.filter((r) => r.state === 'signed' || (r.state === 'agreed' && r.ref.kind === 'quotation'));
   // A sale that is priced, where nothing has gone yet.
   const make = leads.filter((l) => l.deal?.service && !['won', 'lost', 'notfit', 'stop', 'agreed', 'later'].includes(l.stage) && !l.deal.sentAt && !refsOf(l.deal).some((r) => !r.stopped));
-  const list: PaperRow[] = { open: waiting, make: [], signed, all: rows, settings: [] }[tab];
+  const list: PaperRow[] = { open: waiting, make: [], signed, all: rows, agreements: [], settings: [] }[tab];
   const card = data.leads.find((l) => l.id === open) as LeadData | undefined;
   const says = (r: PaperRow) => (r.ref.signed ? `Signed ${dateText(r.ref.signed.pen ?? lagosDay(r.ref.signed.at))}${r.ref.signed.pen ? ', on paper' : ''}` : r.ref.yes ? `Said yes ${dateText(lagosDay(r.ref.yes.at))}` : (r.state === 'open' || r.state === 'late') && r.ref.pen?.sent ? `It came on ${dateText(lagosDay(r.ref.pen.sent))}` : r.state === 'open' || r.state === 'late' ? `${r.ref.opened ? 'Opened' : 'Not opened yet'}. Until ${dateText(r.ref.until!)}` : r.state === 'replaced' ? `By ${r.ref.replacedBy}` : `Made ${dateText(r.ref.date)}`);
   const button = 'group grid w-full gap-x-4 gap-y-1.5 px-4 py-4 text-left hover:bg-muted/60 sm:px-6 md:grid-cols-[9rem_1.5fr_1.4fr_8rem_1.25rem] md:items-center';
@@ -42,14 +43,14 @@ export function PapersDesk({ ask, banner }: { ask: Act; banner?: string }) {
       <div className="mb-8 grid gap-4 sm:grid-cols-3"><Figure name="Waiting for a yes" n={waiting.filter((r) => r.ref.kind !== 'agreement').length} note="Proposals and quotations" /><Figure name="Waiting for a signature" n={waiting.filter((r) => r.ref.kind === 'agreement').length} note="You’ve signed these already" /><Figure name="Agreed this month" n={signed.filter((r) => lagosDay(r.ref.signed?.at ?? r.ref.yes!.at).startsWith(month)).length} note="Signed, or a quotation accepted" /></div>
       <div role="group" aria-label="Choose a view" className="mb-6 flex flex-wrap gap-2">{(Object.keys(TABS) as (keyof typeof TABS)[]).map((t) => <Button key={t} size="sm" variant={tab === t ? 'default' : 'outline'} aria-pressed={tab === t} onClick={() => setTab(t)}>{TABS[t]}{t === 'make' && make.length > 0 ? ` (${make.length})` : ''}</Button>)}</div>
 
-      {tab === 'settings' ? <PaperSettings data={data} act={act} practice={Boolean(banner)} /> : <Card><CardContent className="p-0">
+      {tab === 'agreements' ? <Agreements /> : tab === 'settings' ? <PaperSettings data={data} act={act} practice={Boolean(banner)} /> : <Card><CardContent className="p-0">
         {tab === 'make' ? (make.length ? <ul className="divide-y">{make.map((l) => <li key={l.id}><button onClick={() => setOpen(l.id)} className={button}>
           <span className="text-sm font-medium text-muted-foreground">To send</span><span className="min-w-0"><span className="block truncate font-medium">{l.business.name || l.name}</span><span className="block truncate text-sm text-muted-foreground">{l.name}</span></span><span className="text-sm text-muted-foreground">{saleName(l.deal)}</span><span className="font-semibold tabular-nums md:text-right">{priceText(l.deal!) ?? 'No price yet'}</span><ArrowRight className="hidden h-4 w-4 text-muted-foreground md:block" aria-hidden /></button></li>)}</ul>
           : <p className="px-6 py-16 text-center text-muted-foreground">Nobody is waiting for a proposal. Choose a service on a client’s card under Leads, and they show here.</p>)
           : !list.length ? <p className="px-6 py-16 text-center text-muted-foreground">{{ open: 'Nothing is waiting for an answer.', signed: 'Nothing signed yet.', all: 'No paper has gone yet.', make: '', settings: '' }[tab]}</p>
             : <ul className="divide-y">{list.map((r) => <li key={r.ref.id}><button onClick={() => setOpen(r.lead.id)} className={button}>
               <span className="text-sm font-medium tabular-nums text-muted-foreground">{r.ref.no}</span>
-              <span className="min-w-0"><span className="block truncate font-medium">{r.lead.business.name || r.lead.name}</span><span className="block truncate text-sm text-muted-foreground">{NAMES[r.ref.kind]}, {saleName(r.sale)}</span></span>
+              <span className="min-w-0"><span className="block truncate font-medium">{r.lead.business.name || r.lead.name}</span><span className="block truncate text-sm text-muted-foreground">{nameOf(r.lead, r.ref)}, {saleName(r.sale)}</span></span>
               <span className="flex flex-wrap items-center gap-2 text-sm md:block"><PaperChip state={r.state} pen={r.ref.pen} /><span className="mt-1 block text-muted-foreground">{says(r)}</span></span>
               <span className="font-semibold tabular-nums md:text-right">{priceText(r.sale)}</span>
               <ArrowRight className="hidden h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 md:block" aria-hidden />
@@ -57,7 +58,7 @@ export function PapersDesk({ ask, banner }: { ask: Act; banner?: string }) {
       </CardContent></Card>}
 
       {card && <Sheet open onOpenChange={(o) => { if (!o) setOpen(null); }}><SheetContent className="w-full overflow-y-auto outline-none sm:max-w-2xl" onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}>
-        <SheetHeader className="mb-6 pr-8 text-left"><SheetTitle className="text-2xl">{card.business.name || card.name}</SheetTitle><SheetDescription>{saleName(card.deal)}{card.deal && priceText(card.deal) ? `, ${priceText(card.deal)}` : ''}. Change the service or price on their card under Leads.</SheetDescription></SheetHeader>
+        <SheetHeader className="mb-6 pr-8 text-left"><SheetTitle className="text-2xl">{card.business.name || card.name}</SheetTitle><SheetDescription>{saleName(card.deal)}{card.deal?.price ? `, ${priceText(card.deal)}` : ''}. Change the service or price on their card under Leads.</SheetDescription></SheetHeader>
         <PapersPanel card={card} act={act} billing={data.billing} on={on} />
       </SheetContent></Sheet>}
     </div>
@@ -81,8 +82,12 @@ function PaperSettings({ data, act, practice }: { data: Loaded; act: Act; practi
         <div className="flex flex-wrap gap-2">{!practice && <Button variant="outline" onClick={() => void act('paperSample')}>Email me a sample to try</Button>}{s.papers ? <Button variant="outline" onClick={() => void act('settings', { papers: false })}>Turn online papers off</Button> : <Button onClick={() => setSure(true)}>Turn online papers on</Button>}</div>
         {sure && !s.papers && <div className="w-full rounded-lg border border-amber-500/60 p-4 text-sm"><p>From now on, you can sign and send real proposals and agreements from a client’s card. Have you read how signing works, and tried the sample from start to finish?</p><div className="mt-3 flex gap-2"><Button size="sm" onClick={() => { setSure(false); void act('settings', { papers: true }); }}>Yes, turn them on</Button><Button size="sm" variant="ghost" onClick={() => setSure(false)}>Not yet</Button></div></div>}
       </CardContent></Card>
+      <Card><CardContent className="grid gap-6 pt-6 sm:grid-cols-[1fr_12rem]">
+        <div><h2 className="text-lg font-semibold">Free audits for your first dental practices</h2><p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">Each one is the same audit, for an honest review and the results as numbers. {freeGiven(data.leads as Lead[])} of {s.freeAudits} {freeGiven(data.leads as Lead[]) === 1 ? 'has' : 'have'} been offered or signed. When they’re all gone, the card stops you before you send another one. Raise the number whenever you like.</p></div>
+        <Box type="number" label="How many, in all" value={String(s.freeAudits)} save={(freeAudits) => act('settings', { freeAudits })} />
+      </CardContent></Card>
       <Card><CardContent className="pt-6"><h2 className="text-lg font-semibold">What happens, in order</h2><ol className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{WAY.map(([t, w], i) => <li key={t}><span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{i + 1}</span><p className="mt-3 font-medium">{t}</p><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{w}</p></li>)}</ol>
-        <p className="mt-6 border-t pt-4 text-sm text-muted-foreground">A session, a workshop or an audit needs no agreement, so its invoice goes as soon as they say yes to the quotation. Turning this off stops new papers and new signatures. Papers that are signed can still be opened.</p></CardContent></Card>
+        <p className="mt-6 border-t pt-4 text-sm text-muted-foreground">A session, a workshop or a paid audit needs no agreement, so its invoice goes as soon as they say yes to the quotation. A free audit has its own short agreement and no invoice. Turning this off stops new papers and new signatures. Papers that are signed can still be opened.</p></CardContent></Card>
     </div>
   );
 }

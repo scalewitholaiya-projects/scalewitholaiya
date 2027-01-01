@@ -1,8 +1,9 @@
 // The two brand kits, and the free one for clients who pay $1,000 or more at once (agreed 31 December 2026). Every person here is made up.
 import assert from 'node:assert/strict';
+import { agreement } from '../../src/content/agreements.ts';
 import { describe, test } from 'node:test';
 import { GIFT_FROM, KIT_DIFFERENCE, KIT_PRICES, bringsBranding, freeBrandingAnswer, kitCostAnswer, kitTermsAnswer, kits } from '../../src/content/brand-kits.ts';
-import { SMALL, STAGES_OF, TESTS, agreement, proposal, quotation, type Block, type Build, type Facts, type QuoteFacts } from '../../src/content/papers.ts';
+import { SMALL, STAGES_OF, TESTS, proposal, quotation, type Block, type Build, type Facts, type QuoteFacts } from '../../src/content/papers.ts';
 import { packages, pricingFaqs, startSmall } from '../../src/content/pricing.ts';
 import { SERVICES } from '../../src/content/sales.ts';
 import { freeWebsiteAnswer, sitePrice } from '../../src/content/websites.ts';

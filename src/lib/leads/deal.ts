@@ -1,7 +1,7 @@
 // Everything that happens to a sale, from the Growth Call to the first payment. No secrets and no internet here,
 // so the practice page runs exactly the same steps as the real one.
 import { STAGES_OF, type Build } from '../../content/papers.ts';
-import { EIGHT, LOST, SERVICES, auditCredit, boughtAs, canThree, checkedFirst, isBuild, isPackage, nameFor, partsOf, saleMessages, type SaleWords } from '../../content/sales.ts';
+import { EIGHT, LOST, SERVICES, auditCredit, boughtAs, canThree, checkedFirst, isBuild, isFree, isPackage, nameFor, partsOf, saleMessages, type SaleWords } from '../../content/sales.ts';
 import { GENERAL_NAMES, OLD_NAMES, PACKAGE_NAMES, mid } from '../../content/names.ts';
 import type { Pathway } from '../../content/pathways.ts';
 import { OLD_AUDIT_NAME } from '../../content/pricing.ts';
@@ -60,7 +60,7 @@ const goneName = (d?: Sold) => (wentOut(d) ? d!.called ?? OLD_NAMES[d!.service ?
 export const saleName = (d?: Sold & Pick<OneSale, 'plan'>) => (oldAudit(d) && OLD_AUDIT_NAME) || (SERVICES[d?.service ?? '']?.open && d?.plan?.job) || goneName(d) || nameFor(d?.service, d?.path) || '';
 /** Keeps today's name with a sale, the moment its papers go out or someone says yes to it. */
 const keepName = (deal: Deal) => { const s = SERVICES[deal.service ?? '']; if (s && !s.open) deal.called = nameFor(deal.service, deal.path); };
-export const priceText = (deal: Pick<Deal, 'price' | 'currency' | 'naira'>) => { const p = priceOf(deal); return p === undefined ? undefined : money(p, currencyOf(deal)); };
+export const priceText = (deal: Pick<Deal, 'price' | 'currency' | 'naira'>) => { const p = priceOf(deal); return p === undefined ? undefined : p === 0 ? 'Free' : money(p, currencyOf(deal)); };
 
 // ---------- the client price of a website ----------
 
@@ -152,7 +152,7 @@ export const paidFirst = (deal?: Deal) => Boolean(deal?.payments.some((p) => p.s
 /** A yes by itself is never a sale. It takes a signature, where one is needed, and money received. */
 export function winIfDone(lead: Lead, now = iso()): boolean {
   const deal = lead.deal;
-  if (!deal || lead.stage === 'won' || lead.stage === 'stop' || !paidFirst(deal) || (needsPaper(deal) && !deal.signedAt)) return false;
+  if (!deal || lead.stage === 'won' || lead.stage === 'stop' || (!paidFirst(deal) && !isFree(deal.service)) || (needsPaper(deal) && !deal.signedAt)) return false;
   deal.wonAt ??= now;
   move(lead, 'won', now);
   delete lead.next;
@@ -185,6 +185,7 @@ const enter = (lead: Lead, stage: Lead['stage'], now: number) => {
 };
 const endOf = (d: string) => `${d}T17:00:00.000Z`;
 
+const unpriced = (deal: Deal) => !deal.price && !isFree(deal.service);
 /** Before a price goes to anyone, it must be in their own currency. */
 const needPrice = (deal: Deal) => {
   if (!deal.path && !wentOut(deal)) throw new Refused('Say on the card first whether this is a dental practice or another business. It decides the names and the papers they get.');
@@ -231,7 +232,8 @@ export const DEAL_ACTIONS: Record<string, Step> = {
       if (b.service !== deal.service) {
         // Money and signatures belong to what they bought, so another service is another sale.
         if (deal.signedAt || deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled')) throw new Refused('This sale already has a payment or a signature. Press “Start another sale” for a different service.');
-        deal.service = b.service || undefined; deal.price = SERVICES[b.service]?.price || undefined;
+        if (isFree(b.service) && deal.path === 'general') throw new Refused('The free audits are for your first dental practices. Offer The Lost Customer Audit instead.');
+        deal.service = b.service || undefined; deal.price = isFree(b.service) ? 0 : SERVICES[b.service]?.price || undefined; if (isFree(b.service)) deal.currency = 'USD';
         delete deal.leftOut; delete deal.auditOff; delete deal.naira; delete deal.guarantee; delete deal.called; if (!canThree(deal.service)) delete deal.three;
         clientPrice(deal);
       }
@@ -243,6 +245,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
       if (isSite(deal.service)) { delete deal.leftOut; clientPrice(deal); }
     }
     if ('price' in b) {
+      if (isFree(deal.service)) throw new Refused('A free audit has no price. Choose the paid audit to charge for it.');
       const price = amount(b.price, 1e6);
       const service = SERVICES[deal.service ?? ''];
       // The rule from the plan: never lower the price without taking something out.
@@ -251,7 +254,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
       if (service && price !== undefined && price < low) deal.leftOut = text(b.why, 500); else delete deal.leftOut;
       deal.price = price === undefined ? undefined : cents(price) / 100;
     }
-    if ((b.currency === 'NGN' || b.currency === 'USD') && b.currency !== deal.currency) {
+    if ((b.currency === 'NGN' || b.currency === 'USD') && b.currency !== deal.currency && !isFree(deal.service)) {
       if (deal.agreedAt || deal.paperAt) throw new Refused('They agreed to a price already, so its currency can’t change.');
       deal.currency = b.currency; delete deal.auditOff; delete deal.naira;
     }
@@ -295,7 +298,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
     enter(lead, 'scoping', now);
   },
   proposalSent(lead, deal, b, now) {
-    if (!deal.service || !deal.price) throw new Refused('Choose the service and the price first.');
+    if (!deal.service || unpriced(deal)) throw new Refused('Choose the service and the price first.');
     needPrice(deal);
     if (b.holdsUntil) deal.holdsUntil = day(b.holdsUntil, 'how long the price holds');
     if (!deal.holdsUntil || deal.holdsUntil <= lagosDay(now)) throw new Refused('Choose a date the price really holds until.');
@@ -305,7 +308,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
     deal.sentAt = iso(now); deal.followUps = 0;
     delete lead.repliedAt;
     enter(lead, 'proposal', now);
-    log(lead, 'change', `Sent the ${isBuild(deal.service) ? 'proposal' : 'quotation'}: ${saleName(deal)}, ${priceText(deal)}. The price holds until ${dateText(deal.holdsUntil)}`, iso(now));
+    log(lead, 'change', isFree(deal.service) ? `Sent the free audit agreement. They can sign until ${dateText(deal.holdsUntil)}` : `Sent the ${isBuild(deal.service) ? 'proposal' : 'quotation'}: ${saleName(deal)}, ${priceText(deal)}. The price holds until ${dateText(deal.holdsUntil)}`, iso(now));
   },
   doubt(lead, deal, b, now) {
     const doubt = EIGHT.find((d) => d.key === b.key);
@@ -324,7 +327,7 @@ export const DEAL_ACTIONS: Record<string, Step> = {
     // Said yes to with no quotation before it, so it's today's audit.
     if (deal.service === 'audit' && !deal.sentAt && !deal.agreedAt) deal.guarantee = true;
     if (!deal.sentAt && !deal.agreedAt) keepName(deal);
-    if (!deal.service || !deal.price) throw new Refused('Choose the service and the price first.');
+    if (!deal.service || unpriced(deal)) throw new Refused('Choose the service and the price first.');
     needPrice(deal);
     deal.agreedAt = iso(now);
     delete lead.repliedAt;
@@ -507,7 +510,7 @@ export function saleWords(lead: Lead, more: Partial<SaleWords> = {}): SaleWords 
   const d = lead.deal;
   const last = d?.doubts.at(-1);
   return {
-    first: lead.name.split(/\s+/)[0], ...(d?.startOn && { start: dateText(d.startOn) }), ...(d?.holdsUntil && { holds: dateText(d.holdsUntil) }),
+    first: lead.name.split(/\s+/)[0], ...(isFree(d?.service) && { free: true }), ...(d?.startOn && { start: dateText(d.startOn) }), ...(d?.holdsUntil && { holds: dateText(d.holdsUntil) }),
     ...(last && { doubt: EIGHT.find((x) => x.key === last.key)?.about }), ...(d?.service && { service: saleName(d) }), ...(d?.plan?.ready && { ready: isDay(d.plan.ready) ? dateText(d.plan.ready) : d.plan.ready }), ...(d?.plan?.not && { not: d.plan.not }), ...(checkedFirst(d?.service) && { halves: true }), ...(d && priceText(d) && { price: priceText(d) }), ...more,
   };
 }

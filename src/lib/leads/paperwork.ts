@@ -1,7 +1,7 @@
 // Sends proposals, quotations and agreements, and takes a client's yes or signature. Everything passes the switch in the papers settings.
 import { createHash, createHmac, randomInt } from 'node:crypto';
-import { AGREE, SIGNER, YES_WORDS } from '../../content/papers.ts';
-import { SERVICES } from '../../content/sales.ts';
+import { AGREE, AGREE_FREE, SIGNER, YES_WORDS } from '../../content/papers.ts';
+import { SERVICES, isFree } from '../../content/sales.ts';
 import { sendDue } from './billing.ts';
 import { iso, log } from './card.ts';
 import { env, leadsOn } from './config.ts';
@@ -11,10 +11,10 @@ import { same } from './guard.ts';
 import { sampleLead, unsure } from './invoice.ts';
 import { codeMail, copiesMail, paperLink, paperMail, printMail } from './paper-mail.ts';
 import { paperPdf } from './paper-pdf.ts';
-import { SIGN_DAYS, claimMail, draw, findRef, moreDays, noteOf, paperRows, paperView, plainName, previewPaper, recordPen, savePlan, sayYes, sendPapers, signPaper, smallTotal, takeBack, wantPaper, type PaperView } from './papers.ts';
+import { SIGN_DAYS, claimMail, draw, findRef, freeFull, freeGiven, moreDays, noteOf, paperRows, paperView, plainName, previewPaper, recordPen, savePlan, sayYes, sendPapers, signPaper, smallTotal, takeBack, wantPaper, type PaperView } from './papers.ts';
 import { scanDone, scanLost, scanOf, scanPiece, scanRead, scanStart } from './scans.ts';
 import { DAY, lagosDay } from './score.ts';
-import { changeLead, getLead, getPaper, getSettings, numberLead } from './store.ts';
+import { allLeads, changeLead, getLead, getPaper, getSettings, numberLead } from './store.ts';
 import type { Lead, Paper, PaperRef, Settings, Signature } from './types.ts';
 
 const OPEN: [string, string] = ['Open your papers', '/admin-olaiya/papers'];
@@ -107,6 +107,8 @@ export const PAPER_ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
   /** He read them, and he signs the agreement himself in the same press. "by" is his own sign-in, and never comes from the page. */
   async paperSend(b) {
     const settings = await ready();
+    // The number of free audits is his own limit, so the newest count decides, and not what his screen shows.
+    if (isFree((await getLead(b.id))?.deal?.service)) { const given = freeGiven((await allLeads()).filter((l) => l.id !== b.id)); if (given >= settings.freeAudits) throw new Refused(freeFull(given, settings.freeAudits)); }
     const lead = need(await numberLead(b.id, (card, take, papers) => {
       for (const p of sendPapers(card, b, { how: `Signed in to the company’s own admin as ${b.by?.email ?? settings.alertTo}, typed their name, ticked the box and pressed “Sign and send”`, email: b.by?.email ?? settings.alertTo, ...(b.by?.ip && { ip: b.by.ip }), ...(b.by?.agent && { agent: b.by.agent }) }, take, print)) papers[p.id] = p;
     }));
@@ -146,7 +148,7 @@ export const PAPER_ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     const settings = await ready();
     need(await numberLead(b.id, (card, _take, papers) => { recordPen(card, mine(card, b).ref, need(papers[b.paper], 'That paper could not be found.'), b, { email: b.by?.email ?? settings.alertTo }); }, [String(b.paper)]));
     const said = [...await mailPapers(b.id, settings), ...await sendDue(b.id, Date.now(), true)];
-    return { lead: await getLead(b.id), said: said.join(' ') || 'Recorded. No invoice went, because invoices are off or this one is held back.' };
+    return { lead: await getLead(b.id), said: said.join(' ') || (need(await getPaper(b.paper)).free ? 'Recorded. No invoice follows, because this audit is free.' : 'Recorded. No invoice went, because invoices are off or this one is held back.') };
   },
   async paperDays(b) { return need(await changeLead(b.id, (lead) => { moreDays(lead, mine(lead, b).ref, b); })); },
   /** The same emails a client gets, to himself, with made-up pages to try. Nothing is saved, and no number is used. */
@@ -284,13 +286,14 @@ export async function clientPaper(b: Body, from: From): Promise<{ view?: PaperVi
       if (r.signed) return false;
       if (!c || c.wrong >= CODE.wrong || Date.parse(c.until) < Date.now()) throw new Refused('That code has run out. Ask for a new one.');
       if (!same(seal(paper, code), c.hash)) { c.wrong++; wrong = c.wrong >= CODE.wrong ? 'That code isn’t right, and it has run out now. Ask for a new one.' : 'That code isn’t right. Check the newest email from us.'; return; }
-      signPaper(card, r, paper, { name: paper.to.name, role: paper.to.role, email: paper.to.email, at: iso(), how: 'Opened the private link sent to this email address, typed their name, ticked the box, and typed the 6-digit code we sent to the same address', words: AGREE, hash: String(b.hash), ticks, ...from });
+      signPaper(card, r, paper, { name: paper.to.name, role: paper.to.role, email: paper.to.email, at: iso(), how: 'Opened the private link sent to this email address, typed their name, ticked the box, and typed the 6-digit code we sent to the same address', words: paper.free ? AGREE_FREE : AGREE, hash: String(b.hash), ticks, ...from });
     }, [ref.id]);
     if (wrong) throw new Refused(wrong);
     await mailPapers(id, settings);
     const bills = await sendDue(id);
     // The client expects an invoice now, so he hears straight away when none went.
-    if (!bills.some((s) => s.startsWith('Invoice'))) await tellIsmail(settings, `Signed, but no invoice went: ${ref.no}, ${got.paper.to.legal}`, [`**${got.paper.to.name}** signed agreement ${ref.no}, and their first invoice hasn’t gone. ${bills.join(' ') || 'Invoices are switched off, or this one is held back.'}`, '', 'Open their card to send it.'], `no-invoice-${ref.id}`, ['Open your invoices', '/admin-olaiya/invoices']).catch(() => false);
+    if (got.paper.free) await tellIsmail(settings, `A free audit is yours to start: ${got.paper.to.legal}`, [`**${got.paper.to.name}** signed agreement ${ref.no}. No invoice follows, because this audit is free.`, '', 'Write to them today, and choose the time of your first working call.'], `free-${ref.id}`, OPEN).catch(() => false);
+    else if (!bills.some((s) => s.startsWith('Invoice'))) await tellIsmail(settings, `Signed, but no invoice went: ${ref.no}, ${got.paper.to.legal}`, [`**${got.paper.to.name}** signed agreement ${ref.no}, and their first invoice hasn’t gone. ${bills.join(' ') || 'Invoices are switched off, or this one is held back.'}`, '', 'Open their card to send it.'], `no-invoice-${ref.id}`, ['Open your invoices', '/admin-olaiya/invoices']).catch(() => false);
     return again();
   }
   throw new Refused('That is not something this page can do.');

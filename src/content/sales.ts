@@ -8,17 +8,22 @@ import type { Pathway } from './pathways.ts';
 import { SITE_PRICES, type Bought } from './websites.ts';
 
 export const auditCredit = AUDIT;
+export const FREE_AUDIT = AUDIT_NAME.replace('The ', 'The Free ');
 
 /** "paper": it needs a signed agreement before it counts as won. "parts": how the price is split, in hundredths. */
 export interface Service { name: string; /** What every business that isn't a dental practice sees, where that differs. */ general?: string; price: number; paper: boolean; parts: number[]; from?: boolean; monthly?: boolean; template?: string;
   /** No list price. He names the job and its price himself. */
-  open?: boolean }
+  open?: boolean;
+  /** Nobody pays for it. It has a signed agreement and never an invoice. */
+  free?: boolean }
 export const SERVICES: Record<string, Service> = {
   'session-online': { name: `${SESSION_NAME}, online`, general: `${G.session}, online`, price: 99.99, paper: false, parts: [100], template: 'Quotation, any small job' },
   'session-person': { name: `${SESSION_NAME}, in person`, general: `${G.session}, in person`, price: 349.99, paper: false, parts: [100], template: 'Quotation, any small job' },
   'workshop-online': { name: `${WORKSHOP_NAME}, online`, general: `${G.workshop}, online`, price: 1299.99, paper: false, parts: [100], template: 'Quotation, any small job' },
   'workshop-person': { name: `${WORKSHOP_NAME}, in person`, general: `${G.workshop}, in person`, price: 1799.99, paper: false, parts: [100], template: 'Quotation, any small job' },
   audit: { name: AUDIT_NAME, general: G.audit, price: AUDIT, paper: false, parts: [100], template: 'Quotation, audit' },
+  // For the first dental practices: the same audit, for an honest review and the results as numbers.
+  'audit-free': { name: FREE_AUDIT, price: 0, paper: true, parts: [], free: true },
   starter: { name: PACKAGE_NAMES.starter.name, general: G.starter.name, price: 3214, paper: true, parts: [50, 50], from: true, template: 'Proposal, Never-Closed Front Desk' },
   // No Word file for this one: the card makes its proposal.
   smaller: { name: SMALLER_NAME, general: G.smaller, price: 2450, paper: true, parts: [50, 50], from: true },
@@ -47,6 +52,9 @@ export const partsOf = (d: { service?: string; three?: boolean }): number[] => (
 export const isPackage = (service?: string): service is 'starter' | 'smaller' | 'accelerator' | 'transformation' => isStarter(service) || service === 'accelerator' || service === 'transformation';
 /** Work with a proposal, a signed agreement, stages, tests and a project. The website with the CRM is one, but it isn't a package. */
 export const isBuild = (service?: string) => isPackage(service) || service === 'site-crm';
+export const isFree = (service?: string) => Boolean(SERVICES[service ?? '']?.free);
+/** An audit, paid or free. */
+export const isAudit = (service?: string) => service === 'audit' || service === 'audit-free';
 /** Work with a quotation that is paid in two halves. The second half is due once the client has checked this. */
 export const checkedFirst = (service?: string) => (service === 'site-full' ? 'website' : isKit(service) ? 'brand kit' : undefined);
 /** What a sale counts as for the client price of a website. */
@@ -93,7 +101,9 @@ export const eightFor = (path?: Pathway): Doubt[] => (path !== 'general' ? EIGHT
 /** What the messages can use. Dates are already in words. */
 export interface SaleWords { first: string; start?: string; holds?: string; doubt?: string; service?: string; price?: string; ready?: string; not?: string; halves?: boolean; amount?: string; due?: string; link?: string;
   /** With invoices on: they go by themselves, and this is the private page of the open one. */
-  sends?: boolean; invoice?: string }
+  sends?: boolean; invoice?: string;
+  /** A free audit: there is an agreement to sign, and no price. */
+  free?: boolean }
 const note = (w: SaleWords) => (name: string, subject: string, body: string): Message => ({
   name, subject, email: `Hi${w.first ? ` ${w.first}` : ''},\n\n${body}\n\nIsmail`, whatsapp: `Hello${w.first ? ` ${w.first}` : ''}. ${body.replace(/\n\n/g, ' ')}`,
 });
@@ -102,6 +112,13 @@ const note = (w: SaleWords) => (name: string, subject: string, body: string): Me
 export const PROPOSAL_DAYS = [1, 3, 7, 14, 30];
 export function proposalFollowUps(w: SaleWords): Message[] {
   const m = note(w);
+  if (w.free) return [
+    m('Day 1', 'Did the agreement open?', 'Did the agreement for your free audit open properly? If anything in it is unclear, tell me and I’ll explain it.\n\nIt’s short, and it takes about five minutes to read.'),
+    m('Day 3', 'What I ask in return', 'Some owners wonder what the catch is, so here it is. I ask for an honest review, good or bad, and your results as numbers. You see every word before it’s published, and no patient is ever shown or named.\n\nIs there anything you’d like to ask before you sign?'),
+    m('Day 7', 'Would 15 minutes help?', 'Would 15 minutes help, so you can ask me anything about the audit? If you’ve decided against it, a short no is fine.'),
+    m('Day 14', 'Your place for a free audit', `I’ve kept your place until ${w.holds ?? 'today'}. After that I’ll offer it to another practice.\n\nWould you still like it?`),
+    m('Day 30', 'My last message about the free audit', 'This is my last message about the free audit, and I’ve closed it for now. If you’d like to talk about it later, write to me here.'),
+  ];
   return [
     m('Day 1', 'Did the proposal open?', 'Did the proposal open properly? If anything is missing or unclear, tell me and I’ll correct it.\n\nI can walk you through it in 15 minutes. Would [day and time] suit you?'),
     m('Day 3', 'Your question from our call', `On our call you asked about ${w.doubt ?? '[their doubt]'}. Here’s the full answer: [two sentences].\n\nDoes that settle it, or is something else on your mind?`),

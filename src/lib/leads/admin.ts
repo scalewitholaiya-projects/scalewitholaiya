@@ -213,6 +213,7 @@ const ACTIONS: Record<string, (b: Body) => Promise<unknown>> = {
     if (typeof b.sales === 'boolean') change.sales = b.sales;
     if (typeof b.pay === 'boolean') change.pay = b.pay;
     if (typeof b.papers === 'boolean') change.papers = b.papers;
+    if ('freeAudits' in b) { const n = Number(b.freeAudits); if (b.freeAudits === '' || !Number.isInteger(n) || n < 0 || n > 100) throw new Refused('Write a whole number from 0 to 100.'); change.freeAudits = n; }
     for (const k of ['videoDental', 'videoGeneral'] as const) if (k in b) {
       const link = text(b[k], 200);
       if (link && !videoId(link)) throw new Refused('Please paste a YouTube link, such as https://youtu.be/ and the letters after it. An unlisted video works too.');

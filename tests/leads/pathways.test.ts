@@ -91,6 +91,7 @@ describe('the words', () => {
     }
     assert.doesNotMatch(forGeneral(DAY_7).body, DENTIST); assert.match(forGeneral(DAY_7).body, /may have cost you\.$/);
     assert.doesNotMatch(JSON.stringify([doubtsFor('general'), eightFor('general')]), /patient|dentist/i);
+    assert.match(JSON.stringify([doubtsFor('general'), openers({ first: 'Ben', track: 'followup', path: 'general' })]), /lost-customer-check.*Lost Customer Check/); assert.match(JSON.stringify(doubtsFor('dental')), /lost-patient-check/);
     assert.match(JSON.stringify(eightFor('general')), /the Lost Customer Audit/); assert.match(JSON.stringify(eightFor('dental')), /the Lost Patient Audit/);
     assert.match(researchNote('dental'), /Which treatments they offer/); assert.match(researchPrompt('dental'), /patient’s name/); assert.doesNotMatch(researchNote('general'), DENTIST);
   });
@@ -106,7 +107,7 @@ describe('the words', () => {
     assert.equal(greeted('Hi Ben,\n\nThank you', 'hello'), 'Hello Ben,\n\nThank you');
   });
   test('every offer with a dental word in its name has a general one, and no general name has one', () => {
-    for (const [key, s] of Object.entries(SERVICES)) { assert.doesNotMatch(nameFor(key, 'general')!, /patient|practice|front desk/i, key); assert.equal(nameFor(key), s.name); }
+    for (const [key, s] of Object.entries(SERVICES)) { if (s.free) continue; assert.doesNotMatch(nameFor(key, 'general')!, /patient|practice|front desk/i, key); assert.equal(nameFor(key), s.name); }
     assert.doesNotMatch(JSON.stringify(GENERAL_NAMES), /patient|practice|dental|front desk/i);
   });
   test('the practice page shows both, and someone who is not set yet', () => {

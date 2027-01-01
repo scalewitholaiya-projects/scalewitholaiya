@@ -18,7 +18,8 @@ import { maskBilling } from '@/lib/leads/invoice';
 import { PRACTICE_RATE, madeUpPath, practiceLeads } from '@/lib/leads/practice';
 import { PRACTICE_BILLING, PRACTICE_STEPS, practiceClients, practiceDue, practiceSee, takeFrom, type Counters } from '@/lib/leads/practice-invoices';
 import { PRACTICE_PAPER_STEPS, practicePaperClients, practiceClientsAnswer, practicePaperSee, practiceScan } from '@/lib/leads/practice-papers';
-import { byHand } from '@/lib/leads/papers';
+import { byHand, freeFull, freeGiven } from '@/lib/leads/papers';
+import { isFree } from '@/content/sales';
 import { CARE_ACTIONS, careStep } from '@/lib/leads/care';
 import { practiceCare } from '@/lib/leads/practice-care';
 import { practiceProjects } from '@/lib/leads/practice-projects';
@@ -49,12 +50,14 @@ const blank = (name: string, business: string, days: number) => {
 function practiceAsk(sales: boolean, bills = false, everyone = true, only?: typeof practiceProjects): Act {
   let leads: Omit<Lead, 'stopKey'>[] | undefined;
   let billing: Billing = bills ? PRACTICE_BILLING() : DEFAULT_BILLING;
-  let papers = true;
+  let papers = true, freeAudits = DEFAULT_SETTINGS.freeAudits;
   const numbers: Counters = {}, take = takeFrom(numbers);
   return async (action, body = {}) => {
     leads ??= only ? only(blank, billing, take) : [...(bills ? [...practicePaperClients(blank, billing, take), ...practiceClients(blank, billing, take)] : []), ...(everyone ? [...mine(), ...practiceLeads()].filter((l) => sales || !SALES.includes(l.stage)) : [])];
-    const settings = { ...DEFAULT_SETTINGS, sales, ...(bills && { sending: 'on' as const, papers }) };
+    const settings = { ...DEFAULT_SETTINGS, sales, ...(bills && { sending: 'on' as const, papers, freeAudits }) };
     if (bills && action === 'settings' && typeof body.papers === 'boolean') { papers = body.papers; return { settings: { ...settings, papers } }; }
+    if (bills && action === 'settings' && 'freeAudits' in body) { freeAudits = Number(body.freeAudits) || 0; return { settings: { ...settings, freeAudits } }; }
+    if (bills && action === 'paperSend' && isFree((leads.find((l) => l.id === body.id) as Lead | undefined)?.deal?.service)) { const given = freeGiven(leads.filter((l) => l.id !== body.id) as Lead[]); if (given >= freeAudits) throw new Error(freeFull(given, freeAudits)); }
     if (action === 'load') return { settings, billing: maskBilling(billing), numbers, leads, ready: { email: bills, takeBack: false, calendly: false, pay: '' } };
     const found = leads.find((l) => l.id === body.id) as Lead | undefined;
     if (bills && action === 'paperSee' && found) return practicePaperSee(found, body);

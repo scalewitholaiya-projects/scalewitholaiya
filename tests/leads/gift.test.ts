@@ -1,8 +1,9 @@
 // The free website is a gift, not part of the sale (the scholar's answer, 30 December 2026).
 // So nothing may price it, hold a payment back for it, or count it in a refund.
 import assert from 'node:assert/strict';
+import { agreement } from '../../src/content/agreements.ts';
 import { describe, test } from 'node:test';
-import { SCOPE, SMALL, STAGES_OF, TESTS, agreement, proposal, quotation, type Block, type Build, type Facts, type QuoteFacts } from '../../src/content/papers.ts';
+import { SCOPE, SMALL, STAGES_OF, TESTS, proposal, quotation, type Block, type Build, type Facts, type QuoteFacts } from '../../src/content/papers.ts';
 import { freeWebsiteAnswer } from '../../src/content/websites.ts';
 
 const PACKAGES: Build[] = ['starter', 'smaller', 'accelerator', 'transformation'];

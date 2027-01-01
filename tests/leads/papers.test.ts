@@ -34,9 +34,9 @@ const FROM = { ip: '203.0.113.7', agent: 'Made-up browser' };
 const SIGN = { name: 'Ismail Olaiya', agree: true, by: { email: 'info@scalewitholaiya.com' } };
 
 const PLAN = { told: 'You run a cleaning company. Replies depend on who is free.', tools: 'WhatsApp Business, and the AI service that writes replies', keeper: 'Bisi, your office manager' };
-async function client(o: { name?: string; service?: string; currency?: string; plan?: object; more?: object } = {}) {
+async function client(o: { name?: string; service?: string; currency?: string; plan?: object; more?: object; path?: 'dental' | 'general' } = {}) {
   const { name = 'Amina Bello', service = 'starter', currency = 'NGN' } = o, email = `${name.split(' ')[0].toLowerCase()}@example.com`;
-  const { id } = await act('add', { pathway: 'dental', name, email, source: 'Event', contact: 'talk' }) as Lead;
+  const { id } = await act('add', { pathway: o.path ?? 'dental', name, email, source: 'Event', contact: 'talk' }) as Lead;
   await changeLead(id, (l) => { l.stage = 'held'; l.business.name = 'Bright Rooms Cleaning'; });
   const press = async (action: string, body: object = {}) => { const got = await act(action, { id, ...body }) as Lead & { lead?: Lead; said?: string }; return { lead: got.lead ?? got, said: got.said }; };
   await press('deal', { service, currency, startOn: inDays(20), ...o.more });
@@ -73,7 +73,7 @@ describe('the approved words', () => {
     }
   });
   test('the agreement keeps the clauses that were approved', async () => {
-    const c = await client(), [first, agree] = draw(await c.now()).made, words = flat(agree.blocks);
+    const c = await client({ path: 'general' }), [first, agree] = draw(await c.now()).made, words = flat(agree.blocks);
     for (const line of ['or in the 7 days after final handover, we’ll fix it at no extra cost', 'finally settled under the Rules of Arbitration of the International Chamber of Commerce', 'The place of arbitration is Lagos, Nigeria', 'We may each sign electronically and on separate copies.', 'An empty box means no.', 'Nigeria Data Protection Act 2023', 'tell you within 24 hours']) assert.ok(words.includes(line), line);
     assert.equal(agree.blocks.filter((b) => b.t === 'h2' && /^\d+\. /.test(b.text)).length, 18);
     assert.ok(agree.blocks.some((b) => b.t === 'cl' && b.n === '17.3' && b.text.includes('International Chamber of Commerce')));
@@ -87,7 +87,7 @@ describe('the approved words', () => {
   });
   test('Schedule 3 says when the work ends, and that Meta’s AI is the client’s own choice, in every build', async () => {
     for (const service of ['smaller', 'starter', 'accelerator', 'transformation'] as const) {
-      const c = await client({ name: `${service} Person`, service, currency: 'USD' });
+      const c = await client({ name: `${service} Person`, service, currency: 'USD', path: 'general' });
       const { blocks } = draw(await c.now()).made.find((m) => m.kind === 'agreement')!, from = blocks.findIndex((b) => b.t === 'h1' && b.text.startsWith('Schedule 3.'));
       const rows = (blocks[from + 2] as any).rows.map((r: string[]) => r.join(': '));
       assert.ok(rows.includes('When the work ends: The work ends 7 days after final handover, or when the last fix reported in that time is finished, or when Monthly Care stops, whichever is latest'), service);
@@ -202,7 +202,7 @@ describe('from the proposal to the first invoice', () => {
     assert.equal(new Set([YES_WORDS.proposal, YES_WORDS.quotation, AGREE, OUR_AGREE]).size, 4);
     // The pages print those same constants beside the button or box, and never a copy typed by hand.
     const page = readFileSync('src/components/paper/PaperPage.tsx', 'utf8'), admin = readFileSync('src/components/paper/PapersPanel.tsx', 'utf8');
-    assert.ok(page.includes("{YES_WORDS[quote ? 'quotation' : 'proposal']}</p>") && page.includes('<Means title="What your yes means" note={view.note} />') && page.includes('onChange={setAgree}>{AGREE}</TickBox>') && admin.includes('<span>{OUR_AGREE}</span>'));
+    assert.ok(page.includes("{YES_WORDS[quote ? 'quotation' : 'proposal']}</p>") && page.includes('<Means title="What your yes means" note={view.note} />') && page.includes('onChange={setAgree}>{view.free ? AGREE_FREE : AGREE}</TickBox>') && admin.includes('<span>{OUR_AGREE}</span>'));
     for (const source of [page, admin]) assert.doesNotMatch(source, /I’ve read this agreement and its schedules|I accept this quotation/);
   });
   test('a quotation needs no agreement, and its invoice follows the yes, travel included', async () => {

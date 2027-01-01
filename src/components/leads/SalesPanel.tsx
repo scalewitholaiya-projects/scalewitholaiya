@@ -5,7 +5,7 @@ import { Check, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { HOUR, LOST, PROPOSAL_DAYS, SERVICES, TO_BUILD, canThree, eightFor, isBuild, isPackage, nameFor, proposalFollowUps } from '@/content/sales';
+import { HOUR, LOST, PROPOSAL_DAYS, SERVICES, TO_BUILD, canThree, eightFor, isBuild, isFree, isPackage, nameFor, proposalFollowUps } from '@/content/sales';
 import { callGuide } from '@/content/growth-call';
 import { KIT_DIFFERENCE } from '@/content/brand-kits';
 import { SITE_OFF, SITE_PRICES, isSite } from '@/content/websites';
@@ -113,7 +113,8 @@ function Sale({ card, act, deal, billing, papersOn }: { card: Card; act: Act; de
   const over = ['won', 'lost', 'notfit'].includes(s);
   const early = !over && !['proposal', 'deciding', 'agreed'].includes(s);
   const ready = Boolean(deal.service && deal.currency && priceOf(deal) !== undefined);
-  const steps: [string, boolean][] = [[isBuild(deal.service) || !deal.service ? 'Proposal sent' : 'Quotation sent', Boolean(deal.sentAt)], ['They said yes', Boolean(deal.agreedAt)], ...(needsPaper(deal) ? [['Agreement sent', Boolean(deal.paperAt)] as [string, boolean], ['Agreement signed', Boolean(deal.signedAt)] as [string, boolean]] : []), ['First payment', paidFirst(deal)]];
+  const free = isFree(deal.service);
+  const steps: [string, boolean][] = free ? [['Agreement sent', Boolean(deal.sentAt)], ['Agreement signed', Boolean(deal.signedAt)]] : [[isBuild(deal.service) || !deal.service ? 'Proposal sent' : 'Quotation sent', Boolean(deal.sentAt)], ['They said yes', Boolean(deal.agreedAt)], ...(needsPaper(deal) ? [['Agreement sent', Boolean(deal.paperAt)] as [string, boolean], ['Agreement signed', Boolean(deal.signedAt)] as [string, boolean]] : []), ['First payment', paidFirst(deal)]];
   return (
     <Part title={`Sale: ${STAGES[s]}`} action={s === 'won' ? <CopyButton text={clientNote(lead)} label="Copy note for delivery" /> : <CopyButton text={proposalNotes(lead)} label="Copy proposal words" />}>
       <ul className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">{steps.map(([name, done]) => <li key={name} className={cn('flex items-center gap-1.5', !done && 'text-muted-foreground')}><Check className={cn('h-4 w-4', done ? 'text-primary' : 'opacity-25')} aria-hidden />{name}<span className="sr-only">{done ? ', done' : ', not yet'}</span></li>)}</ul>
@@ -121,13 +122,13 @@ function Sale({ card, act, deal, billing, papersOn }: { card: Card; act: Act; de
       {s === 'lost' && deal.lost && <p className="mb-4 rounded-lg bg-muted/60 p-4 text-sm">Lost on {day(deal.lost.at)}. Reason: {LOST[deal.lost.reason]}.{deal.lost.words ? ` “${deal.lost.words}”` : ''}</p>}
       {s === 'notfit' && deal.notFit && <p className="mb-4 rounded-lg bg-muted/60 p-4 text-sm">Not a fit for now. First thing to fix: {deal.notFit}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Pick label="Service" className="sm:col-span-2" value={deal.service ?? ''} onChange={(v) => { setLess(null); void change({ service: v }); }} options={[['', 'Choose one'], ...Object.entries(SERVICES).map(([k, v]): [string, string] => [k, v.open ? `${v.name}, at a price you type` : `${nameFor(k, deal.path ?? card.pathway)}, ${v.from ? 'from ' : ''}${dollars(v.price)}`])]} />
+        <Pick label="Service" className="sm:col-span-2" value={deal.service ?? ''} onChange={(v) => { setLess(null); void change({ service: v }); }} options={[['', 'Choose one'], ...Object.entries(SERVICES).filter(([k, v]) => !v.free || k === deal.service || (deal.path ?? card.pathway) === 'dental').map(([k, v]): [string, string] => [k, v.free ? `${v.name}, for an honest review` : v.open ? `${v.name}, at a price you type` : `${nameFor(k, deal.path ?? card.pathway)}, ${v.from ? 'from ' : ''}${dollars(v.price)}`])]} />
         {service?.open && <Box label="Hours it will take you, counted carefully. Only you see this" type="number" value={num(deal.plan?.hours)} save={(hours) => act('paperPlan', { id, plan: { hours } })} hint="8" />}
         {service?.open && <div className="flex items-end pb-1 text-sm text-muted-foreground">{deal.plan?.hours ? <span>At {dollars(HOUR)} an hour, that’s {dollars(deal.plan.hours * HOUR)}. {deal.price !== deal.plan.hours * HOUR && <button type="button" className="font-medium text-foreground underline underline-offset-2" onClick={() => setPrice(String(deal.plan!.hours! * HOUR))}>Use this price</button>}</span> : <span>Count the hours first, and the price follows at {dollars(HOUR)} an hour. You can still type your own.</span>}</div>}
         {site && <Pick label="What have they bought from you before?" className="sm:col-span-2" value={deal.had ?? ''} onChange={(had) => { setLess(null); void change({ had }); }} options={[['', here ? `This card shows ${boughtWords(here, card.pathway)}` : 'This card shows no workshop or package'], ...(Object.keys(BOUGHT) as (keyof typeof BOUGHT)[]).map((k) => [k, boughtWords(k, card.pathway)]), ['none', 'Nothing that brings a discount']].map(([k, v]): [string, string] => [k, v.charAt(0).toUpperCase() + v.slice(1)])} />}
-        <Box type="number" label={`Your price in dollars${service?.monthly ? ', each month' : ''}`} value={num(deal.price)} save={setPrice} again={less === null} />
-        <Pick label="Where is this client?" value={deal.currency ?? ''} onChange={(currency) => void change({ currency })} options={WHERE} />
-        <Box type="date" label="The price holds until" value={deal.holdsUntil ?? ''} save={(holdsUntil) => change({ holdsUntil })} />
+        {free ? <p className="rounded-lg bg-muted/60 p-4 text-sm sm:col-span-2">They pay nothing, and no invoice ever goes. In return you get an honest review and their results as numbers. Send the short agreement below.</p> : <><Box type="number" label={`Your price in dollars${service?.monthly ? ', each month' : ''}`} value={num(deal.price)} save={setPrice} again={less === null} />
+        <Pick label="Where is this client?" value={deal.currency ?? ''} onChange={(currency) => void change({ currency })} options={WHERE} /></>}
+        <Box type="date" label={free ? 'They can sign until' : 'The price holds until'} value={deal.holdsUntil ?? ''} save={(holdsUntil) => change({ holdsUntil })} />
         <Box type="date" label="Work can start on" value={deal.startOn ?? ''} save={(startOn) => change({ startOn })} />
       </div>
       {site && <p className="mt-3 rounded-lg bg-muted/60 p-4 text-sm">{deal.offer ? <><span className="font-semibold">{deal.offer.share}% off,</span> because they’ve bought {boughtWords(deal.offer.had, deal.path)}. That takes {dollars(deal.offer.saved)} off the usual {dollars(SITE_PRICES[deal.service as 'site-full'])}, and the price above already has it.</> : deal.service === 'site-full' ? `The usual price. It’s ${SITE_OFF['site-full'].workshop}% less for a business that has bought a workshop or a package. A session or an audit alone doesn’t count.` : `The usual price. It’s ${SITE_OFF['site-crm'].starter}% less with ${boughtWords('starter', card.pathway)} or ${boughtWords('accelerator', card.pathway)}, and ${SITE_OFF['site-crm'].transformation}% less with ${boughtWords('transformation', card.pathway)}. A workshop, a session or an audit alone doesn’t count.`}</p>}
@@ -143,17 +144,17 @@ function Sale({ card, act, deal, billing, papersOn }: { card: Card; act: Act; de
         {!deal.agreedAt && <Button size="sm" variant={priceOf(deal) === undefined ? 'default' : 'outline'} className="mt-3" onClick={() => void act('naira', { id })}>{priceOf(deal) === undefined ? 'Work out the naira price' : 'Work it out again'}</Button>}
       </div>}
       {isPackage(deal.service) && <label className="mt-3 flex items-center gap-3 text-sm"><Checkbox checked={Boolean(deal.auditOff)} onCheckedChange={(v) => void change({ auditPaid: v === true })} />They paid for an audit in the last 60 days and didn’t get that money back, so take {money(deal.auditOff ?? 499, deal.auditOff && deal.currency === 'NGN' ? 'NGN' : 'USD')} off</label>}
-      {service?.open && !deal.past.some((x) => isBuild(x.service) && x.signedAt) && <p className="mt-3 rounded-lg border border-amber-500/60 p-4 text-sm">This client has no signed agreement with you, and a quotation doesn’t say how their customers’ details are looked after. Keep this job away from customer lists, or choose a build with an agreement.</p>}
+      {service?.open && !deal.past.some((x) => isBuild(x.service) && x.signedAt) && <p className="mt-3 rounded-lg border border-amber-500/60 p-4 text-sm">This client has no signed agreement with you, and a quotation doesn’t say how their {(deal.path ?? card.pathway) === 'dental' ? 'patients' : 'customers'}’ details are looked after. Keep this job away from {(deal.path ?? card.pathway) === 'dental' ? 'patient' : 'customer'} lists, or choose a build with an agreement.</p>}
       {canThree(deal.service) && <label className="mt-3 flex items-center gap-3 text-sm"><Checkbox checked={Boolean(deal.three)} onCheckedChange={(v) => void change({ three: v === true })} />They pay in three parts: 40% to start, 30% when stage 2 is finished, 30% when it passes their tests. The total stays the same</label>}
       {parts.length > 0 && <p className="mt-3 text-sm text-muted-foreground">{parts.map((p) => `${p.what}: ${money(p.amount, deal.currency ?? 'USD')}`).join('. ')}.{deal.leftOut ? ` Left out: ${deal.leftOut}.` : ''}</p>}
 
       <div className="mt-4 flex flex-wrap items-end gap-2">
         {early && s !== 'scoping' && <><label className="text-sm font-medium">I promised a proposal by<Input type="date" className="mt-1 h-9 font-normal" value={by} onChange={(e) => setBy(e.target.value)} /></label>{press('scoping', 'Move to Scoping', { by }, true)}</>}
-        {early && ready && !online.length && (papersOn ? press('proposalSent', 'I sent it another way', undefined, true) : press('proposalSent', isBuild(deal.service) ? 'I sent the proposal' : 'I sent the quotation'))}
-        {!over && s !== 'agreed' && ready && step('agreed', asked ? 'They said yes by message' : 'They said yes in writing', early || asked)}
-        {!over && ready && needsPaper(deal) && deal.sentAt && !deal.paperAt && !deal.signedAt && !online.length && step('paperSent', 'I sent the agreement', !deal.agreedAt)}
+        {early && ready && !online.length && (papersOn ? press('proposalSent', 'I sent it another way', undefined, true) : press('proposalSent', isBuild(deal.service) ? 'I sent the proposal' : free ? 'I sent the agreement' : 'I sent the quotation'))}
+        {!over && s !== 'agreed' && ready && !free && step('agreed', asked ? 'They said yes by message' : 'They said yes in writing', early || asked)}
+        {!over && ready && !free && needsPaper(deal) && deal.sentAt && !deal.paperAt && !deal.signedAt && !online.length && step('paperSent', 'I sent the agreement', !deal.agreedAt)}
         {!over && deal.paperAt && !deal.signedAt && !online.length && !deal.payments.some((p) => p.sale === deal.sale && p.status !== 'cancelled') && press('paperSent', 'I didn’t send it after all', { undo: true }, true)}
-        {!over && needsPaper(deal) && deal.agreedAt && !deal.signedAt && !online.length && step('signed', 'The agreement is signed', !deal.paperAt)}
+        {!over && needsPaper(deal) && (deal.agreedAt || (free && deal.sentAt)) && !deal.signedAt && !online.length && step('signed', 'The agreement is signed', !deal.paperAt)}
         {!over && deal.signedAt && !online.some((r) => r.signed) && press('signed', 'Not signed after all', { undo: true }, true)}
         {['won', 'lost', 'notfit'].includes(s) && press('newSale', 'Start another sale', undefined, true)}
         {s === 'won' && !deal.handedOver && !isBuild(deal.service) && press('handedOver', 'Handed over to delivery')}

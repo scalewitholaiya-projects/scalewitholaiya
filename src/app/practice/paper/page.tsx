@@ -6,16 +6,18 @@ import { DEAL_ACTIONS } from '@/lib/leads/deal';
 import { previewPaper, type PaperView } from '@/lib/leads/papers';
 import { samplePapers } from '@/lib/leads/paperwork';
 import { paperView } from '@/lib/leads/papers';
+import { exampleView } from '@/lib/leads/paper-samples';
 
 export const metadata: Metadata = { title: 'Practice: a client’s papers', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
-/** A client's page with made-up details. Not on the live website. Add ?show=agreement, paper, sent, quotation, website, crm, late, closed or gone. */
+/** A client's page with made-up details. Not on the live website. Add ?show=agreement, paper, sent, quotation, dental, general, free, website, crm, late, closed or gone. */
 export default async function PracticePaper({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   if (!practice()) notFound();
   const { show = '' } = await searchParams;
   const page = (view: PaperView, sample?: PaperView) => <PaperPage view={view} sample={sample} card="sample" paper="" practice />;
   if (show === 'gone' || show === 'error') return page({ state: show });
+  if (show === 'free' || show === 'dental' || show === 'general') return page({ ...(exampleView(show) as object), state: 'open', until: '2027-12-31' } as PaperView);
   const { lead, papers, refs } = samplePapers();
   delete refs[1].waits; refs[1].until = refs[0].until;
   if (show === 'late') refs[0].until = '2026-12-01';
