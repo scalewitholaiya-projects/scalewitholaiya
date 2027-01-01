@@ -86,6 +86,8 @@ Offers added with it: Light Care (`CARE.light`, $100, only for a Starter), the O
 
 ## Small jobs, After the Work and Income (Module 7)
 
+- **The draft offer.** Build My Brand also asks what an offer needs, in brand words (`OFFER_ASKS` in `src/content/brand-brief.ts`). `src/lib/brand/offer.ts` turns the answers into a first draft on the lead card, under Brands. It is private: nothing on the page or in an email to the client mentions it, and it never makes up proof, a guarantee, a limit or a price. The kind of business sets an empty side to dental or general.
+- **Brands on show.** The gallery on `/build-my-brand` reads `src/content/brands-built.ts`, with pictures in `public/images/brands`. To take one off, delete its entry and its pictures.
 - **Brand kits.** `brand-small` and `brand-full` are quotations paid in two halves, like the Full Website: the second half waits until the client has checked the kit (`checkedFirst` in `sales.ts`). Prices and days are in `src/content/brand-kits.ts`, and the words in `SMALL`. A kit sale never brings the free kit.
 - **Small jobs.** The service `small` is a quotation for work beyond an agreement, with a price Ismail types. He names the job, how both sides know it's finished, and what isn't included. The hours box is only for him, at `HOUR` in `src/content/sales.ts`. The quotation names the agreement it follows.
 - **After the Work** is `/admin-olaiya/results` (`/practice/results` for made-up clients). Its records sit on the lead card: `years`, `proofs` (reviews and client stories) and `sentBy`. It never sends anything. Ismail sends each message himself.

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check, Copy, Loader2, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { POINTS_NOTICE, SAVE_NOTICE, STEPS, asked, briefText, cleanBrand, filled, unmet, words, type Answer, type BrandAnswers } from '@/content/brand-brief';
+import { POINTS_NOTICE, SAVE_NOTICE, STEPS, WHY_NOTICE, asked, briefText, cleanBrand, filled, unmet, worded, words, type Answer, type BrandAnswers } from '@/content/brand-brief';
 import { BOOKING_LINK } from '@/content/booking';
 import { foundPlace } from '@/lib/found';
 import { cn } from '@/lib/utils';
@@ -19,8 +19,13 @@ const REVIEW = STEPS.length;
 const DONE = REVIEW + 1;
 
 interface Who { name: string; email: string; phone: string; whatsapp: boolean; fax: string }
-interface Kept { who: Who; answers: BrandAnswers; step: number; furthest: number; ref?: { id: string; key: string }; sent?: boolean }
-const EMPTY: Kept = { who: { name: '', email: '', phone: '', whatsapp: false, fax: '' }, answers: {}, step: 0, furthest: 0 };
+interface Kept { who: Who; answers: BrandAnswers; step: number; furthest: number; ref?: { id: string; key: string }; sent?: boolean; steps?: number }
+const EMPTY: Kept = { who: { name: '', email: '', phone: '', whatsapp: false, fax: '' }, answers: {}, step: 0, furthest: 0, steps: STEPS.length };
+/** Three steps were added after the second one on 1 January 2027. Someone who was halfway keeps their answers, and starts from the top, where there is one new question. */
+const sixToNine = (old: Partial<Kept>): Partial<Kept> => {
+  const on = (n: unknown) => { const v = Number(n) || 0; return v > 1 ? v + 3 : v; };
+  return old.steps ? old : { ...old, steps: STEPS.length, step: on(old.step) >= REVIEW ? on(old.step) : 0, furthest: on(old.furthest) };
+};
 
 const goodEmail = (v: string) => /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/.test(v.trim());
 const goodPhone = (v: string) => /^\+?\d{7,15}$/.test(v.replace(/[\s().-]/g, ''));
@@ -42,7 +47,8 @@ export function BriefForm() {
   // Pick up where they stopped, on this phone or computer.
   useEffect(() => {
     try {
-      const old = JSON.parse(localStorage.getItem(KEEP) ?? 'null');
+      const found = JSON.parse(localStorage.getItem(KEEP) ?? 'null');
+      const old = found && sixToNine(found);
       if (old?.who && old.answers) setKept({ ...EMPTY, ...old, who: { ...EMPTY.who, ...old.who }, step: Math.min(Number(old.step) || 0, DONE), furthest: Math.min(Number(old.furthest) || 0, REVIEW) });
     } catch { /* private browsing, or old data that can't be read */ }
     setReady(true);
@@ -119,14 +125,14 @@ export function BriefForm() {
       <div className="min-w-0 rounded-2xl border border-border bg-card p-5 shadow-xl sm:p-9" aria-busy={busy}>
         {step < DONE && (
           <nav aria-label="Steps" className="mb-8">
-            <p className="text-sm text-muted-foreground">{step < REVIEW ? <>Step {step + 1} of {STEPS.length}</> : 'Last look'}</p>
+            <p className="text-sm text-muted-foreground">{step < REVIEW ? <>Step {step + 1} of {STEPS.length}<span className="xl:hidden">: {STEPS[step].name}</span></> : 'Last look'}</p>
             <ol className="mt-3 flex gap-1.5">
               {STEPS.map((s, i) => (
                 <li key={s.id} className="flex-1">
                   <button type="button" onClick={() => go(i)} disabled={i > kept.furthest || busy} aria-current={i === step ? 'step' : undefined} className="group block w-full rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default">
                     <span className={cn('block h-1.5 rounded-full transition-colors', i < step ? 'bg-primary' : i === step ? 'bg-primary/60' : 'bg-muted', i <= kept.furthest && 'group-hover:bg-primary')} />
-                    <span className={cn('mt-2 hidden text-xs sm:block', i === step ? 'font-semibold' : 'text-muted-foreground')}>{s.name}</span>
-                    <span className="sr-only sm:hidden">{s.name}</span>
+                    <span className={cn('mt-2 hidden text-xs xl:block', i === step ? 'font-semibold' : 'text-muted-foreground')}>{s.name}</span>
+                    <span className="sr-only xl:hidden">{s.name}</span>
                   </button>
                 </li>
               ))}
@@ -142,6 +148,7 @@ export function BriefForm() {
             {step === 0 && (
               <div className="mt-6 rounded-xl border border-primary/40 bg-primary/10 p-4 text-sm leading-relaxed">
                 <p><strong>{POINTS_NOTICE.title}</strong> {POINTS_NOTICE.text}</p>
+                <p className="mt-2">{WHY_NOTICE}</p>
                 <p className="mt-2">{SAVE_NOTICE} See our <Link href="/privacy-policy" target="_blank" className="font-medium underline underline-offset-4">Privacy Policy</Link>.</p>
               </div>
             )}
@@ -166,7 +173,7 @@ export function BriefForm() {
                 </div>
                 <div className="absolute -left-[9999px]" aria-hidden="true"><label>Leave this empty<input name="leave-empty" tabIndex={-1} autoComplete="off" value={who.fax} onChange={(e) => setWho({ fax: e.target.value })} /></label></div>
               </>}
-              {current.questions.filter((q) => asked(q, answers)).map((q) => <Field key={q.id} q={q} value={answers[q.id]} problem={wrong[q.id]} onChange={(v) => answer(q.id, v)} />)}
+              {current.questions.filter((q) => asked(q, answers)).map((q) => <Field key={q.id} q={worded(q, answers)} value={answers[q.id]} problem={wrong[q.id]} onChange={(v) => answer(q.id, v)} />)}
             </div>
 
             <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-border pt-6">
@@ -186,7 +193,7 @@ export function BriefForm() {
                   <div className="flex items-center justify-between gap-4 border-b border-border pb-2"><h3 className="text-xl font-semibold">{s.name}</h3><Button type="button" variant="ghost" size="sm" onClick={() => go(i)} aria-label={`Change your answers in ${s.name}`}><Pencil />Change</Button></div>
                   <dl className="mt-3 space-y-3 text-sm">
                     {i === 0 && <div><dt className="text-muted-foreground">You</dt><dd className="mt-0.5 break-words">{[who.name, who.email, who.phone].filter(Boolean).join(', ')}</dd></div>}
-                    {rows.map((q) => <div key={q.id}><dt className="text-muted-foreground">{q.ask}</dt><dd className="mt-0.5 whitespace-pre-line break-words">{words(q, answers)}</dd></div>)}
+                    {rows.map((q) => <div key={q.id}><dt className="text-muted-foreground">{worded(q, answers).ask}</dt><dd className="mt-0.5 whitespace-pre-line break-words">{words(q, answers)}</dd></div>)}
                     {!rows.length && i > 0 && <p className="text-muted-foreground">Nothing here yet.</p>}
                   </dl>
                 </div>
