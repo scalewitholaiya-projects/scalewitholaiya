@@ -19,7 +19,7 @@ export const aiInBusinessPost: BlogPost = {
 <p>Even the biggest companies forget people. In 2025 Marc Benioff, who runs the software company Salesforce, said it had <a href="https://www.theregister.com/software/2025/09/02/salesforce-sacrifices-4000-support-jobs-on-the-altar-of-ai/1106354" target="_blank" rel="noopener noreferrer">more than 100 million leads it never called back</a> over 26 years. It didn’t have enough people. So it gave some of the forgotten ones to an AI agent.</p>
 <div class="post-change"><p><strong>Before</strong>Old enquiries sat in a list, and nobody contacted them.</p><p><strong>After</strong>43,000 leads followed up, and $1.7 million in possible new sales from people who had been left.</p></div>
 <p>That was <a href="https://www.cio.com/article/4063765/lessons-learned-as-agentforce-customer-zero.html" target="_blank" rel="noopener noreferrer">Salesforce’s own count in October 2025</a>. You don’t need 43,000 leads for this to matter. Many people don’t buy the first time they ask, and on a busy day it’s easy to forget them.</p>
-<p><strong>Try this:</strong> find everyone who asked for a price in the last 30 days and went quiet. Then <a href="/calculator">see what following up could be worth</a>.</p>
+<p><strong>Try this:</strong> find everyone who asked for a price in the last 30 days and went quiet. Then <a href="/lost-customer-check">see what last month’s silence cost you</a>.</p>
 <h3>3. Creating content without a blank page: one voice note a day</h3>
 <p>Easy Aiz is a content agency. Its team built a system that starts with a single voice note. AI turns the note into a blog post with a picture, publishes it, then prepares the social media posts that promote it.</p>
 <div class="post-change"><p><strong>Before</strong>People did each step themselves, from writing to publishing.</p><p><strong>After</strong>A blog post and its social posts every day. More than 100 hours saved a month, and content delivered five times faster.</p></div>
@@ -53,6 +53,6 @@ export const aiInBusinessPost: BlogPost = {
 <h3>How to start</h3>
 <p>Don’t start with the tool. Start with the problem that costs you the most time or the most customers. Pick one, write down how you handle it today, and try AI on that part only. Test it yourself before a customer sees it. When it works, move to the next problem.</p>
 <p>AI won’t fix an unclear offer or poor service. It makes a good business quicker, and that’s why the basics still come first.</p>
-<p>If you’re not sure where to begin, <a href="/calculator">try the free Follow-Up Calculator</a>. You type in a few numbers, and it shows what better follow-up could be worth each month.</p>
+<p>If you’re not sure where to begin, <a href="/lost-customer-check">take the free 2-Minute Lost Customer Check</a>. Seven quick questions show you what last month cost you, and which mistake to fix first.</p>
 `,
 };

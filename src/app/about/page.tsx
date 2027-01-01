@@ -133,7 +133,7 @@ const AboutPage = () => (
               </div>
               <div>
                 <h3 className="text-2xl font-semibold text-foreground">I teach what I know</h3>
-                <p className="mt-2">I’m preparing three video series about the patients practices lose, and how to keep the next one. See what’s coming in <Link href="/diary" className={link}>my Diary</Link>. Until then, our <Link href="/shop" className={link}>free tools</Link> are ready for you to use today.</p>
+                <p className="mt-2">I’m preparing four video series for owners who run everything themselves, on getting their evenings back with AI. See what’s coming in <Link href="/diary" className={link}>my Diary</Link>. Until then, our <Link href="/shop" className={link}>free tools</Link> are ready for you to use today.</p>
               </div>
               <div>
                 <h3 className="text-2xl font-semibold text-foreground">I give some of it back</h3>
