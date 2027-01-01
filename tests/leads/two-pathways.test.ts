@@ -11,6 +11,9 @@ import { checkFollowUps } from '../../src/content/lead-messages.ts';
 import { BARS } from '../../src/content/growth-call.ts';
 import { GENERAL_NAMES } from '../../src/content/names.ts';
 import { SERVICES } from '../../src/content/sales.ts';
+import { generalAudit, auditGuaranteeGeneral } from '../../src/content/general-audit.ts';
+import { GENERAL_PAGES, isGeneralPage } from '../../src/content/general-pages.ts';
+import { pricingFaqs } from '../../src/content/pricing.ts';
 import { WIN_BACK, videoId } from '../../src/content/win-back.ts';
 import { act } from '../../src/lib/leads/admin.ts';
 import { headlinesIn, recordsOf } from '../../src/lib/leads/business.ts';
@@ -143,5 +146,17 @@ describe('the way in', () => {
   });
   test('the place someone came from goes through the two doors with them', () => {
     const { url } = leadsTo('tiktok', ['start'], 'https://www.scalewitholaiya.com'); assert.equal(url, 'https://www.scalewitholaiya.com/start?from=tiktok'); assert.equal(carry('/lost-customer-check', url, 'tiktok'), 'https://www.scalewitholaiya.com/lost-customer-check?from=tiktok'); assert.equal(leadsTo('instagram', ['win-back', 'dental'], 'https://x.example').url, 'https://x.example/win-back/dental?from=instagram');
+  });
+  test('the pages only other businesses reach have their own menu, footer and audit page, in their own words', () => {
+    assert.deepEqual(GENERAL_PAGES, ['/win-back', '/lost-customer-audit']); assert.ok(!isGeneralPage('/win-back/dental') && !isGeneralPage('/') && !isGeneralPage(null));
+    for (const f of ['src/components/Header.tsx', 'src/components/Footer.tsx']) assert.match(read(f), /isGeneralPage\(/);
+    const all = JSON.stringify(generalAudit) + read('src/app/lost-customer-audit/page.tsx'); assert.doesNotMatch(all, /[—–]|patient|practice|dental|dentist|naira|Nigeria/i);
+  });
+  test('each check opens the guarantee in its own words, and it is the same guarantee', () => {
+    const href = (w: typeof general, a: Answers) => w.nextStep(a, check(a)).small?.href;
+    assert.equal(href(general, base), '/lost-customer-audit#guarantee'); assert.match(read('src/app/lost-customer-audit/page.tsx'), /id="guarantee"/);
+    assert.equal(href(dental, { ...patient, asked: 40, booked: 10, worth: 9000 }), '/pricing#audit-guarantee');
+    const answer = pricingFaqs.find((q) => q.id === 'audit-guarantee')!.answer, mine = generalAudit.guarantee.join(' '); assert.ok(answer.startsWith(auditGuaranteeGeneral));
+    for (const part of ['normal month', 'went quiet and never heard from you again', `less than $${AUDIT} a month`, `the full $${AUDIT} within 7 days of your report`, 'you keep the report', 'join both calls', 'about what we find']) { assert.ok(answer.includes(part), part); assert.ok(mine.includes(part), part); }
   });
 });

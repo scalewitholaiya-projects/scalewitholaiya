@@ -242,7 +242,7 @@ const PLAN_WHY: Record<Reason, (a: Answers) => [string, string]> = {
 };
 
 /** The words that change with the business. */
-interface Offers { why: Record<Reason, (a: Answers) => [string, string]>; planIs: string; audit: string; one: string; holding: string; finds: string; winBack: string }
+interface Offers { why: Record<Reason, (a: Answers) => [string, string]>; planIs: string; audit: string; one: string; holding: string; finds: string; winBack: string; /** Where the guarantee is explained. */ guarantee: string }
 
 export function stepFrom(a: Answers, r: Result, w: Offers): Step {
   if (r.next === 'plan') {
@@ -259,7 +259,7 @@ export function stepFrom(a: Answers, r: Result, w: Offers): Step {
       },
     };
   }
-  const audit = { title: w.audit, link: 'How the guarantee works', href: '/pricing#audit-guarantee' };
+  const audit = { title: w.audit, link: 'How the guarantee works', href: w.guarantee };
   if (r.next === 'keep') return {
     kind: 'call', title: 'Keep your money this month', button: 'Book a Growth Call',
     text: [`We sell an audit for $${AUDIT} that finds what slips away. ${r.kind === 'clear' ? 'Your check found nothing it could win back.' : 'Your check found less than that.'} So we won’t offer it to you today.`,
@@ -273,7 +273,7 @@ export function stepFrom(a: Answers, r: Result, w: Offers): Step {
   };
 }
 export const nextStep = (a: Answers, r: Result): Step => stepFrom(a, r, {
-  why: PLAN_WHY, planIs: PLAN_IS, audit: AUDIT_NAME, one: 'patient', holding: 'your practice', winBack: '/win-back/dental',
+  why: PLAN_WHY, planIs: PLAN_IS, audit: AUDIT_NAME, one: 'patient', holding: 'your practice', winBack: '/win-back/dental', guarantee: '/pricing#audit-guarantee',
   finds: 'In 10 working days you’ll know where your patients slip away, what it costs you, and what to fix first.',
 });
 

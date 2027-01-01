@@ -3,6 +3,7 @@
 
 import { BOOKING_LINK } from '@/content/booking';
 import { MAIN, OTHER } from '@/content/tool-state';
+import { isGeneralPage } from '@/content/general-pages';
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { X, ChevronDown } from 'lucide-react';
@@ -29,12 +30,15 @@ const mainNavLinks = [
   { href: '/about', label: 'About' },
 ];
 
-const otherLinks = [
-    { href: '/pricing', label: 'Services' },
+const rest = [
     { href: '/shop', label: 'Free Resources' },
     { href: '/keynote', label: 'Speaking' },
     { href: '/events', label: 'Events' },
-]
+];
+const otherLinksFor = {
+    dental: [{ href: '/pricing', label: 'Services' }, ...rest],
+    general: [{ href: '/lost-customer-audit', label: 'The Audit' }, ...rest],
+};
 
 // On these the picture starts below the menu, so the menu has its own background.
 const solidMenuPages = ['/about', '/pricing', '/diary', '/build-my-brand'];
@@ -43,8 +47,9 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
-  // The one page that is only for other businesses leads to their check.
-  const check = pathname === '/win-back' ? OTHER : MAIN;
+  // The pages that are only for other businesses lead to their check and their audit.
+  const general = isGeneralPage(pathname), check = general ? OTHER : MAIN;
+  const otherLinks = general ? otherLinksFor.general : otherLinksFor.dental;
 
   useEffect(() => {
     const handleScroll = () => {

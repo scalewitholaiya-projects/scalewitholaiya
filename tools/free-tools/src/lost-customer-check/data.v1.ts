@@ -117,7 +117,7 @@ const PLAN_WHY: Record<Reason, (a: Answers) => [string, string]> = {
   decides: () => ['Show this to the person who decides', 'Your number will mean the most to them. Do this first, before you spend anything.'],
 };
 const nextStep = (a: Answers, r: Result): dental.Step => dental.stepFrom(a, r, {
-  why: PLAN_WHY, planIs: PLAN_IS, audit: AUDIT_NAME, one: 'customer', holding: 'your business', winBack: '/win-back',
+  why: PLAN_WHY, planIs: PLAN_IS, audit: AUDIT_NAME, one: 'customer', holding: 'your business', winBack: '/win-back', guarantee: '/lost-customer-audit#guarantee',
   finds: 'In 10 working days you’ll know where your customers slip away, what it costs you, and what to fix first.',
 });
 

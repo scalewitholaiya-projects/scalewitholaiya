@@ -5,12 +5,15 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Instagram, Youtube, Linkedin, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { BrandLogo, BrandMark } from "./brand/BrandMark";
 import { AUDIT_NAME } from "@/content/pricing";
-import { PACKAGE_NAMES, WORKSHOP_NAME } from "@/content/names";
+import { GENERAL_NAMES, PACKAGE_NAMES, WORKSHOP_NAME } from "@/content/names";
+import { BOOKING_LINK } from "@/content/booking";
+import { isGeneralPage } from "@/content/general-pages";
 import { channels } from "@/content/series";
-import { OTHER } from "@/content/tool-state";
+import { MAIN, OTHER } from "@/content/tool-state";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
 import { joinNewsletter } from "@/lib/join-newsletter";
@@ -35,6 +38,7 @@ const Footer = () => {
     const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);
     const { toast } = useToast();
+    const general = isGeneralPage(usePathname());
 
     const handleSubscribe = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -75,8 +79,10 @@ const Footer = () => {
                 <BrandLogo className="h-14 w-auto text-foreground" />
               </div>
               <p className="mb-2 max-w-md font-display text-xl font-semibold text-foreground">Practical AI. <span className="font-medium italic text-primary">Principled growth.</span></p>
-              <p className="text-quiet max-w-md mb-6 text-sm">AI systems for private dental practices in Dubai, the UAE and Saudi Arabia, so every braces, aligner and implant enquiry gets a quick answer and a follow-up.</p>
-              <p className="-mt-3 mb-6 text-sm text-quiet">Not a dentist? <a href={`/${OTHER}`} className="inline-block py-1 font-semibold text-foreground underline decoration-[#C9A227] decoration-2 underline-offset-4 hover:text-primary">Start here</a></p>
+              <p className="text-quiet max-w-md mb-6 text-sm">{general ? 'AI systems for owners who run everything themselves, so everyone who asks gets a quick answer and a follow-up, and you get your evenings back.' : 'AI systems for private dental practices in Dubai, the UAE and Saudi Arabia, so every braces, aligner and implant enquiry gets a quick answer and a follow-up.'}</p>
+              {general
+                ? <p className="-mt-3 mb-6 text-sm text-quiet">Run a dental practice? <a href={`/${MAIN}`} className="inline-block py-1 font-semibold text-foreground underline decoration-[#C9A227] decoration-2 underline-offset-4 hover:text-primary">Start here</a></p>
+                : <p className="-mt-3 mb-6 text-sm text-quiet">Not a dentist? <a href={`/${OTHER}`} className="inline-block py-1 font-semibold text-foreground underline decoration-[#C9A227] decoration-2 underline-offset-4 hover:text-primary">Start here</a></p>}
                <div className="flex flex-wrap gap-4">
                     {socials.map(({ name, href, icon: Icon }) => (
                         <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="text-quiet hover:text-primary transition">
@@ -90,14 +96,21 @@ const Footer = () => {
               <h4 className="font-semibold text-foreground mb-4">Company</h4>
               <nav className="flex flex-col gap-3" aria-label="Company">
                 <Link href="/about" className="footer-link text-quiet hover:text-primary transition">About Me</Link>
-                <Link href="/#process" className="footer-link text-quiet hover:text-primary transition">My Process</Link>
+                {!general && <Link href="/#process" className="footer-link text-quiet hover:text-primary transition">My Process</Link>}
                 <Link href="/keynote" className="footer-link text-quiet hover:text-primary transition">Speaking</Link>
-                <Link href="/#contact" className="footer-link text-quiet hover:text-primary transition">Contact</Link>
+                {general ? <a href="https://wa.me/2348100985574" target="_blank" rel="noopener noreferrer" className="footer-link text-quiet hover:text-primary transition">Contact</a> : <Link href="/#contact" className="footer-link text-quiet hover:text-primary transition">Contact</Link>}
               </nav>
             </div>
              <div className="col-span-1 md:col-span-2">
               <h4 className="font-semibold text-foreground mb-4">Services</h4>
               <nav className="flex flex-col gap-3" aria-label="Services">
+                {general ? <>
+                <a href={`/${OTHER}`} className="footer-link text-quiet hover:text-primary transition">Lost Customer Check</a>
+                <Link href="/win-back" className="footer-link text-quiet hover:text-primary transition">Three Win-Back Messages</Link>
+                <Link href="/lost-customer-audit" className="footer-link text-quiet hover:text-primary transition">{GENERAL_NAMES.audit}</Link>
+                <Link href="/build-my-brand" className="footer-link text-quiet hover:text-primary transition">Build My Brand</Link>
+                <a href={BOOKING_LINK} target="_blank" rel="noopener noreferrer" className="footer-link text-quiet hover:text-primary transition">Book a Growth Call</a>
+                </> : <>
                 <Link href="/pricing" className="footer-link text-quiet hover:text-primary transition">All Services &amp; Pricing</Link>
                 <Link href="/pricing#start-small" className="footer-link text-quiet hover:text-primary transition">{AUDIT_NAME}</Link>
                 <Link href="/pricing#growth-engine" className="footer-link text-quiet hover:text-primary transition">{PACKAGE_NAMES.starter.name}</Link>
@@ -108,21 +121,22 @@ const Footer = () => {
                 <Link href="/build-my-brand" className="footer-link text-quiet hover:text-primary transition">Build My Brand</Link>
                 <Link href="/websites" className="footer-link text-quiet hover:text-primary transition">Websites</Link>
                 <Link href="/events" className="footer-link text-quiet hover:text-primary transition">Events</Link>
+                </>}
               </nav>
             </div>
              <div className="col-span-1 md:col-span-2">
               <h4 className="font-semibold text-foreground mb-4">Resources</h4>
               <nav className="flex flex-col gap-3" aria-label="Resources">
-                <Link href="/#blog" className="footer-link text-quiet hover:text-primary transition">AI Journal</Link>
+                {!general && <Link href="/#blog" className="footer-link text-quiet hover:text-primary transition">AI Journal</Link>}
                 <Link href="/shop" className="footer-link text-quiet hover:text-primary transition">Free Resources</Link>
                 <Link href="/diary" className="footer-link text-quiet hover:text-primary transition">Diary</Link>
-                <Link href="/#faq" className="footer-link text-quiet hover:text-primary transition">FAQs</Link>
+                {general ? <Link href="/lost-customer-audit#guarantee" className="footer-link text-quiet hover:text-primary transition">How the Guarantee Works</Link> : <Link href="/#faq" className="footer-link text-quiet hover:text-primary transition">FAQs</Link>}
               </nav>
             </div>
 
             <div className="col-span-2 md:col-span-2">
               <h4 className="font-semibold text-foreground mb-4">Newsletter</h4>
-              <p className="text-quiet mb-4 text-sm">Practical AI ideas for your practice. No spam.</p>
+              <p className="text-quiet mb-4 text-sm">Practical AI ideas for your {general ? 'business' : 'practice'}. No spam.</p>
                 <form onSubmit={handleSubscribe} className="space-y-3">
                     <input 
                         type="email" 
