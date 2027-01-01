@@ -1,7 +1,8 @@
 // A first draft of someone's offer, made from their brand answers. Only Ismail sees it, on the lead card.
 // It never invents proof, results, limits or a guarantee: what they didn't say stays an open gap.
 // No secrets here, so the practice page uses it too.
-import { FIELDS, QUESTIONS, filled, isDental, offerGaps, words, type BrandAnswers } from '../../content/brand-brief.ts';
+import { FIELDS, filled, isDental, offerGaps, question, words, type BrandAnswers } from '../../content/brand-brief.ts';
+import { parts as read } from './parts.ts';
 import { lintLine, numbersIn } from '../../../tools/free-tools/src/offer/lint.ts';
 import { findTrade, guessNiches, type Extra, type Problem } from '../../../tools/free-tools/src/offer/trades.v1.ts';
 
@@ -67,9 +68,11 @@ const keys = (t: string) => new Set(t.toLowerCase().replace(/[^\p{L}\s]/gu, ' ')
 const nearest = (pain: string, all: Problem[]) => { const mine = keys(pain); return all.map((p) => ({ p, n: [...keys(`${p[0]} ${p[1]} ${p[2]}`)].filter((w) => mine.has(w)).length })).sort((x, y) => y.n - x.n).find((x) => x.n > 0)?.p; };
 
 const theirs = (text: string): Line => ({ from: 'theirs', text }), idea = (text: string): Line => ({ from: 'idea', text }), gap = (text: string): Line => ({ from: 'gap', text });
-const proofWord = (a: BrandAnswers) => { const q = QUESTIONS.find((x) => x.id === 'proof')!; return picks(a, 'proof').filter((v) => v !== 'none').map((v) => q.options!.find((o) => o.value === v)!.label); };
+const proofWord = (a: BrandAnswers) => { const q = question('proof'); return picks(a, 'proof').filter((v) => v !== 'none').map((v) => q.options!.find((o) => o.value === v)!.label); };
 
-export function draftOffer(a: BrandAnswers): DraftOffer {
+export function draftOffer(given: BrandAnswers): DraftOffer {
+  // A joined answer is read back into its parts, so a half that is missing stays a gap.
+  const a = read(given);
   const dental = isDental(a), field = one(a, 'field'), person = dental ? 'patient' : 'customer';
   // A cake shop gets ideas for cakes, where the tool knows that smaller trade. Otherwise, ideas for the whole trade.
   const close = guessNiches(`${lines(a, 'offers', 1)[0] ?? ''} ${one(a, 'does')}`).find((n) => n.parent === field);
@@ -89,7 +92,7 @@ export function draftOffer(a: BrandAnswers): DraftOffer {
     { id: 'get', name: 'What they get', lines: [...(main ? [theirs(main)] : []), ...or(some('inside').filter((l) => bare(l.text).toLowerCase() !== main.toLowerCase()), gap('Everything that’s included in the main one, one thing on each line.'))] },
     { id: 'extras', name: 'Extras that come with it', lines: [...some('extra'), ...pack.extras.map(([what, name, so]) => idea(`${name}. ${what}, so ${so}.`))] },
     { id: 'hands', name: 'What’s taken off their hands', lines: [...some('handle'), ...full.slice(0, one(a, 'handle') ? 1 : 2).map((p) => idea(p[5]))] },
-    { id: 'steps', name: 'How it works', lines: or(some('way', 5).map((l, i) => theirs(`${i + 1}. ${l.text}`)), gap('Three short steps, from the first message to the finished thing.')) },
+    { id: 'steps', name: 'How it works', lines: or(some('way', 7).map((l, i) => theirs(`${i + 1}. ${l.text}`)), gap('Three short steps, from the first message to the finished thing.')) },
     { id: 'soon', name: 'How soon', lines: [...or(some('first', 1).map((l) => theirs(`First good thing: ${lc(l.text)}`)), gap('A good thing they get early, and how soon. This matters more than the full length.')), ...or(some('finish', 1).map((l) => theirs(`The whole thing: ${lc(l.text)}`)), gap('How long the whole thing takes.'))] },
     { id: 'effort', name: 'What they have to do', lines: or(some('effort'), gap('What they must do, bring or wait for. Shorter is better.')) },
     { id: 'proof', name: 'Why believe it', lines: [...proof.map((p) => theirs(p)), ...some('unseen', 2),
@@ -100,6 +103,8 @@ export function draftOffer(a: BrandAnswers): DraftOffer {
     { id: 'now', name: 'A true reason to start now', lines: [...or([...some('room', 1).map((l) => theirs(`Room each month: ${lc(l.text)}`)), ...some('season', 1).map((l) => theirs(`Busy times: ${lc(l.text)}`))], gap('No real limit or season given. Leave this out unless there is one.'))] },
     { id: 'next', name: 'The next step', lines: [idea(dental ? 'One small step: send a message and choose a time for a first visit.' : 'One small step: send one message to ask for a place or a price.')] },
   ];
+
+  const stalls = [a.stall ?? []].flat().map((s) => STALL[s]).filter(Boolean);
 
   const level = (...have: unknown[]): 0 | 1 | 2 => { const n = have.filter(Boolean).length; return n === 0 ? 0 : n === have.length ? 2 : 1; };
   const say = (l: 0 | 1 | 2, ...t: [string, string, string]) => t[l];
@@ -128,9 +133,9 @@ export function draftOffer(a: BrandAnswers): DraftOffer {
   return {
     kind: FIELDS.find((f) => f.value === field)?.label ?? 'They didn’t say what kind of business it is', names, parts, ready: parts.filter((p) => !p.lines.some((l) => l.from === 'gap')).length, value, market,
     fixes: [...tired.flatMap((_, i) => (near[i] ? [{ say: said[i], ways: [near[i]![3], near[i]![4], near[i]![5]] }] : [])),
-      ...(tired.some((_, i) => !near[i]) ? [{ say: said.filter((_, i) => !near[i]).map(bare).join('. '), ways: ['Find three ways to end it: one that makes it feel better, one that makes it easier, and one where the business does it all.'] }] : []), ...worry.map((w) => ({ say: words(QUESTIONS.find((q) => q.id === 'worry')!, { worry: [w] }), ways: [WORRY[w]] }))],
-    ...(STALL[one(a, 'stall')] && { stall: STALL[one(a, 'stall')] }),
-    asks: offerGaps(a).map((q) => q.ask), watch,
+      ...(tired.some((_, i) => !near[i]) ? [{ say: said.filter((_, i) => !near[i]).map(bare).join('. '), ways: ['Find three ways to end it: one that makes it feel better, one that makes it easier, and one where the business does it all.'] }] : []), ...worry.map((w) => ({ say: words(question(given.stops ? 'stops' : 'worry'), { stops: [w], worry: [w] }), ways: [WORRY[w]] }))],
+    ...(stalls.length > 0 && { stall: stalls.join(' ') }),
+    asks: offerGaps(given).map((q) => q.ask), watch,
   };
 }
 

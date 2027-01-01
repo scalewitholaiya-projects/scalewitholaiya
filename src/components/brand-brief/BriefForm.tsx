@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check, Copy, Loader2, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { POINTS_NOTICE, SAVE_NOTICE, STEPS, WHY_NOTICE, asked, briefText, cleanBrand, filled, unmet, worded, words, type Answer, type BrandAnswers } from '@/content/brand-brief';
+import { COLOURS, POINTS_NOTICE, SAVE_NOTICE, STEPS, WHY_NOTICE, asked, briefText, cleanBrand, filled, unmet, worded, words, type Answer, type BrandAnswers } from '@/content/brand-brief';
 import { BOOKING_LINK } from '@/content/booking';
+import { joined } from '@/lib/brand/parts';
 import { foundPlace } from '@/lib/found';
 import { cn } from '@/lib/utils';
 import { WHATSAPP_ASK } from '../../../tools/free-tools/src/questions/data.v1';
@@ -21,10 +22,13 @@ const DONE = REVIEW + 1;
 interface Who { name: string; email: string; phone: string; whatsapp: boolean; fax: string }
 interface Kept { who: Who; answers: BrandAnswers; step: number; furthest: number; ref?: { id: string; key: string }; sent?: boolean; steps?: number }
 const EMPTY: Kept = { who: { name: '', email: '', phone: '', whatsapp: false, fax: '' }, answers: {}, step: 0, furthest: 0, steps: STEPS.length };
-/** Three steps were added after the second one on 1 January 2027. Someone who was halfway keeps their answers, and starts from the top, where there is one new question. */
-const sixToNine = (old: Partial<Kept>): Partial<Kept> => {
-  const on = (n: unknown) => { const v = Number(n) || 0; return v > 1 ? v + 3 : v; };
-  return old.steps ? old : { ...old, steps: STEPS.length, step: on(old.step) >= REVIEW ? on(old.step) : 0, furthest: on(old.furthest) };
+/** The form had six steps, then nine, and has seven since 1 January 2027. Someone who was halfway finds every answer in the joined boxes.
+    From the first form they start at the top, where there is one new question. */
+const SIX = [0, 1, 4, 4, 5, 6], NINE = [0, 1, 2, 3, 3, 4, 4, 5, 6];
+const upToDate = (old: Partial<Kept>): Partial<Kept> => {
+  if (old.steps === STEPS.length) return old;
+  const map = old.steps === 9 ? NINE : SIX, on = (n: unknown) => { const v = Number(n) || 0; return v < map.length ? map[v] : REVIEW + v - map.length; };
+  return { ...old, steps: STEPS.length, answers: joined(old.answers ?? {}, (v) => COLOURS.find((c) => c.value === v)?.label ?? v), step: on(old.step) < REVIEW && map === SIX ? 0 : on(old.step), furthest: on(old.furthest) };
 };
 
 const goodEmail = (v: string) => /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/.test(v.trim());
@@ -48,7 +52,7 @@ export function BriefForm() {
   useEffect(() => {
     try {
       const found = JSON.parse(localStorage.getItem(KEEP) ?? 'null');
-      const old = found && sixToNine(found);
+      const old = found && upToDate(found);
       if (old?.who && old.answers) setKept({ ...EMPTY, ...old, who: { ...EMPTY.who, ...old.who }, step: Math.min(Number(old.step) || 0, DONE), furthest: Math.min(Number(old.furthest) || 0, REVIEW) });
     } catch { /* private browsing, or old data that can't be read */ }
     setReady(true);
