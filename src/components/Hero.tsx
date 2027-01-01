@@ -11,6 +11,7 @@ import { useAutoStep } from '@/hooks/use-auto-step';
 import { trackClick } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { BrandWord } from './brand/BrandMark';
+import NetField from './NetField';
 import { SmileRow } from './dental/Drawings';
 
 // The 3D part loads after the words, so the page still opens quickly on a phone.
@@ -46,6 +47,7 @@ const Hero = () => {
   return (
     <section className="top-band relative isolate overflow-hidden">
       <div className="hero-3d-light" aria-hidden="true" />
+      <div className="absolute inset-0 -z-10" aria-hidden="true"><NetField /></div>
       <BrandWord className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 mx-auto w-[96vw] translate-y-[12%] text-foreground/[0.035]" />
       <div className="container mx-auto grid items-center gap-4 px-6 pb-14 pt-28 lg:min-h-[max(100svh,46rem)] lg:grid-cols-[1fr_1.1fr] lg:pb-16 lg:pt-24">
         <div className="hero-3d-words relative z-10 min-w-0">

@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import { ArrowRight, CalendarCheck, Check } from 'lucide-react';
+import Flow3D from '@/components/Flow3D';
 import Footer from '@/components/Footer';
 import { GuaranteeBox } from '@/components/GuaranteeBox';
 import Header from '@/components/Header';
 import { LeadLine } from '@/components/LeadLine';
+import NetField from '@/components/NetField';
 import { Button } from '@/components/ui/button';
 import { BOOKING_LINK } from '@/content/booking';
 import { auditGuaranteeGeneral, generalAudit as a } from '@/content/general-audit';
@@ -25,8 +27,10 @@ export default function LostCustomerAuditPage() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow">
-        <section className="dark top-band">
-          <div className="container mx-auto max-w-4xl px-6 pb-14 pt-28 md:pb-20 md:pt-32">
+        <section className="dark top-band relative overflow-hidden">
+          <NetField />
+          <div className="container relative mx-auto grid items-center gap-x-10 gap-y-6 px-6 pb-14 pt-28 md:pb-20 lg:grid-cols-2">
+            <div className="min-w-0">
             <p className="inline-flex items-center gap-2.5 rounded-3xl bg-foreground/5 px-4 py-1.5 text-sm font-medium ring-1 ring-inset ring-foreground/15"><span className="h-2 w-2 flex-none rounded-full bg-[#C9A227]" />{a.name}</p>
             <h1 className="mt-6 text-balance text-5xl font-semibold leading-[1.02] tracking-tight md:text-6xl">Find out where your customers <span className="font-accent font-medium italic text-primary">slip away.</span></h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-soft">{a.feel}</p>
@@ -36,6 +40,8 @@ export default function LostCustomerAuditPage() {
               <Button asChild variant="outline" className="h-12 bg-transparent px-6"><a href={`/${OTHER}`}>See what last month cost you<ArrowRight aria-hidden="true" /></a></Button>
             </div>
             <p className="mt-4 text-sm text-soft">The audit is {a.price}, paid once. The call comes first, and it’s free.</p>
+            </div>
+            <Flow3D kind="audit" className="mx-auto w-full min-w-0 max-w-xl lg:max-w-none" />
           </div>
         </section>
 

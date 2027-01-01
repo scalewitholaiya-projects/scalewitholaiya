@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getPostBySlug, getAllPosts } from '@/lib/blog-posts';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import TopNet from '@/components/TopNet';
 import { Metadata } from 'next';
 import BlogPage from '@/components/BlogPage';
 
@@ -53,7 +54,8 @@ const PostPage = async ({ params }: Props) => {
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      <main className="flex-grow pt-24">
+      <main className="relative flex-grow pt-24">
+        <TopNet />
         <BlogPage post={post} />
       </main>
       <Footer />

@@ -3,6 +3,7 @@
 import { notFound } from 'next/navigation';
 import { getProductBySlug, getAllProducts } from '@/lib/products';
 import Header from '@/components/Header';
+import TopNet from '@/components/TopNet';
 import Footer from '@/components/Footer';
 import { Metadata } from 'next';
 import ProductDetailsClient from './ProductDetailsClient';
@@ -62,8 +63,11 @@ const ProductPage = async ({ params }: Props) => {
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      <main className="flex-grow pt-24">
+      <main className="relative flex-grow pt-24">
+        <TopNet />
+        <div className="relative">
         <ProductDetailsClient product={product} relatedProducts={relatedProducts} />
+        </div>
       </main>
       <Footer />
     </div>

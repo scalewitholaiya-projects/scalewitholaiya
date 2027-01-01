@@ -8,6 +8,8 @@ import Footer from '@/components/Footer';
 import FunFacts from '@/components/FunFacts';
 import Header from '@/components/Header';
 import { Bookshelf, Thinkers } from '@/components/Influences';
+import Lean from '@/components/Lean';
+import NetField from '@/components/NetField';
 import { Button } from '@/components/ui/button';
 import { BOOKING_LINK } from '@/content/booking';
 import { numbers } from '@/content/numbers';
@@ -39,8 +41,9 @@ const AboutPage = () => (
   <div className="flex min-h-screen flex-col">
     <Header />
     <main className="flex-grow">
-      <section className="top-band overflow-hidden">
-        <div className="container mx-auto grid max-w-7xl items-center gap-12 px-6 pb-16 pt-28 md:pb-20 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+      <section className="top-band relative overflow-hidden">
+        <NetField />
+        <div className="container relative mx-auto grid max-w-7xl items-center gap-12 px-6 pb-16 pt-28 md:pb-20 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
           <div className="min-w-0">
             <p className="inline-flex max-w-[17.5rem] items-center gap-2.5 rounded-3xl bg-foreground/5 px-4 py-1.5 text-[0.8rem] font-medium ring-1 ring-inset ring-foreground/15 sm:max-w-none sm:text-sm">
               <span className="h-2 w-2 flex-none rounded-full bg-[#C9A227]" />For dental practice owners in Dubai, the UAE and Saudi Arabia
@@ -53,9 +56,14 @@ const AboutPage = () => (
             </div>
           </div>
           <figure className="mx-auto w-full min-w-0 max-w-md">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-2xl ring-1 ring-border">
-              <Image src="/images/about-portrait.jpg" alt="Ismail Olaiya at his desk" fill priority className="object-cover object-top" sizes="(max-width: 1024px) 28rem, 40vw" />
-            </div>
+            <Lean turn={-11} tip={3}>
+              <div className="relative">
+                <span className="absolute inset-0 rounded-3xl bg-gradient-to-br from-[#F0D98A] to-[#A8861B] [transform:translate3d(1.1rem,1.1rem,-50px)]" aria-hidden="true" />
+                <div className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-2xl ring-1 ring-border">
+                  <Image src="/images/about-portrait.jpg" alt="Ismail Olaiya at his desk" fill priority className="object-cover object-top" sizes="(max-width: 1024px) 28rem, 40vw" />
+                </div>
+              </div>
+            </Lean>
             <figcaption className="mt-4 text-center text-sm text-quiet"><span className="block font-semibold text-foreground">Ismail Adekunle-Olaiya</span>AI Business Growth Strategist &amp; Educator</figcaption>
           </figure>
         </div>
@@ -152,8 +160,9 @@ const AboutPage = () => (
         </div>
       </section>
 
-      <section id="thinking" className="top-band scroll-mt-16 overflow-hidden py-20 sm:py-24">
-        <div className="container mx-auto max-w-7xl px-6">
+      <section id="thinking" className="top-band relative scroll-mt-16 overflow-hidden py-20 sm:py-24">
+        <NetField />
+        <div className="container relative mx-auto max-w-7xl px-6">
           <header className="mx-auto mb-12 max-w-3xl text-center">
             <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">The People Who Shaped My Thinking</h2>
             <p className="mt-4 text-lg text-soft">I learned a lot from these six. Tap a name to see what I took from each one.</p>

@@ -1,12 +1,15 @@
 import { ArrowRight, CalendarCheck } from 'lucide-react';
+import Flow3D from '@/components/Flow3D';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import NetField from '@/components/NetField';
 import { Button } from '@/components/ui/button';
 import { BOOKING_LINK } from '@/content/booking';
 import type { Pathway } from '@/content/pathways';
 import { WIN_BACK, videoId } from '@/content/win-back';
 import { leadsOn } from '@/lib/leads/config';
 import { getSettings } from '@/lib/leads/store';
+import { cn } from '@/lib/utils';
 import { CopyMessage } from './CopyMessage';
 import { WinBackVideo } from './WinBackVideo';
 
@@ -22,11 +25,15 @@ export async function WinBackPage({ pathway }: { pathway: Pathway }) {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow">
-        <section className={pathway === 'general' ? "dark top-band" : "top-band"}>
-          <div className="container mx-auto max-w-4xl px-6 pb-14 pt-28 md:pb-16 md:pt-32">
+        <section className={cn('top-band relative overflow-hidden', pathway === 'general' && 'dark')}>
+          <NetField />
+          <div className="container relative mx-auto grid items-center gap-x-10 gap-y-6 px-6 pb-14 pt-28 md:pb-16 lg:grid-cols-2">
+            <div className="min-w-0">
             <p className="inline-flex items-center gap-2.5 rounded-3xl bg-foreground/5 px-4 py-1.5 text-sm font-medium ring-1 ring-inset ring-foreground/15"><span className="h-2 w-2 flex-none rounded-full bg-[#C9A227]" />{w.eyebrow}</p>
             <h1 className="mt-6 text-balance text-5xl font-semibold leading-[1.02] tracking-tight md:text-6xl">{w.title[0]} <span className="font-accent font-medium italic text-primary">{w.title[1]}</span></h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-soft">{w.intro}</p>
+            </div>
+            <Flow3D kind={pathway === 'general' ? 'win-back' : 'win-back-dental'} className="mx-auto w-full min-w-0 max-w-xl lg:max-w-none" />
           </div>
         </section>
 

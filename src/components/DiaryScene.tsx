@@ -178,8 +178,8 @@ const DiaryScene = ({ onReady, onLost }: { onReady: () => void; onLost: () => vo
         paperAt.needsUpdate = true; loose.computeVertexNormals();
         for (let i = 0; i < silkAt.count; i++) { const down = 0.5 - silkAt.getY(i); silkAt.setZ(i, -down * 0.16 + Math.sin(clock * 1.4 + down * 4) * 0.05 * down); }
         silkAt.needsUpdate = true;
-        pencil.position.set(0.93 + Math.sin(clock * 0.8) * 0.03, -1.17 + Math.sin(clock * 1.6) * 0.015, rise(0.93) + 0.06 + Math.abs(Math.sin(clock * 0.8)) * 0.05);
-        pencil.rotation.set(0.5, 0, -0.78 + Math.sin(clock * 0.8) * 0.04);
+        pencil.position.set(0.9 + Math.sin(clock * 0.8) * 0.03, -1.2 + Math.sin(clock * 1.6) * 0.015, rise(0.9) + 0.06 + Math.abs(Math.sin(clock * 0.8)) * 0.05);
+        pencil.rotation.set(0.5, 0, -1.12 + Math.sin(clock * 0.8) * 0.04);
         pencil.scale.setScalar(Math.max(0.001, MathUtils.smoothstep(opened, 0.6, 1)));
       };
     } });

@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { Check, EyeOff, ExternalLink, MessageCircleOff, Minus, Smartphone } from 'lucide-react';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import Lean from '@/components/Lean';
 import { LeadLine } from '@/components/LeadLine';
+import NetField from '@/components/NetField';
 import { SmileWire } from '@/components/dental/Drawings';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
@@ -32,12 +34,12 @@ const Cell = ({ value }: { value: boolean | string }) => {
 const lossIcons = [EyeOff, Smartphone, MessageCircleOff];
 
 const Screens = ({ name, computer, phone, first }: { name: string; computer: string; phone: string; first?: boolean }) => (
-  <div className="relative pb-8 pr-6 sm:pr-10">
+  <div className="relative pb-8 pr-6 [transform-style:preserve-3d] sm:pr-10">
     <div className="overflow-hidden rounded-xl border border-foreground/15 bg-white dark:bg-[#1B2C43] shadow-2xl">
       <div className="flex gap-1.5 px-4 py-2.5" aria-hidden="true">{[0, 1, 2].map((i) => <span key={i} className="h-2.5 w-2.5 rounded-full bg-foreground/25 dark:bg-[#B9C4D0]/40" />)}</div>
       <Image src={computer} alt={`${name} on a computer`} width={1600} height={1000} priority={first} sizes="(min-width: 1024px) 40rem, 95vw" className="w-full" />
     </div>
-    <div className="absolute bottom-0 right-0 w-[24%] overflow-hidden rounded-[1rem] border-4 border-[#C9A227] bg-background shadow-2xl sm:rounded-[1.4rem]">
+    <div className="absolute bottom-0 right-0 w-[24%] [transform:translateZ(70px)] overflow-hidden rounded-[1rem] border-4 border-[#C9A227] bg-background shadow-2xl sm:rounded-[1.4rem]">
       <Image src={phone} alt={`${name} on a phone`} width={780} height={1600} priority={first} sizes="(min-width: 1024px) 10rem, 24vw" className="w-full" />
     </div>
   </div>
@@ -52,8 +54,9 @@ const WebsitesPage = ({ side }: { side: Pathway }) => {
   <div className="flex min-h-screen flex-col">
     <Header />
     <main className="flex-grow">
-      <section className={cn('top-band overflow-hidden', general && 'dark')}>
-        <div className="container mx-auto grid items-center gap-12 px-6 pb-16 pt-28 md:pb-20 lg:min-h-[44rem] lg:grid-cols-[1fr_1.15fr]">
+      <section className={cn('top-band relative overflow-hidden', general && 'dark')}>
+        <NetField />
+        <div className="container relative mx-auto grid items-center gap-12 px-6 pb-16 pt-28 md:pb-20 lg:min-h-[44rem] lg:grid-cols-[1fr_1.15fr]">
           <div className="min-w-0">
             <p className="inline-flex max-w-[17.5rem] items-center gap-2.5 rounded-3xl bg-foreground/5 px-4 py-1.5 text-[0.8rem] font-medium ring-1 ring-inset ring-foreground/15 sm:max-w-none sm:text-sm">
               <span className="h-2 w-2 flex-none rounded-full bg-[#C9A227]" />{general ? 'Websites for owners whose customers look them up first' : 'Websites for dental practices in Dubai, the UAE and Saudi Arabia'}
@@ -65,7 +68,7 @@ const WebsitesPage = ({ side }: { side: Pathway }) => {
               <Button asChild size="lg" variant="outline" className="h-14 px-8 text-base"><a href="#price">See the Three Websites</a></Button>
             </div>
           </div>
-          <figure className="min-w-0"><Screens {...websites[0]} first /><figcaption className="mt-4 text-sm text-quiet">Our own website, on a computer and on a phone.</figcaption></figure>
+          <figure className="min-w-0"><Lean turn={-13} tip={5}><Screens {...websites[0]} first /></Lean><figcaption className="mt-4 text-sm text-quiet">Our own website, on a computer and on a phone.</figcaption></figure>
         </div>
       </section>
 
@@ -204,7 +207,8 @@ const WebsitesPage = ({ side }: { side: Pathway }) => {
       </section>
 
       <section className={cn('top-band relative overflow-hidden py-16', general && 'dark')}>
-        <div className="container mx-auto max-w-4xl px-6 text-center">
+        <NetField />
+        <div className="container relative mx-auto max-w-4xl px-6 text-center">
           <h2 className={heading}>Already have a website?</h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-quiet">{say('See it the way a new patient does.')} Type your address to find out what they’d notice, and what to fix first. It’s free.</p>
           <Button asChild size="lg" className="mt-8 h-14 px-8 text-base font-semibold"><a href={general ? '/website-check' : '/website-check/dental'}>Check My Website Free</a></Button>

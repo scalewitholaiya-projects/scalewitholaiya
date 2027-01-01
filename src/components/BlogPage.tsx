@@ -16,7 +16,7 @@ const BlogPage = ({ post }: { post: BlogPost }) => {
     const postImage = placeholderData.placeholderImages.find(p => p.id === post.imageId);
 
     return (
-      <section className="py-12 md:py-20">
+      <section className="relative py-12 md:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <article className="max-w-4xl mx-auto">
                 <header className="mb-12 text-center">

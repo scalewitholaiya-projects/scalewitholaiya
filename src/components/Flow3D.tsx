@@ -14,7 +14,7 @@ const scenes = Object.fromEntries((Object.keys(FLOWS) as FlowKind[]).map((kind) 
 const Card = ({ x, y, words, fill, ink, turn }: { x: number; y: number; words: string; fill: string; ink: string; turn: number }) => (
   <g transform={`translate(${x} ${y}) rotate(${turn})`}>
     <rect x="-92" y="-31" width="184" height="62" rx="18" fill={fill} stroke={MIST} strokeWidth={fill === IVORY ? 1.5 : 0} />
-    <text y="6" textAnchor="middle" fontSize="17" fontWeight="700" fill={ink}>{words}</text>
+    <text y="6" textAnchor="middle" fontSize={words.length > 16 ? 15 : 17} fontWeight="700" fill={ink}>{words}</text>
   </g>
 );
 
