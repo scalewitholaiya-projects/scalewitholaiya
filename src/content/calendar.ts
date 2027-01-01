@@ -11,6 +11,13 @@ export const TOOL_WORDS: Record<ToolId, { name: string; post: string; video: str
     status: 'Patients ask, then go quiet? See what last month cost your practice:',
     script: 'Someone asked you about braces last month. You answered. Then they went quiet, and so did you.\n\nThat wasn’t always a no. They were comparing prices, or asking at home, and another dentist wrote to them again.\n\nSo I made a check for dental practices. It asks seven quick questions about last month. How many people asked, how many booked, and how many never heard from you a second time. Then it shows you what that cost, from your own numbers.\n\nYou see the number before it asks who you are. It’s free, and it takes two minutes. It’s on scalewitholaiya.com/check.',
   },
+  'lost-customer-check': {
+    name: 'Lost Customer Check', gives: ['What last month cost you, from your own numbers', 'Which of three mistakes to fix first', 'Five messages for the customers who went quiet'],
+    post: 'They asked for your price. You answered. Then nothing.\n\nThat isn’t always a no. Sometimes they’re comparing prices, asking at home, or having a busy week.\n\nHow many people asked you last month and never heard from you a second time?\n\nThe free 2-Minute Lost Customer Check shows what that cost you. It’s at the link in my profile.\n\n#SmallBusinessOwner #CustomerService #ScaleWithOlaiya',
+    video: 'They asked your price, then disappeared. See what last month cost you. The free Lost Customer Check takes two minutes. Link in my profile.',
+    status: 'People ask the price, then go quiet? See what last month cost you:',
+    script: 'Someone asked for your price last month. You answered. Then they went quiet, and so did you.\n\nThat wasn’t always a no. They were comparing prices, or asking at home, and someone else wrote to them again.\n\nSo I made a check for business owners. It asks seven quick questions about last month. How many people asked, how many bought, and how many never heard from you a second time. Then it shows you what that cost, from your own numbers.\n\nYou see the number before it asks who you are. It’s free, and it takes two minutes. It’s on scalewitholaiya.com/start.',
+  },
   diagnostic: {
     name: '30-Day Growth Plan', gives: ['One thing to do first', 'A simple plan for 30 days', 'A number that shows if it worked'],
     post: 'You don’t need ten goals for January. You need one that you finish.\n\nSwipe for a simple way to choose it. If you’re stuck between two, start with the place where customers slip away.\n\nWhat’s your one thing this month? Tell me below.\n\nThe free Follow-Up Calculator can help you choose. It’s at the link in my profile.\n\n#SmallBusinessNigeria #BusinessGrowth #ScaleWithOlaiya',

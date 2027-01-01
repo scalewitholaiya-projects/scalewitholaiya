@@ -6,7 +6,7 @@ import { useTheme } from 'next-themes';
 import { ArrowRight, CalendarCheck, ClipboardList, Clock, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BOOKING_LINK } from '@/content/booking';
-import { MAIN } from '@/content/tool-state';
+import { MAIN, OTHER } from '@/content/tool-state';
 import { useAutoStep } from '@/hooks/use-auto-step';
 import { trackClick } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -68,6 +68,7 @@ const Hero = () => {
             </Button>
           </div>
           <p className="mt-3 text-sm text-soft">The check is free and takes two minutes. You see your number before we ask who you are.</p>
+          <p className="mt-2 text-sm text-soft">Not a dentist? <a href={`/${OTHER}`} onClick={() => trackClick('hero_lost_customer_check')} className="inline-block py-1 font-semibold text-foreground underline decoration-[#C9A227] decoration-2 underline-offset-4 hover:text-primary">Start here</a></p>
           <p className="mt-8 font-display text-2xl font-semibold">Practical AI. <span className="font-accent font-medium italic text-primary">Principled growth.</span></p>
         </div>
 

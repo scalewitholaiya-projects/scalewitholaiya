@@ -8,9 +8,9 @@ import type { Bought } from '../../content/websites.ts';
 import type { Answers } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import type { Answers as CheckAnswers, Headline } from '../../../tools/free-tools/src/lost-patient-check/model.ts';
 
-export type Tool = 'lost-patient-check' | 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check';
+export type Tool = 'lost-patient-check' | 'lost-customer-check' | 'offer' | 'assessment' | 'calculator' | 'checklist' | 'prompts' | 'diagnostic' | 'website-check';
 export const TOOL_NAMES: Record<Tool, string> = {
-  'lost-patient-check': 'Lost Patient Check',
+  'lost-patient-check': 'Lost Patient Check', 'lost-customer-check': 'Lost Customer Check',
   offer: 'Offer Builder', assessment: 'Business Check', calculator: 'Follow-Up Calculator',
   checklist: 'Time Back Checklist', prompts: 'Ready-Made Prompts', diagnostic: '30-Day Growth Plan', 'website-check': 'Website Check',
 };
@@ -327,6 +327,8 @@ export interface Settings {
   papers: boolean;
   /** The last official rate that was used, so a big move can be pointed out. */
   rate?: { value: number; date: string };
+  /** The video beside the three win-back messages, one for each page. Nothing shows until there is a link. */
+  videoDental?: string; videoGeneral?: string;
   calendly?: string;
   lastRun?: string;
   lastRunNote?: string;

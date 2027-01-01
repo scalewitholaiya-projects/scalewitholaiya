@@ -76,6 +76,7 @@ export const WebsiteCounts = () => {
   
   const analyticsCards = [
     { title: 'Home Page Lost Patient Check Clicks', icon: MousePointerClick, count: analytics.hero_lost_patient_check || 0, color: 'text-emerald-600' },
+    { title: 'Home Page “Not a dentist?” Clicks', icon: MousePointerClick, count: analytics.hero_lost_customer_check || 0, color: 'text-amber-600' },
     { title: 'Home Page Growth Call Clicks', icon: MousePointerClick, count: analytics.hero_growth_call || 0, color: 'text-amber-500' },
     // Only products with a price have an Add to Cart button.
     ...(stats.products > 0 ? [{ title: 'Add to Cart Clicks', icon: MousePointerClick, count: analytics.add_to_cart || 0, color: 'text-blue-500' }] : []),

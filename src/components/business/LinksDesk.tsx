@@ -6,7 +6,8 @@ import { short } from '@/components/project/ProjectTabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LINKED, PAGES, PLACES, WATCHED, type Place } from '@/content/business';
-import { HEADLINE_WORDS } from '../../../tools/free-tools/src/lost-patient-check/data.v1';
+import { wordsFor } from '@/lib/leads/check';
+import type { Pathway } from '@/content/pathways';
 import { FAIR, costOn, headlinesIn, mondayOf, placesIn, toolsIn, type Records, type ToolLine } from '@/lib/leads/business';
 import { DAY, lagosDay } from '@/lib/leads/score';
 import { cn } from '@/lib/utils';
@@ -26,6 +27,7 @@ export function Links({ b, act }: { b: Business; act: Act }) {
   const today = lagosDay(Date.now()), [page, setPage] = useState(''), [span, setSpan] = useState('4');
   const from = back(mondayOf(today), (Number(span) - 1) * 7), places = useMemo(() => placesIn(b.leads, b.records, (d) => d >= from, (w) => w >= from, (c) => { const months = new Set(Array.from({ length: Number(span) + 1 }, (_, i) => back(today, i * 7).slice(0, 7))); return [...months].reduce((n, m) => { const on = costOn(c, m); return on && on >= from && on <= today ? n + c.amount : n; }, 0); }), [b, from, span, today]);
   const test = useMemo(() => headlinesIn(b.leads, b.records, (d) => d >= from, (w) => w >= from), [b, from]);
+  const others = useMemo(() => headlinesIn(b.leads, b.records, (d) => d >= from, (w) => w >= from, 'general'), [b, from]);
   const tools = useMemo(() => toolsIn(b.leads, (d) => d >= from), [b, from]);
   return (
     <div>
@@ -40,19 +42,20 @@ export function Links({ b, act }: { b: Business; act: Act }) {
       </div>
       <Panel className="mt-6" title="What came of it" action={<Pick label="Look at" className="w-44" value={span} onChange={setSpan} options={[['1', 'This week'], ['4', 'Four weeks'], ['13', 'Three months'], ['52', 'One year']]} />}><Places n={{ places }} wide /></Panel>
       <Panel className="mt-6" title="The Lost Patient Check: your two headlines" note="Half the visitors see each one, and the page behind them is the same. One person counts once, on the phone they use."><Headlines test={test} /></Panel>
+      <Panel className="mt-6" title="The Lost Customer Check: its two headlines" note="The same test, for owners of every other business."><Headlines test={others} pathway="general" /></Panel>
       <Panel className="mt-6" title="What each free tool brings" note={`People who opened a tool in ${{ '1': 'this week', '4': 'the last four weeks', '13': 'the last three months', '52': 'the last year' }[span]}, and what they did after. Someone who used two tools counts in both.`}><Tools lines={tools} /></Panel>
     </div>
   );
 }
 
 const share = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)}%` : '');
-export function Headlines({ test }: { test: ReturnType<typeof headlinesIn> }) {
+export function Headlines({ test, pathway = 'dental' }: { test: ReturnType<typeof headlinesIn>; pathway?: Pathway }) {
   const rows: [string, 'started' | 'number' | 'left' | 'fits' | 'calls'][] = [['Started the check', 'started'], ['Saw their number', 'number'], ['Left their details', 'left'], ['Fit a Growth Call', 'fits'], ['Booked a call', 'calls']];
   return <>
     <div className="grid gap-4 md:grid-cols-2">{test.lines.map((l) => (
       <div key={l.headline} className={cn('rounded-xl border p-4', test.best === l.headline && 'border-2 border-primary')}>
         <p className="text-sm font-semibold text-muted-foreground">Headline {l.headline.toUpperCase()}{test.best === l.headline && ', ahead'}</p>
-        <p className="mt-1 font-display text-xl font-semibold leading-snug">{HEADLINE_WORDS[l.headline].join(' ')}</p>
+        <p className="mt-1 font-display text-xl font-semibold leading-snug">{wordsFor(pathway).HEADLINE_WORDS[l.headline].join(' ')}</p>
         <dl className="mt-3 divide-y text-sm tabular-nums"><div className="flex justify-between py-2 font-semibold"><dt>Saw it</dt><dd>{l.seen}</dd></div>{rows.map(([name, key]) => <div key={key} className="flex justify-between py-2"><dt>{name}</dt><dd>{l[key]}<span className="ml-2 inline-block w-10 text-right text-muted-foreground">{share(l[key], l.seen)}</span></dd></div>)}</dl>
       </div>))}</div>
     <p className="mt-4 text-sm font-medium">{test.says}</p>

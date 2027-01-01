@@ -3,8 +3,9 @@ import { putBrand } from '../brand/card.ts';
 import { iso, log, refresh } from './card.ts';
 import { dealStep, markPaid, wroteTo } from './deal.ts';
 import { DAY } from './score.ts';
-import { check, type Answers as CheckAnswers, type Headline } from '../../../tools/free-tools/src/lost-patient-check/model.ts';
-import { checkSummary } from './check.ts';
+import { TRADE_NAMES } from '../../../tools/free-tools/src/lost-customer-check/data.v1.ts';
+import { check, isTrade, pathwayOf, type Answers as CheckAnswers, type Headline } from '../../../tools/free-tools/src/lost-patient-check/model.ts';
+import { checkSummary, wordsFor } from './check.ts';
 import { TOOL_NAMES, type Lead, type Tool } from './types.ts';
 
 /** Made up. The real rate comes from the Central Bank of Nigeria. */
@@ -60,15 +61,17 @@ export function practiceLeads(now = Date.now()): Omit<Lead, 'stopKey'>[] {
     putBrand(lead, { name, email: lead.email, whatsapp: false, answers, done }, true, { id: `made-up-${name}`, key: '' }, ago(days));
     return lead;
   };
-  // Three made-up practices that did the Lost Patient Check: one that fits a Growth Call, one too small for it, and one that loses almost nothing.
-  const checked = (name: string, days: number, business: string, headline: Headline, answers: CheckAnswers, more: Partial<Lead> = {}) => make(name, days, ['lost-patient-check'], {
-    business: { name: business, sector: 'Dental practice' }, phone: '+971000000000', pathway: 'dental', check: { at: ago(days), pathway: 'dental', headline, answers },
+  // Two made-up businesses that did the Lost Customer Check, and three made-up practices that did the Lost Patient Check: one that fits a Growth Call, one too small for it, and one that loses almost nothing.
+  const checked = (name: string, days: number, business: string, headline: Headline, answers: CheckAnswers, more: Partial<Lead> = {}) => make(name, days, [wordsFor(pathwayOf(answers)).TOOL], {
+    business: { name: business, sector: isTrade(answers.sells) ? TRADE_NAMES[answers.sells] : 'Dental practice' }, phone: '+971000000000', pathway: pathwayOf(answers), check: { at: ago(days), pathway: pathwayOf(answers), headline, answers },
     may: { contact: { at: ago(days), wording: 'They asked for the five messages (made up)' }, whatsapp: { at: ago(days), wording: '“Ismail may also message me on WhatsApp about this.” (made up)' } },
-    history: [{ at: ago(days), kind: 'answers', text: `Finished ${TOOL_NAMES['lost-patient-check']}\n${checkSummary(answers, check(answers))}` }], ...more });
+    history: [{ at: ago(days), kind: 'answers', text: `Finished ${TOOL_NAMES[wordsFor(pathwayOf(answers)).TOOL]}\n${checkSummary(answers, check(answers))}` }], ...more });
   return [
     checked('Layla', 0.05, 'Palm Smile Dental', 'b', { sells: 'all', decides: 'me', asked: 64, booked: 11, worth: 6000, currency: 'AED', speed: 'hour', second: 18 }),
     checked('Omar', 1.4, 'Corniche Family Dental', 'a', { sells: 'braces', decides: 'me', asked: 9, booked: 3, worth: 900, currency: 'AED', speed: 'sameday', second: 2 }),
     checked('Huda', 2.2, 'Najd Orthodontics', 'b', { sells: 'aligners', decides: 'together', asked: 30, booked: 12, worth: 4500, currency: 'SAR', speed: 'minutes', second: 17 }),
+    checked('Nadia', 0.4, 'Cedar Table Catering', 'a', { sells: 'food', decides: 'me', asked: 70, booked: 14, worth: 900, currency: 'USD', speed: 'depends', second: 20 }),
+    checked('Yusuf', 1.7, 'Second Page Books', 'b', { sells: 'shop', decides: 'me', asked: 45, booked: 15, worth: 25, currency: 'GBP', speed: 'nextday', second: 6 }),
     brand('Zainab', 0.2, true, {
       brand: 'Sunbird Bakes', does: 'We bake celebration cakes for families in Ibadan.', stage: 'trading', offers: 'Celebration cakes\nCupcakes for school parties\nBaking classes on Saturdays',
       customer: 'A mother planning a birthday, two weeks ahead', where: 'Ibadan, and pickup in Lagos', why: 'The cakes look like the picture, and they arrive on time', say: 'Kind, careful, delicious', feel: ['Warm', 'Playful', 'Handmade'],

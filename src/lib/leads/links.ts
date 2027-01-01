@@ -1,6 +1,7 @@
 // The links for each place he posts, such as /from/tiktok/offer. One press adds one to that week's total. Nobody is identified, and nothing is stored on their device.
 import { BOOKING_LINK } from '../../content/booking.ts';
 import { LINKED, isPlace, type Place } from '../../content/business.ts';
+import type { Pathway } from '../../content/pathways.ts';
 import type { Headline } from '../../../tools/free-tools/src/lost-patient-check/model.ts';
 import type { Step } from '../../../tools/free-tools/src/lost-patient-check/headline.ts';
 import { mondayOf } from './business.ts';
@@ -17,5 +18,5 @@ export function leadsTo(place: string, to: string[], origin: string): { url: str
 /** Apps open a link by themselves to draw its little picture. Those aren't people. */
 export const isRobot = (agent: string | null) => !agent || /bot|crawl|spider|slurp|preview|facebookexternalhit|facebookcatalog|whatsapp|embed|curl|wget|python|headless|monitor/i.test(agent);
 /** The test of the two headlines: one more person who saw one, started the check, or reached their number. Totals only. */
-export const countStep = (headline: Headline, step: Step, now = Date.now()) => addOne(`check-${mondayOf(lagosDay(now))}`, `${headline}_${step}`);
+export const countStep = (headline: Headline, step: Step, now = Date.now(), pathway: Pathway = 'dental') => addOne(`check-${mondayOf(lagosDay(now))}`, `${pathway === 'general' ? 'general_' : ''}${headline}_${step}`);
 export const countTap = (place: Place, now = Date.now()) => addOne(`taps-${mondayOf(lagosDay(now))}`, place);

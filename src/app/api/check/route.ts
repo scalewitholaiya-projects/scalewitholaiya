@@ -21,6 +21,6 @@ export async function POST(request: Request) {
   if (!headline || !step) return no(400);
   if (practice() || !leadsOn() || isRobot(request.headers.get('user-agent'))) return NextResponse.json({ ok: true });
   if (tooMany(request.headers.get('x-forwarded-for')?.split(',')[0] ?? 'unknown')) return no(429);
-  after(() => countStep(headline, step).catch(() => console.error('Lost Patient Check: could not count one')));
+  after(() => countStep(headline, step, Date.now(), body?.check === 'general' ? 'general' : 'dental').catch(() => console.error('The two headlines: could not count one')));
   return NextResponse.json({ ok: true });
 }

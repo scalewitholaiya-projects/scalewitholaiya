@@ -4,7 +4,8 @@ import { labelOf } from '../../../tools/free-tools/src/questions/data.v1.ts';
 import { KIT_PRICES } from '../../content/brand-kits.ts';
 import { PACKAGE_NAMES, SESSION_NAME, WORKSHOP_NAME } from '../../content/names.ts';
 import { PROPOSAL_DAYS, SERVICES, auditCredit, isBuild } from '../../content/sales.ts';
-import { checkOf, checkPoints } from './check.ts';
+import { GENERAL_NAMES } from '../../content/pathways.ts';
+import { checkOf, checkPoints, pathwayOf } from './check.ts';
 import { workNext } from './work-plan.ts';
 import { DEALS, type Group, type Lead, type NextStep, type Tool } from './types.ts';
 
@@ -72,11 +73,12 @@ export function score(lead: Lead, now = Date.now()): Scored {
 
 /** Where the conversation could start. Ismail still diagnoses before he recommends. */
 const AUDIT = `${SERVICES.audit.name}, $${auditCredit}`, usd = (n: number) => `$${n.toLocaleString('en-US')}`;
+const GENERAL_AUDIT = `${GENERAL_NAMES.audit}, $${auditCredit}`, GENERAL_SESSION = `${GENERAL_NAMES.session}, ${usd(SERVICES['session-online'].price)} online`;
 const WORKSHOP = `${WORKSHOP_NAME}, from ${usd(SERVICES['workshop-online'].price)}`, SESSION = `${SESSION_NAME}, ${usd(SERVICES['session-online'].price)} online`, PAGE = `${SERVICES['site-page'].name}, ${usd(SERVICES['site-page'].price)}`;
 const PACKAGE = (k: keyof typeof PACKAGE_NAMES) => `${PACKAGE_NAMES[k].name}, from ${usd(SERVICES[k].price)}`;
 /** Where each free tool leads, for someone who skipped the questions. From the Module 3 plan. */
 const AFTER: Record<Tool, (alone: boolean) => string> = {
-  'lost-patient-check': () => AUDIT,
+  'lost-patient-check': () => AUDIT, 'lost-customer-check': () => GENERAL_AUDIT,
   offer: () => `${SESSION}, or ${PAGE}`, diagnostic: () => AUDIT, assessment: () => AUDIT, calculator: () => `${AUDIT}, then ${PACKAGE('starter')}`,
   'website-check': () => `${PAGE}, or ${SERVICES['site-full'].name}, ${usd(SERVICES['site-full'].price)}`, prompts: (alone) => (alone ? SESSION : WORKSHOP), checklist: (alone) => (alone ? SESSION : WORKSHOP),
 };
@@ -86,7 +88,8 @@ export function service(lead: Lead): string {
   const { help, team, problem } = lead.answers, tool = newestTool(lead);
   if (lead.brands?.length) return `Brand kit, $${KIT_PRICES.small} or $${KIT_PRICES.full}`;
   const c = checkOf(lead);
-  if (c) return c.r.next === 'call' ? `${AUDIT}, then ${PACKAGE('starter')}` : c.r.next === 'keep' ? `Nothing to sell yet: their check found less than $${auditCredit}` : SESSION;
+  const other = c && pathwayOf(c.a) === 'general';
+  if (c) return c.r.next === 'call' ? (other ? `${GENERAL_AUDIT}, then a build` : `${AUDIT}, then ${PACKAGE('starter')}`) : c.r.next === 'keep' ? `Nothing to sell yet: their check found less than $${auditCredit}` : other ? GENERAL_SESSION : SESSION;
   if (help === 'self') return 'Free tools and the newsletter';
   if (help === 'teach') return !team || team === '1' ? SESSION : WORKSHOP;
   if (help === 'build') {

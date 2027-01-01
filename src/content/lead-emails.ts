@@ -1,6 +1,7 @@
 // Every email the lead system sends by itself, in Ismail's words. Change the wording here and nowhere else.
 // {first} is their first name. Words in [square brackets](link) become links. Each one ends with "Ismail".
 // Rules for these: no invented results, no false deadlines, and every made-up example says it is made up.
+import { GENERAL_NAMES } from './pathways.ts';
 import type { Tool } from '../lib/leads/types.ts';
 import type { Track } from '../lib/leads/score.ts';
 
@@ -10,7 +11,7 @@ const BASE = 'https://www.scalewitholaiya.com';
 export const LINKS = {
   book: 'https://calendly.com/scalewitholaiya/growth-call',
   questions: `${BASE}/questions`,
-  'lost-patient-check': `${BASE}/lost-patient-check`, plan: `${BASE}/pricing#start-small`,
+  'lost-patient-check': `${BASE}/lost-patient-check`, 'lost-customer-check': `${BASE}/lost-customer-check`, 'win-back': `${BASE}/win-back`, 'win-back-dental': `${BASE}/win-back/dental`, plan: `${BASE}/pricing#start-small`,
   offer: `${BASE}/offer`, assessment: `${BASE}/assessment`, calculator: `${BASE}/calculator`,
   checklist: `${BASE}/checklist`, prompts: `${BASE}/prompts`, diagnostic: `${BASE}/diagnostic`, 'website-check': `${BASE}/website-check`,
 };
@@ -35,6 +36,7 @@ This is the only reminder I’ll send about it.`,
 
 const CHECK_IN: Record<Tool, string> = {
   'lost-patient-check': 'Did you send the first of the five messages? What did people say?',
+  'lost-customer-check': 'Did you send the first of the five messages? What did people say?',
   offer: 'Does the new offer sound like you?',
   assessment: 'Did the first fix make sense for your business?',
   calculator: 'Did the number look about right to you?',
@@ -43,9 +45,10 @@ const CHECK_IN: Record<Tool, string> = {
   diagnostic: 'Does the plan fit the time you have?',
   'website-check': 'Did it find the right thing to fix on your website?',
 };
-export const checkIn = (tool: Tool, name: string): Mail => ({
+/** "more": one line for someone who was offered the three win-back messages. */
+export const checkIn = (tool: Tool, name: string, more?: string): Mail => ({
   subject: tool === 'prompts' ? `Did the ${name} help?` : `How did the ${name} go?`,
-  body: `You used the ${name} this week. ${CHECK_IN[tool]}
+  body: `You used the ${name} this week. ${CHECK_IN[tool]}${more ? `\n\n${more}` : ''}
 
 If anything was unclear, reply to this email and I’ll explain it. This is the only follow-up you’ll get about it.`,
 });
@@ -61,6 +64,15 @@ So today, open the five newest ones that went quiet. Send each person the second
 It takes about ten minutes. Then write down who answers, because next month that’s the number to beat.
 
 Only write to people who agreed to hear from your practice. If someone says no, thank them and stop.
+
+If you’re not sure which message fits someone, reply and tell me what they asked. Leave out their name and their details.` },
+  'lost-customer-check': { subject: 'Your quiet customers are still in your phone', body: `Yesterday’s check showed you what last month looked like. The people behind that number are still in your chats.
+
+So today, open the five newest ones that went quiet. Send each person the second message from your list. Change the words until they sound like you.
+
+It takes about ten minutes. Then write down who answers, because next month that’s the number to beat.
+
+If someone says no, thank them and stop.
 
 If you’re not sure which message fits someone, reply and tell me what they asked. Leave out their name and their details.` },
   offer: { subject: 'Put your new offer in one place today', body: `You made an offer with the Offer Builder. It only helps when people can see it.
@@ -138,7 +150,7 @@ Then she starts a list with four columns: the name, what they asked for, the day
 
 Some say yes and some say no. Either way, she knows.
 
-A notebook is enough to start. If you run a dental practice, the [2-Minute Lost Patient Check](${LINKS['lost-patient-check']}) shows what the quiet ones may have cost you last month.` },
+A notebook is enough to start. The [2-Minute Lost Customer Check](${LINKS['lost-customer-check']}) shows what the quiet ones may have cost you last month. If you run a dental practice, [this one is made for you](${LINKS['lost-patient-check']}).` },
   closing: { subject: 'When someone says “I’ll think about it”', body: `Here’s a made-up example.
 
 A photographer quotes for a wedding, and the couple say, “We’ll think about it.” She used to say “No problem” and wait.
@@ -208,6 +220,73 @@ If you’d like to know what to do after that, we can sit down together once, on
 If you don’t need it, keep the messages and keep counting. They’re yours.` },
 };
 
+/** For owners who did the Lost Customer Check, in place of the same five days. */
+export const GENERAL: Record<3 | 5 | 7 | 10 | 14, Mail> = {
+  3: { subject: 'The customer who wrote at 9 PM', body: `Here’s a made-up example.
+
+A couple need a caterer for 60 people. One night at nine, they write to three.
+
+One answers at twenty past nine. “Good evening, and congratulations. Yes, I’m free on the 14th. What kind of food does your family love?”
+
+The second answers the next afternoon, with a price. The third never does.
+
+The first one wasn’t cheaper, and didn’t have a bigger team. Somebody was simply there while the couple still had the phone in their hand.
+
+Who answers at nine in your business? If the answer is nobody, or always you, choose one hour each evening for this week, and see what changes.` },
+  5: { subject: 'Nobody decides to forget a customer', body: `You don’t forget people because you don’t care. Someone walks in, the phone rings, and the message from this morning moves down the screen.
+
+A better memory won’t fix that. A date will.
+
+Before you close a chat, write one thing: the day you’ll write to this person next. A page in a notebook is enough to begin.
+
+Tomorrow morning, look at the page and write to the people whose day it is.
+
+If a chat has no date, it’s already on its way to being lost.` },
+  7: { subject: 'Count again, one week later', body: `It’s been a week since your check. Count three things for these seven days: how many people asked, how many bought, and how many never heard from you a second time.
+
+Then put this week beside last month. Is the last number smaller?
+
+If it is, you did that. Keep going.
+
+If it isn’t, look at where it stopped. Was there no time, nobody in charge of it, or no list to work from? Reply with the one that’s true for you, and I’ll tell you what I’d try first.
+
+You can [do the check again](${LINKS['lost-customer-check']}) whenever you like.` },
+  10: { subject: 'What to say to “How much is it?”', body: `When someone asks the price and gets only a number, the number is all they can compare.
+
+Answer it, and then ask one thing about them. Here’s one way to say it. Change it until it sounds like you.
+
+“Hello [name], it’s between [price] and [price], and most of the difference is [what changes it]. What do you need it for? If you tell me, I can say which end you’re likely to be at.”
+
+It gives a straight answer. It doesn’t hide the price, and it doesn’t send them away with only a price.
+
+Try it for one week, and look at what people write back.` },
+  14: { subject: 'If you’d like one plan for your business', body: `This is the last email in this series.
+
+You know your number now, and you have the messages. If you’ve used them, you’re ahead of where you were two weeks ago.
+
+If you’d like to know what to do after that, we can sit down together once, online, and make one plan for your business. You leave knowing what to do first, and we stay with you for two weeks after it. It’s called ${GENERAL_NAMES.session}. Reply with the word “plan” and I’ll tell you how it works.
+
+If you don’t need it, keep the messages and keep counting. They’re yours.` },
+};
+
+/** For someone who did one of the two checks and isn't offered the Growth Call: the three messages to send tonight. "line" goes into the one question on day 2. */
+const winBack = (link: string, people: string, rule: string) => ({
+  line: `There are also [three short messages for the ${people} who went quiet last month](${link}). They’re free. Pick the one that fits each person and send it tonight.`,
+  mail: { subject: 'Three messages to send tonight', body: `Some of the ${people} who asked you last month haven’t decided yet. They’ve only stopped hearing from you.
+
+I wrote [three short messages for them](${link}). One is for people you never answered. One is for people who got your answer and went quiet. One is for people who were nearly ready, then stopped.
+
+Open your chats from last month tonight. Find where each person stopped, and send the one that fits. Start with the five newest.
+
+${rule} If someone says no, thank them and stop.
+
+Tell me tomorrow how many answered. Just the number, without anyone’s name.` } satisfies Mail,
+});
+export const WIN_BACK = {
+  dental: winBack(LINKS['win-back-dental'], 'patients', 'Only write to people who agreed to hear from your practice.'),
+  general: winBack(LINKS['win-back'], 'customers', 'Only write to people who wrote to you first, or agreed to hear from you.'),
+};
+
 /** Day 5: the mistake that stops most fixes. */
 export const DAY_5: Record<Track, Mail> = {
   enquiries: { subject: 'Before you post more, check this', body: `When enquiries are slow, it’s natural to post more. It feels like work, and it is.
@@ -254,7 +333,7 @@ If you’d like me to look at your business, [answer seven short questions](${LI
 
 I read the answers myself. If I don’t think I can help, I’ll tell you.
 
-If you run a dental practice and you’d rather look on your own first, the [2-Minute Lost Patient Check](${LINKS['lost-patient-check']}) shows what last month may have cost you.` };
+If you’d rather look on your own first, the [2-Minute Lost Customer Check](${LINKS['lost-customer-check']}) shows what last month may have cost you. If you run a dental practice, [this one is made for you](${LINKS['lost-patient-check']}).` };
 export const DAY_7_ANSWERED: Mail = { subject: 'Is it the first thing to fix?', body: `You’ve told me what you’d like help with. Before you spend money on it, check that it’s the first thing to fix.
 
 Sometimes slow sales come from slow replies. Sometimes slow replies come from having enquiries in five different places.
