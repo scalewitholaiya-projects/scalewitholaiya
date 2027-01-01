@@ -102,7 +102,7 @@ export function service(lead: Lead): string {
 /** Lagos is one hour ahead of UTC all year. */
 export const LAGOS = 3_600_000;
 export const lagosDay = (time: number | string) => new Date((typeof time === 'string' ? Date.parse(time) : time) + LAGOS).toISOString().slice(0, 10);
-/** Ismail's working hours, from the Contact page: Monday to Thursday until 6 PM, Friday until 11 AM, Lagos time. */
+/** Ismail's own working hours, for his follow-up dates only: Monday to Thursday until 6 PM, Friday until 11 AM, Lagos time. Visitors see “Open 24 hours”. */
 const closes = (d: Date) => (d.getUTCDay() === 5 ? 11 : 18);
 /** The end of a working day, so many working days from now. */
 export function workingDay(now: number, days: number): string {
