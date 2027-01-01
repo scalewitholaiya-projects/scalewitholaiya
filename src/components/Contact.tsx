@@ -91,8 +91,8 @@ export default function Contact() {
                     <div>
                       <h4 className="font-semibold text-lg">WhatsApp</h4>
                       <a href="https://wa.me/2348100985574" target="_blank" rel="noopener noreferrer" className="text-primary font-medium hover:underline">+234 810 098 5574</a>
-                      <div className="text-muted-foreground text-sm">UAE time: Mon to Thu 12 noon to 9pm, Fri 12 noon to 2pm</div>
-                      <div className="text-muted-foreground text-sm">Saudi time: Mon to Thu 11am to 8pm, Fri 11am to 1pm</div>
+                      <div className="text-muted-foreground text-sm">Open 24 hours, Monday to Sunday</div>
+                      <div className="text-muted-foreground text-sm">My AI assistant replies within 15 minutes, day or night</div>
                     </div>
                   </div>
                   
@@ -103,7 +103,7 @@ export default function Contact() {
                     <div>
                       <h4 className="font-semibold text-lg">Email Me</h4>
                       <a href="mailto:info@scalewitholaiya.com" className="text-primary font-medium hover:underline">info@scalewitholaiya.com</a>
-                      <div className="text-muted-foreground text-sm">I reply during working hours</div>
+                      <div className="text-muted-foreground text-sm">Write at any time, day or night</div>
                     </div>
                   </div>
 
